@@ -2777,7 +2777,46 @@ void UpdatePart_068(PartInstance *particle)
     ((Part068TwoPoint *)particle->update)->end.w = savedWidth;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_069);
+void UpdatePart_069(PartInstance *particle)
+{
+    enum { PART_SPARK_BEAM_START = 1, PART_SPARK_BEAM_END = 2, PART_SPARK_EMITTER = 3, PART_SPARK_PARENT = 4 };
+    Part069 *motion = (Part069 *)particle->update;
+    int mode, rotation;
+
+    if (particle->pos.x < 2.0f || 1021.0f < particle->pos.x || particle->pos.y < 2.0f || 1021.0f < particle->pos.y || particle->pos.z < 2.0f || 1021.0f < particle->pos.z)
+        goto kill;
+    mode = motion->state;
+    if (mode == PART_SPARK_BEAM_START)
+        CopyVec4Inline(&particle->pos, &((BeamSparkVarsView *)motion->pParent->pVar)->start);
+
+    else if (mode == PART_SPARK_EMITTER)
+        CopyVec4Inline(&particle->pos, &((EmitterSparkVarsView *)motion->pParent->pVar)->position);
+
+    else if (mode == PART_SPARK_BEAM_END)
+        CopyVec4Inline(&particle->pos, &((BeamSparkVarsView *)motion->pParent->pVar)->end);
+
+    else if (mode == PART_SPARK_PARENT) {
+        float height = particle->pos.z;
+        CopyVec4Inline(&particle->pos, &motion->pParent->pos);
+        particle->pos.z = height + 0.2f;
+    }
+
+    else
+        FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
+    if (particle->pos.x < 2.0f || 1021.0f < particle->pos.x || particle->pos.y < 2.0f || 1021.0f < particle->pos.y || particle->pos.z < 2.0f || 1021.0f < particle->pos.z)
+        goto kill;
+    rotation = (unsigned char)particle->rot;
+    rotation += FastFloatToInt(MB_randRangeSigned(0.0f, 64.0f));
+    if (rotation >= 0x100)
+        rotation -= 0xFF;
+    particle->rot = rotation;
+    if (FastDecTimer(particle->timer) != 0) {
+    kill:
+        DeletePart(particle);
+        return;
+    }
+    particle->rgba = (FastFloatToInt(FastIntToFloat(particle->timer) * motion->initTimerInv * FastIntToFloat(motion->initAlpha)) << 24) | motion->color;
+}
 
 void UpdatePart_070(PartInstance *part)
 {

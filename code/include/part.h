@@ -639,6 +639,18 @@ struct Part068TwoPoint {
     Part068 attachment;
 };
 
+// Partial views of the RaC1 parent variable records used by the attachment modes.
+struct BeamSparkVarsView {
+    unsigned char unk_00[0xD0];
+    Vec4 start;
+    unsigned char unk_E0[0x110];
+    Vec4 end;
+};
+struct EmitterSparkVarsView {
+    unsigned char unk_00[0xE0];
+    Vec4 position;
+};
+
 struct Part069 {
     Vec4 vel;
     float initTimerInv;
@@ -1487,5 +1499,7 @@ void UpdatePart_049(PartInstance *particle);
 
 enum { PART_TEXTURE_HEIGHT_CULLED = 50 };
 void UpdatePart_050(PartInstance *particle);
+
+void UpdatePart_069(PartInstance *particle);
 
 #endif
