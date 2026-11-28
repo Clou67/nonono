@@ -15,6 +15,17 @@ struct Part000 {
     Vec4 vel;
 };
 
+// The grid drift vector also supplies ground clearance through its z component.
+struct PartGridSettings {
+    Vec4 drift;
+    float minimumGround;
+};
+extern PartGridSettings PartGridConfig __attribute__((section(".sdata")));
+struct Part000Falling {
+    Vec4 probe;
+    Vec4 vel;
+};
+
 // RaC1 timed-particle alpha, absent from the DL records.
 struct Part001 {
     int alpha;
@@ -1501,5 +1512,11 @@ enum { PART_TEXTURE_HEIGHT_CULLED = 50 };
 void UpdatePart_050(PartInstance *particle);
 
 void UpdatePart_069(PartInstance *particle);
+
+void UpdatePart_000(PartInstance *particle);
+
+extern int PartUpdateStash[2];
+extern const unsigned int PartRetainedSmallDataWords[2];
+extern float PartLiteralFifteen;
 
 #endif

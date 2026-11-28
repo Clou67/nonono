@@ -29,7 +29,6 @@ PartIndexNext = 0x00160170; // size:0x4
 PartIndexTop = 0x00160174; // size:0x4
 PartActiveCnt = 0x00160178; // size:0x4
 PartLinkStash = 0x00160188; // size:0x8
-PartUpdateStash_160190 = 0x00160190; // size:0x8
 PartUpdateStash_160194 = 0x00160194;
 PartFadeAlphaStep = 0x00160240; // size:0x4
 ShrubClassIndex = 0x0016048C; // size:0x4
@@ -1147,7 +1146,7 @@ UpdateParts = 0x0027C7E8; // type:func size:0x8C
 PartProc = 0x0027C878; // type:func size:0xBF4
 _part_load_tex = 0x0027D46C; // type:func size:0x70
 ResetParticles = 0x0027D4E0; // type:func size:0x448
-UpdatePart_000 = 0x0027D928; // type:func size:0x1C4
+UpdatePart_000__FP12PartInstance = 0x0027D928; // type:func size:0x1C4
 SpawnPart_001 = 0x0027DAF0; // type:func size:0xD8
 UpdatePart_001__FP12PartInstance = 0x0027DBC8; // type:func size:0xD0
 SpawnPart_002 = 0x0027DC98; // type:func size:0x1D4
@@ -2548,7 +2547,6 @@ PartSpinAlternateMaxLifetime = 0x001601E4; // size:0x4
 PartSpinDeceleration = 0x001601E8; // size:0x4
 PartSpinVerticalSpeed = 0x001601EC; // size:0x4
 
-PartGridDrift = 0x00160250; // size:0x10
 PartGridClearance = 0x00160258; // size:0x4
 PartGridMinimumGround = 0x00160260; // size:0x4
 
@@ -2568,3 +2566,9 @@ PartSpinLiteral12 = 0x00160220; // size:0x4
 PartSpinLiteral13 = 0x00160224; // size:0x4
 
 PartGrayscaleFadeFrames = 0x001601A4; // size:0x4
+
+PartGridConfig = 0x00160250; // size:0x20
+
+PartUpdateStash = 0x00160190; // size:0x8
+PartRetainedSmallDataWords = 0x00160198; // size:0x8
+PartLiteralFifteen = 0x001601A0; // size:0x4

@@ -19,7 +19,46 @@ int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_I
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", ResetParticles);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_000);
+void UpdatePart_000(PartInstance *particle)
+{
+    enum { PART_FALLING_SKIP_PROBE = 2 };
+    Vec4 step;
+    Vec4 groundProbe;
+    Vec4 groundRecheck;
+    Vec4 *velocity = &((Part000Falling *)particle->update)->vel;
+    float groundHeight = velocity->w;
+    int cellX;
+    int cellY;
+
+    if (particle->pos.z < groundHeight || particle->pos.x < 0.0f || particle->pos.y < 0.0f || 512.0f < particle->pos.x || 512.0f < particle->pos.y)
+        goto die;
+
+    cellX = ((Part000Falling *)particle->update)->probe.x;
+    cellY = ((Part000Falling *)particle->update)->probe.y;
+    FastVec3Add(&step, velocity, &PartGridConfig.drift);
+    FastVec3Add(&((Part000Falling *)particle->update)->probe, &((Part000Falling *)particle->update)->probe, &step);
+    FastVec3Add(&particle->pos, &particle->pos, &step);
+    if (particle->timer != PART_FALLING_SKIP_PROBE) {
+        if (cellX != (int)((Part000Falling *)particle->update)->probe.x || cellY != (int)((Part000Falling *)particle->update)->probe.y) {
+            CopyVec4(&groundProbe, &((Part000Falling *)particle->update)->probe);
+            if (MB_SampleByteGrid(&groundProbe) < PartGridConfig.minimumGround)
+                groundHeight = PartGridConfig.minimumGround;
+
+            else {
+                CopyVec4(&groundRecheck, &((Part000Falling *)particle->update)->probe);
+                groundHeight = MB_SampleByteGrid(&groundRecheck);
+            }
+            if (((Part000Falling *)particle->update)->probe.z < groundHeight) {
+            die:
+                DeletePart(particle);
+                return;
+            }
+        }
+    }
+
+    velocity->z -= frameTimeSq * 9.8f;
+    velocity->w = groundHeight + PartGridConfig.drift.z;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_001);
 
@@ -271,6 +310,10 @@ void UpdatePart_008(PartInstance *particle)
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0027F4D0);
+
+int PartUpdateStash[2] __attribute__((section(".sdata"))) = {0, 0};
+extern const unsigned int PartRetainedSmallDataWords[2] __attribute__((section(".sdata"))) = {0xCDCDCDCD, 0xCDCDCDCD};
+float PartLiteralFifteen = 15.0f;
 
 int PartGrayscaleFadeFrames = 600;
 void UpdatePart_009(PartInstance *particle)
@@ -3199,3 +3242,5 @@ void UpdatePart_080(PartInstance *particle)
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0028B408);
+
+PartGridSettings PartGridConfig __attribute__((section(".sdata"))) = {{0.0f, 0.0f, 0.0f, 0.0f}, 0.0f};
