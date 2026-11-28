@@ -226,7 +226,24 @@ void UpdatePart_007(PartInstance *part)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_008);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_008);
+void UpdatePart_008(PartInstance *particle)
+{
+    Part008 *motion = (Part008 *)particle->update;
+
+    FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
+    if (FastDecTimer(particle->timer)) {
+        DeletePart(particle);
+        return;
+    }
+
+    particle->scale += motion->scaleDelta;
+    particle->rgba = FastTweenColor(motion->endRGBA, motion->beginRGBA, particle->timer / FastIntToFloat(motion->lifeSpan));
+    if (particle->timer < FastScaleRoundInt(6)) {
+        unsigned char alpha = (unsigned int)particle->rgba >> 24;
+        particle->rgba = (particle->rgba & 0xFFFFFF) | ((particle->timer * alpha / FastScaleRoundInt(6)) << 24);
+    }
+    particle->tex = PartClassTexs[PART_TEXTURE_ANIMATED_FADE][(motion->lifeSpan - particle->timer) * 10 / motion->lifeSpan];
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0027F4D0);
 
