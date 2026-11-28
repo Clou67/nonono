@@ -772,3 +772,4 @@ SpawnPart_057__FP4Vec4T1ff = 0x00287C80;
 SpawnPart_059__FP4Vec4ihiiiif = 0x00288410;
 SpawnPart_062__FP4Vec4ii = 0x00288BB0;
 SpawnPart_066__FP4Vec4iff = 0x00289648;
+SpawnPart_067__FP12MobyInstanceP4Vec4iffiiP4Vec4 = 0x00289850;
