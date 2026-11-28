@@ -827,7 +827,38 @@ void UpdatePart_023(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_024);
+void UpdatePart_024(PartInstance *particle)
+{
+    PartInstance *parent;
+    Part024 *motion;
+    float alpha;
+    unsigned int rgb;
+
+    if (!particle)
+        return;
+
+    parent = ((Part024 *)particle->update)->parent;
+    motion = (Part024 *)particle->update;
+    if (parent == 0 || ((unsigned char)parent->type & 0x80)) {
+        DeletePart(particle);
+        return;
+    }
+
+    CopyVec4Inline(&particle->pos, &parent->pos);
+    particle->rot = parent->rot;
+    particle->scale = parent->scale * motion->scalemul + motion->scaleadd;
+    alpha = motion->alpha + motion->dalpha;
+    motion->alpha = alpha;
+    if (alpha < 0.0f) {
+        motion->alpha = 0.0f;
+        return;
+    }
+    if (1.0f < alpha)
+        motion->alpha = 1.0f;
+
+    rgb = particle->rgba & 0xFFFFFF;
+    particle->rgba = rgb | (FastFloatToInt((FastIntToFloat((unsigned int)motion->parent->rgba >> 24) * (motion->alphamul * 0.00390625f) + motion->alpha) * 256.0f) << 24);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_025);
 
