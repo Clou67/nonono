@@ -3610,7 +3610,27 @@ void UpdatePart_061(PartInstance *particle)
     FastVec3Add(&particle->pos, &attachmentPosition, &cameraOffset);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_062);
+PartInstance *SpawnPart_062(Vec4 *position, int alphaFadeDivisor, int particleMode)
+{
+    PartInstance *particle = CreatePart(62);
+    if (particle) {
+        Part062 *fade = (Part062 *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = 0x7F7F4040;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->type = 0;
+        particle->gs_alpha = 0x48;
+        particle->scale = 30000.0f;
+        particle->rot = MB_randInt(0xFF);
+        *(short *)&fade->type = particleMode;
+        if (particleMode >= 2)
+            particleMode = 0;
+        particle->tex = PartClassTexs[62][particleMode];
+        fade->alphaSub = FastFloatToInt(127.0f / FastIntToFloat(alphaFadeDivisor));
+        particle->timer = alphaFadeDivisor;
+    }
+    return particle;
+}
 
 void UpdatePart_062(PartInstance *part)
 {
