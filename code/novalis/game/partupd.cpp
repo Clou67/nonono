@@ -12,7 +12,6 @@
 #include "vuchain.h"
 
 extern float frameTimeSq __attribute__((section(".sdata")));
-extern float D_0015ED70;
 
 int CollSphere(Vec4 *position, int flags, MobyInstance *ignore, float radius);
 int CollSphere(float radius, Vec4 *position, int flags, MobyInstance *ignore);
@@ -1172,7 +1171,7 @@ void SpawnPart_022(Vec4 *position, Vec4 *velocity, int startColor, int endColor,
         motion->endRGBA = endColor;
         CopyVec4Inline(&motion->vel, velocity);
         CopyVec4Inline(&particle->pos, position);
-        motion->vel.w = D_0015ED70 * 1.24f;
+        motion->vel.w = frameTimeSq * 1.24f;
     }
 }
 
