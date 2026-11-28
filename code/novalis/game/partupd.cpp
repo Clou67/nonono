@@ -2760,6 +2760,26 @@ void UpdatePart_078(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_079);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_080);
+void UpdatePart_080(PartInstance *particle)
+{
+    float remaining;
+
+    if (particle->pos.x < 2.0f || 1021.0f < particle->pos.x || particle->pos.y < 2.0f || 1021.0f < particle->pos.y || particle->pos.z < 2.0f || 1021.0f < particle->pos.z || FastDecTimer(particle->timer)) {
+        DeletePart(particle);
+        return;
+    }
+
+    if (((Part080 *)particle->update)->type) {
+        particle->scale *= 0.99f;
+        remaining = FastIntToFloat(particle->timer - 1);
+        particle->rgba = FastTweenColor(0x30FFFFFF, particle->rgba, remaining / FastIntToFloat(particle->timer));
+    }
+
+    else {
+        particle->scale *= 0.95f;
+        remaining = FastIntToFloat(particle->timer - 1);
+        particle->rgba = FastTweenColor(0x603F1008, particle->rgba, remaining / FastIntToFloat(particle->timer));
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0028B408);
