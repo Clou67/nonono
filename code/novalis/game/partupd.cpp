@@ -3448,7 +3448,26 @@ void UpdatePart_058(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_059);
+PartInstance *SpawnPart_059(Vec4 *position, int color, unsigned char initialRotation, int textureIndex, int flag, int lifetime, int positionMode, float sizeScale)
+{
+    PartInstance *particle = CreatePart(59);
+    if (particle) {
+        Part059 *motion = (Part059 *)particle->update;
+        motion->type = positionMode;
+        if (positionMode == 1)
+            FastSubVec3(&motion->ofs, position, &Hero.position);
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = color;
+        particle->draw_dist = FastFloatToInt(1.0f) + 0x20;
+        particle->gs_alpha = flag ? 0x44 : 0x48;
+        particle->rot = initialRotation;
+        particle->type = 0;
+        particle->scale = sizeScale * 210000.0f;
+        particle->tex = *PartClassTexs[textureIndex];
+        particle->timer = lifetime;
+    }
+    return particle;
+}
 
 enum { PART_RELATIVE_TO_HERO = 1 };
 
