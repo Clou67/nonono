@@ -6,8 +6,6 @@
 // When a moby has MobyModeBit HAS_SPECIAL_VARS, its pVar points at a SubVars: a table of pointers to
 // shared variable blocks (DL's SubVars, which has 17 slots; RaC1 has the first 8, 0x20 bytes). The
 // slot order and sizes match DL's, and the block layouts differ from DL's where noted.
-struct MoveVars;
-
 struct TargetVars {                 // 0x40 bytes
     unsigned char unk_00[0x10];
     float zOfs;                     // 0x10 height of the target point above the moby
@@ -40,6 +38,30 @@ struct ReactVars {                  // 0x60 bytes; DL's is 0x80, so the layout d
 
 struct ScriptVars {                 // 0xB0 bytes
     int unk_00[0x2C];
+};
+
+// Movement tuning shared by the scripted movers (names from Deadlocked's MoveVars).
+struct MoveVars {
+    int collRadius;       // 0x00
+    float kneeHeight;     // 0x04
+    float maxStepDown;    // 0x08
+    float maxStepUp;      // 0x0C
+    float realSpeed;      // 0x10
+    float turnSpeed;      // 0x14
+    float vertVel;        // 0x18
+    float accel;          // 0x1C
+    float deccel;         // 0x20
+    float maxSpeed;       // 0x24
+    float heading;        // 0x28
+    float distThresh;     // 0x2C
+    float zDepth;         // 0x30
+    char unk_34[4];
+    int flags;            // 0x38
+    float turnAccel;      // 0x3C
+    float turnDeccel;     // 0x40
+    float turnLimit;      // 0x44
+    int moveTimer;        // 0x48
+    float moveHeading;    // 0x4C
 };
 
 struct MoveVars2 {                  // 0x04 bytes

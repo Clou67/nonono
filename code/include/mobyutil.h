@@ -81,30 +81,6 @@ struct MotionBlur {
     int active;                // 0x13C
 };
 
-// Movement tuning shared by the scripted movers (names from Deadlocked's MoveVars).
-struct MoveVars {
-    int collRadius;       // 0x00
-    float kneeHeight;     // 0x04
-    float maxStepDown;    // 0x08
-    float maxStepUp;      // 0x0C
-    float realSpeed;      // 0x10
-    float turnSpeed;      // 0x14
-    float vertVel;        // 0x18
-    float accel;          // 0x1C
-    float deccel;         // 0x20
-    float maxSpeed;       // 0x24
-    float heading;        // 0x28
-    float distThresh;     // 0x2C
-    float zDepth;         // 0x30
-    char unk_34[4];
-    int flags;            // 0x38
-    float turnAccel;      // 0x3C
-    float turnDeccel;     // 0x40
-    float turnLimit;      // 0x44
-    int moveTimer;        // 0x48
-    float moveHeading;    // 0x4C
-};
-
 int MB_RequestHelpMessage(int selector, int messageId);
 
 void DeleteMoby(MobyInstance *pMoby);
