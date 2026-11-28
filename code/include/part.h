@@ -617,6 +617,12 @@ struct Part068 {
     float length;
 };
 
+// RaC1 stores the second point before the DL attachment record.
+struct Part068TwoPoint {
+    Vec4 end;
+    Part068 attachment;
+};
+
 struct Part069 {
     Vec4 vel;
     float initTimerInv;
@@ -1434,5 +1440,7 @@ void UpdatePart_079(PartInstance *particle);
 void UpdatePart_026(PartInstance *particle);
 
 void UpdatePart_038(PartInstance *particle);
+
+void UpdatePart_068(PartInstance *particle);
 
 #endif

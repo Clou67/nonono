@@ -2531,7 +2531,33 @@ void UpdatePart_067(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00289CB8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_068);
+void UpdatePart_068(PartInstance *particle)
+{
+    Part068 *attachment = &((Part068TwoPoint *)particle->update)->attachment;
+    MobyInstance *parent = attachment->pParent;
+    Mtx4 transform;
+    Vec4 offset;
+    float one, width, savedWidth, jitter;
+    Vec4 *position;
+
+    if (parent == 0 || (short)parent->oClass != attachment->parent_oClass || parent->state == 0xFE || parent->state == 0xFD) {
+        DeletePart(particle);
+        return;
+    }
+
+    position = &particle->pos;
+    one = 1.0f;
+    width = attachment->start_width * MB_randRangeFloat(0.05f, one);
+    savedWidth = ((Part068TwoPoint *)particle->update)->end.w;
+    MB_GetBonePos(attachment->pParent, (unsigned char)attachment->joint, position);
+    MB_GetBoneTransformation(attachment->pParent, (unsigned char)attachment->joint, &transform);
+    jitter = FastIntToFloat(attachment->vary_percent);
+    jitter = MB_randRangeFloat(-jitter, jitter);
+    FastVec3Normalize(&offset, &transform.v0, (jitter / 100.0f - one) * attachment->length);
+    FastVec3Add(&((Part068TwoPoint *)particle->update)->end, position, &offset);
+    particle->pos.w = width;
+    ((Part068TwoPoint *)particle->update)->end.w = savedWidth;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_069);
 
