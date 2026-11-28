@@ -475,6 +475,11 @@ struct Part050 {
     unsigned char unk_1F;
 };
 
+// RaC1 uses a velocity-only record for this particle.
+struct Part051 {
+    Vec4 vel;
+};
+
 struct Part052 {
     float initScale;
     float finalScale;
@@ -1464,5 +1469,7 @@ void UpdatePart_037(PartInstance *particle);
 void UpdatePart_004(PartInstance *particle);
 
 void UpdatePart_001(PartInstance *particle);
+
+void UpdatePart_051(PartInstance *particle);
 
 #endif

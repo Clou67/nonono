@@ -2070,7 +2070,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00286F88);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_050);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_051);
+void UpdatePart_051(PartInstance *particle)
+{
+    Vec4 unusedVector;
+    Vec4 *velocity = &((Part051 *)particle->update)->vel;
+    unsigned int color;
+
+    FastVecScaleSelf(&unusedVector, velocity, 0.95f);
+    velocity->z += frameTimeSq * 5.0f;
+    FastVecAddSelf(&unusedVector, &particle->pos, velocity);
+    color = (unsigned int)particle->rgba + 0xFE000000;
+    particle->rgba = color;
+    if ((color & 0xFF000000) - 1 > 0x5EFFFFFF || FastDecTimer(particle->timer) != 0)
+        DeletePart(particle);
+
+    else {
+        float scale = particle->scale;
+        particle->rot++;
+        particle->scale = scale + (210000.0f - scale) * 0.07f;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_052);
 
