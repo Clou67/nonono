@@ -1454,4 +1454,6 @@ void UpdatePart_075(PartInstance *particle);
 
 void UpdatePart_014(PartInstance *particle);
 
+void UpdatePart_037(PartInstance *particle);
+
 #endif

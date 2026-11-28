@@ -1473,7 +1473,29 @@ void UpdatePart_036(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00284A58);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_037);
+void UpdatePart_037(PartInstance *particle)
+{
+    Vec4 offset;
+    Part037 *motion = (Part037 *)particle->update;
+    int peakTicks, distanceFromPeak;
+
+    if (FastDecTimer(particle->timer)) {
+        DeletePart(particle);
+        return;
+    }
+
+    FastSubVec3(&offset, &GameCamera.position, &motion->pos);
+    if (5.0f < FastVec3Length2(&offset))
+        FastVec3Normalize(&offset, &offset, 1.25f);
+
+    else
+        FastVec3Scale(&offset, &offset, 0.25f);
+    FastVec3Add(&particle->pos, &motion->pos, &offset);
+    peakTicks = motion->thresh;
+    distanceFromPeak = particle->timer - peakTicks;
+    distanceFromPeak = distanceFromPeak < 0 ? -distanceFromPeak : distanceFromPeak;
+    particle->rgba = TweenColor(0, motion->rgba, (float)(peakTicks - distanceFromPeak) / (float)peakTicks);
+}
 
 void UpdatePart_038(PartInstance *particle)
 {
