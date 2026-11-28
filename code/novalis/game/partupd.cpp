@@ -3607,7 +3607,39 @@ void UpdatePart_071(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_072);
+PartInstance *SpawnPart_072(Vec4 *position, Vec4 *velocity, int type, float velocityW)
+{
+    PartInstance *particle = CreatePart(72);
+    if (particle) {
+        Part072 *motion;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = 0x7FFFFFFF;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->gs_alpha = 0x48;
+        particle->type = 0;
+        if (type >= 0)
+            particle->scale = MB_randRangeFloat(20000.0f, 40000.0f);
+        else
+            particle->scale = MB_randRangeFloat(40000.0f, 80000.0f);
+        motion = (Part072 *)particle->update;
+        particle->rot = MB_randInt(8) + 0x1C;
+        particle->tex = *PartClassTexs[72];
+        motion->type = type;
+        CopyVec4Inline(&motion->vel, velocity);
+        motion->spawnedSmoke = 0;
+        motion->rot = MB_randInt(12) - 6;
+        motion->vel.w = velocityW;
+        motion->scaleFactor = particle->scale * 0.1f;
+        if (type >= 0) {
+            motion->scaleFactor = particle->scale * 0.05f;
+            if (MB_randInt(30) == 0)
+                motion->spawnedSmoke = -40;
+            else if (MB_randInt(30) == 0)
+                motion->spawnedSmoke = -1;
+        }
+    }
+    return particle;
+}
 
 void UpdatePart_072(PartInstance *part)
 {
