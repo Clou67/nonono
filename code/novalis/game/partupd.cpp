@@ -1405,7 +1405,27 @@ void UpdatePart_026(PartInstance *particle)
     FastVec3Add(&particle->pos, &sourcePosition, &offset);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_027);
+PartInstance *SpawnPart_027(Vec4 *position, Vec4 *velocity, int color, int lifetime, float scale)
+{
+    enum { PART_SPARK_CLASS = 27, PART_SPARK_TEXTURE = 27, PART_SPARK_BLEND_ADDITIVE = 0x48 };
+    PartInstance *particle = CreatePart(PART_SPARK_CLASS);
+    if (particle) {
+        Part027 *motion = (Part027 *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rot = rand();
+        particle->rgba = color;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->gs_alpha = PART_SPARK_BLEND_ADDITIVE;
+        particle->scale = scale;
+        particle->type = 0;
+        particle->tex = *PartClassTexs[PART_SPARK_TEXTURE];
+        motion->alpha = (signed char)((unsigned int)particle->rgba >> 24);
+        CopyVec4Inline(&motion->vel, velocity);
+        motion->timer = lifetime;
+        motion->lifeSpan = lifetime;
+    }
+    return particle;
+}
 
 void UpdatePart_027(PartInstance *part)
 {
