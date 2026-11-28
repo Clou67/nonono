@@ -1505,7 +1505,37 @@ void UpdatePart_025(PartInstance *particle)
     particle->rot--;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_026);
+PartInstance *SpawnPart_026(MobyInstance *parent, int color, int lifetime, int joint, float scale)
+{
+    enum { PART_ATTACHED_CLASS = 26, PART_ATTACHED_TEXTURE = 26, PART_ATTACHED_BLEND_NORMAL = 0x48 };
+    PartInstance *particle = CreatePart(PART_ATTACHED_CLASS);
+    if (particle) {
+        Part026 *motion = (Part026 *)particle->update;
+        Vec4 sourcePosition;
+        Vec4 offset;
+        motion->parent = parent;
+        motion->joint = joint;
+        motion->alpha = color >> 24;
+        motion->lifeSpan = lifetime;
+        motion->timer = lifetime;
+        if ((short)joint == -1) {
+            CopyVec4Inline(&particle->pos, &parent->pos);
+        } else {
+            MB_GetBonePos(motion->parent, (short)joint, &sourcePosition);
+            FastSubVec3(&offset, &GameCamera.position, &sourcePosition);
+            FastVec3Normalize(&offset, &offset, 0.4f);
+            FastVec3Add(&particle->pos, &sourcePosition, &offset);
+        }
+        particle->rot = rand();
+        particle->rgba = color;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x70;
+        particle->gs_alpha = PART_ATTACHED_BLEND_NORMAL;
+        particle->type = 0;
+        particle->scale = scale;
+        particle->tex = *PartClassTexs[PART_ATTACHED_TEXTURE];
+    }
+    return particle;
+}
 
 void UpdatePart_026(PartInstance *particle)
 {
