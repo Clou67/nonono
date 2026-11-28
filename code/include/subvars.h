@@ -12,7 +12,13 @@ struct TargetVars {                 // 0x40 bytes
     float zOfs;                     // 0x10 height of the target point above the moby
     unsigned char unk_14[0xC];
     Vec4 velocity;                  // 0x20 inherited by spawned bolts
-    unsigned char unk_30[0x10];
+    unsigned char unk_30[8];
+    unsigned char lookAtMeDist;     // 0x38 the hero looks at it when closer than this
+    unsigned char lookAtMePriority; // 0x39 the highest priority in range wins
+    unsigned char lookAtMeZOfsIn8ths; // 0x3A height of the look-at point, in 1/8 units
+    unsigned char unk_3B;
+    unsigned char lookAtMeExpression; // 0x3C passed to Hero_GetOverlayAnimId
+    unsigned char unk_3D[3];
 };
 
 // Follow state for a moby riding a platform (DL's TrackVars).
