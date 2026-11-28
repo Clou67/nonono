@@ -511,7 +511,27 @@ void UpdatePart_013(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_014);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_014);
+void UpdatePart_014(PartInstance *particle)
+{
+    enum { PART_MOBY_ATTACHED = 0 };
+    Part014 *motion = (Part014 *)particle->update;
+
+    particle->rot += (unsigned char)motion->rot;
+    if (motion->state == PART_MOBY_ATTACHED) {
+        Vec4 *position = &particle->pos;
+        Vec4 offset;
+        CopyVec4Inline(position, &motion->pMoby->pos);
+        FastSubVec3(&offset, &GameCamera.position, position);
+        FastVec3Normalize(&offset, &offset, 0.01f);
+        FastVec3Add(position, position, &offset);
+    }
+
+    else if (FastDecTimer(particle->timer))
+        DeletePart(particle);
+
+    else
+        particle->rgba = (FastFloatToInt(particle->timer * (127.0f / FastScaleRoundInt(6))) << 24) | 0xFFFFFF;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_015);
 
