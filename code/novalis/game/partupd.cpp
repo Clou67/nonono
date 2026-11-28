@@ -1933,7 +1933,30 @@ void UpdatePart_031(PartInstance *particle)
         DeletePart(particle);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_032);
+PartInstance *SpawnPart_032(MobyInstance *parent)
+{
+    enum { PART_BOUND_CLASS = 32, PART_BOUND_TEXTURE = 8, PART_BOUND_BLEND_NORMAL = 0x48 };
+    PartInstance *particle = CreatePart(PART_BOUND_CLASS);
+    if (particle) {
+        Part032 *motion = (Part032 *)particle->update;
+        motion->parent = parent;
+        motion->alpha = 0.0f;
+        motion->dalpha = transStepScale * 0.016f;
+        motion->rot = MB_randRangeFloat(motion->alpha, 1.0f);
+        motion->r = 1.0f;
+        motion->g = 1.0f;
+        motion->b = 1.0f;
+        CopyVec4Inline(&particle->pos, &parent->pos);
+        particle->rgba = Float_To_RGBA(1.0f, 1.0f, 1.0f, motion->alpha);
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->type = 0;
+        particle->gs_alpha = PART_BOUND_BLEND_NORMAL;
+        particle->scale = MB_randRangeFloat(50000.0f, 50000.0f);
+        particle->rot = FastFloatToInt(motion->rot * 255.0f);
+        particle->tex = *PartClassTexs[PART_BOUND_TEXTURE];
+    }
+    return particle;
+}
 
 void UpdatePart_032(PartInstance *particle)
 {
