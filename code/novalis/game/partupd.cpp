@@ -3758,7 +3758,45 @@ void UpdatePart_077(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_078);
+PartInstance *SpawnPart_078(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, MobyInstance *target, float initialScale, float finalScale)
+{
+    PartInstance *particle = CreatePart(78);
+    if (particle) {
+        Vec3 *particleVelocity;
+        Part078 *motion = (Part078 *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = color;
+        particle->gs_alpha = 0x48;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x20;
+        particle->type = 0;
+        particle->tex = *PartClassTexs[78];
+        particle->timer = lifetime;
+        particle->scale = initialScale * 210000.0f;
+        if (mode == 0)
+            particle->rot = 0;
+        else if (mode == 1)
+            particle->rot = 0x20;
+        else
+            particle->rot = MB_randInt(0xFF);
+        motion->initScale = particle->scale;
+        motion->finalScale = finalScale * 210000.0f;
+        motion->initTime = lifetime;
+        motion->rotSpeed = rotationSpeed;
+        motion->initAlpha = color >> 24;
+        motion->pTarget = target;
+        motion->zOfs = 0;
+        if (target) {
+            Part078TargetData *data = (Part078TargetData *)MB_GetPvarsIfMobyHasThem(target);
+            if (data)
+                motion->zOfs = data->zOfs;
+        }
+        particleVelocity = &motion->vel;
+        particleVelocity->x = velocity->x;
+        particleVelocity->y = velocity->y;
+        particleVelocity->z = velocity->z;
+    }
+    return particle;
+}
 
 
 
