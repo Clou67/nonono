@@ -186,7 +186,18 @@ updateDistanceFade:
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_004);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_004);
+void UpdatePart_004(PartInstance *particle)
+{
+    Part004 *motion = (Part004 *)particle->update;
+
+    particle->scale = FastIntToFloat(motion->maxScale * (motion->lifeSpan - particle->timer) / motion->lifeSpan + motion->startScale) * 1000.0f;
+    FastVec3Scale(&motion->vel, &motion->vel, transStepScale * -0.019999980926513672f + 1.0f);
+    FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
+    particle->rot++;
+    particle->rgba = TweenColor(motion->endColor, motion->beginColor, particle->timer / FastIntToFloat(motion->lifeSpan));
+    if (FastDecTimer(particle->timer))
+        DeletePart(particle);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_005);
 
