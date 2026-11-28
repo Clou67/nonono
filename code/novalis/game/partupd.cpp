@@ -907,7 +907,32 @@ void UpdatePart_025(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_026);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_026);
+void UpdatePart_026(PartInstance *particle)
+{
+    Part026 *motion;
+    Vec4 sourcePosition;
+    Vec4 offset;
+
+    if (particle == 0)
+        return;
+
+    motion = (Part026 *)particle->update;
+    if (FastDecTimer(motion->timer) || motion->parent == 0 || (signed char)motion->parent->state < 0) {
+        DeletePart(particle);
+        return;
+    }
+    if (motion->timer < motion->lifeSpan / 5)
+        particle->rgba = (particle->rgba & 0xFFFFFF) + ((motion->alpha * motion->timer / (motion->lifeSpan / 3)) << 24);
+    if (motion->joint == -1) {
+        CopyVec4Inline(&particle->pos, &motion->parent->pos);
+        return;
+    }
+
+    MB_GetBonePos(motion->parent, motion->joint, &sourcePosition);
+    FastSubVec3(&offset, &GameCamera.position, &sourcePosition);
+    FastVec3Normalize(&offset, &offset, 0.4f);
+    FastVec3Add(&particle->pos, &sourcePosition, &offset);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_027);
 
