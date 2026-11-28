@@ -2787,7 +2787,36 @@ void UpdatePart_078(PartInstance *particle)
         DeletePart(particle);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_079);
+void UpdatePart_079(PartInstance *particle)
+{
+    Part079 *motion = (Part079 *)particle->update;
+    int color;
+
+    if (motion->pParent) {
+        motion->ofs.x += motion->vel.x;
+        motion->ofs.y += motion->vel.y;
+        motion->ofs.z += motion->vel.z;
+        FastVec3Add(&particle->pos, &motion->pParent->pos, &motion->ofs);
+    }
+
+    else {
+        particle->pos.x += motion->vel.x;
+        particle->pos.y += motion->vel.y;
+        particle->pos.z += motion->vel.z;
+    }
+
+    if (FastDecTimer(particle->timer)) {
+        DeletePart(particle);
+        return;
+    }
+    if (motion->pParent) {
+        color = particle->rgba & 0xFFFFFF;
+        particle->rgba = FastTweenColor(color, particle->rgba, FastIntToFloat(particle->timer - 1) / FastIntToFloat(particle->timer));
+    }
+
+    else
+        particle->rgba = FastTweenColor(0, particle->rgba, FastIntToFloat(particle->timer - 1) / FastIntToFloat(particle->timer));
+}
 
 void UpdatePart_080(PartInstance *particle)
 {
