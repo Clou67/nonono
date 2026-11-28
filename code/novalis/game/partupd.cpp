@@ -855,7 +855,36 @@ void UpdatePart_013(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_014);
+PartInstance *SpawnPart_014(int particleValue, MobyInstance *owner)
+{
+    enum { PART_NUMBER_TRAIL_CLASS = 14, PART_NUMBER_TRAIL_TEXTURE = 14, PART_NUMBER_TRAIL_BLEND = 0x48 };
+    PartInstance *particle = CreatePart(PART_NUMBER_TRAIL_CLASS);
+    if (particle) {
+        Part014 *motion;
+        CopyVec4Inline(&particle->pos, &owner->pos);
+        particle->pos.x += MB_randRangeSigned(0.0f, 0.03f);
+        particle->pos.y += MB_randRangeSigned(0.0f, 0.03f);
+        particle->pos.z += MB_randRangeSigned(0.0f, 0.03f);
+        particle->rgba = -1;
+        particle->draw_dist = FastFloatToInt(4.0f) - 0x60;
+        particle->type = 0;
+        particle->gs_alpha = PART_NUMBER_TRAIL_BLEND;
+        particle->scale = 29400.0f;
+        particle->rot = MB_randInt(255);
+        particle->tex = *PartClassTexs[PART_NUMBER_TRAIL_TEXTURE];
+        particle->timer = FastScaleRoundInt(6);
+        motion = (Part014 *)particle->update;
+        motion->state = 1;
+        motion->pMoby = owner;
+        if (particleValue == 0)
+            motion->rot = 0;
+        else if (MB_randInt(2))
+            motion->rot = particleValue;
+        else
+            motion->rot = -particleValue;
+    }
+    return particle;
+}
 
 void UpdatePart_014(PartInstance *particle)
 {
