@@ -1412,7 +1412,35 @@ void UpdatePart_024(PartInstance *particle)
     particle->rgba = rgb | (FastFloatToInt((FastIntToFloat((unsigned int)motion->parent->rgba >> 24) * (motion->alphamul * 0.00390625f) + motion->alpha) * 256.0f) << 24);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_025);
+void SpawnPart_025(Vec4 *position, Vec4 *velocity, int flag)
+{
+    enum { PART_COLOR_FADE_CLASS = 25, PART_COLOR_FADE_TEXTURE = 25, PART_COLOR_FADE_BLEND_NORMAL = 0x48 };
+    PartInstance *particle = CreatePart(PART_COLOR_FADE_CLASS);
+    if (particle) {
+        Part025 *motion = (Part025 *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        if (flag == 0) {
+            particle->rgba = Float_To_RGBA(1.0f, 1.0f, 1.0f, 0.6f);
+            motion->r = 1.0f;
+            motion->g = 1.0f;
+            motion->b = 1.0f;
+        } else {
+            particle->rgba = Float_To_RGBA(1.0f, 1.0f, 1.0f, 0.6f);
+            motion->r = -1.0f;
+            motion->g = -1.0f;
+            motion->b = -1.0f;
+        }
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->type = 0;
+        particle->gs_alpha = PART_COLOR_FADE_BLEND_NORMAL;
+        particle->scale = MB_randRangeFloat(5000.0f, 30000.0f);
+        particle->rot = 0;
+        particle->tex = *PartClassTexs[PART_COLOR_FADE_TEXTURE];
+        motion->alpha = 0.6f;
+        particle->timer = FastScaleRoundInt(0x50);
+        CopyVec4Inline(&motion->vel, velocity);
+    }
+}
 
 void UpdatePart_025(PartInstance *particle)
 {
