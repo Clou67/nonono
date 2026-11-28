@@ -269,7 +269,55 @@ void UpdatePart_005(PartInstance *part)
         part->rgba = (part->rgba & 0xFFFFFF) | (((scale->fadeTimer * 0x7F) / FastScaleRoundInt(6)) << 24);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_006);
+void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int lifetime, unsigned char kind, unsigned char textureClass, unsigned char blendOverride, float velocityX, float velocityY, float velocityZ, float scale, float rotation, float red, float green, float blue, float alpha)
+{
+    enum { PART_CONFIGURABLE_CLASS = 6, PART_CONFIGURABLE_BLEND_FROM_KIND = 0xFF, PART_CONFIGURABLE_KIND_ADDITIVE = 1, PART_CONFIGURABLE_BLEND_NORMAL = 0x44, PART_CONFIGURABLE_BLEND_ADDITIVE = 0x48 };
+    PartInstance *particle;
+    Part006 *motion;
+    Vec4 positionSnapshot;
+    Vec4 *source = &positionSnapshot;
+
+    CopyVec4(&positionSnapshot, position);
+    if (deltas == 0)
+        return;
+
+    particle = CreatePart(PART_CONFIGURABLE_CLASS);
+    if (particle == 0)
+        return;
+
+    motion = (Part006 *)particle->update;
+    CopyVec4Inline(&particle->pos, source);
+    if (blendOverride == PART_CONFIGURABLE_BLEND_FROM_KIND) {
+        particle->draw_dist = (kind >> 5) * 16 + FastFloatToInt(4.0f);
+        if (kind & PART_CONFIGURABLE_KIND_ADDITIVE)
+            particle->gs_alpha = PART_CONFIGURABLE_BLEND_ADDITIVE;
+
+        else
+            particle->gs_alpha = PART_CONFIGURABLE_BLEND_NORMAL;
+    }
+
+    else {
+        particle->draw_dist = kind;
+        particle->gs_alpha = blendOverride;
+    }
+    particle->type = 0;
+    particle->tex = *PartClassTexs[textureClass];
+    motion->vel.x = velocityX;
+    motion->vel.y = velocityY;
+    motion->vel.z = velocityZ;
+    motion->rot = rotation;
+    motion->rf = FastFloatToInt(red * 65535.0f);
+    motion->gf = FastFloatToInt(green * 65535.0f);
+    motion->bf = FastFloatToInt(blue * 65535.0f);
+    motion->alpha = alpha;
+    motion->d = deltas;
+    particle->scale = scale;
+    particle->rot = rotation * 255.0f;
+    particle->timer = FastScaleRoundInt(lifetime);
+    motion->flags = 0;
+    particle->rgba = Float_To_RGBA(red, green, blue, alpha);
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_006);
 
