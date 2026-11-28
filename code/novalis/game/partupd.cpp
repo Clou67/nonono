@@ -60,7 +60,29 @@ void UpdatePart_000(PartInstance *particle)
     velocity->w = groundHeight + PartGridConfig.drift.z;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_001);
+void SpawnPart_001(Vec4 *position, int initialHighByte)
+{
+    enum {
+        PART_TIMED_CLASS = 1,
+        PART_TIMED_TEXTURE = 1,
+        PART_TIMED_BLEND = 0x48,
+        PART_TIMED_RGB = 0x907070
+    };
+    PartInstance *particle = CreatePart(PART_TIMED_CLASS);
+    if (particle) {
+        position->z += 0.1f;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = (initialHighByte << 24) | PART_TIMED_RGB;
+        particle->draw_dist = FastFloatToInt(2.0f) + 0x40;
+        particle->gs_alpha = PART_TIMED_BLEND;
+        particle->type = 0;
+        particle->tex = *PartClassTexs[PART_TIMED_TEXTURE];
+        particle->scale = 31500.002f;
+        *(unsigned char *)&particle->rot = 0xA0;
+        particle->timer = FastScaleRoundInt(27);
+        ((Part001 *)particle->update)->alpha = initialHighByte;
+    }
+}
 
 void UpdatePart_001(PartInstance *particle)
 {
