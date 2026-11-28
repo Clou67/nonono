@@ -858,7 +858,48 @@ void UpdatePart_015(PartInstance *particle)
         FastVec3Scale(&motion->vel, &motion->vel, 0.96f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_016);
+PartInstance *SpawnPart_016(Vec4 *position, Vec4 *velocity, int startColor, int endColor, float scale, int lifetime, int kind)
+{
+    enum { PART_DEBRIS_CLASS = 16, PART_DEBRIS_BLEND = 0x44 };
+    PartInstance *particle;
+    Part016 *motion;
+
+    if (lifetime == 0)
+        return 0;
+    if (FrameLoad > 0.9f && MB_randInt(3) == 0)
+        return 0;
+    if (FrameLoad > 0.95f && MB_randInt(2) == 0)
+        return 0;
+    if (FrameLoad > 1.0f && MB_randInt(1) == 0)
+        return 0;
+
+    particle = CreatePart(PART_DEBRIS_CLASS);
+    if (particle) {
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = startColor;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->type = 0;
+        particle->scale = scale;
+        particle->gs_alpha = PART_DEBRIS_BLEND;
+        particle->rot = rand();
+        {
+            unsigned char *textureTable = PartClassTexs[PART_DEBRIS_CLASS];
+            particle->tex = *(kind != PART_DEBRIS_UPWARD_ACCELERATING ? textureTable + kind : textureTable);
+        }
+        motion = (Part016 *)particle->update;
+        particle->timer = lifetime;
+        motion->lifeSpan = lifetime;
+        motion->maxScale = scale;
+        motion->beginRGBA = startColor;
+        motion->endRGBA = endColor;
+        motion->partClass = kind;
+        CopyVec4Inline(&motion->vel, velocity);
+        motion->vel.w = position->z - 0.5f;
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_016(PartInstance *particle)
 {
