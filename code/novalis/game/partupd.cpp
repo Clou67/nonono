@@ -3051,7 +3051,29 @@ void UpdatePart_051(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_052);
+PartInstance *SpawnPart_052(Vec4 *position, int color, int finalColor, int lifetime, float scale, float finalScale)
+{
+    PartInstance *particle = CreatePart(52);
+    if (particle) {
+        Part052 *fade = (Part052 *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        particle->pos.z += 0.05f;
+        particle->rgba = color;
+        particle->gs_alpha = 0x44;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x20;
+        particle->type = 1;
+        particle->tex = *PartClassTexs[52];
+        particle->timer = lifetime;
+        particle->scale = scale * 210000.0f;
+        particle->rot = MB_randInt(0xFF);
+        fade->initRGBA = color;
+        fade->finalRGBA = finalColor;
+        fade->initScale = scale;
+        fade->finalScale = finalScale;
+        fade->invTime = 1.0f / FastIntToFloat(lifetime);
+    }
+    return particle;
+}
 
 void UpdatePart_052(PartInstance *part)
 {
