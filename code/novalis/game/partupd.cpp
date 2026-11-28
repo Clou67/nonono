@@ -12,6 +12,7 @@
 #include "vuchain.h"
 
 extern float frameTimeSq __attribute__((section(".sdata")));
+extern float D_0015ED70;
 
 int CollSphere(Vec4 *position, int flags, MobyInstance *ignore, float radius);
 int CollSphere(float radius, Vec4 *position, int flags, MobyInstance *ignore);
@@ -1151,7 +1152,29 @@ void UpdatePart_021(PartInstance *particle)
         FastVec3Scale(&motion->vel, &motion->vel, 0.96f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_022);
+void SpawnPart_022(Vec4 *position, Vec4 *velocity, int startColor, int endColor, int lifetime, float targetScale)
+{
+    enum { PART_SHRINK_CLASS = 22, PART_SHRINK_TEXTURE = 22, PART_SHRINK_BLEND_NORMAL = 0x44 };
+    PartInstance *particle = CreatePart(PART_SHRINK_CLASS);
+    if (particle) {
+        Part022 *motion = (Part022 *)particle->update;
+        particle->rgba = startColor;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x70;
+        particle->type = 0;
+        particle->gs_alpha = PART_SHRINK_BLEND_NORMAL;
+        particle->scale = targetScale * 0.2f;
+        particle->rot = rand();
+        particle->tex = *PartClassTexs[PART_SHRINK_TEXTURE];
+        particle->timer = lifetime;
+        motion->lifeSpan = lifetime;
+        motion->dScale = (targetScale - particle->scale) / FastIntToFloat(lifetime);
+        motion->beginRGBA = startColor;
+        motion->endRGBA = endColor;
+        CopyVec4Inline(&motion->vel, velocity);
+        CopyVec4Inline(&particle->pos, position);
+        motion->vel.w = D_0015ED70 * 1.24f;
+    }
+}
 
 PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, int color, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale)
 {
