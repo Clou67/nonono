@@ -1382,10 +1382,10 @@ extern const unsigned int PartSpinLiteral00;
 extern float PartBeamFirstOffsetScale;
 extern float PartBeamSecondOffsetScale;
 extern const unsigned int PartSpinLiteral03;
-extern const unsigned int PartSpinLiteral04;
-extern const unsigned int PartSpinLiteral05;
-extern const unsigned int PartSpinLiteral06;
-extern const unsigned int PartSpinLiteral07;
+extern float PartAnimatedOffsetScale;
+extern int PartAnimatedOffsetColor;
+extern float PartAnimatedOffsetDistance;
+extern unsigned char PartAnimatedOffsetRotationStep;
 extern const unsigned int PartSpinLiteral08;
 extern const unsigned int PartSpinLiteral09;
 extern const unsigned int PartSpinLiteral10;
@@ -1471,5 +1471,8 @@ void UpdatePart_004(PartInstance *particle);
 void UpdatePart_001(PartInstance *particle);
 
 void UpdatePart_051(PartInstance *particle);
+
+enum { PART_TEXTURE_ANIMATED_OFFSET = 39 };
+void UpdatePart_039(PartInstance *particle);
 
 #endif

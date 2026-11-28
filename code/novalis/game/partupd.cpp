@@ -452,10 +452,10 @@ extern const unsigned int PartSpinLiteral00 __attribute__((section(".sdata"))) =
 float PartBeamFirstOffsetScale = 0.93f;
 float PartBeamSecondOffsetScale = 0.929f;
 extern const unsigned int PartSpinLiteral03 __attribute__((section(".sdata"))) = 0x0000005A;
-extern const unsigned int PartSpinLiteral04 __attribute__((section(".sdata"))) = 0x4808B800;
-extern const unsigned int PartSpinLiteral05 __attribute__((section(".sdata"))) = 0x20FFFF20;
-extern const unsigned int PartSpinLiteral06 __attribute__((section(".sdata"))) = 0x00000000;
-extern const unsigned int PartSpinLiteral07 __attribute__((section(".sdata"))) = 0x00000001;
+float PartAnimatedOffsetScale = 140000.0f;
+int PartAnimatedOffsetColor = 0x20FFFF20;
+float PartAnimatedOffsetDistance = 0.0f;
+unsigned char PartAnimatedOffsetRotationStep = 1;
 extern const unsigned int PartSpinLiteral08 __attribute__((section(".sdata"))) = 0x3E800000;
 extern const unsigned int PartSpinLiteral09 __attribute__((section(".sdata"))) = 0x3E800000;
 extern const unsigned int PartSpinLiteral10 __attribute__((section(".sdata"))) = 0x3F000000;
@@ -1551,7 +1551,23 @@ void UpdatePart_038(PartInstance *particle)
     FastVec3Scale(&motion->vel, &motion->vel, transStepScale * -0.019999981f + 1.0f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_039);
+void UpdatePart_039(PartInstance *particle)
+{
+    Vec4 offset;
+    Part039 *motion = (Part039 *)particle->update;
+    particle->scale = PartAnimatedOffsetScale;
+    particle->rgba = PartAnimatedOffsetColor;
+    particle->rot += PartAnimatedOffsetRotationStep;
+    FastSubVec3(&offset, &motion->pMoby->pos, &GameCamera.position);
+    FastVec3Normalize(&offset, &offset, PartAnimatedOffsetDistance);
+    FastVec3Add(&particle->pos, &motion->pMoby->pos, &offset);
+    particle->tex = PartClassTexs[PART_TEXTURE_ANIMATED_OFFSET][FastFloatToInt((float)(motion->texIdx / 2))];
+    motion->texIdx++;
+    if (motion->texIdx >= 31)
+        motion->texIdx = 0;
+    if (particle->timer == 0)
+        DeletePart(particle);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_040);
 
