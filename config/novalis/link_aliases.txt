@@ -758,3 +758,4 @@ SpawnPart_005__FP4Vec4UcUcUciff = 0x0027E750;
 SpawnPart_027__FP4Vec4T1iif = 0x00282D80;
 SpawnPart_022__FP4Vec4T1iiif = 0x00281F30;
 SpawnPart_021__FP4Vec4T1iiifii = 0x00281C10;
+SpawnPart_010__FP4Vec4T1 = 0x0027F660;
