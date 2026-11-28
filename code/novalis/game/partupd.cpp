@@ -2825,7 +2825,30 @@ void UpdatePart_074(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0028AAE0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_075);
+void UpdatePart_075(PartInstance *particle)
+{
+    Part075 *motion = (Part075 *)particle->update;
+    float speed, velocityScale, scale;
+
+    particle->rot += (unsigned char)motion->rot;
+    FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
+    motion->vel.z -= transStepScaleSq * 0.003f;
+    speed = FastVec3Length(&motion->vel.x);
+    velocityScale = ((speed * 0.97f - 1.0f) * transStepScale + 1.0f) / speed;
+    motion->vel.x *= velocityScale;
+    motion->vel.y *= velocityScale;
+    if (!FastDecTimer(particle->timer)) {
+        scale = particle->scale + (motion->scaleFactor + motion->scaleFactor);
+        particle->scale = scale;
+        if (scale < 15000.0f)
+            particle->scale = 15000.0f;
+    }
+
+    else if (DecAlpha(&particle->rgba, motion->alphaDec)) {
+        particle->scale = 0;
+        DeletePart(particle);
+    }
+}
 
 // Unreferenced retail literal-pool entries between the two live small-data scalars.
 extern const unsigned int PartLiteralSignedMask __attribute__((section(".sdata"))) = 0x7FFFFFFF;
