@@ -1349,7 +1349,7 @@ void UpdatePart_072(PartInstance *part);
 
 PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, int flags, MobyInstance *owner);
 void UpdatePart_040(PartInstance *particle);
-PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, int flags, MobyInstance *owner);
+PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner);
 void UpdatePart_042(PartInstance *particle);
 
 // RaC1 places randomVelSpeed last; DL places it before generationCount.

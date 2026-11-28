@@ -2071,7 +2071,51 @@ void UpdatePart_041(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_042);
+PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner)
+{
+    enum { PART_SPLITTING_FADE_CLASS = 42, PART_SPLITTING_FADE_BLEND = 0x44, PART_SPLITTING_FADE_CHILD_LIMIT = 5 };
+    PartInstance *particle = CreatePart(PART_SPLITTING_FADE_CLASS);
+
+    if (particle) {
+        Part042 *motion = (Part042 *)particle->update;
+        float rotationPhase;
+        int randomValue;
+
+        CopyVec4Inline(&particle->pos, position);
+        CopyVec4Inline(&motion->vel, velocity);
+        particle->rgba = Float_To_RGBA(0.7f, 0.7f, 0.7f, 0.08f);
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->type = 0;
+        particle->gs_alpha = PART_SPLITTING_FADE_BLEND;
+        rotationPhase = MB_randRangeFloat(0.0f, 1.0f);
+        motion->rot = rotationPhase;
+        particle->rot = (int)(rotationPhase * 256.0f);
+        particle->tex = PartClassTexs[PART_TEXTURE_SPLITTING][rand() & 7];
+        motion->flags = flags;
+        motion->timer = 0;
+        motion->posttimer = 0;
+
+        if (flags < PART_SPLITTING_FADE_CHILD_LIMIT) {
+            int baseLifetime;
+            int lifetimeRange;
+
+            particle->scale = MB_randRangeFloat(7000.0f, 10000.0f);
+            randomValue = rand();
+            baseLifetime = (int)(8.0f / (transStepScale * 0.443f));
+            lifetimeRange = baseLifetime * 6 / 7;
+            particle->timer = baseLifetime - randomValue % lifetimeRange;
+        }
+
+        else {
+            particle->timer = (int)(8.0f / (transStepScale * 0.443f));
+            particle->scale = 10000.0f;
+        }
+        motion->parent = owner;
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_042(PartInstance *particle)
 {
