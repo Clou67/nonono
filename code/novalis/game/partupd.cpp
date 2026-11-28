@@ -1407,7 +1407,34 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00284A58);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_037);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_038);
+void UpdatePart_038(PartInstance *particle)
+{
+    Part038 *motion = (Part038 *)particle->update;
+    float zero, alpha, clampedAlpha;
+
+    if (FastDecTimer(particle->timer))
+        goto kill;
+
+    particle->scale += motion->scale_delta;
+    particle->rot++;
+    zero = 0.0f;
+    alpha = motion->alpha - transStepScale * 0.01f;
+    motion->alpha = alpha;
+    clampedAlpha = zero;
+    if (!(alpha < zero))
+        clampedAlpha = alpha;
+    motion->alpha = clampedAlpha;
+    particle->rgba &= 0xFFFFFF;
+    particle->rgba |= FastFloatToInt(motion->alpha * 255.0f) << 24;
+    if (motion->alpha <= zero) {
+    kill:
+        DeletePart(particle);
+        return;
+    }
+
+    FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
+    FastVec3Scale(&motion->vel, &motion->vel, transStepScale * -0.019999981f + 1.0f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_039);
 
