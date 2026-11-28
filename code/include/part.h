@@ -1318,6 +1318,7 @@ PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, fl
 PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVelocity, int initialColor, int finalColor, int shootFrames, int slowFrames, int fadeFrames, int textureFlags);
 PartInstance *SpawnPart_060(Vec4 *position, Vec4 *velocity, int color, unsigned char lifetime, unsigned char rotation, int mode, float scale);
 PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, int color, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale);
+PartInstance *SpawnPart_044(Vec4 *position, Vec4 *velocity, int lifetime, int alpha, int color, int rotationSpeed, float scale, float scaleSpeed, float damping, float gravity, float positionW);
 PartInstance *CreatePart(int iClass);
 PartInstance *CreatePartEx(int iClass, int flags);
 PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, unsigned char flags, float travelDistance);

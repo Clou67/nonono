@@ -2456,7 +2456,43 @@ void UpdatePart_043(PartInstance *particle)
     motion->vel.z += transStepScaleSq * 0.0005f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_044);
+PartInstance *SpawnPart_044(Vec4 *position, Vec4 *velocity, int lifetime, int alpha, int color, int rotationSpeed, float scale, float scaleSpeed, float damping, float gravity, float positionW)
+{
+    enum { PART_FADE_CLASS = 44, PART_FADE_BLEND = 0x48 };
+    PartInstance *particle = CreatePart(PART_FADE_CLASS);
+    if (particle) {
+        Part044 *motion;
+        float timeScale;
+        float scaledRotation;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = (alpha << 24) | color;
+        particle->pos.w = positionW;
+        motion = (Part044 *)particle->update;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->scale = scale;
+        particle->type = 0;
+        particle->gs_alpha = PART_FADE_BLEND;
+        particle->rot = MB_randInt(0xFF);
+        particle->tex = *PartClassTexs[PART_FADE_CLASS];
+        particle->timer = lifetime;
+        scaledRotation = (float)rotationSpeed * transStepScale;
+        motion->vel.x = velocity->x;
+        motion->vel.y = velocity->y;
+        motion->vel.z = velocity->z;
+        motion->rotSpeed = FastFloatToInt(scaledRotation);
+        timeScale = transStepScale;
+        motion->gravity = gravity;
+        motion->g = color >> 8;
+        motion->scaleSpeed = scaleSpeed * timeScale;
+        motion->r = color;
+        motion->b = color >> 16;
+        motion->frames = lifetime;
+        motion->alpha = alpha;
+        motion->damp = (damping - 1.0f) * timeScale + 1.0f;
+    }
+    return particle;
+}
+
 
 void UpdatePart_044(PartInstance *particle)
 {
