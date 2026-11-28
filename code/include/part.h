@@ -1446,4 +1446,6 @@ void UpdatePart_068(PartInstance *particle);
 enum { PART_TEXTURE_ANIMATED_FADE = 8 };
 void UpdatePart_008(PartInstance *particle);
 
+void UpdatePart_046(PartInstance *particle);
+
 #endif
