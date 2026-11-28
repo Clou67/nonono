@@ -23,7 +23,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_000)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_001);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_001);
+void UpdatePart_001(PartInstance *particle)
+{
+    enum { PART_TIMED_FRAMES = 27, PART_TIMED_TEXTURE = 1 };
+    int duration = FastScaleRoundInt(PART_TIMED_FRAMES);
+    int alpha = particle->timer * ((Part001 *)particle->update)->alpha / duration;
+    particle->rgba = (particle->rgba & 0xFFFFFF) | (alpha << 24);
+    if (FastDecTimer(particle->timer))
+        DeletePart(particle);
+
+    else {
+        int lifetime = FastScaleRoundInt(PART_TIMED_FRAMES);
+        int frameDuration = FastScaleRoundInt(PART_TIMED_FRAMES);
+        particle->tex = PartClassTexs[PART_TIMED_TEXTURE][(lifetime - particle->timer) * 9 / frameDuration];
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_002);
 

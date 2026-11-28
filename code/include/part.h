@@ -15,6 +15,11 @@ struct Part000 {
     Vec4 vel;
 };
 
+// RaC1 timed-particle alpha, absent from the DL records.
+struct Part001 {
+    int alpha;
+};
+
 struct Part002 {
     int vel1;
     int vel2;
@@ -1457,5 +1462,7 @@ void UpdatePart_014(PartInstance *particle);
 void UpdatePart_037(PartInstance *particle);
 
 void UpdatePart_004(PartInstance *particle);
+
+void UpdatePart_001(PartInstance *particle);
 
 #endif
