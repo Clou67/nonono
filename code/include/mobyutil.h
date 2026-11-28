@@ -4,6 +4,7 @@
 enum { MOBY_GROUP_INDEX_MASK = 0x7FFF };
 
 #include "moby.h"
+#include "subvars.h"
 #include "volume.h"
 
 struct MobyPath;
@@ -51,11 +52,6 @@ enum BoltDropFlags {
     BOLT_DROP_INHERIT_VELOCITY = 4,
     BOLT_DROP_THREE_COINS = 8,
     BOLT_DROP_UNCOUNTED = 0x20
-};
-
-struct BoltSourceVars {
-    unsigned char unk_00[0x20];
-    Vec4 velocity; // 0x20: inherited by spawned bolts
 };
 
 // Adaptive drop statistics count frames and bolts in uncleared missions.
@@ -216,7 +212,7 @@ float MB_CollLineWrapper(Vec4 *position);
 
 float MB_catmullRom(float first, float second, float third, float fourth, float fraction);
 
-void *MB_GetPvarsIfMobyHasThem(MobyInstance *moby);
+TargetVars *MB_GetTargetVars(MobyInstance *moby);
 
 void MB_CopyHeroLights(MobyInstance *moby);
 
@@ -239,7 +235,7 @@ void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int damageFlags,
 
 void ReorderRGB_Swap(int *red, int *green, int *blue, int mask);
 
-int MB_GetPVarsField10(MobyInstance *moby);
+ReactVars *MB_GetReactVars(MobyInstance *moby);
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *transform);
 
@@ -249,7 +245,7 @@ void MB_AxisAngleToQuat(Vec4 *quaternion, Vec4 *axis, float angle);
 
 void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, float elevation);
 
-MobyInstance *MB_GetPlatformParent(MobyInstance *moby);
+TrackVars *MB_GetTrackVars(MobyInstance *moby);
 
 void ClampVec3Magnitude(Vec4 *vector, float maximum);
 

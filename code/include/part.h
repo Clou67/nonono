@@ -729,11 +729,6 @@ struct Part075 {
     int alphaDec;
 };
 
-struct Part078TargetData {
-    char unk_00[0x10];
-    float zOfs;
-};
-
 struct Part078 {
     float initScale;
     float finalScale;

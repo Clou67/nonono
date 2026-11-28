@@ -3851,7 +3851,7 @@ PartInstance *SpawnPart_078(Vec4 *position, int lifetime, int color, int mode, i
         motion->pTarget = target;
         motion->zOfs = 0;
         if (target) {
-            Part078TargetData *data = (Part078TargetData *)MB_GetPvarsIfMobyHasThem(target);
+            TargetVars *data = MB_GetTargetVars(target);
             if (data)
                 motion->zOfs = data->zOfs;
         }
