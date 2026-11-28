@@ -1347,7 +1347,7 @@ void UpdatePart_071(PartInstance *particle);
 
 void UpdatePart_072(PartInstance *part);
 
-PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, int flags, MobyInstance *owner);
+PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner);
 void UpdatePart_040(PartInstance *particle);
 PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner);
 void UpdatePart_042(PartInstance *particle);
