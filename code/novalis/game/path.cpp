@@ -1,5 +1,6 @@
 #include "common.h"
 #include "fastfunc.h"
+#include "mathfunc_inline.h"
 #include "path.h"
 
 enum { PATH_FOLLOW_START = 0 };
@@ -39,7 +40,46 @@ int PathFindClosestPnt(float distance, Vec4 *position, MobyPath *path)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B5D8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Path_PickNextNode);
+int Path_PickNextNode(MobyInstance *referenceObject, MobyPath *path, Vec4 *pt, Vec4 *selectedPoint)
+{
+    int nearestReferenceEntryIndex = -1;
+    int nearestEligibleEntryIndex = -1;
+    float best0 = 10000.0f;
+    float best1 = 10000.0f;
+    float initialDistance = FastVec3Dist(&referenceObject->pos, pt);
+    int i;
+
+    for (i = 0; i < path->pointCount; i++) {
+        float pointDistance = FastVec3Dist(&path->points[i], pt);
+        float referenceDistance = FastVec3Dist(&path->points[i], &referenceObject->pos);
+        if (referenceDistance < best0) {
+            best0 = referenceDistance;
+            nearestReferenceEntryIndex = i;
+        }
+        if (pointDistance < initialDistance) {
+            if (pointDistance < best1) {
+                best1 = pointDistance;
+                nearestEligibleEntryIndex = i;
+            }
+        }
+    }
+    if (nearestEligibleEntryIndex != -1) {
+        if (nearestReferenceEntryIndex == nearestEligibleEntryIndex) {
+            CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex]);
+            return nearestReferenceEntryIndex;
+        }
+        if (nearestReferenceEntryIndex < nearestEligibleEntryIndex) {
+            CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex + 1]);
+            return nearestReferenceEntryIndex + 1;
+        }
+        CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex - 1]);
+        return nearestReferenceEntryIndex - 1;
+    }
+    CopyVec4Inline(selectedPoint, pt);
+    return -1;
+}
+
+TEXT_PADDING(0, 0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B780);
 
