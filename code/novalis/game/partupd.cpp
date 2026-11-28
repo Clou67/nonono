@@ -2080,7 +2080,27 @@ void UpdatePart_048(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_049);
+void UpdatePart_049(PartInstance *particle)
+{
+    Vec4 delta;
+    Part049 *motion = &((Part049TwoPoint *)particle->update)->motion;
+    Vec4 *position = &particle->pos;
+    Vec4 *end = &((Part049TwoPoint *)particle->update)->end;
+
+    delta.x = motion->vel.x;
+    delta.y = motion->vel.y;
+    delta.z = motion->vel.z;
+    delta.w = 0.0f;
+    FastVec3Add(position, position, &delta);
+    FastVec3Add(end, end, &delta);
+    if (FastDecTimer(particle->timer))
+        DeletePart(particle);
+
+    else if (CollLine(end, position, 0x10, motion->pParent, 0)) {
+        CopyVec4(&particle->pos, &MemSlots.collisionPoint);
+        particle->timer = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00286F88);
 

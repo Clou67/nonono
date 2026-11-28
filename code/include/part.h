@@ -464,6 +464,12 @@ struct Part049 {
     MobyInstance *pParent;
 };
 
+// RaC1 stores the second point before the DL motion record.
+struct Part049TwoPoint {
+    Vec4 end;
+    Part049 motion;
+};
+
 struct Part050 {
     Vec4 vel;
     float height;
@@ -1476,5 +1482,7 @@ enum { PART_TEXTURE_ANIMATED_OFFSET = 39 };
 void UpdatePart_039(PartInstance *particle);
 
 void UpdatePart_057(PartInstance *particle);
+
+void UpdatePart_049(PartInstance *particle);
 
 #endif
