@@ -316,7 +316,28 @@ void UpdatePart_004(PartInstance *particle)
         DeletePart(particle);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_005);
+void SpawnPart_005(Vec4 *position, unsigned char red, unsigned char green, unsigned char blue, int target, float scaleChange, float initialScale)
+{
+    enum { PART_FADE_CLASS = 5, PART_FADE_TEXTURE = 5, PART_FADE_BLEND_NORMAL = 0x48, PART_FADE_ALPHA = 0x7F000000 };
+    PartInstance *particle;
+    Part005 *motion;
+    if (target) {
+        particle = CreatePart(PART_FADE_CLASS);
+        if (particle) {
+            CopyVec4Inline(&particle->pos, position);
+            particle->rgba = PART_FADE_ALPHA | (blue << 16) | (green << 8) | red;
+            motion = (Part005 *)particle->update;
+            particle->draw_dist = FastFloatToInt(4.0f) - 0x60;
+            particle->gs_alpha = PART_FADE_BLEND_NORMAL;
+            particle->scale = initialScale;
+            particle->type = 0;
+            particle->rot = 0;
+            particle->tex = *PartClassTexs[PART_FADE_TEXTURE];
+            particle->update[0] = target;
+            motion->scaleDelta = scaleChange / FastIntToFloat(target);
+        }
+    }
+}
 
 void UpdatePart_005(PartInstance *part)
 {

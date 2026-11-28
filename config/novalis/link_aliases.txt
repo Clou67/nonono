@@ -754,3 +754,4 @@ MB_DamageMobyList__FP12MobyInstanceP4Vec4PP12MobyInstanceiT0Uiiifff = 0x0026F8F8
 
 CreatePartEx__Fii = 0x0027C4A0;
 SpawnPart_001__FP4Vec4i = 0x0027DAF0;
+SpawnPart_005__FP4Vec4UcUcUciff = 0x0027E750;
