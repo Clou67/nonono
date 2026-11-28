@@ -7,10 +7,21 @@
 // shared variable blocks (DL's SubVars, which has 17 slots; RaC1 has the first 8, 0x20 bytes). Slot
 // order and block sizes match DL's. Only the blocks confirmed from the code are typed; the rest stay
 // untyped pointers.
-struct TargetVars {                 // 0x40 bytes
-    unsigned char unk_00[0x10];
-    float targetHeight;              // 0x10 height of the target point above the moby
-    unsigned char unk_14[0xA];
+struct TargetVars {                 // 0x40 bytes. Names marked "?" are guesses from how the code uses them.
+    unsigned char unk_00[4];
+    short kind;                     // 0x04 ? movers use a shorter duration when it is 1
+    unsigned char unk_06[2];
+    unsigned char damageClass;      // 0x08 ? column of MB_HandleDamage's per-damage-type table
+    unsigned char unk_09;
+    unsigned char targetRadiusIn8ths; // 0x0A ? radius of the target in 1/8 units
+    unsigned char unk_0B[3];
+    unsigned char state;            // 0x0E ? movers set it from 1 to 2, or delete the moby
+    unsigned char unk_0F;
+    float targetHeight;             // 0x10 height of the target point above the moby
+    short lastDamageType;           // 0x14 ? -1 when nothing hit it
+    short lastHitId;                // 0x16 ? set to -1 alongside lastDamageType
+    MobyInstance *mobyThatHurtMeLast; // 0x18 ? DL's name; a moby pointer a mover measures distance to
+    short hitCooldown;              // 0x1C ? timer run through FastDecTimer
     unsigned short flags;           // 0x1E bit 0x8 is tested by Hero_GetGroundInfo, bit 0x80 is set by moby 1042
     Vec4 velocity;                  // 0x20 inherited by spawned bolts
     unsigned char unk_30[8];
@@ -33,7 +44,9 @@ struct TrackVars {                  // 0x40 bytes
 };
 
 struct ReactVars {                  // 0x60 bytes; DL's is 0x80, so the layout differs
-    int unk_00[0x18];
+    unsigned char unk_00[0x2E];
+    unsigned char modeFlag;         // 0x2E ? func_0026F868 sets it to 1 when the damage mode is 4, else 0
+    unsigned char unk_2F[0x31];
 };
 
 // Movement tuning shared by the scripted movers (names from Deadlocked's MoveVars).
