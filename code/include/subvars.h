@@ -40,7 +40,7 @@ struct TrackVars {                  // 0x40 bytes
     Vec4 oldTrackRot;               // 0x20
     void *oldMtx;                   // 0x30 DL: mtx3 *
     int pad2[2];                    // 0x34
-    int flags;                      // 0x3C bit 4 is tested by MB_PlatformLocalToWorld
+    int flags;                      // 0x3C bits 2 and 4 are tested by Hero_MoveWithPlatform, bit 4 by MB_PlatformLocalToWorld
 };
 
 struct ReactVars {                  // 0x60 bytes; DL's is 0x80, so the layout differs
@@ -73,11 +73,21 @@ struct MoveVars {
     float moveHeading;    // 0x4C
 };
 
+// ? The fragment spawners in moby 27 and moby 270 copy these three bytes onto a spawned part with
+// SetColorOfMoby_Part, so the block seems to hold a color override. DL's slot 0x0C is BogeyVars.
+struct TintVars {                   // 0x10 bytes
+    unsigned char unk_00[4];
+    unsigned char red;              // 0x04
+    unsigned char green;            // 0x05
+    unsigned char blue;             // 0x06
+    unsigned char unk_07[9];
+};
+
 struct SubVars {
     TargetVars *tVars;              // 0x00
     void *unk_04;                   // 0x04 DL: nVars
     TrackVars *trVars;              // 0x08
-    void *unk_0C;                   // 0x0C DL: bVars
+    TintVars *tintVars;             // 0x0C ? DL: bVars
     ReactVars *rVars;               // 0x10
     void *unk_14;                   // 0x14 DL: scVars
     MoveVars *mVars;                // 0x18 the 0x50 byte block the scripted movers share
