@@ -1108,7 +1108,34 @@ void UpdatePart_020(PartInstance *particle)
     particle->rot = (int)(motion->rot * 255.0f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_021);
+PartInstance *SpawnPart_021(Vec4 *position, Vec4 *velocity, int beginRGBA, int endRGBA, float maxScale, int lifetime, int master)
+{
+    enum { PART_BURST_CLASS = 21, PART_BURST_TEXTURE = 21, PART_BURST_BLEND_ADDITIVE = 0x48 };
+    PartInstance *particle;
+    Part021 *motion;
+    if (!lifetime)
+        return 0;
+    particle = CreatePart(PART_BURST_CLASS);
+    if (particle) {
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = beginRGBA;
+        particle->draw_dist = FastFloatToInt(4.0f) - 0x60;
+        particle->type = 0;
+        particle->scale = maxScale;
+        particle->gs_alpha = PART_BURST_BLEND_ADDITIVE;
+        particle->rot = rand();
+        particle->tex = *PartClassTexs[PART_BURST_TEXTURE];
+        particle->timer = lifetime;
+        motion = (Part021 *)particle->update;
+        motion->lifeSpan = lifetime;
+        motion->maxScale = maxScale;
+        motion->beginRGBA = beginRGBA;
+        motion->endRGBA = endRGBA;
+        motion->master = master;
+        CopyVec4Inline(&motion->vel, velocity);
+    }
+    return particle;
+}
 
 void UpdatePart_021(PartInstance *particle)
 {
