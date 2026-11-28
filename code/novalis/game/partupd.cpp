@@ -456,7 +456,7 @@ float PartAnimatedOffsetScale = 140000.0f;
 int PartAnimatedOffsetColor = 0x20FFFF20;
 float PartAnimatedOffsetDistance = 0.0f;
 unsigned char PartAnimatedOffsetRotationStep = 1;
-extern const unsigned int PartSpinLiteral08 __attribute__((section(".sdata"))) = 0x3E800000;
+float PartHeightCullScaleRate = 0.25f;
 extern const unsigned int PartSpinLiteral09 __attribute__((section(".sdata"))) = 0x3E800000;
 extern const unsigned int PartSpinLiteral10 __attribute__((section(".sdata"))) = 0x3F000000;
 extern const unsigned int PartSpinLiteral11 __attribute__((section(".sdata"))) = 0x3F000000;
@@ -2104,7 +2104,19 @@ void UpdatePart_049(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00286F88);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_050);
+void UpdatePart_050(PartInstance *particle)
+{
+    Part050 *motion = (Part050 *)particle->update;
+
+    if (FastDecTimer(particle->timer))
+        motion->vel.z -= motion->gravity;
+    FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
+    particle->rot += (unsigned char)motion->rotSpeed;
+    if ((unsigned char)particle->tex == PartClassTexs[PART_TEXTURE_HEIGHT_CULLED][0])
+        particle->scale += PartHeightCullScaleRate * frameTime * 210000.0f;
+    if (particle->pos.z < motion->height)
+        DeletePart(particle);
+}
 
 void UpdatePart_051(PartInstance *particle)
 {

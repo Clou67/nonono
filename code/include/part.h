@@ -1392,7 +1392,7 @@ extern float PartAnimatedOffsetScale;
 extern int PartAnimatedOffsetColor;
 extern float PartAnimatedOffsetDistance;
 extern unsigned char PartAnimatedOffsetRotationStep;
-extern const unsigned int PartSpinLiteral08;
+extern float PartHeightCullScaleRate;
 extern const unsigned int PartSpinLiteral09;
 extern const unsigned int PartSpinLiteral10;
 extern const unsigned int PartSpinLiteral11;
@@ -1484,5 +1484,8 @@ void UpdatePart_039(PartInstance *particle);
 void UpdatePart_057(PartInstance *particle);
 
 void UpdatePart_049(PartInstance *particle);
+
+enum { PART_TEXTURE_HEIGHT_CULLED = 50 };
+void UpdatePart_050(PartInstance *particle);
 
 #endif
