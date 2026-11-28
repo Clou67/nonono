@@ -1519,4 +1519,6 @@ extern int PartUpdateStash[2];
 extern const unsigned int PartRetainedSmallDataWords[2];
 extern float PartLiteralFifteen;
 
+void UpdatePart_054(PartInstance *particle);
+
 #endif

@@ -2246,7 +2246,33 @@ void UpdatePart_053(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_002876F8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_054);
+void UpdatePart_054(PartInstance *particle)
+{
+    enum { PART_PATH_QUERY_FLAGS = 0x10, PART_PATH_DAMAGE_FLAGS = 0x810001 };
+    Vec4 *position = &particle->pos;
+    Part054 *motion = (Part054 *)particle->update;
+    Vec4 previousPosition;
+    Vec4 damagePosition;
+    int node;
+    float remaining;
+    int count;
+
+    CopyVec4(&previousPosition, position);
+    motion->curDist += motion->flowSpeed;
+    MB_PathPosAtDist(motion->curDist, motion->segmentLength, motion->pPath, &node, &remaining, position);
+    if (FastDecTimer(particle->timer)) {
+        DeletePart(particle);
+        return;
+    }
+    if ((float)particle->timer < (float)FastScaleRoundInt(30) * 0.25f) {
+        float lifetime = FastIntToFloat(particle->timer);
+        particle->rgba = Float_To_RGBA(0.7f, 0.7f, 0.7f, lifetime * 0.08f / ((float)FastScaleRoundInt(30) * 0.25f));
+    }
+
+    count = CollMobySphere(0.15f, position, PART_PATH_QUERY_FLAGS, motion->pParent, 0);
+    CopyVec4(&damagePosition, position);
+    MB_DamageMobyList(motion->pParent, &damagePosition, HeroSphereQueryResults, count, 0, PART_PATH_DAMAGE_FLAGS, 2, 1, 2.0f, 1.0f, 1.0f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_055);
 

@@ -752,3 +752,6 @@ FastVecAddSelf__FP4Vec4N20 = 0x002211A0;
 PartGridDrift = 0x00160250;
 
 PartUpdateStash_160190 = 0x00160190;
+
+MB_PathPosAtDist__FffP4PathPiPfP4Vec4 = 0x00277260;
+MB_DamageMobyList__FP12MobyInstanceP4Vec4PP12MobyInstanceiT0Uiiifff = 0x0026F8F8;
