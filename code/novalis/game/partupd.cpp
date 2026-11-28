@@ -2111,7 +2111,29 @@ void UpdatePart_034(PartInstance *particle)
     FastVec3Add(&particle->pos, &particle->pos, &velocity);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_035);
+void SpawnPart_035(Vec4 *position, Vec4 *velocity, int type, int timer)
+{
+    enum { PART_DEBRIS_CHUNK_CLASS = 35, PART_DEBRIS_CHUNK_TEXTURE = 35, PART_DEBRIS_CHUNK_RGBA = 0x80808080 };
+    PartInstance *particle = CreatePart(PART_DEBRIS_CHUNK_CLASS);
+    if (particle) {
+        Part035 *motion;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = PART_DEBRIS_CHUNK_RGBA;
+        particle->draw_dist = FastFloatToInt(2.0f) + 0x10;
+        particle->type = 0;
+        particle->gs_alpha = 0x44;
+        particle->scale = MB_randRangeFloat(10500.0f, 16800.0f);
+        particle->tex = *PartClassTexs[PART_DEBRIS_CHUNK_TEXTURE];
+        motion = (Part035 *)particle->update;
+        CopyVec4Inline(&motion->vel, velocity);
+        motion->timer = timer;
+        motion->type = type;
+        motion->spawn_height = particle->pos.z;
+        if (type == 2)
+            motion->spawn_height = 0.0f;
+        motion->gravity = MB_randRangeFloat(frameTimeSq * 10.5f, frameTimeSq * 18.0f);
+    }
+}
 
 void UpdatePart_035(PartInstance *particle)
 {
