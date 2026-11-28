@@ -3853,7 +3853,7 @@ PartInstance *SpawnPart_078(Vec4 *position, int lifetime, int color, int mode, i
         if (target) {
             TargetVars *data = MB_GetTargetVars(target);
             if (data)
-                motion->zOfs = data->zOfs;
+                motion->zOfs = data->targetHeight;
         }
         particleVelocity = &motion->vel;
         particleVelocity->x = velocity->x;

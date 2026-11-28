@@ -9,8 +9,9 @@
 // untyped pointers.
 struct TargetVars {                 // 0x40 bytes
     unsigned char unk_00[0x10];
-    float zOfs;                     // 0x10 height of the target point above the moby
-    unsigned char unk_14[0xC];
+    float targetHeight;              // 0x10 height of the target point above the moby
+    unsigned char unk_14[0xA];
+    unsigned short flags;           // 0x1E bit 0x8 is tested by Hero_GetGroundInfo, bit 0x80 is set by moby 1042
     Vec4 velocity;                  // 0x20 inherited by spawned bolts
     unsigned char unk_30[8];
     unsigned char lookAtMeDist;     // 0x38 the hero looks at it when closer than this
