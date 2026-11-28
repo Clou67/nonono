@@ -8,10 +8,10 @@
 // order and block sizes match DL's. Only the blocks confirmed from the code are typed; the rest stay
 // untyped pointers.
 struct TargetVars {                 // 0x40 bytes. Names marked "?" are guesses from how the code uses them.
-    unsigned char unk_00[4];
+    float hitPoints;                // 0x00 ? DL hitPoints is the first field and UpdateMoby_185/454 read it as a float
     short kind;                     // 0x04 ? movers use a shorter duration when it is 1
     unsigned char unk_06[2];
-    unsigned char damageClass;      // 0x08 ? column of MB_HandleDamage's per-damage-type table
+    unsigned char damageClass;      // 0x08 ? DL has attackDamage[6] at 0x08-0x0D; MB_HandleDamage and UpdateMoby_157/186 read bytes at 0x08/0x0A
     unsigned char unk_09;
     unsigned char targetRadiusIn8ths; // 0x0A ? radius of the target in 1/8 units
     unsigned char unk_0B[3];
