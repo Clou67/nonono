@@ -1154,7 +1154,68 @@ void UpdatePart_027(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_028);
+void SpawnPart_028(Vec4 *position, Mtx4 *basis, float velocityScale)
+{
+    enum { PART_JITTERED_CLASS = 28, PART_JITTERED_BLEND = 0x48 };
+    PartInstance *particle;
+    Vec4 transformedOffset;
+    Vec4 spawnOffset;
+    Vec4 localVelocity;
+    Mtx4 rotation;
+    int red;
+    int green;
+    int blue;
+    Part028 *motion;
+
+    particle = CreatePart(PART_JITTERED_CLASS);
+    if (particle) {
+        motion = (Part028 *)particle->update;
+        spawnOffset.x = MB_randRangeFloat(-0.03f, 0.03f);
+        spawnOffset.y = MB_randRangeFloat(-0.03f, 0.03f);
+        spawnOffset.z = 0.0f;
+        if (basis) {
+            FastMtx3x4Copy(&rotation, basis);
+            FastTransformVec4(&transformedOffset, &spawnOffset, &rotation);
+            FastVec3Add(&particle->pos, &transformedOffset, position);
+        }
+
+        else
+            FastVec3Add(&particle->pos, &spawnOffset, position);
+
+        particle->pos.z -= 0.05f;
+        red = rand() % 0x60;
+        if (!red)
+            red = 1;
+        green = rand() % red % 64;
+        if (!green)
+            green = 1;
+        blue = rand() % green % 0x30;
+        particle->rgba = (red + 0x8F) | ((green + 0x8F) << 8) | ((blue + 0x6F) << 16);
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->gs_alpha = PART_JITTERED_BLEND;
+        particle->type = 0;
+        particle->rot = 0;
+        particle->tex = *PartClassTexs[PART_JITTERED_CLASS];
+        motion->alpha = MB_randRangeFloat(0.0f, 0.0223456f) + 0.00001f;
+        particle->scale = MB_randRangeFloat(10080.0f, 19950.0f);
+        motion->rot = 0.0f;
+        particle->timer = FastScaleRoundInt(0xFC);
+        motion->asign = 1.0f;
+        ZeroVec4Inline(&localVelocity);
+        if (basis) {
+            localVelocity.x = velocityScale;
+            localVelocity.z = -0.0025f;
+            FastVecMtx3Mult(&motion->vel, &localVelocity, basis);
+        }
+
+        else {
+            motion->vel.x = MB_randRangeFloat(-velocityScale, velocityScale);
+            motion->vel.y = MB_randRangeFloat(-velocityScale, velocityScale);
+            motion->vel.z = -0.0025f;
+        }
+    }
+}
+
 
 void UpdatePart_028(PartInstance *particle)
 {
