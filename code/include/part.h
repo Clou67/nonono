@@ -1307,6 +1307,8 @@ extern int PartTexCnt;
 extern PartTex PartTexs[];
 
 PartInstance *CreatePart(int iClass);
+PartInstance *CreatePartEx(int iClass, int flags);
+PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, unsigned char flags, float travelDistance);
 void DeletePart(PartInstance *part);
 
 void UpdatePart_017(PartInstance *part);

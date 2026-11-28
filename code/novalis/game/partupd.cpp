@@ -470,8 +470,6 @@ void UpdatePart_011(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_012);
-
 int PartSpinInitialColorSource = 0x20202080;
 int PartSpinInitialColorTarget = 0x20208080;
 int PartSpinFinalColorSource = 0x1820c0c0;
@@ -505,6 +503,78 @@ extern const unsigned int PartSpinLiteral10 __attribute__((section(".sdata"))) =
 extern const unsigned int PartSpinLiteral11 __attribute__((section(".sdata"))) = 0x3F000000;
 extern const unsigned int PartSpinLiteral12 __attribute__((section(".sdata"))) = 0x3F400000;
 extern const unsigned int PartSpinLiteral13 __attribute__((section(".sdata"))) = 0x0000000A;
+
+PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, unsigned char flags, float travelDistance)
+{
+    enum { PART_SPIN_CLASS = 12, PART_SPIN_ALTERNATE_TEXTURE = 24, PART_SPIN_GOLD_WEAPON_INDEX = 16, PART_SPIN_TEXTURE_BANK_SIZE = 8, PART_SPIN_BLEND_DEFAULT = 0x44, PART_SPIN_BLEND_ALTERNATE = 0x48 };
+    Vec4 *source = position;
+    PartInstance *particle = CreatePartEx(PART_SPIN_CLASS, 0);
+
+    if (particle) {
+        Part012 *motion = (Part012 *)particle->update;
+        CopyVec4Inline(&particle->pos, source);
+        CopyVec4Inline(&motion->vel, velocity);
+
+        if (flags & PART_SPIN_ALTERNATE_SCALE) {
+            float one = 1.0f;
+            float zero = 0.0f;
+            float scale = PartSpinAlternateInitialScale;
+            float maxLifetime = (float)PartSpinAlternateMaxLifetime;
+            float minLifetime = (float)PartSpinAlternateMinLifetime;
+
+            particle->rgba = PartSpinAlternateInitialColorSource;
+            particle->scale = scale * 210000.0f;
+            particle->timer = FastFloatToInt(FastScaleBySpeed(MB_randRangeFloat(minLifetime, maxLifetime)));
+            motion->initRGBA = FastTweenColor(PartSpinAlternateInitialColorSource, PartSpinAlternateInitialColorTarget, MB_randRangeFloat(zero, one));
+            motion->finalRGBA = FastTweenColor(PartSpinAlternateFinalColorSource, PartSpinAlternateFinalColorTarget, MB_randRangeFloat(zero, one));
+
+            unsigned char texture = *PartClassTexs[PART_SPIN_ALTERNATE_TEXTURE];
+            particle->gs_alpha = PART_SPIN_BLEND_ALTERNATE;
+            particle->tex = texture;
+        }
+
+        else {
+            int textureBank = 0;
+            float one = 1.0f;
+            float zero = 0.0f;
+            float scale = PartSpinInitialScale;
+            float maxLifetime = (float)PartSpinMaxLifetime;
+            float minLifetime = (float)PartSpinMinLifetime;
+
+            particle->rgba = PartSpinInitialColorSource;
+            particle->scale = scale * 210000.0f;
+            particle->timer = FastFloatToInt(FastScaleBySpeed(MB_randRangeFloat(minLifetime, maxLifetime)));
+            motion->initRGBA = FastTweenColor(PartSpinInitialColorSource, PartSpinInitialColorTarget, MB_randRangeFloat(zero, one));
+            motion->finalRGBA = FastTweenColor(PartSpinFinalColorSource, PartSpinFinalColorTarget, MB_randRangeFloat(zero, one));
+
+            if (flags & PART_SPIN_SIZE_BOOST) {
+                textureBank = PART_SPIN_TEXTURE_BANK_SIZE;
+                if (!GoldWeaponFlags[PART_SPIN_GOLD_WEAPON_INDEX])
+                    textureBank = 0;
+            }
+            particle->tex = PartClassTexs[PART_SPIN_CLASS][MB_randInt(PART_SPIN_TEXTURE_BANK_SIZE) + textureBank];
+            particle->gs_alpha = PART_SPIN_BLEND_DEFAULT;
+        }
+
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->type = 0;
+        particle->rot = MB_randInt(0xFF);
+        motion->rotSpeed = FastFloatToInt(MB_randRangeSigned(1.0f, 4.0f));
+        motion->dist = travelDistance;
+        motion->flags = flags;
+
+        if (flags & PART_SPIN_SIZE_BOOST) {
+            particle->timer = particle->timer * (GoldWeaponFlags[PART_SPIN_GOLD_WEAPON_INDEX] + 2) / 2;
+            ReorderRGB(particle->rgba, GoldWeaponFlags[PART_SPIN_GOLD_WEAPON_INDEX]);
+            ReorderRGB(motion->initRGBA, GoldWeaponFlags[PART_SPIN_GOLD_WEAPON_INDEX]);
+            ReorderRGB(motion->finalRGBA, GoldWeaponFlags[PART_SPIN_GOLD_WEAPON_INDEX]);
+        }
+        motion->lifetime = (unsigned char)particle->timer;
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_012(PartInstance *particle)
 {
