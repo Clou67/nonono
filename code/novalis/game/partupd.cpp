@@ -2718,7 +2718,40 @@ void UpdatePart_052(PartInstance *part)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_053);
+PartInstance *SpawnPart_053(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, float initialScale, float finalScale, float gravity)
+{
+    PartInstance *particle = CreatePart(53);
+    if (particle) {
+        Vec3 *particleVelocity;
+        Part053 *motion = (Part053 *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        particle->pos.z += 0.05f;
+        particle->rgba = color;
+        particle->gs_alpha = 0x48;
+        particle->draw_dist = FastFloatToInt(0.4f) + 0x20;
+        particle->type = 0;
+        particle->tex = *PartClassTexs[53];
+        particle->timer = lifetime;
+        particle->scale = initialScale * 210000.0f;
+        if (mode == 0)
+            particle->rot = 0;
+        else if (mode == 1)
+            particle->rot = 0x20;
+        else
+            particle->rot = MB_randInt(0xFF);
+        motion->initScale = particle->scale;
+        motion->finalScale = finalScale * 210000.0f;
+        motion->initTime = lifetime;
+        motion->rotSpeed = rotationSpeed;
+        motion->initAlpha = color >> 24;
+        motion->gravity = gravity;
+        particleVelocity = &motion->vel;
+        particleVelocity->x = velocity->x;
+        particleVelocity->y = velocity->y;
+        particleVelocity->z = velocity->z;
+    }
+    return particle;
+}
 
 static inline void CopyPartVelocity(Vec4 *destination, Vec3 *source)
 {
