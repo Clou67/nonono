@@ -1475,4 +1475,6 @@ void UpdatePart_051(PartInstance *particle);
 enum { PART_TEXTURE_ANIMATED_OFFSET = 39 };
 void UpdatePart_039(PartInstance *particle);
 
+void UpdatePart_057(PartInstance *particle);
+
 #endif

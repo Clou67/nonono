@@ -2246,7 +2246,23 @@ void UpdatePart_056(PartInstance *part)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_057);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_057);
+void UpdatePart_057(PartInstance *particle)
+{
+    Part057 *motion = (Part057 *)particle->update;
+
+    FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
+    particle->scale += 5880.0f;
+    motion->spin *= 0.98f;
+    motion->rot += motion->spin;
+    particle->rot = FastFloatToInt(motion->rot);
+    if (--particle->timer <= 0)
+        DeletePart(particle);
+    if (particle->timer > 0x40)
+        particle->rgba = ((0x80 - particle->timer) << 24) | 0x808080;
+
+    else
+        particle->rgba = (particle->timer << 24) | 0x808080;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_058);
 
