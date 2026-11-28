@@ -581,6 +581,13 @@ struct Part060 {
     int type;
 };
 
+// RaC1 copies all four velocity components; DL uses the fourth word for a hero pointer.
+struct Part060Moving {
+    Vec4 vel;
+    Vec3 ofs;
+    int type;
+};
+
 struct Part061 {
     MobyInstance *parent;
     float alpha;
@@ -1309,6 +1316,7 @@ extern PartTex PartTexs[];
 void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int lifetime, unsigned char kind, unsigned char textureClass, unsigned char blendOverride, float velocityX, float velocityY, float velocityZ, float scale, float rotation, float red, float green, float blue, float alpha);
 PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, float waterHeight);
 PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVelocity, int initialColor, int finalColor, int shootFrames, int slowFrames, int fadeFrames, int textureFlags);
+PartInstance *SpawnPart_060(Vec4 *position, Vec4 *velocity, int color, unsigned char lifetime, unsigned char rotation, int mode, float scale);
 PartInstance *CreatePart(int iClass);
 PartInstance *CreatePartEx(int iClass, int flags);
 PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, unsigned char flags, float travelDistance);

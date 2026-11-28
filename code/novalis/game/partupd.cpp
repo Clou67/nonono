@@ -2922,12 +2922,45 @@ void UpdatePart_059(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_060);
+PartInstance *SpawnPart_060(Vec4 *position, Vec4 *velocity, int color, unsigned char lifetime, unsigned char rotation, int mode, float scale)
+{
+    enum { PART_MOVING_CLASS = 60, PART_MOVING_HERO_RELATIVE = 1, PART_MOVING_TEXTURE_CLASS = 53, PART_MOVING_BLEND = 0x48 };
+    PartInstance *particle;
+    Part060Moving *motion;
+
+    if (position->x < 2.0f || 1021.0f < position->x || position->y < 2.0f || 1021.0f < position->y || position->z < 2.0f || 1021.0f < position->z)
+        return 0;
+
+    particle = CreatePart(PART_MOVING_CLASS);
+    if (particle) {
+        motion = (Part060Moving *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        CopyVec4Inline(&motion->vel, velocity);
+        motion->type = mode;
+        if (mode == PART_MOVING_HERO_RELATIVE) {
+            HeroState *hero = &Hero;
+            motion->ofs.x = particle->pos.x - hero->position.x;
+            motion->ofs.y = particle->pos.y - hero->position.y;
+            motion->ofs.z = particle->pos.z - hero->position.z;
+        }
+        particle->rgba = color;
+        particle->draw_dist = FastFloatToInt(1.0f) + 0x20;
+        particle->gs_alpha = PART_MOVING_BLEND;
+        particle->rot = rotation;
+        particle->type = 0;
+        particle->scale = scale * 210000.0f;
+        particle->tex = *PartClassTexs[PART_MOVING_TEXTURE_CLASS];
+        particle->timer = lifetime;
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_060(PartInstance *particle)
 {
     enum { PART_MOVING_HERO_RELATIVE = 1 };
-    Part060 *motion = (Part060 *)particle->update;
+    Part060Moving *motion = (Part060Moving *)particle->update;
     float remaining;
     unsigned int color;
 
