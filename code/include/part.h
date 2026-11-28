@@ -1368,7 +1368,7 @@ void UpdatePart_030(PartInstance *particle);
 void UpdatePart_020(PartInstance *particle);
 
 extern PartInstance *PartInstances;
-PartInstance *SpawnPart_058(Vec4 *position, int phase, int tweenFrames, int emitFrames, int emitCount, int lifetime, MobyInstance *pParent, float damageScale, float speedScale);
+PartInstance *SpawnPart_058(Vec4 *position, unsigned char phase, unsigned char tweenFrames, unsigned char emitFrames, unsigned char emitCount, unsigned char lifetime, MobyInstance *parent, float damageScale, float speedScale);
 void UpdatePart_058(PartInstance *particle);
 
 PartInstance *SpawnPart_067(MobyInstance *parent, Vec4 *position, int lifetime, float orbit, float wobble, int type, int color, Vec4 *offset);

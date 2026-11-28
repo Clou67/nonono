@@ -2641,7 +2641,62 @@ void UpdatePart_057(PartInstance *particle)
         particle->rgba = (particle->timer << 24) | 0x808080;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_058);
+PartInstance *SpawnPart_058(Vec4 *position, unsigned char phase, unsigned char tweenFrames, unsigned char emitFrames, unsigned char emitCount, unsigned char lifetime, MobyInstance *parent, float damageScale, float speedScale)
+{
+    enum { PART_TWEEN_BLEND_NORMAL = 0x44 };
+    PartInstance *particle = CreatePart(PART_TEXTURE_TWEEN_EMITTER);
+
+    if (particle) {
+        Part058 *motion;
+        float radius;
+        float azimuth;
+        float elevation;
+        int alpha;
+        int mode;
+
+        CopyVec4Inline(&particle->pos, position);
+        motion = (Part058 *)particle->update;
+        particle->draw_dist = FastFloatToInt(0.0f) + 0x70;
+        particle->type = 0;
+        particle->gs_alpha = PART_TWEEN_BLEND_NORMAL;
+        particle->tex = PartClassTexs[PART_TEXTURE_TWEEN_EMITTER][rand() & 7];
+        particle->scale = 21000.0f;
+        particle->rot = rand();
+        motion->type = phase;
+        motion->burst_time = emitFrames;
+        motion->spawn_rate = emitCount;
+        motion->pParent = parent;
+        motion->damageHp = damageScale;
+        motion->fade_time = tweenFrames;
+        motion->flame_time = lifetime;
+        mode = motion->type;
+
+        switch (mode) {
+        case PART_TWEEN_INITIAL:
+        case PART_TWEEN_EMITTING:
+            particle->timer = tweenFrames;
+            particle->rgba = 0xFF808080;
+            motion->state = 0;
+            break;
+
+        case PART_TWEEN_EMITTED:
+            radius = MB_randRangeFloat(3.0f, 9.0f) * speedScale * frameTime;
+            azimuth = MB_randRot();
+            elevation = MB_randRangeFloat(1.3439035f, 1.7976891f);
+            MB_SphericalToVector(&motion->vel, radius, azimuth, elevation);
+            particle->scale = 42000.0f;
+            alpha = (rand() & 0x1F) + 0x10;
+            motion->alpha_top = alpha;
+            particle->rgba = (motion->alpha_top << 24) | 0x808080;
+            particle->timer = lifetime;
+            motion->state = mode;
+            break;
+        }
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_058(PartInstance *particle)
 {
