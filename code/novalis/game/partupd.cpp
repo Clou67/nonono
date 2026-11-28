@@ -1110,7 +1110,44 @@ void UpdatePart_021(PartInstance *particle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_022);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_023);
+PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, int color, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale)
+{
+    enum { PART_JITTERED_FADE_CLASS = 23, PART_JITTERED_FADE_BLEND = 0x48, PART_JITTERED_FADE_INITIAL = 0 };
+    PartInstance *particle = CreatePart(PART_JITTERED_FADE_CLASS);
+
+    if (particle) {
+        Part023 *motion;
+        float zero;
+
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = color | 0x20000000;
+        zero = 0.0f;
+        motion = (Part023 *)particle->update;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x70;
+        particle->gs_alpha = PART_JITTERED_FADE_BLEND;
+        particle->scale = scale;
+        particle->type = 0;
+        particle->rot = 0;
+        particle->tex = *PartClassTexs[PART_JITTERED_FADE_CLASS];
+        particle->pos.x += MB_randRangeSigned(zero, jitterScale);
+        particle->pos.y += MB_randRangeSigned(zero, jitterScale);
+        particle->pos.z += MB_randRangeSigned(zero, jitterScale);
+        particle->timer = FastScaleRoundInt(10);
+        motion->state = PART_JITTERED_FADE_INITIAL;
+        motion->rgb = color;
+        if (MB_randInt(2))
+            motion->rotDir = FastFloatToInt(transStepScale * spinRate);
+
+        else
+            motion->rotDir = FastFloatToInt(-spinRate * transStepScale);
+
+        motion->scale = MB_randRangeFloat(minScaleMultiplier, maxScaleMultiplier);
+        CopyVec4Inline(&motion->vel, velocity);
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_023(PartInstance *particle)
 {
