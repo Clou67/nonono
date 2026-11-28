@@ -1621,7 +1621,50 @@ void UpdatePart_033(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_034);
+PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, float waterHeight)
+{
+    enum { PART_WATER_SWIRL_CLASS = 34, PART_WATER_SWIRL_BLEND = 0x44 };
+    PartInstance *particle = CreatePart(PART_WATER_SWIRL_CLASS);
+
+    if (particle) {
+        Part034 *motion = (Part034 *)particle->update;
+        int minLifetime;
+
+        particle->rgba = 0x88A0A0A0;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->type = 0;
+        particle->gs_alpha = PART_WATER_SWIRL_BLEND;
+        motion->idealScale = MB_randRangeFloat(0.75f, 1.25f) * idealScale;
+        particle->scale = 5250.0f;
+        particle->rot = MB_randRange(-10, 10) - 0x80;
+        particle->tex = *PartClassTexs[PART_WATER_SWIRL_CLASS];
+        minLifetime = FastScaleRoundInt(70);
+        particle->timer = MB_randRange(minLifetime, FastScaleRoundInt(140));
+
+        if (waterHeight == -1.0f) {
+            HeroState *hero = &Hero;
+            if (hero->state == HERO_STATE_SLIDE)
+                motion->waterHeight = hero->position.z + 0.4f;
+
+            else
+                motion->waterHeight = hero->waterHeight;
+        }
+
+        else
+            motion->waterHeight = waterHeight;
+
+        motion->t = MB_randRot();
+        motion->dt = MB_randRangeFloat(frameTime * 1.7453293f, frameTime * 6.981317f);
+        motion->waveSpeed = MB_randRangeFloat(frameTime * 0.5f, frameTime * 1.4f);
+        motion->velx = velocity->x;
+        motion->vely = velocity->y;
+        motion->velz = velocity->z;
+        CopyVec4Inline(&particle->pos, position);
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_034(PartInstance *particle)
 {

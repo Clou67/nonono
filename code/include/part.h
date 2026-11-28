@@ -1307,6 +1307,7 @@ extern int PartTexCnt;
 extern PartTex PartTexs[];
 
 void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int lifetime, unsigned char kind, unsigned char textureClass, unsigned char blendOverride, float velocityX, float velocityY, float velocityZ, float scale, float rotation, float red, float green, float blue, float alpha);
+PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, float waterHeight);
 PartInstance *CreatePart(int iClass);
 PartInstance *CreatePartEx(int iClass, int flags);
 PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, unsigned char flags, float travelDistance);
