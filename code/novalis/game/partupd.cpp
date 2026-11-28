@@ -369,7 +369,61 @@ void UpdatePart_010(PartInstance *particle)
     particle->rot--;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_011);
+void SpawnPart_011(Vec4 *position, Vec4 *velocity, int beginRGBA, int endRGBA, float maxScale, int lifetime, int totalTime, int generationCount, int state, float randomVelSpeed)
+{
+    enum { PART_CHILD_CLASS = 11, PART_CHILD_BLEND_NORMAL = 0x44, PART_CHILD_BLEND_ADDITIVE = 0x48 };
+    PartInstance *particle;
+    Part011 *motion;
+    Vec4 velocityOffset;
+    Vec4 randomDirection;
+
+    if (lifetime == 0)
+        return;
+
+    if (0.85f < FrameLoad || 0.85f < PerfLoad) {
+        if (MB_randInt(3) == 0)
+            return;
+    }
+    if (0.9f < FrameLoad || 0.9f < PerfLoad) {
+        if (MB_randInt(2) == 0)
+            return;
+    }
+    if (1.0f < FrameLoad || 1.0f < PerfLoad) {
+        if (MB_randInt(1) == 0)
+            return;
+    }
+
+    particle = CreatePart(PART_CHILD_CLASS);
+    if (particle == 0)
+        return;
+
+    CopyVec4Inline(&particle->pos, position);
+    particle->rgba = beginRGBA;
+    particle->draw_dist = FastFloatToInt(4.0f) - 0x60;
+    particle->gs_alpha = MB_randInt(100) < 20 ? PART_CHILD_BLEND_NORMAL : PART_CHILD_BLEND_ADDITIVE;
+    particle->type = 0;
+    motion = (Part011 *)particle->update;
+    particle->scale = 0.0f;
+    particle->rot = rand();
+    particle->tex = *PartClassTexs[PART_CHILD_CLASS];
+    ClearVec4(&randomDirection);
+    randomDirection.x = MB_randRangeFloat(-1.0f, 1.0f);
+    randomDirection.y = MB_randRangeFloat(-1.0f, 1.0f);
+    randomDirection.z = MB_randRangeFloat(-1.0f, 1.0f);
+    CopyVec4(&velocityOffset, &randomDirection);
+    FastVec3Normalize(&velocityOffset, &velocityOffset, randomVelSpeed);
+    FastVec3Add(&motion->vel, velocity, &velocityOffset);
+    motion->vel.w = randomVelSpeed * 0.75f;
+    particle->timer = lifetime;
+    motion->lifeSpan = lifetime;
+    motion->totalTime = totalTime;
+    motion->maxScale = maxScale;
+    motion->beginRGBA = beginRGBA;
+    motion->endRGBA = endRGBA;
+    motion->generationCount = generationCount;
+    motion->stateFlags = state;
+}
+
 
 void UpdatePart_011(PartInstance *particle)
 {
