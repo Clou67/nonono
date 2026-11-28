@@ -78,7 +78,49 @@ void UpdatePart_001(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_002);
+PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVelocity, int initialColor, int finalColor, int shootFrames, int slowFrames, int fadeFrames, int textureFlags)
+{
+    enum { PART_THREE_PHASE_CLASS = 2, PART_THREE_PHASE_DEFAULT_TEXTURE = 23, PART_THREE_PHASE_BLEND_NORMAL = 0x44, PART_THREE_PHASE_BLEND_ADDITIVE = 0x48, PART_THREE_PHASE_TEXTURE_ADDITIVE = 0x10000 };
+    PartInstance *particle;
+    Part002 *motion;
+    Vec4 initialMotion;
+    Vec4 finalMotion;
+
+    particle = CreatePart(PART_THREE_PHASE_CLASS);
+    if (particle) {
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = initialColor;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->scale = 0.0f;
+        particle->type = 0;
+        particle->gs_alpha = PART_THREE_PHASE_BLEND_NORMAL;
+        particle->rot = FastFloatToInt(MB_randRangeFloat(particle->scale, 255.0f));
+        if (textureFlags == -1)
+            particle->tex = *PartClassTexs[PART_THREE_PHASE_DEFAULT_TEXTURE];
+
+        else {
+            particle->tex = *PartClassTexs[(unsigned short)textureFlags];
+            if (textureFlags & PART_THREE_PHASE_TEXTURE_ADDITIVE)
+                particle->gs_alpha = PART_THREE_PHASE_BLEND_ADDITIVE;
+        }
+        particle->timer = shootFrames;
+        motion = (Part002 *)particle->update;
+        motion->initScale = FastFloatToInt(initialVelocity->w * 210000.0f / 1000.0f);
+        motion->finalScale = FastFloatToInt(finalVelocity->w * 210000.0f / 1000.0f);
+        MB_compressVector(initialVelocity, &motion->vel1);
+        MB_compressVector(finalVelocity, &motion->vel2);
+        MB_decompressVector(&initialMotion, &motion->vel1);
+        MB_decompressVector(&finalMotion, &motion->vel2);
+        motion->rgba1 = initialColor;
+        motion->rgba2 = finalColor;
+        motion->shootTimer = shootFrames;
+        motion->slowTimer = slowFrames;
+        motion->fadeTimer = fadeFrames;
+    }
+
+    return particle;
+}
+
 
 void UpdatePart_002(PartInstance *particle)
 {
@@ -92,7 +134,7 @@ void UpdatePart_002(PartInstance *particle)
         particle->rot++;
     if (motion->shootTimer != 0) {
         *T0_COUNT = 0;
-        MB_decompressVector(&positionStep, (unsigned int *)&motion->vel1);
+        MB_decompressVector(&positionStep, &motion->vel1);
         FastVec3Add(&particle->pos, &particle->pos, &positionStep);
         ratio = FastIntToFloat(particle->timer) / FastIntToFloat(motion->shootTimer);
         particle->rgba = FastTweenColor(motion->rgba1 & 0xFFFFFF, motion->rgba1, 1.0f - ratio);
@@ -104,8 +146,8 @@ void UpdatePart_002(PartInstance *particle)
     }
 
     else if (motion->slowTimer != 0) {
-        MB_decompressVector(&initialMotion, (unsigned int *)&motion->vel1);
-        MB_decompressVector(&finalMotion, (unsigned int *)&motion->vel2);
+        MB_decompressVector(&initialMotion, &motion->vel1);
+        MB_decompressVector(&finalMotion, &motion->vel2);
         ratio = FastIntToFloat(particle->timer) / FastIntToFloat(motion->slowTimer);
         FastVecLerp(&positionStep, &finalMotion, &initialMotion, ratio);
         FastVec3Add(&particle->pos, &particle->pos, &positionStep);
@@ -119,7 +161,7 @@ void UpdatePart_002(PartInstance *particle)
 
     else {
         int packedRgb;
-        MB_decompressVector(&positionStep, (unsigned int *)&motion->vel2);
+        MB_decompressVector(&positionStep, &motion->vel2);
         FastVec3Add(&particle->pos, &particle->pos, &positionStep);
         packedRgb = motion->rgba2 & 0xFFFFFF;
         particle->rgba = FastTweenColor(packedRgb, motion->rgba2, FastIntToFloat(particle->timer) / FastIntToFloat(motion->fadeTimer));
