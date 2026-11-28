@@ -908,7 +908,37 @@ void UpdatePart_014(PartInstance *particle)
         particle->rgba = (FastFloatToInt(particle->timer * (127.0f / FastScaleRoundInt(6))) << 24) | 0xFFFFFF;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_015);
+PartInstance *SpawnPart_015(Vec4 *pos, Vec4 *vel, int beginRGBA, int endRGBA, float maxScale, int numFrames, int master, int useTex, int useGsAlpha)
+{
+    enum { PART_SHRINK_CLASS = 15, PART_SHRINK_TEXTURE = 15, PART_SHRINK_BLEND_NORMAL = 0x48, PART_DEFAULT_SLOT = -1 };
+    PartInstance *particle;
+    Part015 *motion;
+    if (!numFrames)
+        return 0;
+    particle = CreatePart(PART_SHRINK_CLASS);
+    if (particle) {
+        CopyVec4Inline(&particle->pos, pos);
+        particle->rgba = beginRGBA;
+        particle->draw_dist = FastFloatToInt(4.0f) - 0x60;
+        particle->gs_alpha = useGsAlpha != PART_DEFAULT_SLOT ? useGsAlpha : PART_SHRINK_BLEND_NORMAL;
+        particle->type = 0;
+        particle->scale = maxScale;
+        particle->rot = rand();
+        if (useTex == PART_DEFAULT_SLOT)
+            particle->tex = *PartClassTexs[PART_SHRINK_TEXTURE];
+        else
+            particle->tex = useTex;
+        motion = (Part015 *)particle->update;
+        particle->timer = numFrames;
+        motion->lifeSpan = numFrames;
+        motion->maxScale = maxScale;
+        motion->beginRGBA = beginRGBA;
+        motion->endRGBA = endRGBA;
+        motion->master = master;
+        CopyVec4Inline(&motion->vel, vel);
+    }
+    return particle;
+}
 
 void UpdatePart_015(PartInstance *particle)
 {
