@@ -978,4 +978,6 @@ void Hero_UpdateCheatTweaks(void);
 
 MobyInstance *Hero_GetTweakerMoby(int which);
 
+void Hero_ScaleMotion(float scale);
+
 #endif

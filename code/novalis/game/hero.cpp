@@ -784,7 +784,14 @@ void Hero_ApplyMotion(void) {
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ScaleMotion);
+void Hero_ScaleMotion(float scale)
+{
+    FastVec3Scale(&Hero.displacement, &Hero.displacement, scale);
+    FastVec3Scale(&Hero.resolvedVelocity, &Hero.resolvedVelocity, scale);
+    FastVec3Scale(&Hero.velocity, &Hero.velocity, scale);
+    FastVec3Scale(&Hero.externalMomentum, &Hero.externalMomentum, scale);
+    Hero.storedNeutralSpeed *= scale;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpTranslation);
 
