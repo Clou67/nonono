@@ -505,7 +505,17 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetSwit
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetSwitchTimerB);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CanSwitchGadget);
+int Hero_CanSwitchGadget(void)
+{
+    if (Hero_GetSpecialStateKind())
+        return 0;
+    if (gameMode)
+        return 0;
+    HeroState *hero = &Hero;
+    if (hero->type == HERO_TYPE_RATCHET && ((unsigned int)hero->stateType < 3 || hero->stateType == 4))
+        return !hero->hotSpotWater;
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGadgetSwitching);
 

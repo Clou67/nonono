@@ -602,4 +602,6 @@ struct GoldWeaponGif {
 
 int ReadFileEntryWithRetry(int entry);
 
+extern GadgetModelEntry Gadgets[];
+
 #endif

@@ -985,4 +985,6 @@ void Hero_CleanupAttachedMobys(void);
 int Hero_GetBackpackAnim(int animation, int *outAnimation, float *outSpeed);
 void Hero_SyncBackpackAnimSpeed(void);
 
+int Hero_CanSwitchGadget(void);
+
 #endif
