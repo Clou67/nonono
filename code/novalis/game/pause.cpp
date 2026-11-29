@@ -5,6 +5,10 @@
 #include "fastfunc.h"
 #include "moby.h"
 #include "pause.h"
+#include "draw.h"
+#include "help.h"
+#include "mobyutil.h"
+#include "gameglobals.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
 
@@ -94,7 +98,133 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_OnExi
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawSkillPointsFrame);
+int DrawSkillPointsFrame(MenuScreen *menu) {
+    enum {
+        MENU_LIST_FONT_TEXTURE_NORMAL = 1,
+        MENU_LIST_FONT_TEXTURE_SMALL = 2,
+        MENU_LIST_FONT_TEXTURE_LARGE = 3
+    };
+    int                  font_size;
+    int                  font_kind;
+    int                  focused;
+    unsigned char        *font;
+    int                  item_count;
+    MenuTextItem *item_count_cursor;
+    int                  row_height;
+    unsigned long        glyph_texture;
+    int                  rowIndex;
+    int                  selected;
+    int                  enabled;
+    int                  color;
+    char                *text;
+    int                  row_bottom;
+    int                  y;
+
+    font_size = 12;
+    font_kind = MENU_LIST_FONT_TEXTURE_NORMAL;
+    font = FontNormalMetrics;
+    focused = PauseMenu.current->focus == menu;
+    if (menu->data.list.flags & 4) {
+        font_size = 14;
+        font_kind = MENU_LIST_FONT_TEXTURE_LARGE;
+        font = FontLargeMetrics;
+    }
+    if (menu->data.list.flags & 8) {
+        font_size = 10;
+        font_kind = MENU_LIST_FONT_TEXTURE_SMALL;
+        font = FontSmallMetrics;
+    }
+    VU1_addGSregister(0x42, 0x44);
+    VU1_addGSregister(0x47, 0x2004B);
+    FlipAndExploreTimersVU1(0);
+
+    item_count = 0;
+    item_count_cursor = menu->data.list.items;
+    while (item_count_cursor->text != 0) {
+        item_count_cursor++;
+        item_count++;
+    }
+    if (menu->data.list.flags & 0x10) {
+        row_height = font_size + 3;
+    } else {
+        row_height = menu->height / (item_count + 1);
+    }
+    y = row_height - font_size / 2;
+    {
+        FontWindow box = {4,
+                                 menu->height - 4,
+                                 0,
+                                 menu->width - 2,
+                                 0,
+                                 y - menu->data.list.scroll,
+                                 0,
+                                 0,
+                                 font_size + 2};
+
+        glyph_texture = FontSet(font_kind);
+        for (rowIndex = 0; menu->data.list.items[rowIndex].text != 0; rowIndex++) {
+            selected = 0;
+            if (focused && menu->data.list.selected == rowIndex) {
+                selected = 1;
+            }
+            enabled = menu->data.list.items[rowIndex].action != 0;
+            if (menu->data.list.flags & 2) {
+                color = 0x80FFA888;
+            } else if (selected) {
+                color = enabled ? 0x8020FFFF : 0x80006060;
+            } else {
+                color = enabled ? 0x80FFA888 : 0x80303030;
+            }
+            if (!(menu->data.list.flags & 0x10000) && selected && box.text_y < 4) {
+                menu->data.list.scroll -= 4;
+            }
+            text = msg_string(menu->data.list.items[rowIndex].text);
+            box.text_x = (menu->data.list.flags & 0xA00) ? 0x20 : 4;
+            if (menu->data.list.flags & 0x400) {
+                box.flags = 1;
+                box.text_x = menu->width >> 1;
+            }
+            if (selected) {
+                DisableFontColors();
+            }
+            FontPrintWindow(&box, color, text, -1, glyph_texture, font);
+            if (selected) {
+                EnableFontColors();
+            }
+            if (menu->data.list.flags & 0x200) {
+                DrawFlatOverlay(0xF, box.text_y + 9, SkillPointFlags[rowIndex] != 0);
+            }
+            if (menu->data.list.flags & 0x800) {
+                DrawFlatOverlay(
+                    0xF, box.text_y + 9, gameLanguage == menu->data.list.items[rowIndex].param.value);
+            }
+            box.text_y += box.max_height;
+            if (menu->data.list.items[rowIndex].subtext != 0) {
+                text = msg_string(menu->data.list.items[rowIndex].subtext);
+                box.text_x = 0x14;
+                FontPrintWindow(&box, color, text, -1, glyph_texture, font);
+                box.text_y += row_height;
+            }
+            box.text_y += 8;
+            if (!(menu->data.list.flags & 0x10000) && selected) {
+                row_bottom = box.text_y + box.max_height;
+                if (box.win_bot < row_bottom) {
+                    if (menu->data.list.flags & 0x8000) {
+                        menu->data.list.scroll += row_bottom - box.win_bot;
+                    } else {
+                        menu->data.list.scroll += 4;
+                    }
+                }
+            }
+        }
+    }
+    FinalizeVU1FramePacketChain();
+    if (menu->data.list.flags & 0x8000) {
+        menu->data.list.flags ^= 0x8000;
+        return 1;
+    }
+    return 2;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuButton_Draw);
 

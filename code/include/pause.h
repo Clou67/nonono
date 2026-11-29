@@ -4,10 +4,58 @@
 struct MobyInstance;
 struct FontWindow;
 
+struct MenuScreen;
+
+struct MenuPage {
+    char unk_00[0x40];
+    MenuScreen *focus;
+};
+
+struct MenuTextItem {
+    short text;
+    short action;
+    union {
+        int value;
+        struct {
+            unsigned short lo;
+            short hi;
+        } half;
+    } param;
+    short subtext;
+    short fadeTimer;
+};
+
+struct MenuTextListData {
+    int flags;
+    MenuTextItem *items;
+    MenuScreen *up;
+    MenuScreen *down;
+    int selected;
+    int scroll;
+};
+
+struct MenuScreen {
+    int (*update)(MenuScreen *);
+    int (*draw)(MenuScreen *);
+    void (*enter)(MenuScreen *, int);
+    void (*leave)(MenuScreen *, int);
+    int flags;
+    MobyInstance *moby;
+    int x;
+    int y;
+    int width;
+    int height;
+    char unk_28[8];
+    union {
+        MenuTextListData list;
+    } data;
+};
+
 // The pause menu's state; only the state and the memory card icon switch are named so far.
 struct PauseMenuState {
     int state;                      // 0x000
-    char unk_004[0x138];
+    MenuPage *current;               // 0x004
+    char unk_008[0x134];
     int hideActivityIcon;           // 0x13C
 };
 
@@ -114,5 +162,8 @@ int ItemView_OnExit(ItemViewWidget *widget);
 void Menu_InitSpriteRect(FontWindow *window, MenuClipWidget *widget);
 
 void Respawn_IncCounter(void);
+
+int DrawSkillPointsFrame(MenuScreen *menu);
+void DrawFlatOverlay(int x, int y, int enabled);
 
 #endif

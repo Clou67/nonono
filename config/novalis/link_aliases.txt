@@ -785,3 +785,5 @@ FastQuaternionToMtx4Identity__FP4Vec4P4Mtx4 = 0x00221EF8;
 Camera_Pos2Polar3d__FP4Vec4N50 = 0x0020D730;
 
 MB_TransformToQuat__FP4Vec4P4Mtx4 = 0x00272028;
+
+DrawFlatOverlay__Fiii = 0x002932F0;

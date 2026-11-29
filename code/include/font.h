@@ -53,4 +53,8 @@ int FontPrintCenterLarge(int x, int y, unsigned long rgba, char *text, int lengt
 
 int FontPrintWrappedSmall(int x, int y, unsigned long rgba, char *text, int length, int width, int spacing);
 
+extern unsigned char FontNormalMetrics[];
+extern unsigned char FontSmallMetrics[];
+extern unsigned char FontLargeMetrics[];
+
 #endif
