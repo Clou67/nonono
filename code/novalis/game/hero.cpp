@@ -637,7 +637,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapToGround)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrustToMotion);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SinCosDot);
+float Hero_SinCosDot(Vec4 *vector)
+{
+    Vec4 value;
+    Vec4 direction;
+    CopyVec4(&value, vector);
+    direction.x = FastAngleSinF(Hero.rotation.z);
+    direction.y = FastAngleCosF(Hero.rotation.z);
+    direction.z = 0.0f;
+    return FastVec3Dot(&value, &direction);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollision);
 
