@@ -11,6 +11,8 @@ enum { HERO_TYPE_RATCHET = 0, HERO_TYPE_CLANK = 1, HERO_TYPE_GIANT_CLANK = 2, HE
 #define HERO_RACE_LAP_COUNT 3
 #define HERO_RACE_MOBY_LAP_OFFSET 0xBC
 
+enum { HERO_SOUND_QUEUE_COUNT = 8 };
+
 struct HeroQueuedSound {
     short active;
     short soundId;
@@ -132,9 +134,7 @@ struct HeroState {
     char unk1F8[0x28];
     float collTop;
     float collBottom;
-    float collTopTarget;
-    float collBottomTarget;
-    char unk230[4];
+    char unk228[0xC];
     float collRadius;
     float collRadiusSpeed;
     MobyInstance *collHitMoby;
@@ -327,7 +327,7 @@ struct HeroState {
     MobyInstance *ratchetMoby;
     char unkA8C[0x4];
     float animSpeed;
-    float animFrameRate;
+    char unkA94[0x4];
     int animFlags;
     int animChanging;
     int animBlendCurve;
@@ -434,7 +434,7 @@ struct HeroState {
     char unk21B8[0x20];
     union {
         short queuedSounds;
-        HeroQueuedSound soundQueue[8];
+        HeroQueuedSound soundQueue[HERO_SOUND_QUEUE_COUNT];
     };
     int loopSounds[8];
     MobyInstance *loopSoundMobys[8];
@@ -463,7 +463,7 @@ struct HeroState {
     int slot3AnimTimer;
     short weaponLowered;
     unsigned char hoverLatch;
-    unsigned char ventUpdraft;
+    char unk22CB[0x1];
     short requestedState;
     char unk22CE[0x4];
     short itemSelectorTimer;
@@ -1005,7 +1005,7 @@ void Hero_SyncBackpackAnimSpeed(void);
 int Hero_CanSwitchGadget(void);
 
 int Hero_GetGadgetMoby(int slot);
-int Hero_GetIdleAnim(int allowGadget);
+int Hero_GetIdleAnim(int allowFiring);
 
 void Hero_RotEffects(void);
 

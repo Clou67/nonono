@@ -20,13 +20,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetHero);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_InitStuff);
 
-int Hero_GetIdleAnim(int allowGadget)
+int Hero_GetIdleAnim(int allowFiring)
 {
     if (Hero.type == HERO_TYPE_HOLOGUISE)
         return 0;
     if (Hero.health == 1)
-        return 84;
-    if (allowGadget && Hero.itemAnimActive && Hero.weaponUp && !Hero.weaponLowered) {
+        return HERO_ANIM_LOW_HEALTH_IDLE;
+    if (allowFiring && Hero.itemAnimActive && Hero.weaponUp && !Hero.weaponLowered) {
         int item = Hero_GetGadgetMoby(0);
         return Gadgets[item].animation;
     }
@@ -38,7 +38,6 @@ int Hero_GetAnim(int animation)
     return animation;
 }
 
-int Hero_RegisterHealthHud(void);
 
 void TakeDamage(int damage)
 {
@@ -119,9 +118,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetHeroRelati
 void Hero_RotEffects(void)
 {
     if (Hero.state == HERO_STATE_ICEWATER_FREEZE)
-        MB_SwingMotion(Hero.moby, &Hero.swingPhase, &Hero.swingSpeed,
-                       0.174532920122147f, frameTime * 1.57079637050629f,
-                       frameTime * 2.09439516067505f);
+        MB_SwingMotion(Hero.moby, &Hero.swingPhase, &Hero.swingSpeed, 0.174532920122147f, frameTime * 1.57079637050629f, frameTime * 2.09439516067505f);
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateScaleEffect);
@@ -538,7 +535,7 @@ int Hero_CanSwitchGadget(void)
     if (gameMode)
         return 0;
     HeroState *hero = &Hero;
-    if (hero->type == HERO_TYPE_RATCHET && ((unsigned int)hero->stateType < 3 || hero->stateType == 4))
+    if (hero->type == HERO_TYPE_RATCHET && ((unsigned int)hero->stateType < HERO_STATE_TYPE_LEDGE || hero->stateType == HERO_STATE_TYPE_JUMP))
         return !hero->hotSpotWater;
     return 0;
 }
@@ -1028,7 +1025,7 @@ void Hero_QueueSound(int sound, int delay, int flags)
     HeroState *hero = &Hero;
     HeroQueuedSound *entry = hero->soundQueue;
 
-    for (int slot = 0; slot < 8; slot++, entry++) {
+    for (int slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++, entry++) {
         if (!entry->active) {
             entry->active = 1;
             entry->flags = flags;
@@ -7806,8 +7803,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", SetPositionAfterMo
 
 int Hero_RegisterHealthHud(void)
 {
-    return RegisterHUDCallback(1, 0x7535, HudEntry_InitNanotech,
-                               HudEntry_DrawIcon, Draw_NanotechUI, &Hero.health, 8);
+    return RegisterHUDCallback(1, 0x7535, HudEntry_InitNanotech, HudEntry_DrawIcon, Draw_NanotechUI, &Hero.health, 8);
 }
 
 int Hero_FindHudEntry(int id)

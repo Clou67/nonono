@@ -53,7 +53,7 @@ struct MenuScreen {
     } data;
 };
 
-// The pause menu's state; only the state and the memory card icon switch are named so far.
+// Shared pause-menu state and stream-loading status.
 struct PauseMenuState {
     int state;                      // 0x000
     MenuPage *current;               // 0x004
