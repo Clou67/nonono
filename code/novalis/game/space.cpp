@@ -116,7 +116,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawLoading
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SetupSpaceShipVars);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DisableShip);
+void Space_DisableShip(void)
+{
+    if (bootSpaceTransitionState.spaceship) {
+        bootSpaceTransitionState.spaceship->modeBits |= 3;
+        bootSpaceTransitionState.spaceship->pCollPrims = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_EnableShip);
 

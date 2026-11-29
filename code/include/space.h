@@ -125,4 +125,6 @@ void PlaySpacePlate(int language, int firstImage, int lastImage, int frames, int
 void DisplayLoadingScreen(int screen);
 void DoSpaceTransition(void);
 
+void Space_DisableShip(void);
+
 #endif
