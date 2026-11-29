@@ -987,4 +987,7 @@ void Hero_SyncBackpackAnimSpeed(void);
 
 int Hero_CanSwitchGadget(void);
 
+int Hero_GetGadgetMoby(int slot);
+int Hero_GetIdleAnim(int allowGadget);
+
 #endif

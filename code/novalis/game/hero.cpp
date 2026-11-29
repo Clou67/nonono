@@ -20,7 +20,18 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetHero);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_InitStuff);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetIdleAnim);
+int Hero_GetIdleAnim(int allowGadget)
+{
+    if (Hero.type == HERO_TYPE_HOLOGUISE)
+        return 0;
+    if (Hero.health == 1)
+        return 84;
+    if (allowGadget && Hero.itemAnimActive && Hero.weaponUp && !Hero.weaponLowered) {
+        int item = Hero_GetGadgetMoby(0);
+        return Gadgets[item].animation;
+    }
+    return 0;
+}
 
 int Hero_GetAnim(int animation)
 {
