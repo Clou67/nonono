@@ -7750,7 +7750,15 @@ int Hero_GetWeaponAmmo(int item)
     return WeaponAmmo[item];
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_StartHit);
+void Hero_StartHit(Vec4 *position, int option, float rotation)
+{
+    CopyVec4Inline(&Hero.targetPose, position);
+    Hero.targetPose.w = rotation;
+    Hero.stateEntryOption = option;
+
+    if ((unsigned int)(Hero.state - HERO_STATE_WALK_TO_POS) >= 3)
+        Hero_InitBodyState(HERO_STATE_WALK_TO_POS, 1);
+}
 
 int Hero_GetSpecialStateKind(void)
 {

@@ -1017,4 +1017,6 @@ int Hero_FindHudEntry(int id);
 
 void Hero_QueueSound(int sound, int delay, int flags);
 
+void Hero_StartHit(Vec4 *position, int option, float rotation);
+
 #endif
