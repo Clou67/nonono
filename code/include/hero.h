@@ -942,4 +942,6 @@ void TakeDamage(int damage);
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
 
+extern Vec4 HeroPosition __attribute__((section(".data")));
+
 #endif
