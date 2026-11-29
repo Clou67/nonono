@@ -9,6 +9,7 @@
 #include "mathfunc_inline.h"
 #include "mobyutil.h"
 #include "part.h"
+#include "partupd.h"
 #include "vuchain.h"
 
 extern float frameTimeSq __attribute__((section(".sdata")));
@@ -18,89 +19,6 @@ int CollSphere(float radius, Vec4 *position, int flags, MobyInstance *ignore);
 int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
 #ifdef ALLOW_NON_MATCHING
-extern void (*PartUpdate[])(PartInstance *);
-void UpdatePart_000(PartInstance *particle);
-void UpdatePart_001(PartInstance *particle);
-void UpdatePart_002(PartInstance *particle);
-void UpdatePart_003(PartInstance *particle);
-void UpdatePart_004(PartInstance *particle);
-void UpdatePart_005(PartInstance *particle);
-void UpdatePart_006(PartInstance *particle);
-void UpdatePart_007(PartInstance *particle);
-void UpdatePart_008(PartInstance *particle);
-void UpdatePart_009(PartInstance *particle);
-void UpdatePart_010(PartInstance *particle);
-void UpdatePart_011(PartInstance *particle);
-void UpdatePart_012(PartInstance *particle);
-void UpdatePart_013(PartInstance *particle);
-void UpdatePart_014(PartInstance *particle);
-void UpdatePart_015(PartInstance *particle);
-void UpdatePart_016(PartInstance *particle);
-void UpdatePart_017(PartInstance *particle);
-void UpdatePart_018(PartInstance *particle);
-void UpdatePart_019(PartInstance *particle);
-void UpdatePart_020(PartInstance *particle);
-void UpdatePart_021(PartInstance *particle);
-void UpdatePart_022(PartInstance *particle);
-void UpdatePart_023(PartInstance *particle);
-void UpdatePart_024(PartInstance *particle);
-void UpdatePart_025(PartInstance *particle);
-void UpdatePart_026(PartInstance *particle);
-void UpdatePart_027(PartInstance *particle);
-void UpdatePart_028(PartInstance *particle);
-void UpdatePart_029(PartInstance *particle);
-void UpdatePart_030(PartInstance *particle);
-void UpdatePart_031(PartInstance *particle);
-void UpdatePart_032(PartInstance *particle);
-void UpdatePart_033(PartInstance *particle);
-void UpdatePart_034(PartInstance *particle);
-void UpdatePart_035(PartInstance *particle);
-void UpdatePart_036(PartInstance *particle);
-void UpdatePart_037(PartInstance *particle);
-void UpdatePart_038(PartInstance *particle);
-void UpdatePart_039(PartInstance *particle);
-void UpdatePart_040(PartInstance *particle);
-void UpdatePart_041(PartInstance *particle);
-void UpdatePart_042(PartInstance *particle);
-void UpdatePart_043(PartInstance *particle);
-void UpdatePart_044(PartInstance *particle);
-void UpdatePart_045(PartInstance *particle);
-void UpdatePart_046(PartInstance *particle);
-void UpdatePart_047(PartInstance *particle);
-void UpdatePart_048(PartInstance *particle);
-void UpdatePart_049(PartInstance *particle);
-void UpdatePart_050(PartInstance *particle);
-void UpdatePart_051(PartInstance *particle);
-void UpdatePart_052(PartInstance *particle);
-void UpdatePart_053(PartInstance *particle);
-void UpdatePart_054(PartInstance *particle);
-void UpdatePart_055(PartInstance *particle);
-void UpdatePart_056(PartInstance *particle);
-void UpdatePart_057(PartInstance *particle);
-void UpdatePart_058(PartInstance *particle);
-void UpdatePart_059(PartInstance *particle);
-void UpdatePart_060(PartInstance *particle);
-void UpdatePart_061(PartInstance *particle);
-void UpdatePart_062(PartInstance *particle);
-void UpdatePart_063(PartInstance *particle);
-void UpdatePart_064(PartInstance *particle);
-void UpdatePart_065(PartInstance *particle);
-void UpdatePart_066(PartInstance *particle);
-void UpdatePart_067(PartInstance *particle);
-void UpdatePart_068(PartInstance *particle);
-void UpdatePart_069(PartInstance *particle);
-void UpdatePart_070(PartInstance *particle);
-void UpdatePart_071(PartInstance *particle);
-void UpdatePart_072(PartInstance *particle);
-void UpdatePart_073(PartInstance *particle);
-void UpdatePart_074(PartInstance *particle);
-void UpdatePart_075(PartInstance *particle);
-void UpdatePart_076(PartInstance *particle);
-void UpdatePart_077(PartInstance *particle);
-void UpdatePart_078(PartInstance *particle);
-void UpdatePart_079(PartInstance *particle);
-void UpdatePart_080(PartInstance *particle);
-
 void ResetParticles(void)
 {
     PartUpdate[0] = UpdatePart_000;
@@ -363,7 +281,7 @@ void UpdatePart_002(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0027E0D0);
+TEXT_PADDING(0x27BD0090, 0x00000000);
 
 void UpdatePart_003(PartInstance *particle)
 {
@@ -809,7 +727,7 @@ void UpdatePart_008(PartInstance *particle)
     particle->tex = PartClassTexs[PART_TEXTURE_ANIMATED_FADE][(motion->lifeSpan - particle->timer) * 10 / motion->lifeSpan];
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0027F4D0);
+TEXT_PADDING(0x27BD0080, 0x00000000);
 
 int PartUpdateStash[2] __attribute__((section(".sdata"))) = {0, 0};
 extern const unsigned int PartRetainedSmallDataWords[2] __attribute__((section(".sdata"))) = {0xCDCDCDCD, 0xCDCDCDCD};
@@ -2169,7 +2087,7 @@ void UpdatePart_028(PartInstance *particle)
     FastVec3Add(&particle->pos, &particle->pos, &motion->vel);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00283400);
+TEXT_PADDING(0x27BD0080, 0x00000000);
 
 void UpdatePart_029(PartInstance *particle)
 {
@@ -2347,7 +2265,7 @@ void UpdatePart_030(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00283BE0);
+TEXT_PADDING(0x27BD00A0, 0x00000000);
 
 void UpdatePart_031(PartInstance *particle)
 {
@@ -2636,7 +2554,7 @@ void UpdatePart_035(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_002848F0);
+TEXT_PADDING(0x27BD0040, 0x00000000);
 
 void UpdatePart_036(PartInstance *particle)
 {
@@ -2671,7 +2589,7 @@ void UpdatePart_036(PartInstance *particle)
         particle->rgba = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00284A58);
+TEXT_PADDING(0x27BD0040, 0x00000000);
 
 void UpdatePart_037(PartInstance *particle)
 {
@@ -3444,7 +3362,7 @@ void UpdatePart_047(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00286E18);
+TEXT_PADDING(0x27BD0090, 0x00000000);
 
 void UpdatePart_048(PartInstance *part)
 {
@@ -3481,7 +3399,7 @@ void UpdatePart_049(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00286F88);
+TEXT_PADDING(0x27BD0090, 0x00000000);
 
 void UpdatePart_050(PartInstance *particle)
 {
@@ -3635,7 +3553,7 @@ void UpdatePart_053(PartInstance *particle)
         DeletePart(particle);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_002876F8);
+TEXT_PADDING(0x27BD0080, 0x00000000);
 
 void UpdatePart_054(PartInstance *particle)
 {
@@ -4149,7 +4067,7 @@ void UpdatePart_062(PartInstance *part)
     part->rgba = (rgba & 0xFFFFFF) | (alpha << 24);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00288D50);
+TEXT_PADDING(0x27BD0090, 0x00000000);
 
 void UpdatePart_063(PartInstance *part)
 {
@@ -4466,7 +4384,7 @@ void UpdatePart_067(PartInstance *particle)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_00289CB8);
+TEXT_PADDING(0x27BD0090, 0x00000000);
 
 void UpdatePart_068(PartInstance *particle)
 {
@@ -4548,7 +4466,7 @@ void UpdatePart_070(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0028A0D8);
+TEXT_PADDING(0x27BD00D0, 0x00000000);
 
 void UpdatePart_071(PartInstance *particle)
 {
@@ -4798,7 +4716,7 @@ void UpdatePart_074(PartInstance *particle)
         DeletePart(particle);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0028AAE0);
+TEXT_PADDING(0x27BD0080, 0x00000000);
 
 void UpdatePart_075(PartInstance *particle)
 {
@@ -4842,7 +4760,7 @@ void UpdatePart_076(PartInstance *part)
         DeletePart(part);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0028AC50);
+TEXT_PADDING(0x27BD0050, 0x00000000);
 
 typedef int Vec4Quad __attribute__((mode(TI)));
 
@@ -5022,6 +4940,6 @@ void UpdatePart_080(PartInstance *particle)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", func_0028B408);
+TEXT_PADDING(0x27BD0100, 0x00000000);
 
 PartGridSettings PartGridConfig __attribute__((section(".sdata"))) = {{0.0f, 0.0f, 0.0f, 0.0f}, 0.0f};

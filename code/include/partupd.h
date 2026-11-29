@@ -1,0 +1,91 @@
+#ifndef PARTUPD_H
+#define PARTUPD_H
+
+#include "part.h"
+
+extern void (*PartUpdate[])(PartInstance *);
+void UpdatePart_000(PartInstance *particle);
+void UpdatePart_001(PartInstance *particle);
+void UpdatePart_002(PartInstance *particle);
+void UpdatePart_003(PartInstance *particle);
+void UpdatePart_004(PartInstance *particle);
+void UpdatePart_005(PartInstance *particle);
+void UpdatePart_006(PartInstance *particle);
+void UpdatePart_007(PartInstance *particle);
+void UpdatePart_008(PartInstance *particle);
+void UpdatePart_009(PartInstance *particle);
+void UpdatePart_010(PartInstance *particle);
+void UpdatePart_011(PartInstance *particle);
+void UpdatePart_012(PartInstance *particle);
+void UpdatePart_013(PartInstance *particle);
+void UpdatePart_014(PartInstance *particle);
+void UpdatePart_015(PartInstance *particle);
+void UpdatePart_016(PartInstance *particle);
+void UpdatePart_017(PartInstance *particle);
+void UpdatePart_018(PartInstance *particle);
+void UpdatePart_019(PartInstance *particle);
+void UpdatePart_020(PartInstance *particle);
+void UpdatePart_021(PartInstance *particle);
+void UpdatePart_022(PartInstance *particle);
+void UpdatePart_023(PartInstance *particle);
+void UpdatePart_024(PartInstance *particle);
+void UpdatePart_025(PartInstance *particle);
+void UpdatePart_026(PartInstance *particle);
+void UpdatePart_027(PartInstance *particle);
+void UpdatePart_028(PartInstance *particle);
+void UpdatePart_029(PartInstance *particle);
+void UpdatePart_030(PartInstance *particle);
+void UpdatePart_031(PartInstance *particle);
+void UpdatePart_032(PartInstance *particle);
+void UpdatePart_033(PartInstance *particle);
+void UpdatePart_034(PartInstance *particle);
+void UpdatePart_035(PartInstance *particle);
+void UpdatePart_036(PartInstance *particle);
+void UpdatePart_037(PartInstance *particle);
+void UpdatePart_038(PartInstance *particle);
+void UpdatePart_039(PartInstance *particle);
+void UpdatePart_040(PartInstance *particle);
+void UpdatePart_041(PartInstance *particle);
+void UpdatePart_042(PartInstance *particle);
+void UpdatePart_043(PartInstance *particle);
+void UpdatePart_044(PartInstance *particle);
+void UpdatePart_045(PartInstance *particle);
+void UpdatePart_046(PartInstance *particle);
+void UpdatePart_047(PartInstance *particle);
+void UpdatePart_048(PartInstance *particle);
+void UpdatePart_049(PartInstance *particle);
+void UpdatePart_050(PartInstance *particle);
+void UpdatePart_051(PartInstance *particle);
+void UpdatePart_052(PartInstance *particle);
+void UpdatePart_053(PartInstance *particle);
+void UpdatePart_054(PartInstance *particle);
+void UpdatePart_055(PartInstance *particle);
+void UpdatePart_056(PartInstance *particle);
+void UpdatePart_057(PartInstance *particle);
+void UpdatePart_058(PartInstance *particle);
+void UpdatePart_059(PartInstance *particle);
+void UpdatePart_060(PartInstance *particle);
+void UpdatePart_061(PartInstance *particle);
+void UpdatePart_062(PartInstance *particle);
+void UpdatePart_063(PartInstance *particle);
+void UpdatePart_064(PartInstance *particle);
+void UpdatePart_065(PartInstance *particle);
+void UpdatePart_066(PartInstance *particle);
+void UpdatePart_067(PartInstance *particle);
+void UpdatePart_068(PartInstance *particle);
+void UpdatePart_069(PartInstance *particle);
+void UpdatePart_070(PartInstance *particle);
+void UpdatePart_071(PartInstance *particle);
+void UpdatePart_072(PartInstance *particle);
+void UpdatePart_073(PartInstance *particle);
+void UpdatePart_074(PartInstance *particle);
+void UpdatePart_075(PartInstance *particle);
+void UpdatePart_076(PartInstance *particle);
+void UpdatePart_077(PartInstance *particle);
+void UpdatePart_078(PartInstance *particle);
+void UpdatePart_079(PartInstance *particle);
+void UpdatePart_080(PartInstance *particle);
+
+void ResetParticles(void);
+
+#endif
