@@ -179,4 +179,6 @@ extern int FontShadowY;
 
 int Menu_LockStreamBuffer(void *data);
 
+int Menu_UnlockStreamBuffer(void *data);
+
 #endif
