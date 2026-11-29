@@ -7520,7 +7520,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransBackpack
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBackpackAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SyncBackpackAnimSpeed);
+void Hero_SyncBackpackAnimSpeed(void)
+{
+    int animation;
+    float speed;
+    if (Hero.type == HERO_TYPE_RATCHET && Hero.items[3].state == 2) {
+        if (Hero_GetBackpackAnim(Hero.moby->animationId, &animation, &speed)) {
+            if (Hero.items[3].moby)
+                Hero.items[3].moby->animIScale = Hero.animSpeed;
+            if (Hero.items[3].moby2)
+                Hero.items[3].moby2->animIScale = Hero.animSpeed;
+        }
+    }
+}
 
 void Hero_ClearBoardMoby(void)
 {

@@ -982,4 +982,7 @@ void Hero_ScaleMotion(float scale);
 
 void Hero_CleanupAttachedMobys(void);
 
+int Hero_GetBackpackAnim(int animation, int *outAnimation, float *outSpeed);
+void Hero_SyncBackpackAnimSpeed(void);
+
 #endif
