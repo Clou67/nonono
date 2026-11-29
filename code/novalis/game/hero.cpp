@@ -206,7 +206,120 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGroundT
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeGrab);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeAhead);
+int CollLine(Vec4 *from, Vec4 *to, int flags, MobyInstance *ignore, MobyInstance *damage);
+static inline void Hero_OffsetLedgeProbe(Vec4 *position, float angle, float radius)
+{
+    radius += radius;
+    position->x += FastAngleSinF(angle) * radius;
+    position->y += FastAngleCosF(angle) * radius;
+}
+
+int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
+    Vec4 probe, top, low, wall, edge;
+    float  drop, fwd, probeHeight, reach;
+    float  yaw_to_ledge, wall_yaw, wall_normal_offset, step, top_margin, max_slope, one, five, half,
+        inc, limit;
+    int found, hit, forwardProbeIndex, wallProbeIndex, material;
+
+    if (Hero.onMagnerail == 2)
+        return 0;
+
+    drop = -0.7f;
+    fwd = 0.3f;
+    probeHeight = 1.5f;
+    reach = 1.15f;
+    wall_yaw = 0.0f;
+    found = 0;
+    CopyVec4Inline(&probe, ledge_probe_origin);
+    step = 0.25f;
+    forwardProbeIndex = 0;
+    top_margin = 0.15f;
+    max_slope = 0.34906584f; 
+    probe.x += FastAngleSinF(Hero.rotation.z) * Hero.collRadius;
+    probe.y += FastAngleCosF(Hero.rotation.z) * Hero.collRadius;
+    do {
+        probe.x += FastAngleSinF(Hero.rotation.z) * fwd * step;
+        probe.y += FastAngleCosF(Hero.rotation.z) * fwd * step;
+        CopyVec4Inline(&top, &probe);
+        top.z += probeHeight + top_margin;
+        CopyVec4Inline(&low, &probe);
+        low.z += reach;
+        if (CollLine(&top, &low, 4, Hero.moby, 0)) {
+            material = CollHotspot();
+            if (material != 9 && material != 12) {
+                if (FastArcTan(CollOutput.normal.z, FastVec3Length(&CollOutput.normal.x)) <
+                    max_slope)
+                    found = 1;
+            }
+        }
+        forwardProbeIndex++;
+        if (found)
+            break;
+    } while (forwardProbeIndex < 4);
+    if (!found)
+        return 0;
+    if (ledge_probe_origin->z + probeHeight < CollOutput.ip.z)
+        return 0;
+
+    CopyVec4Inline(&top, &CollOutput.ip);
+    yaw_to_ledge =
+        FastArcTan(top.x - ledge_probe_origin->x, top.y - ledge_probe_origin->y);
+    if (top.z - Hero.groundHeight < 1.8f)
+        return 0;
+
+    
+    five = 5.0f;
+    one = 1.0f;
+    hit = 0;
+    for (wallProbeIndex = 0; wallProbeIndex < 5; wallProbeIndex++) {
+        CopyVec4Inline(&low, ledge_probe_origin);
+        CopyVec4Inline(&wall, &top);
+        Hero_OffsetLedgeProbe(&wall, yaw_to_ledge, Hero.collRadius);
+        wall.z += drop * (one - wallProbeIndex / five);
+        low.z = wall.z;
+        if (CollLine(&low, &wall, 2, 0, 0)) {
+            hit = 1;
+            wall_yaw = FastArcTan(CollOutput.normal.x, CollOutput.normal.y);
+            break;
+        }
+    }
+    if (!hit)
+        return 0;
+
+    if (FastDiffRots(*facing_yaw, FastAddRots(wall_yaw, 3.14159274f)) <
+        1.13446403f) {
+        
+        limit = 2.4f;
+        inc = 0.07f;
+        wall_normal_offset = 0.0f;
+        half = 0.5f;
+        do {
+            CopyVec4Inline(&wall, &top);
+            wall.z = top.z;
+            wall.x += FastAngleSinF(wall_yaw) * wall_normal_offset;
+            wall.y += FastAngleCosF(wall_yaw) * wall_normal_offset;
+            CopyVec4Inline(&low, &wall);
+            wall.z += half;
+            low.z -= half;
+            if (CollLine(&wall, &low, 4, Hero.moby, 0)) {
+                wall_normal_offset += inc;
+                continue;
+            }
+            
+            CopyVec4Inline(&edge, &wall);
+            wall_normal_offset = inc * half;
+            wall_normal_offset = -wall_normal_offset;
+            edge.z = top.z;
+            edge.x += FastAngleSinF(wall_yaw) * wall_normal_offset;
+            edge.y += FastAngleCosF(wall_yaw) * wall_normal_offset;
+            if (0.52359879f < FastDiffRots(
+                                  FastAddRots(wall_yaw, 3.14159274f), *facing_yaw))
+                return 0;
+            return 1;
+        } while (wall_normal_offset < limit);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandGadgetID);
 
@@ -939,7 +1052,7 @@ float FastSubRots(float first, float second);
 float FastDiffRots(float first, float second);
 float FastVec3Length(Vec4 *vector);
 int CollMobySphere(float radius, Vec4 *center, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
-int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, MobyInstance *ignoreSecond);
+
 void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
 int SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
 void *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale);

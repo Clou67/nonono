@@ -962,4 +962,6 @@ void Hero_GetGroundInfo(void);
 void Hero_SnapToGround(void);
 void Hero_ApplyMotion(void);
 
+int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw);
+
 #endif
