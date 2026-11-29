@@ -868,7 +868,34 @@ void UpdatePart_012(PartInstance *particle)
         particle->timer--;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_013);
+PartInstance *SpawnPart_013(Vec4 *position, int rotationSpeed, int color, float spread, float minScale, float maxScale, float zSpeed, float initialScale)
+{
+    PartInstance *particle = CreatePart(13);
+    if (particle) {
+        CopyVec4Inline(&particle->pos, position);
+        Part013 *motion = (Part013 *)particle->update;
+        particle->rgba = color;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
+        particle->gs_alpha = 0x48;
+        particle->scale = initialScale;
+        particle->type = 0;
+        particle->rot = 0;
+        particle->tex = *PartClassTexs[13];
+        particle->pos.x += MB_randRangeSigned(0.0f, spread);
+        particle->pos.y += MB_randRangeSigned(0.0f, spread);
+        particle->pos.z += MB_randRangeSigned(0.0f, spread);
+        particle->timer = FastScaleRoundInt(10);
+        motion->state = 0;
+        if (MB_randInt(2))
+            motion->rotDir = rotationSpeed;
+        else
+            motion->rotDir = -rotationSpeed;
+        motion->rgb = color & 0xFFFFFF;
+        motion->scale = MB_randRangeFloat(minScale, maxScale);
+        motion->zSpeed = zSpeed;
+    }
+    return particle;
+}
 
 void UpdatePart_013(PartInstance *particle)
 {
