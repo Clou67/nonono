@@ -1015,4 +1015,6 @@ int Hero_RegisterHealthHud(void);
 
 int Hero_FindHudEntry(int id);
 
+void Hero_QueueSound(int sound, int delay, int flags);
+
 #endif

@@ -1023,7 +1023,22 @@ void Hero_PlayLoopSound(int slot, MobyInstance *moby, int soundId)
     Hero.loopSoundMobys[slot] = moby;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_QueueSound);
+void Hero_QueueSound(int sound, int delay, int flags)
+{
+    HeroState *hero = &Hero;
+    HeroQueuedSound *entry = hero->soundQueue;
+
+    for (int slot = 0; slot < 8; slot++, entry++) {
+        if (!entry->active) {
+            entry->active = 1;
+            entry->flags = flags;
+            entry->timer = delay;
+            entry->soundId = sound;
+
+            return;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateQueuedSounds);
 
