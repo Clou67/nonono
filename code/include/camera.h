@@ -237,4 +237,6 @@ extern int CameraPostUpdateCount;
 extern void (*CameraPostUpdateCallbacks[])(void);
 void ExecuteCamPostUpdFuncs(void);
 
+int Camera_GetFuncIdx(int type);
+
 #endif

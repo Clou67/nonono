@@ -288,7 +288,13 @@ void Camera_HandleScreenFade(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", UpdateCameras);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_GetFuncIdx);
+int Camera_GetFuncIdx(int type)
+{
+    int index;
+    for (index = 0; cameraupdate_vtbl[index].id != -1 && cameraupdate_vtbl[index].id != type; index++)
+        ;
+    return index;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_resetToFollow);
 
