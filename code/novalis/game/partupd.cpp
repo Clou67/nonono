@@ -2615,7 +2615,33 @@ void UpdatePart_040(PartInstance *particle)
     particle->rot = (int)(motion->rot * 256.0f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_041);
+PartInstance *SpawnPart_041(Vec4 *position, MobyInstance *parent, float scale, int texture, int color, unsigned char drawFlags, short lifetime, unsigned char blend)
+{
+    PartInstance *particle = CreatePart(41);
+    if (particle) {
+        Part041 *motion = (Part041 *)particle->update;
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = color;
+        if (blend == 0xFF) {
+            particle->draw_dist = ((drawFlags >> 5) << 4) + FastFloatToInt(4.0f);
+            if (drawFlags & 1)
+                particle->gs_alpha = 0x48;
+            else
+                particle->gs_alpha = 0x44;
+        }
+        else {
+            particle->draw_dist = drawFlags;
+            particle->gs_alpha = blend;
+        }
+        particle->type = 0;
+        particle->tex = PartClassTexs[41][texture];
+        particle->scale = scale * 210000.0f;
+        particle->timer = lifetime;
+        *(unsigned char *)&particle->rot = 0xA0;
+        motion->parent = parent;
+    }
+    return particle;
+}
 
 void UpdatePart_041(PartInstance *part)
 {
