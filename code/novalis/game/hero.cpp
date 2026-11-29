@@ -140,7 +140,16 @@ void Hero_RegisterGlowDraw(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_DrawGlows);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetColor);
+void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade)
+{
+    int index = Hero.glowCount;
+    CopyVec4Inline(&Hero.glowPos[index], position);
+    Hero.glowRgba[index] = color;
+    Hero.glowScale[Hero.glowCount] = scale;
+    Hero.glowFade[Hero.glowCount] = fade;
+    Hero_RegisterGlowDraw();
+    Hero.glowCount++;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetGlows);
 
