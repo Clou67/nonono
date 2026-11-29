@@ -3271,7 +3271,30 @@ void UpdatePart_054(PartInstance *particle)
     MB_DamageMobyList(motion->pParent, &damagePosition, HeroSphereQueryResults, count, 0, PART_PATH_DAMAGE_FLAGS, 2, 1, 2.0f, 1.0f, 1.0f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_055);
+PartInstance *SpawnPart_055(float width, float length, MobyInstance *parent, int joint, int color, int endColor)
+{
+    PartInstance *particle = CreatePart(55);
+    if (particle) {
+        particle->rgba = color;
+        *(int *)&particle->scale = endColor;
+        Vec4 *position = &particle->pos;
+        particle->draw_dist = FastFloatToInt(0.4f) + 0x20;
+        particle->gs_alpha = 0x48;
+        particle->type = 3;
+        particle->tex = *PartClassTexs[55];
+        MB_GetBonePos(parent, joint, position);
+        Part055TwoPoint *motion = (Part055TwoPoint *)particle->update;
+        CopyVec4Inline(&motion->end, position);
+        ((Vec4 *)particle->update)->w = length;
+        particle->pos.w = width;
+        Part055 *attachment = &motion->attachment;
+        attachment->pParent = parent;
+        attachment->parent_oClass = (short)parent->oClass;
+        attachment->joint = joint;
+        attachment->start_width = width;
+    }
+    return particle;
+}
 
 void UpdatePart_055(PartInstance *particle)
 {
