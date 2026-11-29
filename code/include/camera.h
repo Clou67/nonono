@@ -233,4 +233,8 @@ extern int CameraPositionFrozen[1] __attribute__((section(".data")));
 int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit);
 void Camera_Pos2Polar3d(Vec4 *out, Vec4 *pos, Vec4 *focus, Vec4 *forward, Vec4 *horizontal, Vec4 *up);
 
+extern int CameraPostUpdateCount;
+extern void (*CameraPostUpdateCallbacks[])(void);
+void ExecuteCamPostUpdFuncs(void);
+
 #endif

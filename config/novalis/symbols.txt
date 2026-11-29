@@ -152,7 +152,7 @@ printf_stub__FPCce = 0x0020CC78; // type:func size:0x38
 Camera_ClearPolar__FP5Polar = 0x0020CCB0; // type:func size:0x18
 Cam_CopyRotWrapped__FP5PolarT0f = 0x0020CCC8; // type:func size:0x5C
 BackupCurrentCam__Fv = 0x0020CD28; // type:func size:0x5C
-ExecuteCamPostUpdFuncs = 0x0020CD88; // type:func size:0x6C
+ExecuteCamPostUpdFuncs__Fv = 0x0020CD88; // type:func size:0x6C
 Camera_FindCameraOfType = 0x0020CDF8; // type:func size:0x34
 Cam_InterpValues = 0x0020CE40; // type:func size:0xE4
 Cam_InterpAngles = 0x0020CF28; // type:func size:0x11C
@@ -2585,3 +2585,7 @@ MapIconsByLevel = 0x00187140;
 MapUseAlternateLayer = 0x0015FDF8;
 MapPanReset = 0x00184774;
 MapLinks = 0x00187190;
+
+CameraPostUpdateCount = 0x0015EF4C;
+
+CameraPostUpdateCallbacks = 0x00169470;

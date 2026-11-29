@@ -46,7 +46,12 @@ void BackupCurrentCam(void)
     BackupCamera.control = &CameraControls.backup;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", ExecuteCamPostUpdFuncs);
+void ExecuteCamPostUpdFuncs(void)
+{
+    for (int index = 0; index < CameraPostUpdateCount; index++)
+        CameraPostUpdateCallbacks[index]();
+    CameraPostUpdateCount = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_FindCameraOfType);
 
