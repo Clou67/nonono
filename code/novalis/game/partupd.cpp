@@ -1185,7 +1185,27 @@ void UpdatePart_018(PartInstance *particle)
     particle->pos.z -= 0.02f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_019);
+void SpawnPart_019(Vec4 *position, Vec4 *velocity)
+{
+    PartInstance *particle = CreatePart(19);
+    if (particle) {
+        int color = (MB_randInt(6) * 6 + 0x40) | 0x78404000;
+        particle->rgba = color;
+        *(int *)&particle->scale = color;
+        particle->draw_dist = FastFloatToInt(2.0f) + 0x20;
+        particle->gs_alpha = 0x48;
+        particle->type = 3;
+        particle->tex = *PartClassTexs[19];
+        CopyVec4Inline(&particle->pos, position);
+        CopyVec4Inline(&((PartLineMotion *)particle->update)->velocity, velocity);
+        velocity = &((PartLineMotion *)particle->update)->velocity;
+        PartLineMotion *motion = (PartLineMotion *)particle->update;
+        FastSubVec3(&motion->origin, position, velocity);
+        FastSubVec3(&motion->origin, &motion->origin, velocity);
+        particle->pos.w = 0.09f;
+        ((PartLineMotion *)particle->update)->origin.w = 0.5f;
+    }
+}
 
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
 int FastDecTimer(short &timer);

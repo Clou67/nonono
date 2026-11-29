@@ -1351,6 +1351,7 @@ PartInstance *SpawnPart_045(Vec4 *position, int flags, int color, float scale, f
 void SpawnPart_004(Vec4 *position, Vec4 *velocity, int beginColor, int endColor, int lifetime, int startScale, int maxScale, int additive);
 PartInstance *SpawnPart_013(Vec4 *position, int rotationSpeed, int color, float spread, float minScale, float maxScale, float zSpeed, float initialScale);
 PartInstance *SpawnPart_055(float width, float length, MobyInstance *parent, int joint, int color, int endColor);
+void SpawnPart_019(Vec4 *position, Vec4 *velocity);
 void SpawnPart_008(Vec4 *position, Vec4 *velocity, int startColor, int endColor, int lifetime, float scale);
 
 void UpdatePart_019(PartInstance *part);
