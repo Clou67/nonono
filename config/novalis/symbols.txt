@@ -1295,7 +1295,7 @@ IconList_Draw = 0x0028D9A8; // type:func size:0x20C
 BuildCheatsList = 0x0028DBE8; // type:func size:0x124
 DrawHudTables = 0x0028DD30; // type:func size:0x8CC
 UpdatePauseMenu = 0x0028E600; // type:func size:0x5D0
-DrawPauseStrings = 0x0028EBD0; // type:func size:0x50C
+DrawPauseStrings__FP10MenuScreen = 0x0028EBD0; // type:func size:0x50C
 GetMenuFadeColor = 0x0028F0E0; // type:func size:0xD0
 MenuButton_Update = 0x0028F260; // type:func size:0x53C
 MapPage_OnExit = 0x0028F7A8; // type:func size:0xBC
@@ -2577,3 +2577,6 @@ VendorMenu = 0x001CA940;
 VendorAmmoQuantity = 0x001622B4;
 
 CameraPositionFrozen = 0x0016C4EC;
+
+FontShadowX = 0x00160278;
+FontShadowY = 0x0016027C;

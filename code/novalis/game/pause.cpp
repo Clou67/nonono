@@ -46,7 +46,175 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawHudTables);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdatePauseMenu);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawPauseStrings);
+int FontShadowX = 2;
+int FontShadowY = 2;
+
+int DrawPauseStrings(MenuScreen *menu) {
+    int                  focused;
+    unsigned char        *glyphs;
+    int                  font_texture_index;
+    int                  row_height;
+    int                  half_width;
+    int                  maximum_text_width;
+    int                  selection_index;
+    int                  font_height;
+    int                  entry_count;
+    MenuTextItem *entry_count_cursor;
+    MenuTextItem *scan_entry;
+    int                  entry_index;
+    int                  selected_entry;
+    int                  enabled;
+    int                  color;
+    char                *text_id;
+    char                *secondary_text;
+    int                  x;
+    int                  y;
+    int                  text_width;
+    int                  flags;
+    int                  menu_width;
+    MenuTextItem *selected_item;
+    int                  shadow_y;
+    int                  shadow_x;
+    font_height = 12;
+    font_texture_index = 1;
+    glyphs = FontNormalMetrics;
+    focused = PauseMenu.current->focus == menu;
+    if (menu->data.list.flags & 4) {
+        font_height = 14;
+        font_texture_index = 3;
+        glyphs = FontLargeMetrics;
+    }
+    if (menu->data.list.flags & 8) {
+        font_height = 10;
+        font_texture_index = 2;
+        glyphs = FontSmallMetrics;
+    }
+    VU1_addGSregister(0x42, 0x44);
+    VU1_addGSregister(0x47, 0x2004B);
+    FlipAndExploreTimersVU1(0);
+    entry_count = 0;
+    entry_count_cursor = menu->data.list.items;
+    while (entry_count_cursor->text != 0) {
+        entry_count_cursor++;
+        entry_count++;
+    }
+
+    if (menu->data.list.flags & 0x10) {
+        row_height = font_height + 3;
+    } else {
+        row_height = menu->height / (entry_count + 1);
+    }
+    half_width = menu->width >> 1;
+    maximum_text_width = 0;
+    y = (row_height - (font_height / 2)) - 1;
+    if (menu->data.list.flags & 0x4000) {
+        scan_entry = menu->data.list.items;
+        if (scan_entry[0].text != 0) {
+            entry_index = 0;
+            selection_index = 0;
+            do {
+                text_width = FontLenWithTable(
+                    msg_string(scan_entry[entry_index].text), -1, glyphs);
+                entry_index++;
+                selection_index++;
+                maximum_text_width =
+                    (maximum_text_width < text_width) ? (text_width) : (maximum_text_width);
+                scan_entry = menu->data.list.items;
+            } while (menu->data.list.items[selection_index].text != 0);
+        }
+    }
+    flags = menu->data.list.flags;
+    menu_width = menu->width;
+    if (flags & 0x20000) {
+        if (menu_width < (maximum_text_width + 6)) {
+            if (!(flags & 8)) {
+                menu->data.list.flags = flags | 8;
+                return 1;
+            }
+        }
+    }
+    entry_index = (selection_index = 0);
+    maximum_text_width = (menu_width < maximum_text_width) ? (menu_width) : (maximum_text_width);
+    if (menu->data.list.items[0].text != 0) {
+        do {
+            selected_entry = 0;
+            if (focused) {
+                selected_entry = menu->data.list.selected == selection_index;
+            }
+            selected_item = (MenuTextItem *)((unsigned int)(entry_index * sizeof(MenuTextItem)) + (unsigned int)menu->data.list.items);
+            enabled = selected_item->action != 0;
+            if (menu->data.list.flags & 2) {
+                color = 0x80FFA888;
+            } else if (selected_entry) {
+                if (enabled) {
+                    goto fadeTimer;
+                }
+                color = 0x80006060;
+            } else if (enabled) {
+            fadeTimer:
+                color = GetMenuFadeColor(selected_item->fadeTimer, -1, -1);
+
+            } else {
+                color = 0x80303030;
+            }
+            text_id = msg_string(menu->data.list.items[entry_index].text);
+            if (menu->data.list.items[entry_index].action == 2) {
+                text_id = msg_string(0x4F54);
+            }
+            x = half_width - (FontLenWithTable(text_id, -1, glyphs) >> 1);
+            if (menu->data.list.flags & 0x40) {
+                x = 4;
+            } else if (menu->data.list.flags & 0x4000) {
+                x = half_width - (maximum_text_width >> 1);
+            }
+            DisableFontColors();
+            FontPrint(x + FontShadowX,
+                       y + FontShadowY,
+                       0x80000000L,
+                       text_id,
+                       -1,
+                       FontSet(font_texture_index),
+                       glyphs);
+            EnableFontColors();
+            if (menu->data.list.flags & 0x80) {
+                DisableFontColors();
+            }
+            FontPrint(x, y, color, text_id, -1, FontSet(font_texture_index), glyphs);
+            y += row_height;
+            if (menu->data.list.items[entry_index].subtext != 0) {
+                DisableFontColors();
+                shadow_x = x + FontShadowX;
+                shadow_y = y + FontShadowY;
+                secondary_text = msg_string(menu->data.list.items[entry_index].subtext);
+                FontPrint(shadow_x,
+                           shadow_y,
+                           0x80000000L,
+                           secondary_text,
+                           -1,
+                           FontSet(font_texture_index),
+                           glyphs);
+                if (!(menu->data.list.flags & 0x80)) {
+                    EnableFontColors();
+                }
+                FontPrint(x,
+                           y,
+                           color,
+                           msg_string(menu->data.list.items[entry_index].subtext),
+                           -1,
+                           FontSet(font_texture_index),
+                           glyphs);
+                y += row_height;
+            }
+            if (menu->data.list.flags & 0x80) {
+                EnableFontColors();
+            }
+            entry_index++;
+            selection_index++;
+        } while (menu->data.list.items[entry_index].text != 0);
+    }
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", GetMenuFadeColor);
 

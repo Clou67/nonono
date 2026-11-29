@@ -57,4 +57,7 @@ extern unsigned char FontNormalMetrics[];
 extern unsigned char FontSmallMetrics[];
 extern unsigned char FontLargeMetrics[];
 
+int FontLenWithTable(char *text, int length, unsigned char *metrics);
+void FontPrint(int x, int y, unsigned long color, char *text, int length, unsigned long texture, unsigned char *metrics);
+
 #endif

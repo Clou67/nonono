@@ -166,4 +166,9 @@ void Respawn_IncCounter(void);
 int DrawSkillPointsFrame(MenuScreen *menu);
 void DrawFlatOverlay(int x, int y, int enabled);
 
+int GetMenuFadeColor(int timer, int first, int second);
+int DrawPauseStrings(MenuScreen *menu);
+extern int FontShadowX;
+extern int FontShadowY;
+
 #endif
