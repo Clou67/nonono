@@ -1013,4 +1013,6 @@ void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade);
 
 int Hero_RegisterHealthHud(void);
 
+int Hero_FindHudEntry(int id);
+
 #endif

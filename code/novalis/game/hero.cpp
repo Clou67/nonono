@@ -7776,4 +7776,10 @@ int Hero_RegisterHealthHud(void)
                                HudEntry_DrawIcon, Draw_NanotechUI, &Hero.health, 8);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_FindHudEntry);
+int Hero_FindHudEntry(int id)
+{
+    int index;
+    for (index = 0; HudState.icons[index].id != 0xffff && HudState.icons[index].id != id; index++)
+        ;
+    return index;
+}
