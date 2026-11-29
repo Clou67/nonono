@@ -169,7 +169,7 @@ Camera_CopyLastQuatToPolar__Fv = 0x0020D9F0; // type:func size:0x74
 Camera_CopyLastPolarToQuat__Fv = 0x0020DA68; // type:func size:0x38
 Camera_InitBlender = 0x0020DAA0; // type:func size:0x254
 Camera_BlendCamsPosQuat = 0x0020DCF8; // type:func size:0x1E0
-Camera_BlendCamsPolQuat = 0x0020DED8; // type:func size:0x5D8
+Camera_BlendCamsPolQuat__FP9UpdateCamP19CamBlenderPolarQuat = 0x0020DED8; // type:func size:0x5D8
 Camera_BlendCams = 0x0020E4B0; // type:func size:0xB0
 HandleCameraShake = 0x0020E560; // type:func size:0x10C
 Camera_UpdateHeroInfo = 0x0020E670; // type:func size:0x37C
@@ -2575,3 +2575,5 @@ PartLiteralFifteen = 0x001601A0; // size:0x4
 
 VendorMenu = 0x001CA940;
 VendorAmmoQuantity = 0x001622B4;
+
+CameraPositionFrozen = 0x0016C4EC;

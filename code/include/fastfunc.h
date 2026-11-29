@@ -75,4 +75,7 @@ void FastVec3Add(Vec4 *out, Vec4 *first, Vec3 *second);
 void FastVecScaleSelf(Vec4 *unused, Vec4 *vector, float scale);
 void FastVecAddSelf(Vec4 *unused, Vec4 *vector, Vec4 *add);
 
+float FastArcSin(float value);
+void FastQuaternionToMtx4Identity(Vec4 *quat, Mtx4 *matrix);
+
 #endif

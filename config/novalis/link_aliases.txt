@@ -777,3 +777,11 @@ SpawnPart_067__FP12MobyInstanceP4Vec4iffiiP4Vec4 = 0x00289850;
 UpdatePart_006__FP12PartInstance = 0x0027EB08;
 
 UpdatePart_022__FP12PartInstance = 0x0027C6F0;
+
+FastArcSin__Ff = 0x00221728;
+
+FastQuaternionToMtx4Identity__FP4Vec4P4Mtx4 = 0x00221EF8;
+
+Camera_Pos2Polar3d__FP4Vec4N50 = 0x0020D730;
+
+MB_TransformToQuat__FP4Vec4P4Mtx4 = 0x00272028;
