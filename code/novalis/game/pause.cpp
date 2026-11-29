@@ -668,7 +668,16 @@ int Menu_GetStreamBufferSize(void *data)
     return -1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_LockStreamBuffer);
+int Menu_LockStreamBuffer(void *data)
+{
+    for (int index = 0; index < MENU_STREAM_BUFFER_COUNT; index++) {
+        if (MenuStreamBuffers[index].data == data) {
+            MenuStreamBuffers[index].flags |= MENU_STREAM_LOCKED;
+            return 0;
+        }
+    }
+    return 1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_UnlockStreamBuffer);
 

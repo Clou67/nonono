@@ -177,4 +177,6 @@ int DrawPauseStrings(MenuScreen *menu);
 extern int FontShadowX;
 extern int FontShadowY;
 
+int Menu_LockStreamBuffer(void *data);
+
 #endif
