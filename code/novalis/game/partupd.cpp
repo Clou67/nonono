@@ -301,7 +301,30 @@ updateDistanceFade:
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_004);
+void SpawnPart_004(Vec4 *position, Vec4 *velocity, int beginColor, int endColor, int lifetime, int startScale, int maxScale, int additive)
+{
+    PartInstance *particle = CreatePart(4);
+    if (particle) {
+        CopyVec4Inline(&particle->pos, position);
+        particle->rgba = beginColor;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0xA0;
+        particle->gs_alpha = additive ? 0x48 : 0x44;
+        particle->type = 0;
+        particle->tex = *PartClassTexs[4];
+        int rotation = rand();
+        Part004 *motion = (Part004 *)particle->update;
+        particle->rot = rotation;
+        particle->scale = 0.0f;
+        CopyVec4Inline(&particle->pos, position);
+        CopyVec4Inline(&motion->vel, velocity);
+        particle->timer = lifetime;
+        motion->lifeSpan = lifetime;
+        motion->beginColor = beginColor;
+        motion->endColor = endColor;
+        motion->maxScale = maxScale;
+        motion->startScale = startScale;
+    }
+}
 
 void UpdatePart_004(PartInstance *particle)
 {
