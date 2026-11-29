@@ -9,6 +9,8 @@ struct MenuScreen;
 struct MenuPage {
     char unk_00[0x40];
     MenuScreen *focus;
+    char unk44[0x40];
+    int confirmed;
 };
 
 struct MenuTextItem {
@@ -55,7 +57,9 @@ struct MenuScreen {
 struct PauseMenuState {
     int state;                      // 0x000
     MenuPage *current;               // 0x004
-    char unk_008[0x134];
+    char unk_008[0xC3];
+    unsigned char pendingBuffer;
+    char unk_CC[0x70];
     int hideActivityIcon;           // 0x13C
 };
 
@@ -96,6 +100,15 @@ struct MenuClipWidget {
     int y;
     int width;
     int height;
+};
+
+struct HelpMsg;
+struct MusicWidget {
+    char unk00[0x38];
+    int previousHelpSize;
+    char unk3C[0x14];
+    int state;
+    HelpMsg *previousHelpMessages;
 };
 
 struct MessageBoxWidget {

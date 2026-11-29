@@ -7,6 +7,7 @@
 #include "pause.h"
 #include "draw.h"
 #include "help.h"
+#include "music.h"
 #include "mobyutil.h"
 #include "gameglobals.h"
 

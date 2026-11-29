@@ -116,7 +116,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateColorEf
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetHeroRelativeVector);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RotEffects);
+void Hero_RotEffects(void)
+{
+    if (Hero.state == HERO_STATE_ICEWATER_FREEZE)
+        MB_SwingMotion(Hero.moby, &Hero.swingPhase, &Hero.swingSpeed,
+                       0.174532920122147f, frameTime * 1.57079637050629f,
+                       frameTime * 2.09439516067505f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateScaleEffect);
 

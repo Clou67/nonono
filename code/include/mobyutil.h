@@ -387,4 +387,6 @@ void MB_DamageMobyList(MobyInstance *damager, Vec4 *center, MobyInstance **list,
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *matrix);
 
+void MB_SwingMotion(MobyInstance *moby, float *phase, float *speed, float amplitude, float accel, float maxSpeed);
+
 #endif

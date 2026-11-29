@@ -11,6 +11,13 @@ enum { HERO_TYPE_RATCHET = 0, HERO_TYPE_CLANK = 1, HERO_TYPE_GIANT_CLANK = 2, HE
 #define HERO_RACE_LAP_COUNT 3
 #define HERO_RACE_MOBY_LAP_OFFSET 0xBC
 
+struct HeroQueuedSound {
+    short active;
+    short soundId;
+    short timer;
+    short flags;
+};
+
 // One key of a jump's vertical velocity curve, played between velocityKeysStartFrame and EndFrame.
 // Entering a key sets the vertical acceleration to value * frameTimeSq (-999999 keeps the old one),
 // each later frame adds delta * frameTimeSq. A key lasts FastScaleRoundInt(frames) frames.
@@ -125,7 +132,9 @@ struct HeroState {
     char unk1F8[0x28];
     float collTop;
     float collBottom;
-    char unk228[0xC];
+    float collTopTarget;
+    float collBottomTarget;
+    char unk230[4];
     float collRadius;
     float collRadiusSpeed;
     MobyInstance *collHitMoby;
@@ -247,7 +256,10 @@ struct HeroState {
     float swimWaterLevel;
     float swimWaterLevelVelocity;
     MobyInstance *sinkEffectMoby;
-    char unk6A8[0x1C4];
+    char unk6A8[8];
+    float swingPhase;
+    float swingSpeed;
+    char unk6B8[0x1B4];
     MobyInstance *boardMoby;
     char unk870[0x10];
     int trickHudHandle;
@@ -315,7 +327,7 @@ struct HeroState {
     MobyInstance *ratchetMoby;
     char unkA8C[0x4];
     float animSpeed;
-    char unkA94[0x4];
+    float animFrameRate;
     int animFlags;
     int animChanging;
     int animBlendCurve;
@@ -373,7 +385,10 @@ struct HeroState {
     float savedPosRot[8];
     float padStick[3];
     char unk1D2C[0xA4];
-    Vec4 glowPos[14];
+    Vec4 glowPos[8];
+    unsigned int glowRgba[8];
+    float glowScale[8];
+    float glowFade[8];
     short glowCount;
     short glowDrawRegistered;
     char unk1EB4[0x194];
@@ -417,8 +432,10 @@ struct HeroState {
     int posHistoryIdx;
     int posHistoryCount;
     char unk21B8[0x20];
-    short queuedSounds;
-    char unk21DA[0x3E];
+    union {
+        short queuedSounds;
+        HeroQueuedSound soundQueue[8];
+    };
     int loopSounds[8];
     MobyInstance *loopSoundMobys[8];
     char unk2258[0x18];
@@ -446,7 +463,7 @@ struct HeroState {
     int slot3AnimTimer;
     short weaponLowered;
     unsigned char hoverLatch;
-    char unk22CB[0x1];
+    unsigned char ventUpdraft;
     short requestedState;
     char unk22CE[0x4];
     short itemSelectorTimer;
@@ -989,5 +1006,7 @@ int Hero_CanSwitchGadget(void);
 
 int Hero_GetGadgetMoby(int slot);
 int Hero_GetIdleAnim(int allowGadget);
+
+void Hero_RotEffects(void);
 
 #endif
