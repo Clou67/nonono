@@ -958,32 +958,24 @@ void MB_RemoveVecComponent(Vec4 *out, Vec4 *vector, Vec4 *axis, float weight)
     FastSubVec3(out, vector, &component);
 }
 
-struct MobySpecialVars {
-    void *pVars;
-    char unk_04[4];
-    MobyInstance *platformParent;
-    char unk_0C[4];
-    int unk_10;
-};
-
-void *MB_GetPvarsIfMobyHasThem(MobyInstance *moby)
+TargetVars *MB_GetTargetVars(MobyInstance *moby)
 {
     if (!moby)
         return 0;
 
     if (moby->modeBits & HAS_SPECIAL_VARS)
-        return ((MobySpecialVars *)moby->pVar)->pVars;
+        return ((SubVars *)moby->pVar)->tVars;
 
     return 0;
 }
 
-int MB_GetPVarsField10(MobyInstance *moby)
+ReactVars *MB_GetReactVars(MobyInstance *moby)
 {
     if (!moby)
         return 0;
 
     if (moby->modeBits & HAS_SPECIAL_VARS)
-        return ((MobySpecialVars *)moby->pVar)->unk_10;
+        return ((SubVars *)moby->pVar)->rVars;
 
     return 0;
 }
@@ -1745,7 +1737,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_getTargetIn
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00275280);
 
-MobyInstance *MB_GetPlatformParent(MobyInstance *moby)
+TrackVars *MB_GetTrackVars(MobyInstance *moby)
 {
     if (!moby)
         return 0;
@@ -1753,7 +1745,7 @@ MobyInstance *MB_GetPlatformParent(MobyInstance *moby)
     if (!(moby->modeBits & HAS_SPECIAL_VARS))
         return 0;
 
-    return ((MobySpecialVars *)moby->pVar)->platformParent;
+    return ((SubVars *)moby->pVar)->trVars;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_TransformBetweenFrames);
@@ -1803,7 +1795,7 @@ void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned i
     int total, remaining, sum, rate, roots, ones;
     int upperTotal, upperFives, lowerTotal, upperTwenties, lowerTwenties, lowerFives, upperOnes, lowerFifties;
     int lowerOnes, upperFifties, twenties, fives, fifties;
-    BoltSourceVars *sourceVars;
+    TargetVars *sourceVars;
     float time;
     float gravity, rise, height, angle;
 
@@ -1827,7 +1819,7 @@ void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned i
     if (minimum == 0 && maximum == 0)
         return;
     if (dropFlags & BOLT_DROP_INHERIT_VELOCITY) {
-        sourceVars = (BoltSourceVars *)MB_GetPvarsIfMobyHasThem(moby);
+        sourceVars = MB_GetTargetVars(moby);
         if (sourceVars)
             CopyVec4Inline(&baseVelocity, &sourceVars->velocity);
     }

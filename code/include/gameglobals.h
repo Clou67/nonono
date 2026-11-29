@@ -31,5 +31,6 @@ extern float animationSpeed;
 extern float frameTime;
 extern float frameTimeSq;
 extern float FrameLoad;
+extern float PerfLoad;
 
 #endif

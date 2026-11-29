@@ -687,13 +687,9 @@ sound_UpdateAmbient__Fv = 0x002A1A18;
 
 FastVec3NormalizeFrom__FP4Vec4N20 = 0x00221570;
 CollLine__FP4Vec4T0iP12MobyInstanceP11COLL_DAM_IN = 0x00211870;
-SpawnPart_040__FP4Vec4T0iP12MobyInstance = 0x00284D88;
-SpawnPart_042__FP4Vec4T0iP12MobyInstance = 0x002858F0;
 CollSphere__FfP4Vec4iP12MobyInstance = 0x00212960;
-SpawnPart_016__FP4Vec4T0iifii = 0x00280F30;
 CollSphere__FP4Vec4iP12MobyInstancef = 0x00212960;
 MB_GetNormalizedMtxElem__FP4Vec4P4Mtx4T0i = 0x002710F0;
-SpawnPart_058__FP4Vec4iiiiiP12MobyInstanceff = 0x00287E70;
 snd_SetReverbEx__Fiiiii = 0x0012EF68;
 snd_ResetStateAndFlushCommands__Fv = 0x0012EB00;
 snd_StreamSafeCdSync__Fi = 0x0012EE08;
@@ -734,3 +730,50 @@ SpawnMoby_639__FP14M639_paramInitP4Vec4P12MobyInstanceT1 = 0x002F3570;
 GetGroundZ__FP4Vec4P12MobyInstanceiff = 0x0026D1D0;
 
 FastVecMtx3Mult__FP4Vec4T0P4Mtx3 = 0x002215E0;
+
+SpawnPart_067__FP12MobyInstanceP4Vec4iffiiT1 = 0x00289850;
+
+SpawnPart_066__FP4Vec4iff = 0x00289648;
+
+SpawnPart_021__FP4Vec4T0iifii = 0x00281C10;
+
+MB_SampleByteGrid__FP4Vec4 = 0x00278020;
+MB_SpawnGridParticles__FP4Vec4 = 0x002780B0;
+
+FastVec3Add__FP4Vec4T0P4Vec3 = 0x00221188;
+
+FastVecScaleSelf__FP4Vec4T0f = 0x00221228;
+FastVecAddSelf__FP4Vec4N20 = 0x002211A0;
+
+PartGridDrift = 0x00160250;
+
+PartUpdateStash_160190 = 0x00160190;
+
+MB_PathPosAtDist__FffP4PathPiPfP4Vec4 = 0x00277260;
+MB_DamageMobyList__FP12MobyInstanceP4Vec4PP12MobyInstanceiT0Uiiifff = 0x0026F8F8;
+
+CreatePartEx__Fii = 0x0027C4A0;
+SpawnPart_001__FP4Vec4i = 0x0027DAF0;
+SpawnPart_005__FP4Vec4UcUcUciff = 0x0027E750;
+SpawnPart_027__FP4Vec4T1iif = 0x00282D80;
+SpawnPart_022__FP4Vec4T1iiif = 0x00281F30;
+SpawnPart_021__FP4Vec4T1iiifii = 0x00281C10;
+SpawnPart_010__FP4Vec4T1 = 0x0027F660;
+SpawnPart_014__FiP12MobyInstance = 0x00280970;
+SpawnPart_015__FP4Vec4T1iifiiii = 0x00280BD0;
+SpawnPart_026__FP12MobyInstanceiiif = 0x00282B00;
+SpawnPart_025__FP4Vec4T1i = 0x002825F8;
+SpawnPart_032__FP12MobyInstance = 0x00283D88;
+SpawnPart_035__FP4Vec4T1ii = 0x002845A8;
+SpawnPart_045__FP4Vec4iiff = 0x00286780;
+SpawnPart_046__FP4Vec4T1iff = 0x00286A68;
+SpawnPart_052__FP4Vec4iiiff = 0x00287158;
+SpawnPart_057__FP4Vec4T1ff = 0x00287C80;
+SpawnPart_059__FP4Vec4ihiiiif = 0x00288410;
+SpawnPart_062__FP4Vec4ii = 0x00288BB0;
+SpawnPart_066__FP4Vec4iff = 0x00289648;
+SpawnPart_067__FP12MobyInstanceP4Vec4iffiiP4Vec4 = 0x00289850;
+
+UpdatePart_006__FP12PartInstance = 0x0027EB08;
+
+UpdatePart_022__FP12PartInstance = 0x0027C6F0;

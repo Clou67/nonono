@@ -15,9 +15,25 @@ struct Part000 {
     Vec4 vel;
 };
 
+// The grid drift vector also supplies ground clearance through its z component.
+struct PartGridSettings {
+    Vec4 drift;
+    float minimumGround;
+};
+extern PartGridSettings PartGridConfig __attribute__((section(".sdata")));
+struct Part000Falling {
+    Vec4 probe;
+    Vec4 vel;
+};
+
+// RaC1 timed-particle alpha, absent from the DL records.
+struct Part001 {
+    int alpha;
+};
+
 struct Part002 {
-    int vel1;
-    int vel2;
+    unsigned int vel1;
+    unsigned int vel2;
     int rgba1;
     int rgba2;
     short int shootTimer;
@@ -258,6 +274,17 @@ struct Part028 {
     Vec4 vel;
 };
 
+// RaC1 attachment data; DL uses a different Part029 layout.
+struct Part029Attachment {
+    MobyInstance *parent;
+    float alpha;
+    float rot;
+    short textureFrame;
+    short bone;
+    float alphaStep;
+    float cameraOffset;
+};
+
 struct Part029_Style {
     float fWidth;
     float fLengthScale;
@@ -276,6 +303,12 @@ struct Part030 {
 
 struct Part031 {
     MobyInstance *target;
+};
+
+// RaC1 stores the second point before the DL attachment record.
+struct Part031TwoPoint {
+    Vec4 end;
+    Part031 attachment;
 };
 
 struct Part032 {
@@ -442,6 +475,12 @@ struct Part049 {
     MobyInstance *pParent;
 };
 
+// RaC1 stores the second point before the DL motion record.
+struct Part049TwoPoint {
+    Vec4 end;
+    Part049 motion;
+};
+
 struct Part050 {
     Vec4 vel;
     float height;
@@ -451,6 +490,11 @@ struct Part050 {
     unsigned char unk_1D;
     unsigned char unk_1E;
     unsigned char unk_1F;
+};
+
+// RaC1 uses a velocity-only record for this particle.
+struct Part051 {
+    Vec4 vel;
 };
 
 struct Part052 {
@@ -487,6 +531,12 @@ struct Part055 {
     int joint;
     int parent_oClass;
     float start_width;
+};
+
+// RaC1 stores the second point before the DL attachment record.
+struct Part055TwoPoint {
+    Vec4 end;
+    Part055 attachment;
 };
 
 struct Part057 {
@@ -531,6 +581,13 @@ struct Part060 {
     int type;
 };
 
+// RaC1 copies all four velocity components; DL uses the fourth word for a hero pointer.
+struct Part060Moving {
+    Vec4 vel;
+    Vec3 ofs;
+    int type;
+};
+
 struct Part061 {
     MobyInstance *parent;
     float alpha;
@@ -571,6 +628,9 @@ struct Part066 {
     float expandSpeed;
 };
 
+enum PartOrbitMode { PART_ORBIT_TRAIL_FADE = 0, PART_ORBIT_EMITTER = 1 };
+enum { PART_ORBIT_FADE_FRAMES = 10, PART_ORBIT_ALPHA_STEP = 0x10 };
+
 struct Part067 {
     Vec3 vel;
     MobyInstance *pParent;
@@ -589,6 +649,24 @@ struct Part068 {
     short int parent_oClass;
     float start_width;
     float length;
+};
+
+// RaC1 stores the second point before the DL attachment record.
+struct Part068TwoPoint {
+    Vec4 end;
+    Part068 attachment;
+};
+
+// Partial views of the RaC1 parent variable records used by the attachment modes.
+struct BeamSparkVarsView {
+    unsigned char unk_00[0xD0];
+    Vec4 start;
+    unsigned char unk_E0[0x110];
+    Vec4 end;
+};
+struct EmitterSparkVarsView {
+    unsigned char unk_00[0xE0];
+    Vec4 position;
 };
 
 struct Part069 {
@@ -1235,7 +1313,19 @@ extern unsigned char PartClassData[];
 extern int PartTexCnt;
 extern PartTex PartTexs[];
 
+void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int lifetime, unsigned char kind, unsigned char textureClass, unsigned char blendOverride, float velocityX, float velocityY, float velocityZ, float scale, float rotation, float red, float green, float blue, float alpha);
+PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, float waterHeight);
+PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVelocity, int initialColor, int finalColor, int shootFrames, int slowFrames, int fadeFrames, int textureFlags);
+PartInstance *SpawnPart_060(Vec4 *position, Vec4 *velocity, int color, unsigned char lifetime, unsigned char rotation, int mode, float scale);
+PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, int color, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale);
+PartInstance *SpawnPart_053(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, float initialScale, float finalScale, float gravity);
+PartInstance *SpawnPart_072(Vec4 *position, Vec4 *velocity, int type, float velocityW);
+PartInstance *SpawnPart_078(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, MobyInstance *target, float initialScale, float finalScale);
+PartInstance *SpawnPart_044(Vec4 *position, Vec4 *velocity, int lifetime, int alpha, int color, int rotationSpeed, float scale, float scaleSpeed, float damping, float gravity, float positionW);
 PartInstance *CreatePart(int iClass);
+PartInstance *CreatePartEx(int iClass, int flags);
+PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, unsigned char flags, float travelDistance);
+void SpawnPart_028(Vec4 *position, Mtx4 *basis, float velocityScale);
 void DeletePart(PartInstance *part);
 
 void UpdatePart_017(PartInstance *part);
@@ -1258,6 +1348,14 @@ extern const unsigned int PartLiteralNine;
 PartInstance *SpawnPart_015(Vec4 *pos, Vec4 *vel, int beginRGBA, int endRGBA, float maxScale, int numFrames, int master, int useTex, int useGsAlpha);
 PartInstance *SpawnPart_045(Vec4 *position, int flags, int color, float scale, float scaleStep);
 
+void SpawnPart_004(Vec4 *position, Vec4 *velocity, int beginColor, int endColor, int lifetime, int startScale, int maxScale, int additive);
+PartInstance *SpawnPart_013(Vec4 *position, int rotationSpeed, int color, float spread, float minScale, float maxScale, float zSpeed, float initialScale);
+PartInstance *SpawnPart_055(float width, float length, MobyInstance *parent, int joint, int color, int endColor);
+void SpawnPart_019(Vec4 *position, Vec4 *velocity);
+PartInstance *SpawnPart_041(Vec4 *position, MobyInstance *parent, float scale, int texture, int color, unsigned char drawFlags, short lifetime, unsigned char blend);
+void SpawnPart_018(Vec4 *position, Mtx3 *rotation);
+PartInstance *SpawnPart_064(Vec4 *position, Vec4 *velocity, float scale, int lifetime, float height, int beginColor, float gravity, int endColor, int additive);
+PartInstance *SpawnPart_074(MobyInstance *parent, Vec4 *position, Vec3 *velocity, Part074_fixed *fixed, int additive);
 void SpawnPart_008(Vec4 *position, Vec4 *velocity, int startColor, int endColor, int lifetime, float scale);
 
 void UpdatePart_019(PartInstance *part);
@@ -1271,9 +1369,9 @@ void UpdatePart_071(PartInstance *particle);
 
 void UpdatePart_072(PartInstance *part);
 
-PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, int flags, MobyInstance *owner);
+PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner);
 void UpdatePart_040(PartInstance *particle);
-PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, int flags, MobyInstance *owner);
+PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner);
 void UpdatePart_042(PartInstance *particle);
 
 // RaC1 places randomVelSpeed last; DL places it before generationCount.
@@ -1292,7 +1390,162 @@ void UpdatePart_030(PartInstance *particle);
 void UpdatePart_020(PartInstance *particle);
 
 extern PartInstance *PartInstances;
-PartInstance *SpawnPart_058(Vec4 *position, int phase, int tweenFrames, int emitFrames, int emitCount, int lifetime, MobyInstance *pParent, float damageScale, float speedScale);
+PartInstance *SpawnPart_058(Vec4 *position, unsigned char phase, unsigned char tweenFrames, unsigned char emitFrames, unsigned char emitCount, unsigned char lifetime, MobyInstance *parent, float damageScale, float speedScale);
 void UpdatePart_058(PartInstance *particle);
+
+PartInstance *SpawnPart_067(MobyInstance *parent, Vec4 *position, int lifetime, float orbit, float wobble, int type, int color, Vec4 *offset);
+void UpdatePart_067(PartInstance *particle);
+
+extern Vec4 ParticleProximityAxis __attribute__((section(".data")));
+extern float PartProximityCorrectionLength;
+extern const unsigned int PartLiteralReservedZero;
+extern const unsigned int PartLiteralSeventySix;
+void UpdatePart_078(PartInstance *particle);
+
+enum { PART_WATER_FADE_FRAMES = 14 };
+void UpdatePart_034(PartInstance *particle);
+
+enum { PART_TEXTURE_ATTACHMENT_PULSE = 29, PART_ATTACHMENT_FRAME_MASK = 0xF };
+void UpdatePart_029(PartInstance *particle);
+
+void UpdatePart_065(PartInstance *particle);
+
+enum { PART_TEXTURE_JOINT_PULSE = 61 };
+void UpdatePart_061(PartInstance *particle);
+
+enum PartPulsePhase { PART_PULSE_FADE_IN = 0, PART_PULSE_FADE_OUT = 1, PART_PULSE_CUSTOM_FADE_OUT = 2, PART_PULSE_CUSTOM_FADE_IN = 3 };
+void UpdatePart_023(PartInstance *particle);
+
+extern int PartSpinInitialColorSource;
+extern int PartSpinInitialColorTarget;
+extern int PartSpinFinalColorSource;
+extern int PartSpinFinalColorTarget;
+extern float PartSpinInitialScale;
+extern float PartSpinFinalScale;
+extern int PartSpinMinLifetime;
+extern int PartSpinMaxLifetime;
+extern int PartSpinAlternateInitialColorSource;
+extern int PartSpinAlternateInitialColorTarget;
+extern int PartSpinAlternateFinalColorSource;
+extern int PartSpinAlternateFinalColorTarget;
+extern float PartSpinAlternateInitialScale;
+extern float PartSpinAlternateFinalScale;
+extern int PartSpinAlternateMinLifetime;
+extern int PartSpinAlternateMaxLifetime;
+extern float PartSpinDeceleration;
+extern float PartSpinVerticalSpeed;
+extern const unsigned int PartSpinLiteral00;
+extern float PartBeamFirstOffsetScale;
+extern float PartBeamSecondOffsetScale;
+extern const unsigned int PartSpinLiteral03;
+extern float PartAnimatedOffsetScale;
+extern int PartAnimatedOffsetColor;
+extern float PartAnimatedOffsetDistance;
+extern unsigned char PartAnimatedOffsetRotationStep;
+extern float PartHeightCullScaleRate;
+extern const unsigned int PartSpinLiteral09;
+extern const unsigned int PartSpinLiteral10;
+extern const unsigned int PartSpinLiteral11;
+extern const unsigned int PartSpinLiteral12;
+extern const unsigned int PartSpinLiteral13;
+extern unsigned char PartSpinSizeBoost[];
+enum PartSpinFlags { PART_SPIN_ALTERNATE_SCALE = 1, PART_SPIN_SIZE_BOOST = 4 };
+void UpdatePart_012(PartInstance *particle);
+
+void UpdatePart_002(PartInstance *particle);
+
+void UpdatePart_028(PartInstance *particle);
+
+void UpdatePart_053(PartInstance *particle);
+
+enum PartBallisticMode { PART_BALLISTIC_NO_CONTACT = 0, PART_BALLISTIC_LINE_CONTACT = 1, PART_BALLISTIC_WATER_CONTACT = 3 };
+PartInstance *SpawnPart_066(Vec4 *position, int color, float scale, float height);
+void UpdatePart_035(PartInstance *particle);
+
+void UpdatePart_015(PartInstance *particle);
+
+PartInstance *SpawnPart_021(Vec4 *position, Vec4 *velocity, int beginRGBA, int endRGBA, float maxScale, int lifetime, int master);
+void UpdatePart_021(PartInstance *particle);
+
+void UpdatePart_043(PartInstance *particle);
+
+void UpdatePart_032(PartInstance *particle);
+
+extern Vec4 PartGridDrift __attribute__((section(".data")));
+extern float PartGridMinimumGround;
+extern float PartGridClearance;
+void UpdatePart_073(PartInstance *particle);
+
+void UpdatePart_074(PartInstance *particle);
+
+void UpdatePart_060(PartInstance *particle);
+
+void UpdatePart_031(PartInstance *particle);
+
+void UpdatePart_044(PartInstance *particle);
+
+void UpdatePart_018(PartInstance *particle);
+
+extern int PartGrayscaleFadeFrames;
+void UpdatePart_009(PartInstance *particle);
+
+void UpdatePart_045(PartInstance *particle);
+
+void UpdatePart_010(PartInstance *particle);
+
+void UpdatePart_055(PartInstance *particle);
+
+void UpdatePart_036(PartInstance *particle);
+
+void UpdatePart_080(PartInstance *particle);
+
+void UpdatePart_013(PartInstance *particle);
+
+void UpdatePart_079(PartInstance *particle);
+
+void UpdatePart_026(PartInstance *particle);
+
+void UpdatePart_038(PartInstance *particle);
+
+void UpdatePart_068(PartInstance *particle);
+
+enum { PART_TEXTURE_ANIMATED_FADE = 8 };
+void UpdatePart_008(PartInstance *particle);
+
+void UpdatePart_046(PartInstance *particle);
+
+void UpdatePart_024(PartInstance *particle);
+
+void UpdatePart_075(PartInstance *particle);
+
+void UpdatePart_014(PartInstance *particle);
+
+void UpdatePart_037(PartInstance *particle);
+
+void UpdatePart_004(PartInstance *particle);
+
+void UpdatePart_001(PartInstance *particle);
+
+void UpdatePart_051(PartInstance *particle);
+
+enum { PART_TEXTURE_ANIMATED_OFFSET = 39 };
+void UpdatePart_039(PartInstance *particle);
+
+void UpdatePart_057(PartInstance *particle);
+
+void UpdatePart_049(PartInstance *particle);
+
+enum { PART_TEXTURE_HEIGHT_CULLED = 50 };
+void UpdatePart_050(PartInstance *particle);
+
+void UpdatePart_069(PartInstance *particle);
+
+void UpdatePart_000(PartInstance *particle);
+
+extern int PartUpdateStash[2];
+extern const unsigned int PartRetainedSmallDataWords[2];
+extern float PartLiteralFifteen;
+
+void UpdatePart_054(PartInstance *particle);
 
 #endif

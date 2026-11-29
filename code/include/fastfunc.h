@@ -2,6 +2,7 @@
 #define FASTFUNC_H
 
 struct Vec4;
+struct Vec3;
 struct Mtx4;
 struct Mtx3;
 struct BSphere;
@@ -9,6 +10,7 @@ struct BSphere;
 // Stops in the debugger; used when a save is bigger than its buffer.
 void FastTrap(void);
 int FastScaleRoundInt(int value);
+float FastScaleBySpeed(float value);
 int FastAbsI(int value);
 int FastTweenColor(int from, int to, float fraction);
 int FastFloatToInt(float value);
@@ -40,6 +42,7 @@ void FastMemCopy32(void *destination, void *source, int size);
 // Writes the scaled xyz of in to out.
 void FastVec3Scale(Vec4 *out, Vec4 *in, float scale);
 void FastMtx4Identity(float *matrix);
+void FastMtx3x4Copy(Mtx4 *destination, Mtx4 *source);
 void FastMtxTransform(Mtx4 *left, Mtx4 *right, Mtx4 *result);
 void FastMemSet(void *destination, int value, int size);
 float FastVec3Length2(Vec4 *vector);
@@ -62,5 +65,14 @@ int FastBsphereCheck(Vec4 *sphere, float radius);
 void FastVec3NormalizeFrom(Vec4 *out, Vec4 *vector, Vec4 *normal);
 
 void FastTransformVec4(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
+void FastEulerToMtx1(Mtx4 *matrix, Vec4 *rotation);
+
+void FastVec3Cross(Vec4 *out, Vec4 *first, Vec4 *second);
+
+void FastVec3Add(Vec4 *out, Vec4 *first, Vec3 *second);
+
+// Alternate assembly entry points update the second argument; the first is unused.
+void FastVecScaleSelf(Vec4 *unused, Vec4 *vector, float scale);
+void FastVecAddSelf(Vec4 *unused, Vec4 *vector, Vec4 *add);
 
 #endif

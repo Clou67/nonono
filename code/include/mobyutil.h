@@ -4,6 +4,7 @@
 enum { MOBY_GROUP_INDEX_MASK = 0x7FFF };
 
 #include "moby.h"
+#include "subvars.h"
 #include "volume.h"
 
 struct MobyPath;
@@ -53,11 +54,6 @@ enum BoltDropFlags {
     BOLT_DROP_UNCOUNTED = 0x20
 };
 
-struct BoltSourceVars {
-    unsigned char unk_00[0x20];
-    Vec4 velocity; // 0x20: inherited by spawned bolts
-};
-
 // Adaptive drop statistics count frames and bolts in uncleared missions.
 extern int CountAdaptiveBolts;
 extern int AdaptiveBoltFrames;
@@ -83,30 +79,6 @@ struct MotionBlur {
     MobyInstance *pMoby;       // 0x134
     int count;                 // 0x138
     int active;                // 0x13C
-};
-
-// Movement tuning shared by the scripted movers (names from Deadlocked's MoveVars).
-struct MoveVars {
-    int collRadius;       // 0x00
-    float kneeHeight;     // 0x04
-    float maxStepDown;    // 0x08
-    float maxStepUp;      // 0x0C
-    float realSpeed;      // 0x10
-    float turnSpeed;      // 0x14
-    float vertVel;        // 0x18
-    float accel;          // 0x1C
-    float deccel;         // 0x20
-    float maxSpeed;       // 0x24
-    float heading;        // 0x28
-    float distThresh;     // 0x2C
-    float zDepth;         // 0x30
-    char unk_34[4];
-    int flags;            // 0x38
-    float turnAccel;      // 0x3C
-    float turnDeccel;     // 0x40
-    float turnLimit;      // 0x44
-    int moveTimer;        // 0x48
-    float moveHeading;    // 0x4C
 };
 
 int MB_RequestHelpMessage(int selector, int messageId);
@@ -216,7 +188,7 @@ float MB_CollLineWrapper(Vec4 *position);
 
 float MB_catmullRom(float first, float second, float third, float fourth, float fraction);
 
-void *MB_GetPvarsIfMobyHasThem(MobyInstance *moby);
+TargetVars *MB_GetTargetVars(MobyInstance *moby);
 
 void MB_CopyHeroLights(MobyInstance *moby);
 
@@ -239,7 +211,7 @@ void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int damageFlags,
 
 void ReorderRGB_Swap(int *red, int *green, int *blue, int mask);
 
-int MB_GetPVarsField10(MobyInstance *moby);
+ReactVars *MB_GetReactVars(MobyInstance *moby);
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *transform);
 
@@ -249,7 +221,7 @@ void MB_AxisAngleToQuat(Vec4 *quaternion, Vec4 *axis, float angle);
 
 void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, float elevation);
 
-MobyInstance *MB_GetPlatformParent(MobyInstance *moby);
+TrackVars *MB_GetTrackVars(MobyInstance *moby);
 
 void ClampVec3Magnitude(Vec4 *vector, float maximum);
 
@@ -403,5 +375,14 @@ float MB_GetNormalizedMtxElem(Vec4 *origin, Mtx4 *matrix, Vec4 *position, int ax
 // Four signed bytes: xyz normalized to the largest component, plus a shared scale.
 void MB_compressVector(Vec4 *vector, unsigned int *packed);
 void MB_decompressVector(Vec4 *vector, unsigned int *packed);
+
+float OrganicDelt(float *value, float *speed, float target, float gain, float damping, float limit);
+
+float MB_SampleByteGrid(Vec4 *position);
+void MB_SpawnGridParticles(Vec4 *position);
+
+struct Path;
+void MB_PathPosAtDist(float distance, float spacing, Path *path, int *node, float *remaining, Vec4 *out);
+void MB_DamageMobyList(MobyInstance *damager, Vec4 *center, MobyInstance **list, int count, MobyInstance *skip, unsigned int flags, int damageClass, int damageStrength, float damageHp, float pushSpeed, float pushHeight);
 
 #endif
