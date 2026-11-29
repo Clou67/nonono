@@ -712,7 +712,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_FreeReso
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_LoadAnimSet);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_StopStreamLoad);
+int Menu_StopStreamLoad(void)
+{
+    if (CdReadActive[0] && PauseMenu.pendingBuffer) {
+        music_StopLoad();
+        PauseMenu.pendingBuffer = 0;
+    }
+    MenuStreamLoadState = 0;
+    MenuStreamLoadTimer = 0;
+    return 0;
+}
 
 enum { MENU_SPRITE_LINE_SPACING = 16 };
 

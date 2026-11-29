@@ -1393,7 +1393,7 @@ Menu_UnlockStreamBuffer__FPv = 0x00299A28; // type:func size:0x4C
 LoadMenuRatchetModel = 0x00299A78; // type:func size:0x764
 MenuHero_FreeResources = 0x0029A1E0; // type:func size:0x94
 MenuHero_LoadAnimSet = 0x0029A278; // type:func size:0xA4
-Menu_StopStreamLoad = 0x0029A320; // type:func size:0x5C
+Menu_StopStreamLoad__Fv = 0x0029A320; // type:func size:0x5C
 Menu_InitSpriteRect__FP10FontWindowP14MenuClipWidget = 0x0029A380; // type:func size:0x40
 MenuHero_SetupMobyList = 0x0029A3C0; // type:func size:0x90
 Menu_StashImage = 0x0029A450; // type:func size:0x178
@@ -2596,3 +2596,7 @@ NanotechHudCount = 0x0015FAB0;
 NanotechHudPrevious = 0x0015FAB2;
 NanotechHudTimer = 0x0015FAB4;
 NanotechHudActive = 0x0015FAB6;
+
+MenuStreamLoadState = 0x001BA60C;
+
+MenuStreamLoadTimer = 0x00160410;

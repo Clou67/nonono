@@ -200,4 +200,8 @@ int MessageBox_OnEnter(MessageBoxWidget *widget);
 void Menu_InitStreamBuffers(int mode);
 int MusicWidget_OnExit(MusicWidget *widget);
 
+extern int MenuStreamLoadState __attribute__((section(".data")));
+extern int MenuStreamLoadTimer;
+int Menu_StopStreamLoad(void);
+
 #endif
