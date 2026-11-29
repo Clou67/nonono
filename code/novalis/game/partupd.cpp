@@ -4370,7 +4370,42 @@ void UpdatePart_073(PartInstance *particle)
     motion->w = groundHeight + PartGridClearance;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", SpawnPart_074);
+void FastMtx3Transpose(Mtx4 *out, Mtx4 *source);
+
+PartInstance *SpawnPart_074(MobyInstance *parent, Vec4 *position, Vec3 *velocity, Part074_fixed *fixed, int additive)
+{
+    PartInstance *particle = CreatePart(74);
+    if (particle) {
+        Vec4 offset;
+        Mtx4 inverse;
+        particle->draw_dist = FastFloatToInt(4.0f) + 0xA0;
+        particle->gs_alpha = additive ? 0x48 : 0x44;
+        particle->type = 0;
+        particle->tex = *PartClassTexs[74];
+        Part074 *motion = (Part074 *)particle->update;
+        particle->rot = rand();
+        particle->scale = 0.0f;
+        CopyVec4Inline(&particle->pos, position);
+        motion->vel.x = velocity->x;
+        motion->vel.y = velocity->y;
+        motion->vel.z = velocity->z;
+        FastSubVec3(&offset, position, &parent->pos);
+        ZeroVec4Inline(&inverse.v0);
+        ZeroVec4Inline(&inverse.v1);
+        ZeroVec4Inline(&inverse.v2);
+        ZeroVec4Inline(&inverse.v3);
+        FastMtx3Transpose(&inverse, &parent->transform);
+        FastTransformVec4(&offset, &offset, &inverse);
+        motion->ofs.x = offset.x;
+        motion->ofs.y = offset.y;
+        motion->ofs.z = offset.z;
+        motion->pParent = parent;
+        motion->fixed = fixed;
+        particle->timer = fixed->lifeSpan;
+        particle->rgba = fixed->beginColor;
+    }
+    return particle;
+}
 
 void UpdatePart_074(PartInstance *particle)
 {
