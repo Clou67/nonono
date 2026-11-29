@@ -197,4 +197,7 @@ int Menu_UnlockStreamBuffer(void *data);
 void *Menu_AllocStreamBuffer(int flags);
 int MessageBox_OnEnter(MessageBoxWidget *widget);
 
+void Menu_InitStreamBuffers(int mode);
+int MusicWidget_OnExit(MusicWidget *widget);
+
 #endif

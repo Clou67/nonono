@@ -263,7 +263,17 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00290BF8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_OnEnter);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_OnExit);
+int MusicWidget_OnExit(MusicWidget *widget)
+{
+    if (CdReadActive[0] && widget->state == 1)
+        music_StopLoad();
+    Menu_InitStreamBuffers(1);
+    if (widget->previousHelpMessages) {
+        HelpMsgs = widget->previousHelpMessages;
+        Help.num_message = widget->previousHelpSize;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_Update);
 
