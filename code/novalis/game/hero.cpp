@@ -478,7 +478,145 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateAutoTar
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetMagnebootsTweaks);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetBankTwistSway);
+void Hero_SetBankTwistSway(void) {
+    float run_step_pose_input, nv, k, run_pose_magnitude, motion_correction_scale,
+        relative_displacement_angle;
+    float run_pose_weight, nw;
+    float scaled_pose_input, unclamped_opposing_pose_target, unclamped_amplified_pose_target,
+        unclamped_pose_magnitude;
+    float x;
+
+    if (Hero.state == HERO_STATE_WALK) {
+        Hero_SetTweaker0(0.04f, 0.2f);
+        Hero_SetTweaker1(0.04f, 0.2f);
+        Hero_SetTweaker2(0.04f, 0.2f);
+        Hero_SetTweaker3(0.02f, 0.2f);
+        if (Hero.subState == 1) {
+            run_step_pose_input = Hero.turnDelta;
+            if (1.4f < run_step_pose_input)
+                run_step_pose_input = 1.4f;
+            else if (run_step_pose_input < -1.4f)
+                run_step_pose_input = -1.4f;
+            nv = -run_step_pose_input;
+            HeroTweaks[0].target.x = nv * 0.14f;
+            k = Hero.flatSpeed / (frameTime * 5.7f);
+            if (1.0f < k)
+                k = 1.0f;
+            if (k < 0.0f)
+                k = 0.0f;
+            HeroTweaks[0].target.x = nv * 0.14f * k;
+            HeroTweaks[1].target.z = run_step_pose_input * 0.16f;
+            HeroTweaks[2].target.x = run_step_pose_input * -0.12f;
+            HeroTweaks[3].target.z = run_step_pose_input * 0.65f;
+            HeroTweaks[3].target.y = FastAbsF(run_step_pose_input) * -0.15f;
+            HeroTweaks[3].target.x = FastAbsF(run_step_pose_input) * 0.16f;
+            HeroTweaks[13].target.z = nv * 0.35f;
+            HeroTweaks[14].target.z = nv * 0.3f;
+            HeroTweaks[15].target.z = nv * 0.3f;
+            HeroTweaks[16].target.z = nv * 0.3f;
+            HeroTweaks[13].target.y = FastAbsF(run_step_pose_input) * 0.35f;
+            HeroTweaks[14].target.y = FastAbsF(run_step_pose_input) * 0.2f;
+        } else {
+            run_pose_weight = Hero.turnDelta * 0.5f;
+            if (0.8f < run_pose_weight)
+                run_pose_weight = 0.8f;
+            else if (run_pose_weight < -0.8f)
+                run_pose_weight = -0.8f;
+            run_pose_weight = run_pose_weight * FastAbsF(run_pose_weight) * 1.25f;
+            HeroTweaks[1].target.z = run_pose_weight;
+            HeroTweaks[3].target.z = run_pose_weight;
+            run_pose_magnitude = FastAbsF(run_pose_weight);
+            nw = -run_pose_weight;
+            HeroTweaks[3].target.y = run_pose_magnitude * 0.25f;
+            HeroTweaks[13].target.z = nw * 0.35f;
+            HeroTweaks[14].target.z = nw * 0.3f;
+            HeroTweaks[15].target.z = nw * 0.3f;
+            HeroTweaks[16].target.z = nw * 0.3f;
+        }
+    } else if (Hero.state == HERO_STATE_LAND || Hero.state == 0x81) {
+        Hero_SetTweaker0(0.008f, 0.08f);
+        Hero_SetTweaker1(0.015f, 0.08f);
+        Hero_SetTweaker2(0.015f, 0.08f);
+        Hero_SetTweaker3(0.008f, 0.1f);
+        scaled_pose_input = Hero.turnDelta * 1.6f;
+        if (1.25f < scaled_pose_input)
+            scaled_pose_input = 1.25f;
+        else if (scaled_pose_input < -1.25f)
+            scaled_pose_input = -1.25f;
+        if (Hero.state == 0x81) {
+            scaled_pose_input = Hero.turnDelta * 0.8f;
+            if (1.1f < scaled_pose_input)
+                scaled_pose_input = 1.1f;
+            else if (scaled_pose_input < -1.1f)
+                scaled_pose_input = -1.1f;
+        }
+        unclamped_opposing_pose_target = -scaled_pose_input * 0.52f;
+        HeroTweaks[0].target.x = unclamped_opposing_pose_target;
+        if (0.28f < unclamped_opposing_pose_target)
+            HeroTweaks[0].target.x = 0.28f;
+        else if (unclamped_opposing_pose_target < -0.28f)
+            HeroTweaks[0].target.x = -0.28f;
+        unclamped_amplified_pose_target = scaled_pose_input * 1.2f;
+        HeroTweaks[3].target.z = unclamped_amplified_pose_target;
+        HeroTweaks[1].target.z = scaled_pose_input * 0.58f;
+        HeroTweaks[2].target.x = scaled_pose_input * -0.28f;
+        if (0.6f < unclamped_amplified_pose_target)
+            HeroTweaks[3].target.z = 0.6f;
+        else if (unclamped_amplified_pose_target < -0.6f)
+            HeroTweaks[3].target.z = -0.6f;
+        unclamped_pose_magnitude = FastAbsF(scaled_pose_input) * 0.2f;
+        HeroTweaks[3].target.y = unclamped_pose_magnitude;
+        if (0.2f < unclamped_pose_magnitude)
+            HeroTweaks[3].target.y = 0.2f;
+        else if (unclamped_pose_magnitude < -0.2f)
+            HeroTweaks[3].target.y = -0.2f;
+        HeroTweaks[3].target.x = FastAbsF(scaled_pose_input) * 0.16f;
+        if (Hero.state == 0x81) {
+            if (frameTime * 0.5f < Hero.flatSpeed) {
+                relative_displacement_angle = FastSubRots(
+                    FastArcTan(Hero.displacement.x, Hero.displacement.y),
+                    Hero.rotation.z);
+                motion_correction_scale = Hero.flatSpeed * 3.0f;
+                HeroTweaks[0].target.x =
+                    -FastAngleSinF(relative_displacement_angle) * motion_correction_scale;
+                HeroTweaks[0].target.y =
+                    FastAngleCosF(relative_displacement_angle) * motion_correction_scale;
+                if (0.43633232f < HeroTweaks[0].target.x)
+                    HeroTweaks[0].target.x = 0.43633232f;
+                else if (HeroTweaks[0].target.x < -0.43633232f)
+                    HeroTweaks[0].target.x = -0.43633232f;
+                if (0.43633232f < HeroTweaks[0].target.y)
+                    HeroTweaks[0].target.y = 0.43633232f;
+                else if (HeroTweaks[0].target.y < -0.43633232f)
+                    HeroTweaks[0].target.y = -0.43633232f;
+            }
+            HeroTweaks[0].target.y =
+                FastAddRots(HeroTweaks[0].target.y, -0.12217305f);
+        }
+        HeroTweaks[13].target.z = -scaled_pose_input * 0.35f;
+        HeroTweaks[14].target.z = -scaled_pose_input * 0.3f;
+        HeroTweaks[15].target.z = -scaled_pose_input * 0.3f;
+        HeroTweaks[16].target.z = -scaled_pose_input * 0.3f;
+    } else if (Hero.stateType == HERO_STATE_TYPE_FALL ||
+               Hero.stateType == HERO_STATE_TYPE_JUMP) {
+        Hero_SetTweaker0(0.04f, 0.2f);
+        Hero_SetTweaker1(0.04f, 0.2f);
+        Hero_SetTweaker2(0.04f, 0.2f);
+        Hero_SetTweaker3(0.02f, 0.2f);
+        x = Hero.turnDelta;
+        if (1.4f < x)
+            x = 1.4f;
+        else if (x < -1.4f)
+            x = -1.4f;
+        HeroTweaks[1].target.z = x * 0.29f;
+        HeroTweaks[2].target.x = x * -0.27f;
+        HeroTweaks[3].target.z = x * 0.87f;
+        HeroTweaks[13].target.z = -x * 0.35f;
+        HeroTweaks[14].target.z = -x * 0.3f;
+        HeroTweaks[15].target.z = -x * 0.3f;
+        HeroTweaks[16].target.z = -x * 0.3f;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetBackpackSway);
 

@@ -946,4 +946,6 @@ extern Vec4 HeroPosition __attribute__((section(".data")));
 
 extern int HeroBolts;
 
+void Hero_SetBankTwistSway(void);
+
 #endif
