@@ -7737,7 +7737,18 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeZAngl
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_ConsumeAmmo);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_GiveAmmo);
+int hero_GiveAmmo(int item, int count)
+{
+    WeaponAmmo[item] += count;
+    if (VendorPrices[item].maxAmmo) {
+        int excess = WeaponAmmo[item] - VendorPrices[item].maxAmmo;
+        if (excess > 0) {
+            WeaponAmmo[item] = VendorPrices[item].maxAmmo;
+            return excess;
+        }
+    }
+    return 0;
+}
 
 int Hero_GetWeaponAmmo(int item)
 {

@@ -1019,4 +1019,6 @@ void Hero_QueueSound(int sound, int delay, int flags);
 
 void Hero_StartHit(Vec4 *position, int option, float rotation);
 
+int hero_GiveAmmo(int item, int count);
+
 #endif
