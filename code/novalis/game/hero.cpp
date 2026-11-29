@@ -479,12 +479,12 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateAutoTar
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetMagnebootsTweaks);
 
 void Hero_SetBankTwistSway(void) {
-    float run_step_pose_input, nv, k, run_pose_magnitude, motion_correction_scale,
+    float run_step_pose_input, opposingRunInput, speedWeight, run_pose_magnitude, motion_correction_scale,
         relative_displacement_angle;
-    float run_pose_weight, nw;
+    float run_pose_weight, opposingPoseWeight;
     float scaled_pose_input, unclamped_opposing_pose_target, unclamped_amplified_pose_target,
         unclamped_pose_magnitude;
-    float x;
+    float turnInput;
 
     if (Hero.state == HERO_STATE_WALK) {
         Hero_SetTweaker0(0.04f, 0.2f);
@@ -497,23 +497,23 @@ void Hero_SetBankTwistSway(void) {
                 run_step_pose_input = 1.4f;
             else if (run_step_pose_input < -1.4f)
                 run_step_pose_input = -1.4f;
-            nv = -run_step_pose_input;
-            HeroTweaks[0].target.x = nv * 0.14f;
-            k = Hero.flatSpeed / (frameTime * 5.7f);
-            if (1.0f < k)
-                k = 1.0f;
-            if (k < 0.0f)
-                k = 0.0f;
-            HeroTweaks[0].target.x = nv * 0.14f * k;
+            opposingRunInput = -run_step_pose_input;
+            HeroTweaks[0].target.x = opposingRunInput * 0.14f;
+            speedWeight = Hero.flatSpeed / (frameTime * 5.7f);
+            if (1.0f < speedWeight)
+                speedWeight = 1.0f;
+            if (speedWeight < 0.0f)
+                speedWeight = 0.0f;
+            HeroTweaks[0].target.x = opposingRunInput * 0.14f * speedWeight;
             HeroTweaks[1].target.z = run_step_pose_input * 0.16f;
             HeroTweaks[2].target.x = run_step_pose_input * -0.12f;
             HeroTweaks[3].target.z = run_step_pose_input * 0.65f;
             HeroTweaks[3].target.y = FastAbsF(run_step_pose_input) * -0.15f;
             HeroTweaks[3].target.x = FastAbsF(run_step_pose_input) * 0.16f;
-            HeroTweaks[13].target.z = nv * 0.35f;
-            HeroTweaks[14].target.z = nv * 0.3f;
-            HeroTweaks[15].target.z = nv * 0.3f;
-            HeroTweaks[16].target.z = nv * 0.3f;
+            HeroTweaks[13].target.z = opposingRunInput * 0.35f;
+            HeroTweaks[14].target.z = opposingRunInput * 0.3f;
+            HeroTweaks[15].target.z = opposingRunInput * 0.3f;
+            HeroTweaks[16].target.z = opposingRunInput * 0.3f;
             HeroTweaks[13].target.y = FastAbsF(run_step_pose_input) * 0.35f;
             HeroTweaks[14].target.y = FastAbsF(run_step_pose_input) * 0.2f;
         } else {
@@ -526,14 +526,14 @@ void Hero_SetBankTwistSway(void) {
             HeroTweaks[1].target.z = run_pose_weight;
             HeroTweaks[3].target.z = run_pose_weight;
             run_pose_magnitude = FastAbsF(run_pose_weight);
-            nw = -run_pose_weight;
+            opposingPoseWeight = -run_pose_weight;
             HeroTweaks[3].target.y = run_pose_magnitude * 0.25f;
-            HeroTweaks[13].target.z = nw * 0.35f;
-            HeroTweaks[14].target.z = nw * 0.3f;
-            HeroTweaks[15].target.z = nw * 0.3f;
-            HeroTweaks[16].target.z = nw * 0.3f;
+            HeroTweaks[13].target.z = opposingPoseWeight * 0.35f;
+            HeroTweaks[14].target.z = opposingPoseWeight * 0.3f;
+            HeroTweaks[15].target.z = opposingPoseWeight * 0.3f;
+            HeroTweaks[16].target.z = opposingPoseWeight * 0.3f;
         }
-    } else if (Hero.state == HERO_STATE_LAND || Hero.state == 0x81) {
+    } else if (Hero.state == HERO_STATE_LAND || Hero.state == HERO_STATE_ROCKET_HOVER) {
         Hero_SetTweaker0(0.008f, 0.08f);
         Hero_SetTweaker1(0.015f, 0.08f);
         Hero_SetTweaker2(0.015f, 0.08f);
@@ -543,7 +543,7 @@ void Hero_SetBankTwistSway(void) {
             scaled_pose_input = 1.25f;
         else if (scaled_pose_input < -1.25f)
             scaled_pose_input = -1.25f;
-        if (Hero.state == 0x81) {
+        if (Hero.state == HERO_STATE_ROCKET_HOVER) {
             scaled_pose_input = Hero.turnDelta * 0.8f;
             if (1.1f < scaled_pose_input)
                 scaled_pose_input = 1.1f;
@@ -571,16 +571,16 @@ void Hero_SetBankTwistSway(void) {
         else if (unclamped_pose_magnitude < -0.2f)
             HeroTweaks[3].target.y = -0.2f;
         HeroTweaks[3].target.x = FastAbsF(scaled_pose_input) * 0.16f;
-        if (Hero.state == 0x81) {
+        if (Hero.state == HERO_STATE_ROCKET_HOVER) {
             if (frameTime * 0.5f < Hero.flatSpeed) {
                 relative_displacement_angle = FastSubRots(
                     FastArcTan(Hero.displacement.x, Hero.displacement.y),
                     Hero.rotation.z);
                 motion_correction_scale = Hero.flatSpeed * 3.0f;
                 HeroTweaks[0].target.x =
-                    -FastAngleSinF(relative_displacement_angle) * motion_correction_scale;
+                    -FastAngleCosF(relative_displacement_angle) * motion_correction_scale;
                 HeroTweaks[0].target.y =
-                    FastAngleCosF(relative_displacement_angle) * motion_correction_scale;
+                    FastAngleSinF(relative_displacement_angle) * motion_correction_scale;
                 if (0.43633232f < HeroTweaks[0].target.x)
                     HeroTweaks[0].target.x = 0.43633232f;
                 else if (HeroTweaks[0].target.x < -0.43633232f)
@@ -603,18 +603,18 @@ void Hero_SetBankTwistSway(void) {
         Hero_SetTweaker1(0.04f, 0.2f);
         Hero_SetTweaker2(0.04f, 0.2f);
         Hero_SetTweaker3(0.02f, 0.2f);
-        x = Hero.turnDelta;
-        if (1.4f < x)
-            x = 1.4f;
-        else if (x < -1.4f)
-            x = -1.4f;
-        HeroTweaks[1].target.z = x * 0.29f;
-        HeroTweaks[2].target.x = x * -0.27f;
-        HeroTweaks[3].target.z = x * 0.87f;
-        HeroTweaks[13].target.z = -x * 0.35f;
-        HeroTweaks[14].target.z = -x * 0.3f;
-        HeroTweaks[15].target.z = -x * 0.3f;
-        HeroTweaks[16].target.z = -x * 0.3f;
+        turnInput = Hero.turnDelta;
+        if (1.4f < turnInput)
+            turnInput = 1.4f;
+        else if (turnInput < -1.4f)
+            turnInput = -1.4f;
+        HeroTweaks[1].target.z = turnInput * 0.29f;
+        HeroTweaks[2].target.x = turnInput * -0.27f;
+        HeroTweaks[3].target.z = turnInput * 0.87f;
+        HeroTweaks[13].target.z = -turnInput * 0.35f;
+        HeroTweaks[14].target.z = -turnInput * 0.3f;
+        HeroTweaks[15].target.z = -turnInput * 0.3f;
+        HeroTweaks[16].target.z = -turnInput * 0.3f;
     }
 }
 
