@@ -17,7 +17,177 @@ int CollSphere(Vec4 *position, int flags, MobyInstance *ignore, float radius);
 int CollSphere(float radius, Vec4 *position, int flags, MobyInstance *ignore);
 int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
+#ifdef ALLOW_NON_MATCHING
+extern void (*PartUpdate[])(PartInstance *);
+void UpdatePart_000(PartInstance *particle);
+void UpdatePart_001(PartInstance *particle);
+void UpdatePart_002(PartInstance *particle);
+void UpdatePart_003(PartInstance *particle);
+void UpdatePart_004(PartInstance *particle);
+void UpdatePart_005(PartInstance *particle);
+void UpdatePart_006(PartInstance *particle);
+void UpdatePart_007(PartInstance *particle);
+void UpdatePart_008(PartInstance *particle);
+void UpdatePart_009(PartInstance *particle);
+void UpdatePart_010(PartInstance *particle);
+void UpdatePart_011(PartInstance *particle);
+void UpdatePart_012(PartInstance *particle);
+void UpdatePart_013(PartInstance *particle);
+void UpdatePart_014(PartInstance *particle);
+void UpdatePart_015(PartInstance *particle);
+void UpdatePart_016(PartInstance *particle);
+void UpdatePart_017(PartInstance *particle);
+void UpdatePart_018(PartInstance *particle);
+void UpdatePart_019(PartInstance *particle);
+void UpdatePart_020(PartInstance *particle);
+void UpdatePart_021(PartInstance *particle);
+void UpdatePart_022(PartInstance *particle);
+void UpdatePart_023(PartInstance *particle);
+void UpdatePart_024(PartInstance *particle);
+void UpdatePart_025(PartInstance *particle);
+void UpdatePart_026(PartInstance *particle);
+void UpdatePart_027(PartInstance *particle);
+void UpdatePart_028(PartInstance *particle);
+void UpdatePart_029(PartInstance *particle);
+void UpdatePart_030(PartInstance *particle);
+void UpdatePart_031(PartInstance *particle);
+void UpdatePart_032(PartInstance *particle);
+void UpdatePart_033(PartInstance *particle);
+void UpdatePart_034(PartInstance *particle);
+void UpdatePart_035(PartInstance *particle);
+void UpdatePart_036(PartInstance *particle);
+void UpdatePart_037(PartInstance *particle);
+void UpdatePart_038(PartInstance *particle);
+void UpdatePart_039(PartInstance *particle);
+void UpdatePart_040(PartInstance *particle);
+void UpdatePart_041(PartInstance *particle);
+void UpdatePart_042(PartInstance *particle);
+void UpdatePart_043(PartInstance *particle);
+void UpdatePart_044(PartInstance *particle);
+void UpdatePart_045(PartInstance *particle);
+void UpdatePart_046(PartInstance *particle);
+void UpdatePart_047(PartInstance *particle);
+void UpdatePart_048(PartInstance *particle);
+void UpdatePart_049(PartInstance *particle);
+void UpdatePart_050(PartInstance *particle);
+void UpdatePart_051(PartInstance *particle);
+void UpdatePart_052(PartInstance *particle);
+void UpdatePart_053(PartInstance *particle);
+void UpdatePart_054(PartInstance *particle);
+void UpdatePart_055(PartInstance *particle);
+void UpdatePart_056(PartInstance *particle);
+void UpdatePart_057(PartInstance *particle);
+void UpdatePart_058(PartInstance *particle);
+void UpdatePart_059(PartInstance *particle);
+void UpdatePart_060(PartInstance *particle);
+void UpdatePart_061(PartInstance *particle);
+void UpdatePart_062(PartInstance *particle);
+void UpdatePart_063(PartInstance *particle);
+void UpdatePart_064(PartInstance *particle);
+void UpdatePart_065(PartInstance *particle);
+void UpdatePart_066(PartInstance *particle);
+void UpdatePart_067(PartInstance *particle);
+void UpdatePart_068(PartInstance *particle);
+void UpdatePart_069(PartInstance *particle);
+void UpdatePart_070(PartInstance *particle);
+void UpdatePart_071(PartInstance *particle);
+void UpdatePart_072(PartInstance *particle);
+void UpdatePart_073(PartInstance *particle);
+void UpdatePart_074(PartInstance *particle);
+void UpdatePart_075(PartInstance *particle);
+void UpdatePart_076(PartInstance *particle);
+void UpdatePart_077(PartInstance *particle);
+void UpdatePart_078(PartInstance *particle);
+void UpdatePart_079(PartInstance *particle);
+void UpdatePart_080(PartInstance *particle);
+
+void ResetParticles(void)
+{
+    PartUpdate[0] = UpdatePart_000;
+    PartUpdate[1] = UpdatePart_001;
+    PartUpdate[2] = UpdatePart_002;
+    PartUpdate[3] = UpdatePart_003;
+    PartUpdate[4] = UpdatePart_004;
+    PartUpdate[5] = UpdatePart_005;
+    PartUpdate[6] = UpdatePart_006;
+    PartUpdate[7] = UpdatePart_007;
+    PartUpdate[8] = UpdatePart_008;
+    PartUpdate[9] = UpdatePart_009;
+    PartUpdate[10] = UpdatePart_010;
+    PartUpdate[11] = UpdatePart_011;
+    PartUpdate[12] = UpdatePart_012;
+    PartUpdate[13] = UpdatePart_013;
+    PartUpdate[14] = UpdatePart_014;
+    PartUpdate[15] = UpdatePart_015;
+    PartUpdate[16] = UpdatePart_016;
+    PartUpdate[17] = UpdatePart_017;
+    PartUpdate[18] = UpdatePart_018;
+    PartUpdate[19] = UpdatePart_019;
+    PartUpdate[20] = UpdatePart_020;
+    PartUpdate[21] = UpdatePart_021;
+    PartUpdate[22] = UpdatePart_022;
+    PartUpdate[23] = UpdatePart_023;
+    PartUpdate[24] = UpdatePart_024;
+    PartUpdate[25] = UpdatePart_025;
+    PartUpdate[26] = UpdatePart_026;
+    PartUpdate[27] = UpdatePart_027;
+    PartUpdate[28] = UpdatePart_028;
+    PartUpdate[29] = UpdatePart_029;
+    PartUpdate[30] = UpdatePart_030;
+    PartUpdate[31] = UpdatePart_031;
+    PartUpdate[32] = UpdatePart_032;
+    PartUpdate[33] = UpdatePart_033;
+    PartUpdate[34] = UpdatePart_034;
+    PartUpdate[35] = UpdatePart_035;
+    PartUpdate[36] = UpdatePart_036;
+    PartUpdate[37] = UpdatePart_037;
+    PartUpdate[38] = UpdatePart_038;
+    PartUpdate[39] = UpdatePart_039;
+    PartUpdate[40] = UpdatePart_040;
+    PartUpdate[41] = UpdatePart_041;
+    PartUpdate[42] = UpdatePart_042;
+    PartUpdate[43] = UpdatePart_043;
+    PartUpdate[44] = UpdatePart_044;
+    PartUpdate[45] = UpdatePart_045;
+    PartUpdate[46] = UpdatePart_046;
+    PartUpdate[47] = UpdatePart_047;
+    PartUpdate[48] = UpdatePart_048;
+    PartUpdate[49] = UpdatePart_049;
+    PartUpdate[50] = UpdatePart_050;
+    PartUpdate[51] = UpdatePart_051;
+    PartUpdate[52] = UpdatePart_052;
+    PartUpdate[53] = UpdatePart_053;
+    PartUpdate[54] = UpdatePart_054;
+    PartUpdate[55] = UpdatePart_055;
+    PartUpdate[56] = UpdatePart_056;
+    PartUpdate[57] = UpdatePart_057;
+    PartUpdate[58] = UpdatePart_058;
+    PartUpdate[59] = UpdatePart_059;
+    PartUpdate[60] = UpdatePart_060;
+    PartUpdate[61] = UpdatePart_061;
+    PartUpdate[62] = UpdatePart_062;
+    PartUpdate[63] = UpdatePart_063;
+    PartUpdate[64] = UpdatePart_064;
+    PartUpdate[65] = UpdatePart_065;
+    PartUpdate[66] = UpdatePart_066;
+    PartUpdate[67] = UpdatePart_067;
+    PartUpdate[68] = UpdatePart_068;
+    PartUpdate[69] = UpdatePart_069;
+    PartUpdate[70] = UpdatePart_070;
+    PartUpdate[71] = UpdatePart_071;
+    PartUpdate[72] = UpdatePart_072;
+    PartUpdate[73] = UpdatePart_073;
+    PartUpdate[74] = UpdatePart_074;
+    PartUpdate[75] = UpdatePart_075;
+    PartUpdate[76] = UpdatePart_076;
+    PartUpdate[77] = UpdatePart_077;
+    PartUpdate[78] = UpdatePart_078;
+    PartUpdate[79] = UpdatePart_079;
+    PartUpdate[80] = UpdatePart_080;
+}
+#else
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", ResetParticles);
+#endif
 
 void UpdatePart_000(PartInstance *particle)
 {
@@ -427,7 +597,158 @@ void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int lifetime, unsigned
 }
 
 
+#ifdef ALLOW_NON_MATCHING
+void UpdatePart_006(PartInstance *particle)
+{
+    Part006 *motion = (Part006 *)particle->update;
+    Vec4 nextPosition;
+    Vec4 reflectedVelocity;
+    Vec3 velocity;
+    Vec4 normal;
+    Mtx4 parentMatrix;
+    Part006Deltas *deltas;
+    float red;
+    float green;
+    float blue;
+    float limit;
+    int redByte;
+    int greenByte;
+    int blueByte;
+
+    nextPosition.x = particle->pos.x + motion->vel.x;
+    nextPosition.y = particle->pos.y + motion->vel.y;
+    nextPosition.z = particle->pos.z + motion->vel.z;
+    deltas = motion->d;
+
+    if ((deltas->flags & 1) && CollLine(&particle->pos, &nextPosition, 4, (MobyInstance *)particle, 0)) {
+        velocity.x = motion->vel.x;
+        velocity.y = motion->vel.y;
+        velocity.z = motion->vel.z;
+        MB_RemoveVecComponent(&reflectedVelocity, (Vec4 *)&velocity, &CollOutput.normal, deltas->bounce);
+        motion->vel.x = reflectedVelocity.x;
+        motion->vel.y = reflectedVelocity.y;
+        motion->vel.z = reflectedVelocity.z;
+        FastVec3Normalize(&normal, &CollOutput.normal, 0.055f);
+        FastVec3Add(&particle->pos, &CollOutput.ip, &normal);
+    }
+    else
+        particle->pos = nextPosition;
+
+    if (deltas->flags & 2) {
+        red = FastIntToFloat(((particle->rgba & 0xFF) << 8) | motion->rf) / 65535.0f;
+        green = FastFloatToInt((particle->rgba & 0xFF00) | motion->gf) / 65535.0f;
+        blue = FastFloatToInt((int)(((unsigned int)particle->rgba >> 8) & 0xFF00) | motion->bf) / 65535.0f;
+        {
+            float timeScale;
+            if (motion->flags & 0x10) {
+                red -= deltas->dr * transStepScale;
+                timeScale = transStepScale;
+            }
+            else {
+                red += deltas->dr * transStepScale;
+                timeScale = transStepScale;
+            }
+            if (motion->flags & 0x20)
+                green -= deltas->dg * timeScale;
+            else
+                green += deltas->dg * timeScale;
+        }
+        if (motion->flags & 0x40)
+            blue -= deltas->db * transStepScale;
+        else
+            blue += deltas->db * transStepScale;
+        limit = deltas->maxr;
+        if (limit < red) {
+            red = limit;
+            if (deltas->flags & 0x100)
+                motion->flags ^= 0x10;
+        }
+        limit = deltas->minr;
+        if (red < limit) {
+            red = limit;
+            if (deltas->flags & 0x10)
+                motion->flags ^= 0x10;
+        }
+        limit = deltas->maxg;
+        if (limit < green) {
+            green = limit;
+            if (deltas->flags & 0x200)
+                motion->flags ^= 0x20;
+        }
+        limit = deltas->ming;
+        if (green < limit) {
+            green = limit;
+            if (deltas->flags & 0x20)
+                motion->flags ^= 0x20;
+        }
+        limit = deltas->maxb;
+        if (limit < blue) {
+            blue = limit;
+            if (deltas->flags & 0x400)
+                motion->flags ^= 0x40;
+        }
+        limit = deltas->minb;
+        if (blue < limit) {
+            blue = limit;
+            if (deltas->flags & 0x40)
+                motion->flags ^= 0x40;
+        }
+        motion->rf = FastFloatToInt(red * 65535.0f);
+        motion->gf = FastFloatToInt(green * 65535.0f);
+        motion->bf = FastFloatToInt(blue * 65535.0f);
+        redByte = FastFloatToInt(red * 255.0f);
+        greenByte = FastFloatToInt(green * 255.0f);
+        blueByte = FastFloatToInt(blue * 255.0f);
+        particle->rgba = (redByte & 0xFF) | ((greenByte & 0xFF) << 8) | ((blueByte & 0xFF) << 16) | (FastFloatToInt(motion->alpha * 255.0f) << 24);
+    }
+    else if (deltas->flags & 4)
+        particle->rgba = (particle->rgba & 0xFFFFFF) | (FastFloatToInt(motion->alpha * 255.0f) << 24);
+
+    if (deltas->flags & 4) {
+        if (motion->flags & 0x80)
+            motion->alpha -= deltas->dalpha * transStepScale;
+        else
+            motion->alpha += deltas->dalpha * transStepScale;
+        if (motion->alpha > deltas->maxalpha) {
+            motion->alpha = deltas->maxalpha;
+            if (deltas->flags & 0x800)
+                motion->flags ^= 0x80;
+        }
+        if (motion->alpha < deltas->minalpha) {
+            motion->alpha = deltas->minalpha;
+            if (deltas->flags & 0x80)
+                motion->flags ^= 0x80;
+        }
+    }
+    particle->rot = FastFloatToInt(motion->rot * 255.0f);
+    if (deltas->flags & 8) {
+        nextPosition.x = motion->vel.x;
+        nextPosition.y = motion->vel.y;
+        nextPosition.z = motion->vel.z;
+        if (deltas->flags & 0x8000) {
+            FastEulerToMtx1(&parentMatrix, &deltas->parent->rotation);
+            FastTransformVec4(&reflectedVelocity, &deltas->acc, &parentMatrix);
+        }
+        else
+            CopyVec4(&reflectedVelocity, &deltas->acc);
+        FastVec3Add(&nextPosition, &nextPosition, &reflectedVelocity);
+        FastVec4ScaleLength(&nextPosition, &nextPosition, deltas->velmax);
+        motion->vel.x = nextPosition.x;
+        motion->vel.y = nextPosition.y;
+        motion->vel.z = nextPosition.z;
+    }
+    particle->scale += deltas->dscale * transStepScale;
+    if (particle->scale < deltas->minscale)
+        particle->scale = deltas->minscale;
+    if (particle->scale > deltas->maxscale)
+        particle->scale = deltas->maxscale;
+    motion->rot += deltas->drot * transStepScale;
+    if (motion->alpha <= 0.0f || FastDecTimer(particle->timer) || particle->pos.x < deltas->min.x || particle->pos.y < deltas->min.y || particle->pos.z < deltas->min.z || particle->pos.x > deltas->max.x || particle->pos.y > deltas->max.y || particle->pos.z > deltas->max.z)
+        DeletePart(particle);
+}
+#else
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", UpdatePart_006);
+#endif
 
 void UpdatePart_007(PartInstance *part)
 {
