@@ -154,4 +154,6 @@ void ResetGsRegistersPr(void);
 
 void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float quad_height, float angle, int texture_width, int texture_height, long texture_tex0, long z_and_fog, int color, unsigned char flip_u, unsigned char flip_v, float pivot_u, float pivot_v);
 
+void DrawMobyListProc(MobyInstance *mobys, int count);
+
 #endif

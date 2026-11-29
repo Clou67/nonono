@@ -66,7 +66,10 @@ struct ActiveInfobotHint {
 // Price table entry.
 struct VendorPrice {
     int bolts;
-    char unk4[0xA];
+    int discountedBolts;
+    unsigned short ammoPrice;
+    unsigned short discountedAmmoPrice;
+    unsigned short unk_0C;
     unsigned short maxAmmo;
     char unk10[4];
     unsigned short goldBoltPrice;

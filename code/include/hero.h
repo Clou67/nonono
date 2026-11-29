@@ -944,4 +944,6 @@ void Hero_InitStuff(void);
 
 extern Vec4 HeroPosition __attribute__((section(".data")));
 
+extern int HeroBolts;
+
 #endif

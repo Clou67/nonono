@@ -1551,7 +1551,7 @@ DrawVendorHintFrame = 0x002B1C10; // type:func size:0x2F4
 DrawWeaponStrings = 0x002B1F08; // type:func size:0x524
 DrawBuyButton = 0x002B2430; // type:func size:0x254
 DrawExitButton = 0x002B2688; // type:func size:0x1BC
-Vendor_DrawItemInfo = 0x002B2848; // type:func size:0x48C
+Vendor_DrawItemInfo__FP12MobyInstanceii = 0x002B2848; // type:func size:0x48C
 Vendor_DrawFlickerText = 0x002B2CD8; // type:func size:0x364
 Vendor_SetupScreenRender = 0x002B3040; // type:func size:0xBC
 Vendor_ResetHUDPass__Fv = 0x002B3100; // type:func size:0x2C
@@ -2572,3 +2572,6 @@ PartGridConfig = 0x00160250; // size:0x20
 PartUpdateStash = 0x00160190; // size:0x8
 PartRetainedSmallDataWords = 0x00160198; // size:0x8
 PartLiteralFifteen = 0x001601A0; // size:0x4
+
+VendorMenu = 0x001CA940;
+VendorAmmoQuantity = 0x001622B4;
