@@ -179,7 +179,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", UpdateQuickSelect);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_QuickSelectHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024E1A8);
+TEXT_PADDING(0x27BD0120, 0x00000000, 0x27BD0070, 0x00000000);
+void HudEntry_InitNanotech(HudEntry *entry)
+{
+    entry->timer = FastScaleRoundInt(180) + 30;
+    entry->width = 64;
+    entry->height = 64;
+    entry->offsetX = 32;
+    entry->offsetY = 0;
+    HudEntry_CalcNumberSize(entry);
+    entry->counter = &NanotechHudCount;
+    NanotechHudActive = 1;
+    NanotechHudCount = 0;
+    NanotechHudPrevious = 0;
+    NanotechHudTimer = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_DrawIcon);
 

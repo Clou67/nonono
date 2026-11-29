@@ -134,4 +134,13 @@ struct HudStateData {
 };
 extern HudStateData HudState;
 
+void HudEntry_InitNanotech(HudEntry *entry);
+void HudEntry_CalcNumberSize(HudEntry *entry);
+void HudEntry_DrawIcon(HudEntry *entry);
+void Draw_NanotechUI(HudEntry *entry);
+extern short NanotechHudCount;
+extern short NanotechHudPrevious;
+extern short NanotechHudTimer;
+extern short NanotechHudActive;
+
 #endif
