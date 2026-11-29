@@ -2,6 +2,7 @@
 #define MATHFUNC_INLINE_H
 
 #include "moby.h"
+#include "fastfunc.h"
 
 // Copies a quadword vector through $2, as the original's inline vector helpers do.
 static inline void CopyVec4Inline(Vec4 *destination, Vec4 *source)
@@ -41,5 +42,12 @@ static inline void ZeroVec4Inline(Vec4 *vector)
 #ifndef SPAD_JOINTS
 #define SPAD_JOINTS ((Vec4 *)0x70000000)
 #endif
+
+static inline void OffsetCircleInline(Vec4 *position, float angle, float radius)
+{
+    radius += radius;
+    position->x += FastAngleSinF(angle) * radius;
+    position->y += FastAngleCosF(angle) * radius;
+}
 
 #endif

@@ -187,7 +187,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCrateTa
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ClearBlock);
 
 void Hero_UpdateCheatTweaks(void) {
-    float     pitch_target_radians, random_blend_factor, k;
+    float     pitch_target_radians, random_blend_factor;
     int     hero_animation_sequence_index;
     int     min_delay_frames;
 
@@ -271,12 +271,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGroundT
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeGrab);
 
 int CollLine(Vec4 *from, Vec4 *to, int flags, MobyInstance *ignore, MobyInstance *damage);
-static inline void Hero_OffsetLedgeProbe(Vec4 *position, float angle, float radius)
-{
-    radius += radius;
-    position->x += FastAngleSinF(angle) * radius;
-    position->y += FastAngleCosF(angle) * radius;
-}
+
 
 int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
     Vec4 probe, top, low, wall, edge;
@@ -338,7 +333,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
     for (wallProbeIndex = 0; wallProbeIndex < 5; wallProbeIndex++) {
         CopyVec4Inline(&low, ledge_probe_origin);
         CopyVec4Inline(&wall, &top);
-        Hero_OffsetLedgeProbe(&wall, yaw_to_ledge, Hero.collRadius);
+        OffsetCircleInline(&wall, yaw_to_ledge, Hero.collRadius);
         wall.z += drop * (one - wallProbeIndex / five);
         low.z = wall.z;
         if (CollLine(&low, &wall, 2, 0, 0)) {
