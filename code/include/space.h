@@ -127,4 +127,6 @@ void DoSpaceTransition(void);
 
 void Space_DisableShip(void);
 
+void Space_EnableShip(void);
+
 #endif

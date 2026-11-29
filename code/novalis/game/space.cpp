@@ -124,7 +124,13 @@ void Space_DisableShip(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_EnableShip);
+void Space_EnableShip(void)
+{
+    if (bootSpaceTransitionState.spaceship) {
+        bootSpaceTransitionState.spaceship->modeBits &= ~3;
+        bootSpaceTransitionState.spaceship->pCollPrims = bootSpaceTransitionState.spaceship->pClass->collision;
+    }
+}
 
 void space_PlayCutscene(int cutscene)
 {
