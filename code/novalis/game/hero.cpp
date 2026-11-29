@@ -464,7 +464,135 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00233D04);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollisionWithHistory);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ApplyMotion);
+void Hero_ApplyMotion(void) {
+    Vec4 old_pos;
+    Vec4 movement_vector_scratch;
+    Vec4 projection_velocity;
+    float  limit;
+    float  velocity_scalar;
+    float  saved_platform_delta_w;
+
+    CopyVec4Inline(&old_pos, &Hero.position);
+    Hero_MoveWithPlatform(Hero.ledgeMoby, &Hero.platformDelta, &Hero.rotation);
+
+    
+    if (Hero.state == HERO_STATE_ROCKET_STOMP || Hero.state == HERO_STATE_JUMP_ATTACK) {
+        if (Hero.ghostFrames == 0) {
+            velocity_scalar = Hero_RelativeXYLength((float *)&Hero.velocity);
+            limit = Hero.collRadius - 0.02f;
+            if (limit < velocity_scalar) {
+                FastVec3Normalize(&Hero.velocity, &Hero.velocity, limit);
+            }
+        }
+        velocity_scalar = Hero_RelativeZComponent(&Hero.velocity);
+        limit = -Hero.groundDist;
+        if (velocity_scalar < limit) {
+            if (0.0f < limit) {
+                limit = 0.0f;
+            }
+            Hero_ToHeroRelative(&Hero.velocity, &Hero.velocity, limit);
+        }
+    } else if (Hero.ghostFrames == 0) {
+        velocity_scalar = FastVec3Length2(&Hero.velocity);
+        limit = Hero.collRadius - 0.02f;
+        if (limit < velocity_scalar) {
+            FastVec3Normalize(&Hero.velocity, &Hero.velocity, limit);
+        }
+    }
+
+    FastVec3Add(&Hero.position, &Hero.position, &Hero.velocity);
+    FastVec3Add(&Hero.position, &Hero.position, &Hero.moveImpulse);
+    FastVecZero(&Hero.moveImpulse);
+    Hero.wallHit = 0;
+    Hero.collHitMoby = 0;
+
+    if (FastVec3Length2(&Hero.platformDelta) <= 0.0001f) {
+        Hero_ResolveCollisionWithHistory();
+        Hero_GetGroundInfo();
+        FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+        Hero_SnapToGround();
+    } else {
+        Hero_GetGroundInfo();
+    }
+
+    
+    FastSubVec3(&Hero.resolvedVelocity, &Hero.position, &old_pos);
+    CopyVec4Inline(&Hero.resolvedVelocityXY, &Hero.resolvedVelocity);
+    CopyVec4Inline(&Hero.resolvedVelocityZ, &Hero.resolvedVelocity);
+    FastVec3Normalize(&Hero.resolvedVelocity, &Hero.resolvedVelocity, 1.0f);
+    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocity, &Hero.velocity);
+    if (velocity_scalar < 0.0f) {
+        velocity_scalar = 0.0f;
+    }
+    FastVec3Normalize(&Hero.resolvedVelocity, &Hero.velocity, velocity_scalar);
+
+    CopyVec4Inline(&movement_vector_scratch, &Hero.velocity);
+    Hero_ForwardComponent(&movement_vector_scratch, &movement_vector_scratch);
+    Hero_ForwardComponent(&Hero.resolvedVelocityXY, &Hero.resolvedVelocityXY);
+    FastVec3Normalize(&Hero.resolvedVelocityXY, &Hero.resolvedVelocityXY, 1.0f);
+    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocityXY, &movement_vector_scratch);
+    if (velocity_scalar < 0.0f) {
+        velocity_scalar = 0.0f;
+    }
+    FastVec3Normalize( &Hero.resolvedVelocityXY, &movement_vector_scratch, velocity_scalar);
+
+    CopyVec4Inline(&projection_velocity, &Hero.velocity);
+    Hero_SetRelativeZ( &projection_velocity, &projection_velocity, 0.0f);
+    Hero_SetRelativeZ( &Hero.resolvedVelocityZ, &Hero.resolvedVelocityZ, 0.0f);
+    FastVec3Normalize(&Hero.resolvedVelocityZ, &Hero.resolvedVelocityZ, 1.0f);
+    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocityZ, &projection_velocity);
+    if (velocity_scalar < 0.0f) {
+        velocity_scalar = 0.0f;
+    }
+    FastVec3Normalize(&Hero.resolvedVelocityZ, &projection_velocity, velocity_scalar);
+
+    Hero.speedXY = FastVec3Length2(&Hero.resolvedVelocity);
+    Hero.flatSpeed = FastVec3Length((float *)&Hero.resolvedVelocity);
+    
+    CopyVec4(&movement_vector_scratch, &Hero.resolvedVelocity);
+    Hero.forwardSpeed = Hero_SinCosDot(&movement_vector_scratch);
+    if (Hero.forwardSpeed < 0.0f) {
+        Hero.forwardSpeed = 0.0f;
+    }
+
+    
+    CopyVec4Inline(&movement_vector_scratch, &Hero.position);
+    if (FastVec3Length2(&Hero.platformDelta) > 0.0001f) {
+        FastVec3Add(&Hero.position, &Hero.position, &Hero.platformDelta);
+        saved_platform_delta_w = Hero.platformDelta.w;
+        FastVecZero(&Hero.platformDelta);
+        Hero.platformDelta.w = saved_platform_delta_w;
+        Hero_ResolveCollisionWithHistory();
+        Hero_GetGroundInfo();
+        FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+        Hero_SnapToGround();
+    }
+    FastSubVec3(&Hero.frameMove, &Hero.position, &movement_vector_scratch);
+    {
+        
+        float push_w = Hero.platformDelta.w;
+
+        Hero.platformDelta.w = 0.0f;
+        Hero.frameMove.w = push_w;
+    }
+
+    FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+    Hero.moveSlope = 0.0f;
+    if (Hero.flatSpeed > 0.004f) {
+        Hero.moveSlope = Hero.displacement.z / Hero.flatSpeed;
+        if (Hero.moveSlope > 0.5f) {
+            Hero.moveSlope = 0.5f;
+        } else if (Hero.moveSlope < -0.5f) {
+            Hero.moveSlope = -0.5f;
+        }
+    }
+
+    
+    if (Hero.speedXY > frameTime * 52.0f) {
+        FastVec3Scale(&Hero.displacement, &Hero.displacement, frameTime * 52.0f / Hero.speedXY);
+        Hero.speedXY = frameTime * 52.0f;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ScaleMotion);
 

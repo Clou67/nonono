@@ -789,3 +789,11 @@ MB_TransformToQuat__FP4Vec4P4Mtx4 = 0x00272028;
 DrawFlatOverlay__Fiii = 0x002932F0;
 
 GetMenuFadeColor__Fiii = 0x0028F0E0;
+
+Hero_MoveWithPlatform__FP12MobyInstanceP4Vec4T1 = 0x00249618;
+
+Hero_ResolveCollisionWithHistory__Fv = 0x00233D08;
+
+Hero_GetGroundInfo__Fv = 0x00232DC0;
+
+Hero_SnapToGround__Fv = 0x00233588;

@@ -77,7 +77,7 @@ struct HeroState {
     Vec4 displacement;
     Vec4 resolvedVelocity;
     Vec4 resolvedVelocityZ;
-    char unk130[0x10];
+    Vec4 resolvedVelocityXY;
     // How far the hero moved this frame.
     Vec4 frameMove;
     Vec4 externalMomentum;
@@ -127,7 +127,9 @@ struct HeroState {
     float collBottom;
     char unk228[0xC];
     float collRadius;
-    char unk238[0x10];
+    float collRadiusSpeed;
+    MobyInstance *collHitMoby;
+    char unk240[8];
     float wallProbeDistance;
     char unk24C[0xB];
     unsigned char wallHit;
@@ -947,5 +949,17 @@ extern Vec4 HeroPosition __attribute__((section(".data")));
 extern int HeroBolts;
 
 void Hero_SetBankTwistSway(void);
+
+void Hero_MoveWithPlatform(MobyInstance *platform, Vec4 *delta, Vec4 *rotation);
+float Hero_RelativeXYLength(float *vector);
+float Hero_RelativeZComponent(Vec4 *vector);
+void Hero_ToHeroRelative(Vec4 *out, Vec4 *vector, float z);
+void Hero_ForwardComponent(Vec4 *out, Vec4 *vector);
+void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float z);
+float Hero_SinCosDot(Vec4 *vector);
+void Hero_ResolveCollisionWithHistory(void);
+void Hero_GetGroundInfo(void);
+void Hero_SnapToGround(void);
+void Hero_ApplyMotion(void);
 
 #endif
