@@ -980,4 +980,6 @@ MobyInstance *Hero_GetTweakerMoby(int which);
 
 void Hero_ScaleMotion(float scale);
 
+void Hero_CleanupAttachedMobys(void);
+
 #endif

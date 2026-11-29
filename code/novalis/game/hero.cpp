@@ -5269,7 +5269,17 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpCheckHeld
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWalkAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CleanupAttachedMobys);
+void Hero_CleanupAttachedMobys(void)
+{
+    if (Hero.fidgetPropMoby) {
+        DeleteMoby(Hero.fidgetPropMoby);
+        Hero.fidgetPropMoby = 0;
+    }
+    if (Hero.items[3].moby)
+        Hero.items[3].moby->modeBits &= ~0x41;
+    if (Hero.items[3].moby2)
+        Hero.items[3].moby2->modeBits &= ~0x41;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetSpecialIdle);
 
