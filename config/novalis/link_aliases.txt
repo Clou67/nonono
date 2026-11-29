@@ -797,3 +797,5 @@ Hero_ResolveCollisionWithHistory__Fv = 0x00233D08;
 Hero_GetGroundInfo__Fv = 0x00232DC0;
 
 Hero_SnapToGround__Fv = 0x00233588;
+
+Map_GetIconLabel__FiPc = 0x0025E630;

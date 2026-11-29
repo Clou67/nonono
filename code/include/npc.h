@@ -78,7 +78,9 @@ struct VendorPrice {
 
 // Per-object state of the level's mobys (core).
 struct LevelObjectState {
-    char unk0[0xC];
+    float x;
+    float y;
+    float z;
     int state;
 };
 

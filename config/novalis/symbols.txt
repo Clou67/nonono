@@ -856,7 +856,7 @@ NormalsToEnvUV = 0x00262618; // type:func size:0x138
 RefreshLevelMissionStatus = 0x00262760; // type:func size:0x1A0
 MissionCond = 0x00262900; // type:func size:0x110
 CheckMission = 0x00262A10; // type:func size:0x12C
-UpdateMissionDisplay = 0x00262DA0; // type:func size:0x560
+UpdateMissionDisplay__Fii = 0x00262DA0; // type:func size:0x560
 UpdateNumSpawnableMobys__Fv = 0x00263300; // type:func size:0x8C
 CreateMoby__Fi = 0x00263390; // type:func size:0xF8
 InitMobyInstance__FP12MobyInstancei = 0x00263488; // type:func size:0x238
@@ -2580,3 +2580,8 @@ CameraPositionFrozen = 0x0016C4EC;
 
 FontShadowX = 0x00160278;
 FontShadowY = 0x0016027C;
+
+MapIconsByLevel = 0x00187140;
+MapUseAlternateLayer = 0x0015FDF8;
+MapPanReset = 0x00184774;
+MapLinks = 0x00187190;

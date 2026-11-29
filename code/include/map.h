@@ -29,4 +29,41 @@ void Map_WorldToMapCoords(float x, float y, float *outU, float *outV, int level)
 
 void Map_DecompressMapImage(unsigned char *out, unsigned char *data, int layer);
 
+struct MapIcon {
+    short id;
+    short link;
+    unsigned short flags;
+    unsigned short textureId;
+    short frameIndex;
+    short labelTextId;
+    short labelItem;
+    unsigned short labelWidth;
+    unsigned short labelHeight;
+    short labelOffsetX;
+    short labelOffsetY;
+    char unk16[2];
+    float x;
+    float y;
+    float angle;
+    int active;
+};
+
+struct MapIconLink {
+    char unk0[0x24];
+    short active;
+    char unk26[2];
+};
+
+struct MapMissionLinks {
+    char unk0[0x10];
+    MapIconLink *links;
+};
+
+extern MapIcon *MapIconsByLevel[19];
+extern int MapUseAlternateLayer __attribute__((section(".sdata")));
+extern int MapPanReset[];
+extern MapMissionLinks MapLinks;
+void Map_GetIconLabel(int index, char *text);
+void UpdateMissionDisplay(int level, int flag);
+
 #endif

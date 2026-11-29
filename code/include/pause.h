@@ -118,10 +118,16 @@ struct ItemViewWidget {
 extern int pauseActionListMode;
 
 enum { MAP_CACHE_SLOT_COUNT = 5 };
+struct MapIcon;
 struct MapPageState {
-    char unk0[0x28];
+    char unk0[0x20];
+    MapIcon *icons;
+    int mapReady;
     int available;
-    char unk2C[0x1F8];
+    char unk2C[0xD8];
+    int panX[20];
+    int panY[20];
+    char unk1A4[0x80];
     int level;
     char unk228[0x50];
     void *cacheBuffers[MAP_CACHE_SLOT_COUNT];
