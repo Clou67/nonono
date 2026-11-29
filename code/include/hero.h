@@ -133,7 +133,10 @@ struct HeroState {
     float wallProbeDistance;
     char unk24C[0xB];
     unsigned char wallHit;
-    char unk258[0x18];
+    float forwardDropDistance;
+    float forwardDropClearance;
+    int forwardDropDetected;
+    char unk264[0xC];
     Vec4 groundNormal;
     char unk280[0x10];
     Vec4 gravityDir;
@@ -329,9 +332,14 @@ struct HeroState {
     char unkD18[0x2D8];
     // Random-interval timer; range 0 holds it off.
     HeroRandTimer randTimer;
-    char unkFFC[0x14];
+    char unkFFC[8];
+    float idlePitchTarget;
+    float idleYawTarget;
+    char unk100C[4];
     int headLookTimer;
-    char unk1014[0x7C];
+    float idleLookEaseRate;
+    float idleLookDamping;
+    char unk101C[0x74];
     // Item slots; slot 0 is the equipped gadget.
     HeroItemSlot items[7];
     char unk12C0[0x20];
@@ -415,7 +423,7 @@ struct HeroState {
     MobyInstance *loopSoundMobys[8];
     char unk2258[0x18];
     int fidgetIndex;
-    char unk2274[0x4];
+    MobyInstance *trackedTargetMoby;
     MobyInstance *animLinkMoby;
     int animLinkTable;
     char unk2280[4];
@@ -927,7 +935,7 @@ struct HeroTweaker {
     float scale;
 };
 
-extern HeroTweaker HeroTweaks[18];
+extern HeroTweaker HeroTweaks[19];
 
 void Hero_SetTweaker0(float gain, float damp);
 
@@ -963,5 +971,9 @@ void Hero_SnapToGround(void);
 void Hero_ApplyMotion(void);
 
 int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw);
+
+extern float HeroItemScale __attribute__((section(".sdata")));
+extern float HeroHeadScale;
+void Hero_UpdateCheatTweaks(void);
 
 #endif

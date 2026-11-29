@@ -186,7 +186,71 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCrateTa
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ClearBlock);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCheatTweaks);
+void Hero_UpdateCheatTweaks(void) {
+    float     pitch_target_radians, random_blend_factor, k;
+    int     hero_animation_sequence_index;
+    int     min_delay_frames;
+
+    if (CheatsActivated[3] != 0 && Hero.items[3].moby2 != 0) {
+        HeroTweaks[18].scale = HeroItemScale;
+    }
+    HeroTweaks[17].scale = HeroHeadScale;
+    if (CheatsActivated[1] != 0) {
+        Delt(HeroHeadScale, 1.57f, 0.05f);
+    } else {
+        Delt(HeroHeadScale, 0.92f, 0.05f);
+    }
+    if (Hero.forwardDropDetected != 0 && 1.4f < Hero.forwardDropDistance && 1.0f < Hero.wallProbeDistance) {
+        Hero_SetTweaker3(transStepScaleSq * 0.015f, transStepScaleSq * 0.3f);
+        pitch_target_radians = Hero.forwardDropDistance * 1.5f * 0.017453292f + 0.19198622f;
+        if (0.47123888f < pitch_target_radians)
+            pitch_target_radians = 0.47123888f;
+        if ((1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f <
+            pitch_target_radians)
+            pitch_target_radians = (1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f;
+        HeroTweaks[3].target.y = pitch_target_radians;
+        Hero_SetTweaker1(transStepScaleSq * 0.008f, transStepScaleSq * 0.3f);
+        HeroTweaks[1].target.y = HeroTweaks[3].target.y * 0.7f;
+        return;
+    }
+    if (Hero.state != 0)
+        return;
+    hero_animation_sequence_index = Hero.moby->animationId;
+    if ((unsigned char)hero_animation_sequence_index >= 3 && (unsigned char)hero_animation_sequence_index != 0x3A)
+        return;
+    if (Hero.trackedTargetMoby != 0)
+        return;
+    if ((unsigned int)(hero_animation_sequence_index - 1) < 2) {
+        min_delay_frames = FastScaleRoundInt(40);
+        Hero.headLookTimer = MB_randRange(min_delay_frames, FastScaleRoundInt(70));
+    }
+    if (FastDecTimer(Hero.headLookTimer) != 0) {
+        Hero.idlePitchTarget = -MB_randRangeFloat(-0.15707964f, 0.43633232f);
+        Hero.idleYawTarget = MB_randRangeSigned(0.34906584f, 0.99483764f);
+        random_blend_factor = MB_randRangeFloat(0.0f, 1.0f);
+        Hero.idleLookEaseRate = Lerp(0.015f, 0.007f, random_blend_factor);
+        Hero.idleLookDamping = Lerp(0.29f, 0.3f, random_blend_factor);
+        min_delay_frames = FastScaleRoundInt(90);
+        Hero.headLookTimer = MB_randRange(min_delay_frames, FastScaleRoundInt(200));
+        Hero.headLookTimer += FastFloatToInt((float)FastScaleRoundInt(80) * random_blend_factor);
+    }
+    if ((unsigned int) Hero.moby->animationId - 1 < 2) {
+        if (0.34906584f < Hero.idleYawTarget)
+            Hero.idleYawTarget = 0.34906584f;
+        else if (Hero.idleYawTarget < -0.34906584f)
+            Hero.idleYawTarget = -0.34906584f;
+        if (0.2617994f < Hero.idlePitchTarget)
+            Hero.idlePitchTarget = 0.2617994f;
+        if (Hero.idlePitchTarget < 0.0f)
+            Hero.idlePitchTarget = 0.0f;
+    }
+    Hero_SetTweaker3(Hero.idleLookEaseRate, Hero.idleLookDamping);
+    HeroTweaks[3].target.z = Hero.idleYawTarget;
+    HeroTweaks[3].target.y = Hero.idlePitchTarget;
+    Hero_SetTweaker1(transStepScaleSq * 0.008f, transStepScaleSq * 0.3f);
+    HeroTweaks[1].target.z = HeroTweaks[3].target.z * 0.52f;
+    HeroTweaks[1].target.y = HeroTweaks[3].target.y * 0.55f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateIdleLook);
 
