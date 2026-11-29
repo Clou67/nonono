@@ -534,7 +534,12 @@ int Menu_SetClipRect(MenuClipWidget *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PlanetSelect_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MessageBox_OnEnter);
+int MessageBox_OnEnter(MessageBoxWidget *widget)
+{
+    PauseMenu.current->confirmed = 0;
+    widget->streamBuffer = Menu_AllocStreamBuffer(0);
+    return 0;
+}
 
 int MessageBox_OnExit(MessageBoxWidget *widget)
 {

@@ -194,4 +194,7 @@ int Menu_LockStreamBuffer(void *data);
 
 int Menu_UnlockStreamBuffer(void *data);
 
+void *Menu_AllocStreamBuffer(int flags);
+int MessageBox_OnEnter(MessageBoxWidget *widget);
+
 #endif
