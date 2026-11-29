@@ -1011,4 +1011,6 @@ void Hero_RotEffects(void);
 
 void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade);
 
+int Hero_RegisterHealthHud(void);
+
 #endif

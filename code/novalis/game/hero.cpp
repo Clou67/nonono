@@ -7770,6 +7770,10 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapMobyToBon
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", SetPositionAfterMovie);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RegisterHealthHud);
+int Hero_RegisterHealthHud(void)
+{
+    return RegisterHUDCallback(1, 0x7535, HudEntry_InitNanotech,
+                               HudEntry_DrawIcon, Draw_NanotechUI, &Hero.health, 8);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_FindHudEntry);
