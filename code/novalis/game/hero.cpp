@@ -43,7 +43,16 @@ void TakeDamage(int damage)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetTweakerMoby);
+MobyInstance *Hero_GetTweakerMoby(int which)
+{
+    if (which == 0 || which == 2 || which == 3 || which == 4)
+        return Hero.moby;
+    if (which == 1)
+        return Hero.items[3].moby2;
+    if (which == 5)
+        return Hero.items[0].moby;
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_SetManipulator);
 

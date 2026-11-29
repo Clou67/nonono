@@ -976,4 +976,6 @@ extern float HeroItemScale __attribute__((section(".sdata")));
 extern float HeroHeadScale;
 void Hero_UpdateCheatTweaks(void);
 
+MobyInstance *Hero_GetTweakerMoby(int which);
+
 #endif
