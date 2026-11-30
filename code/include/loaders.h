@@ -604,4 +604,6 @@ int ReadFileEntryWithRetry(int entry);
 
 extern GadgetModelEntry Gadgets[];
 
+unsigned long QueuePifLoad(PifHeader *pif);
+
 #endif

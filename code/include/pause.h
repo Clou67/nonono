@@ -239,4 +239,6 @@ void MenuHero_MobyUpdateE(MobyInstance *moby);
 
 int ExitSelectPrompt_Draw(void);
 
+int HelpControls_Draw(ImageWidget *widget);
+
 #endif

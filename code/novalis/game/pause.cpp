@@ -1,5 +1,6 @@
 #include "common.h"
 #include "font.h"
+#include "loaders.h"
 #include "gsregs.h"
 #include "vuchain.h"
 #include "fastfunc.h"
@@ -561,7 +562,20 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_DrawW
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", HelpControls_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", HelpControls_Draw);
+unsigned long QueuePifLoad(PifHeader *pif);
+int HelpControls_Draw(ImageWidget *widget)
+{
+    if (widget->image < 4)
+        return 0;
+    unsigned long color = 0x80808080UL;
+    FlipAndExploreTimersVU1(0);
+    unsigned long tex0 = QueuePifLoad((PifHeader *)widget->streamBuffers[0]);
+    DrawSprite(0, 0, 256, 256, 0, 0, 256, 256, color, tex0);
+    tex0 = QueuePifLoad((PifHeader *)widget->streamBuffers[1]);
+    DrawSprite(256, 0, 256, 256, 0, 0, 256, 256, color, tex0);
+    FinalizeVU1FramePacketChain();
+    return 8;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapPage_DrawOverlay);
 
