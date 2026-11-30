@@ -155,4 +155,7 @@ extern int AmmoHudHandle;
 
 extern char PromptMessageText[];
 
+void HudEntry_UpdateCounter(HudEntry *entry);
+void Moby849Hud_Update(HudEntry *entry);
+
 #endif

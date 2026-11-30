@@ -3,6 +3,7 @@
 #include "vuchain.h"
 #include "fastfunc.h"
 #include "hud.h"
+#include "hero.h"
 #include "libc.h"
 
 int AmmoHudClearDelay = 0;
@@ -213,7 +214,18 @@ void Hud_GetTexIndex(HudEntry *entry)
     HudEntry_InitCounter(entry);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Moby849Hud_Update);
+void Moby849Hud_Update(HudEntry *entry)
+{
+    HudEntry_UpdateCounter(entry);
+    if (GoldSuckCannon)
+        entry->maximum = 10;
+    else
+        entry->maximum = 5;
+    if (Hero.items[0].itemId == ITEM_SUCK_CANNON && !Hero.type)
+        entry->timer = FastScaleRoundInt(120) + 30;
+    else if (entry->timer > 30)
+        entry->timer = 30;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_Moby849Meter);
 

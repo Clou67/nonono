@@ -676,7 +676,7 @@ HudEntry_UpdateCounterWrap__FP8HudEntry = 0x0024C878; // type:func size:0x1C
 Draw_PromptMsg = 0x0024C898; // type:func size:0x514
 GetHelpLen__FPc = 0x0024CDB0; // type:func size:0x80
 Hud_GetTexIndex__FP8HudEntry = 0x0024CE30; // type:func size:0x1C
-Moby849Hud_Update = 0x0024CE50; // type:func size:0x84
+Moby849Hud_Update__FP8HudEntry = 0x0024CE50; // type:func size:0x84
 Draw_Moby849Meter = 0x0024CED8; // type:func size:0x2A8
 QuickSelectHud_Init = 0x0024D180; // type:func size:0xB8
 UpdateQuickSelect = 0x0024D238; // type:func size:0x6FC
@@ -2622,3 +2622,5 @@ AmmoHudState = 0x0015F96C;
 AmmoHudHandle = 0x0015F970;
 
 PromptMessageText = 0x0017E9B0;
+
+GoldSuckCannon = 0x0013E529;

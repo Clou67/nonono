@@ -1021,4 +1021,6 @@ void Hero_StartHit(Vec4 *position, int option, float rotation);
 
 int hero_GiveAmmo(int item, int count);
 
+extern unsigned char GoldSuckCannon __attribute__((section(".data")));
+
 #endif
