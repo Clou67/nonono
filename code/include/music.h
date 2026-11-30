@@ -133,4 +133,6 @@ void music_StartBodyCB(unsigned int result, unsigned long long data);
 
 void music_PlayTrackCB(unsigned int result, unsigned long long data);
 
+void music_TimeRemainingCB(unsigned int result, unsigned long long data);
+
 #endif

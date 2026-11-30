@@ -419,4 +419,15 @@ void music_StopCB(unsigned int result, unsigned long long data)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AFB8);
+void music_TimeRemainingCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        playing->remain = result;
+        if (playing->transition && musicGlobals.crossfadeState == MUSIC_CROSSFADE_ARMED && result) {
+            musicGlobals.crossfadeState = MUSIC_CROSSFADE_RUNNING;
+            musicGlobals.crossfadeRemainingTime = playing->remain;
+            musicGlobals.crossfadeInterval = playing->remain / 4;
+        }
+    }
+}
