@@ -825,3 +825,5 @@ ShadowCalcHull__FP16ShadowHullRecord = 0x0029C0D8;
 DebugFontDrawString__FiiUiPc = 0x00215370;
 
 BuildOcclVisibility__Fv = 0x00219008;
+
+MB_ShowPersistentMessage__Fii = 0x00278F58;

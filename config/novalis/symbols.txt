@@ -1084,7 +1084,7 @@ MB_SpawnDebrisMoby = 0x00278AD8; // type:func size:0x348
 MB_SpawnReplacementMoby__FP12MobyInstancei = 0x00278E20; // type:func size:0x94
 MB_HandleGameplayHud = 0x00278EB8; // type:func size:0x9C
 MB_ShowPersistentMessage = 0x00278F58; // type:func size:0xA4
-MB_RequestHelpMessage = 0x00279000; // type:func size:0x70
+MB_RequestHelpMessage__Fii = 0x00279000; // type:func size:0x70
 MB_ClearHelpMessage = 0x00279070; // type:func size:0x60
 MB_GetUnspentGoldBolts__Fv = 0x002790D0; // type:func size:0x48
 MB_CountGoldBolts__Fv = 0x00279118; // type:func size:0x70
@@ -2638,3 +2638,7 @@ DebugFontTextCursor = 0x0015EFC0;
 DebugFontEntryCount = 0x0015EFC4;
 
 OcclVisibility = 0x00174180;
+
+PersistentMessageState = 0x0015F590;
+
+PersistentMessageTextId = 0x00162288;

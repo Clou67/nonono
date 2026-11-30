@@ -405,4 +405,10 @@ void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *rotation);
 
 void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass);
 
+enum { PERSISTENT_MESSAGE_PENDING = 2, HELP_MESSAGE_REQUESTED = 3 };
+extern int ItemSelectorDisabled;
+extern int PersistentMessageState;
+extern int PersistentMessageTextId;
+int MB_ShowPersistentMessage(int selector, int messageId);
+
 #endif

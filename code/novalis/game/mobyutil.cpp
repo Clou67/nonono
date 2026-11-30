@@ -11,6 +11,7 @@
 #include "pad.h"
 #include "galaxymap.h"
 #include "help.h"
+#include "hud.h"
 #include "libc.h"
 #include "gameglobals.h"
 #include "memcard.h"
@@ -2338,7 +2339,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleGamep
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ShowPersistentMessage);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_RequestHelpMessage);
+int MB_RequestHelpMessage(int selector, int messageId)
+{
+    int result = MB_ShowPersistentMessage(selector, messageId);
+    if (!result) {
+        if (messageId)
+            GetHelpLen(msg_string(messageId));
+
+        ItemSelectorDisabled = selector;
+        PersistentMessageState = PERSISTENT_MESSAGE_PENDING;
+        PersistentMessageTextId = messageId;
+        result = HELP_MESSAGE_REQUESTED;
+    }
+
+    return result;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ClearHelpMessage);
 
