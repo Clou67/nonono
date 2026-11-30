@@ -132,4 +132,6 @@ struct SoundUpdateEntry {
 };
 extern SoundUpdateEntry soundupdate_vtbl[];
 
+void sound_UpdateAmbient(void);
+
 #endif

@@ -140,7 +140,14 @@ void sound_SetupAmbientFunctions(SoundInstance *sound)
     sound->pUpdate = soundupdate_vtbl[handler].pUpdate;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_UpdateAmbient);
+void sound_UpdateAmbient(void)
+{
+    for (int soundIndex = 0; soundIndex < audioState.soundInstanceCnt; soundIndex++) {
+        SoundInstance *sound = (SoundInstance *)(soundIndex * sizeof(SoundInstance) + (int)audioState.soundInstances);
+        if (sound->pUpdate)
+            sound->pUpdate(sound);
+    }
+}
 
 enum { REVERB_TYPE = 1, REVERB_DELAY_FEEDBACK = 2, REVERB_DEPTH = 4 };
 
