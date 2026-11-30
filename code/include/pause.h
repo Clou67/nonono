@@ -109,7 +109,7 @@ struct ImageWidget {
     int unk_5C;
 };
 
-enum { MENU_STREAM_BUFFER_COUNT = 5, MENU_STREAM_LARGE = 1, MENU_STREAM_LOCKED = 4 };
+enum { MENU_STREAM_BUFFER_COUNT = 5, MENU_STREAM_LARGE = 1, MENU_STREAM_BUSY = 2, MENU_STREAM_LOCKED = 4 };
 
 struct MenuStreamBuffer {
     void *data;
@@ -246,5 +246,7 @@ int HelpControls_Draw(ImageWidget *widget);
 MobyInstance *Menu_DeleteMoby(MobyInstance *moby);
 void *Menu_FreeStreamBuffer(void *buffer);
 int GameComplete_OnExit(GameCompleteWidget *widget);
+
+void *Menu_AllocStreamBuffer(int large);
 
 #endif

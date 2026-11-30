@@ -754,7 +754,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002996C0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_InitStreamBuffers);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_AllocStreamBuffer);
+void *Menu_AllocStreamBuffer(int large)
+{
+    for (int bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
+        if ((large ? MenuStreamBuffers[bufferIndex].flags ^ MENU_STREAM_LARGE : MenuStreamBuffers[bufferIndex].flags) & MENU_STREAM_LARGE)
+            continue;
+
+        if (MenuStreamBuffers[bufferIndex].data && !(MenuStreamBuffers[bufferIndex].flags & MENU_STREAM_BUSY)) {
+            MenuStreamBuffers[bufferIndex].flags |= MENU_STREAM_BUSY;
+            FastMemSet(MenuStreamBuffers[bufferIndex].data, 0xDEADBEEF, Menu_GetStreamBufferSize(MenuStreamBuffers[bufferIndex].data));
+            return MenuStreamBuffers[bufferIndex].data;
+        }
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_FreeStreamBuffer);
 
