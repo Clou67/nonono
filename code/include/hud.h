@@ -143,4 +143,7 @@ extern short NanotechHudPrevious;
 extern short NanotechHudTimer;
 extern short NanotechHudActive;
 
+enum { HUD_ALIGN_TOP = 1, HUD_ALIGN_BOTTOM = 2, HUD_ALIGN_LEFT = 4, HUD_ALIGN_RIGHT = 8 };
+int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y);
+
 #endif

@@ -102,7 +102,22 @@ void Hud_SetEntryValueById(int id, int value)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_ApplyAlignment);
+int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y)
+{
+    int width = entry->width;
+    int height = entry->height;
+    if (!(entry->alignFlags & HUD_ALIGN_TOP)) {
+        if (!(entry->alignFlags & HUD_ALIGN_BOTTOM))
+            *y -= height >> 1;
+    }
+    if (!(entry->alignFlags & HUD_ALIGN_LEFT)) {
+        if (entry->alignFlags & HUD_ALIGN_RIGHT)
+            *x -= width;
+        else
+            *x -= width >> 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_GetSlideOffset);
 
