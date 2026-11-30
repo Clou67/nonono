@@ -348,7 +348,23 @@ void music_PreseekTrackCB(unsigned int result, unsigned long long data)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AE78);
+void music_StartCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        playing->handle = result;
+        if (result) {
+            if (playing->status == MUSIC_PRESEEK_PENDING) {
+                playing->status = MUSIC_STATE_PLAYING;
+                if (playing->transition)
+                    musicGlobals.crossfadeState = MUSIC_CROSSFADE_ARMED;
+            }
+        }
+
+        else
+            playing->status = MUSIC_STATE_IDLE;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AEC8);
 
