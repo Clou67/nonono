@@ -3,6 +3,7 @@
 #include "hud.h"
 #include "camera.h"
 #include "common.h"
+#include "help.h"
 #include "draw.h"
 #include "fastfunc.h"
 #include "freeze.h"
@@ -116,9 +117,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawLoading
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SetupSpaceShipVars);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DisableShip);
+void Space_DisableShip(void)
+{
+    if (bootSpaceTransitionState.spaceship) {
+        bootSpaceTransitionState.spaceship->modeBits |= 3;
+        bootSpaceTransitionState.spaceship->pCollPrims = 0;
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_EnableShip);
+void Space_EnableShip(void)
+{
+    if (bootSpaceTransitionState.spaceship) {
+        bootSpaceTransitionState.spaceship->modeBits &= ~3;
+        bootSpaceTransitionState.spaceship->pCollPrims = bootSpaceTransitionState.spaceship->pClass->collision;
+    }
+}
 
 void space_PlayCutscene(int cutscene)
 {
@@ -206,7 +219,19 @@ void space_PlayCutscene(int cutscene)
     music_PlayPreseekedSpeech();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_StartTakeoffCutscene);
+void Space_StartTakeoffCutscene(void)
+{
+    if (Hero.health <= 0)
+        Hero.health = 1;
+    CutscenePlaying = 1;
+    music_Pause(0);
+    if ((unsigned int)((unsigned short)musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
+        musicGlobals.speech.status = MUSIC_STATE_STOPPING;
+    sound_Update();
+    Help_Kill();
+    space_PlayCutscene(0);
+    bootSpaceTransitionState.arrivalPending = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", StartLeaveLevelCutscene);
 
@@ -227,7 +252,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawShipEff
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawQuadStrip);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawHelper);
+void Space_DrawHelper(int alpha)
+{
+    VU1_addGSregister(0x47, 0x31801);
+    VU1_addGSregister(0x42, ((unsigned long)0x8000 << 24) | 0x44);
+    DrawSprite(0x20, Scrn.paramY - 0x58, 0x100, 0x20, 0, 0, 0x100, 0x20, (long)((alpha << 24) | 0x808080), SpacePlanetTextTex0);
+    VU1_addGSregister(0x47, 0x5360B);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_UpdateCutsceneScene);
 

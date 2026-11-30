@@ -75,4 +75,15 @@ void FastVec3Add(Vec4 *out, Vec4 *first, Vec3 *second);
 void FastVecScaleSelf(Vec4 *unused, Vec4 *vector, float scale);
 void FastVecAddSelf(Vec4 *unused, Vec4 *vector, Vec4 *add);
 
+float FastArcSin(float value);
+void FastQuaternionToMtx4Identity(Vec4 *quat, Mtx4 *matrix);
+
+void FastMtx3Transpose(Mtx4 *out, Mtx4 *matrix);
+
+void FastMtx4Copy(Mtx4 *out, Mtx4 *matrix);
+
+float FastClampFloat(float value, float minimum, float maximum);
+
+void FastVectorFromPackedChars(Vec4 *vector, unsigned int packed);
+
 #endif

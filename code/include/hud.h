@@ -43,7 +43,8 @@ struct HudEntry {
     unsigned int alignFlags;
     int id;
     int locked;
-    char unk6C[0x10];
+    int slide; // 0x6C: entry slide offset
+    char unk70[0xC];
     int timer;
     short *counter;
     char unk84[0xC];
@@ -133,5 +134,32 @@ struct HudStateData {
     int bankSizes[5];           // 0x38: of the level WAD's HUD banks, rounded up to 0x40
 };
 extern HudStateData HudState;
+
+void HudEntry_InitNanotech(HudEntry *entry);
+void HudEntry_CalcNumberSize(HudEntry *entry);
+void HudEntry_DrawIcon(HudEntry *entry);
+void Draw_NanotechUI(HudEntry *entry);
+extern short NanotechHudCount;
+extern short NanotechHudPrevious;
+extern short NanotechHudTimer;
+extern short NanotechHudActive;
+
+enum { HUD_ALIGN_TOP = 1, HUD_ALIGN_BOTTOM = 2, HUD_ALIGN_LEFT = 4, HUD_ALIGN_RIGHT = 8 };
+int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y);
+
+extern int AmmoHudClearDelay;
+
+void Hud_UnregisterById(void);
+void Hud_ClearAmmoEntry(void);
+extern int AmmoHudState;
+extern int AmmoHudHandle;
+
+extern char PromptMessageText[];
+
+void HudEntry_UpdateCounter(HudEntry *entry);
+void Moby849Hud_Update(HudEntry *entry);
+
+void Hud_DrawTextBoxFrame(int x, int y, int width, int height, int alpha);
+void Hud_DrawTextBoxCentered(int x, int y, int color, char *text);
 
 #endif

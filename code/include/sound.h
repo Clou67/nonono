@@ -8,7 +8,7 @@ void sound_LoadBankCB(unsigned int bank, unsigned long userData);
 
 void snd_PauseAllSoundsInGroup(int group);
 void snd_ContinueAllSoundsInGroup(int group);
-int snd_FlushSoundCommands(void);
+extern "C" int snd_FlushSoundCommands(void);
 void snd_StopAllSounds(void);
 void snd_UnloadBank(int bank);
 void snd_ResolveBankXREFS(void);
@@ -115,5 +115,29 @@ void snd_ResetStateAndFlushCommands(void);
 void snd_StreamSafeCdCallback(void (*callback)(int reason));
 int snd_StreamSafeCdSync(int wait);
 void sound_StopAllSounds(void);
+
+int sound_IsHandlePlaying(MobyInstance *moby, int channel);
+
+enum { SOUND_DEF_SQUARED_FADE = 1 };
+int sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRange);
+
+int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix);
+
+enum { SOUND_OCCLUSION_QUERY = 0x82 };
+int sound_Occl(SoundVoice *voice, Vec4 *listenerPosition);
+
+struct SoundUpdateEntry {
+    int oClass;
+    SoundUpdateFunc pUpdate;
+};
+extern SoundUpdateEntry soundupdate_vtbl[];
+
+void sound_UpdateAmbient(void);
+
+extern int LevelSoundCount;
+int sound_Play(SoundDef *sound, int flags, MobyInstance *moby, Vec4 *position, int volume);
+
+extern int LevelSoundCnt;
+int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume);
 
 #endif

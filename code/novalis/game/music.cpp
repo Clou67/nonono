@@ -1,11 +1,36 @@
 #include "common.h"
 #include "vuchain.h"
 #include "music.h"
+#include "sound.h"
+#include "fastfunc.h"
+#include "wad.h"
+#include "gameglobals.h"
+#include "help.h"
 
 // Device prefix for music files on the disc; nothing in the overlay reads it.
 char MusicCdromDevice[] = "cdrom0:";
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_Init);
+void music_Init(void)
+{
+    musicGlobals.cdReadMode.trycount = 32;
+    musicGlobals.unk_00 = 0;
+    musicGlobals.cdReadMode.spindlctrl = 0;
+    musicGlobals.cdReadMode.datapattern = 0;
+    musicGlobals.cdReadMode.pad = 0;
+    musicGlobals.play.handle = 0;
+    musicGlobals.play.status = 0;
+    musicGlobals.speech.handle = 0;
+    musicGlobals.speech.status = 0;
+    musicGlobals.trans.handle = 0;
+    musicGlobals.trans.status = 0;
+
+    musicGlobals.queuedSpeech = -1;
+    musicGlobals.requested_track = -1;
+
+    snd_InitVAGStreamingEx(4, 0xF000, 0, 1);
+    while (snd_FlushSoundCommands()) {}
+    music_RegisterBankCB();
+}
 
 void snd_StreamSafeCdCallback(void (*callback)(int reason));
 void music_LoadBankCB(int reason);
@@ -15,17 +40,102 @@ void music_RegisterBankCB(void)
     snd_StreamSafeCdCallback(music_LoadBankCB);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Helpgirl);
+void music_StartSpeech_Helpgirl(int speech, int flags, int volume)
+{
+    int sector = bootAssets.helpgirlSpeech[speech - MUSIC_HELPGIRL_SPEECH_BASE].offset;
+    if (sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Qwark);
+void music_StartSpeech_Qwark(int speech, int flags, int volume)
+{
+    int sector = bootAssets.qwarkSpeech[speech - MUSIC_QWARK_SPEECH_BASE][gameLanguage];
+    if (sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Space);
+void music_StartSpeech_Space(int speech, int flags, int volume)
+{
+    int sector = bootAssets.spaceSpeech[speech - MUSIC_SPACE_SPEECH_BASE].offset;
+    if (sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Help);
+void music_StartSpeech_Help(int speech, int flags, int volume)
+{
+    int byteOffset = speech * (int)sizeof(int) + gameLanguage * (int)sizeof(HelpSpeechSectors[0]);
+    int *sector = (int *)((unsigned char *)HelpSpeechSectors + byteOffset);
+    if (*sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(*sector, 0, 0, 0, sceneHelpMsgFlag0 ? volume : 0, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Bindata);
+void music_StartSpeech_Bindata(int speech, int flags, int volume)
+{
+    int sector = bootAssets.bindataSpeech[speech - MUSIC_BINDATA_SPEECH_BASE].offset;
+    if (sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Vendor);
+void music_StartSpeech_Vendor(int speech, int flags, int volume)
+{
+    int sector = bootAssets.vendorSpeech[speech - MUSIC_VENDOR_SPEECH_BASE].offset;
+    if (sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech);
 
@@ -118,13 +228,70 @@ void music_StopLoad(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_LoadBankFromEE);
+int music_LoadBankFromEE(void *buffer, int sector, int sectorCount)
+{
+    sceCdRMode mode = musicGlobals.cdReadMode;
+    mode.spindlctrl = cdSpindleControl;
+    cdStallFrames = 0;
+    cdSlowedDown = 0;
+    sceCdRead(sector, sectorCount, buffer, &mode);
+    return 1;
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_LoadFile);
+int music_LoadFile(void *destination, int sector, int length)
+{
+    if (!musicGlobals.read_state && length) {
+        if (snd_StreamSafeCdRead(sector, length, destination, &musicGlobals.cdReadMode)) {
+            musicGlobals.readDestination = destination;
+            musicGlobals.read_state = 1;
+            musicGlobals.readSector = sector;
+            musicGlobals.readSectorCount = length;
+            return length << 11;
+        }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_LoadFileSync);
+        printf_stub("****Load file failed to start!****\n");
+        FastTrap();
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_Sync);
+    return 0;
+}
+
+int music_LoadFileSync(void *destination, int sector, int length)
+{
+    int result = music_LoadFile(destination, sector, length);
+    if (result) {
+        while (musicGlobals.read_state) {
+            sceGsSyncV(0);
+            music_Update();
+            snd_UnkFunction_0012eb00();
+            snd_FlushSoundCommands();
+            snd_UnkFunction_0012eaf0();
+        }
+    }
+    return result;
+}
+
+int music_Sync(int wait)
+{
+    if (wait) {
+        while (musicGlobals.read_state) {
+            sceGsSyncV(0);
+            music_Update();
+            snd_UnkFunction_0012eb00();
+            snd_FlushSoundCommands();
+            snd_UnkFunction_0012eaf0();
+        }
+    }
+
+    else {
+        music_Update();
+        snd_UnkFunction_0012eb00();
+        snd_FlushSoundCommands();
+        snd_UnkFunction_0012eaf0();
+    }
+
+    return musicGlobals.read_state;
+}
 
 int snd_StreamSafeCdGetError(void);
 enum { MUSIC_READ_COMPLETE = 1, MUSIC_READ_IDLE = 0, MUSIC_READ_FAILED = 2 };
@@ -138,7 +305,14 @@ void music_LoadBankCB(int reason)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AD88);
+void music_FreshenCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing && result) {
+        if (playing->status == MUSIC_PRESEEK_COMPLETE)
+            playing->status = MUSIC_STATE_READY;
+    }
+}
 
 void music_StartSpeech(int track, int flags, int volume);
 
@@ -174,11 +348,58 @@ void music_PreseekTrackCB(unsigned int result, unsigned long long data)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AE78);
+void music_StartCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        playing->handle = result;
+        if (result) {
+            if (playing->status == MUSIC_PRESEEK_PENDING) {
+                playing->status = MUSIC_STATE_PLAYING;
+                if (playing->transition)
+                    musicGlobals.crossfadeState = MUSIC_CROSSFADE_ARMED;
+            }
+        }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AEC8);
+        else
+            playing->status = MUSIC_STATE_IDLE;
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AF20);
+void music_StartBodyCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        if ((int)result < 0)
+            playing->handle = result;
+
+        if (result) {
+            if (playing->status == MUSIC_STATE_REPLACE_PENDING) {
+                playing->status = MUSIC_STATE_PLAYING;
+                if (playing->transition)
+                    musicGlobals.crossfadeState = MUSIC_CROSSFADE_ARMED;
+            }
+        }
+
+        else
+            playing->status = MUSIC_STATE_IDLE;
+    }
+}
+
+void music_PlayTrackCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        playing->handle = result;
+        if (result) {
+            if (playing->status == MUSIC_PRESEEK_PENDING)
+                playing->status = MUSIC_STATE_TRACK_STARTED;
+        }
+
+        else
+            playing->status = MUSIC_STATE_IDLE;
+    }
+}
 
 static const unsigned int MUSIC_STOP_PENDING = 0xFFFFFFFF;
 enum { MUSIC_STOP_COMPLETE = 7 };
@@ -198,4 +419,15 @@ void music_StopCB(unsigned int result, unsigned long long data)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AFB8);
+void music_TimeRemainingCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        playing->remain = result;
+        if (playing->transition && musicGlobals.crossfadeState == MUSIC_CROSSFADE_ARMED && result) {
+            musicGlobals.crossfadeState = MUSIC_CROSSFADE_RUNNING;
+            musicGlobals.crossfadeRemainingTime = playing->remain;
+            musicGlobals.crossfadeInterval = playing->remain / 4;
+        }
+    }
+}

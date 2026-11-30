@@ -371,4 +371,18 @@ int EnableIntc(int cause);
 // EE timer 1 count register (eeregs.h).
 #define T1_COUNT ((volatile unsigned int *)(0x10000800))
 
+extern "C" {
+void snd_UnkFunction_0012eb00(void);
+void snd_UnkFunction_0012eaf0(void);
+}
+
+extern "C" int snd_InitVAGStreamingEx(int channels, int bufferSize, int reserved, int mode);
+
+extern "C" int snd_StreamSafeCdRead(unsigned int sector, unsigned int sectors, void *destination, sceCdRMode *mode);
+
+extern "C" void snd_PlayVAGStreamByLocEx_CB(int sector, int offset, int sector2, int offset2, short volume, int pan, int group, int priority, int flags, void (*callback)(unsigned int, unsigned long long), unsigned long long userData);
+
+extern "C" void sceDmaReset(int mode);
+extern "C" void sceGsResetGraph(int mode, int interlace, int output, int frameMode);
+
 #endif

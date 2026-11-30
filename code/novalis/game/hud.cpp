@@ -3,6 +3,11 @@
 #include "vuchain.h"
 #include "fastfunc.h"
 #include "hud.h"
+#include "hero.h"
+#include "libc.h"
+#include "font.h"
+
+int AmmoHudClearDelay = 0;
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", hud_InitBanks);
 
@@ -57,7 +62,15 @@ void HudEntry_Restore(HudEntry *entry)
     entry->locked = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_UnregisterById);
+void Hud_UnregisterById(void)
+{
+    for (int entryIndex = 0; entryIndex < HUD_ENTRY_COUNT; entryIndex++) {
+        RegisterHUDCallback(entryIndex, 0xFFFF, 0, 0, 0, 0, 1);
+        HudEntries[entryIndex].timer = 0;
+        HudEntries[entryIndex].slide = -6;
+        HudEntry_Restore(&HudEntries[entryIndex]);
+    }
+}
 
 enum { HUD_NO_ICON = 0xFFFF };
 
@@ -90,9 +103,34 @@ void HudEntry_SetIcon(HudEntry *entry, unsigned int id)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B088);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SetEntryValueById);
+void Hud_SetEntryValueById(int id, int value)
+{
+    int index;
+    for (index = 0; index < HUD_ENTRY_COUNT && HudEntries[index].id != id; index++)
+        ;
+    if (index < HUD_ENTRY_COUNT) {
+        HudEntries[index].registeredFlags = value;
+        if (!HudEntries[index].locked)
+            HudEntries[index].flags = value;
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_ApplyAlignment);
+int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y)
+{
+    int width = entry->width;
+    int height = entry->height;
+    if (!(entry->alignFlags & HUD_ALIGN_TOP)) {
+        if (!(entry->alignFlags & HUD_ALIGN_BOTTOM))
+            *y -= height >> 1;
+    }
+    if (!(entry->alignFlags & HUD_ALIGN_LEFT)) {
+        if (entry->alignFlags & HUD_ALIGN_RIGHT)
+            *x -= width;
+        else
+            *x -= width >> 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_GetSlideOffset);
 
@@ -122,7 +160,18 @@ void HudEntry_InitCounter32(HudEntry *entry)
 
 TEXT_PADDING(0, 0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SetEntryMinValueById);
+int Hud_SetEntryMinValueById(int id, int frames)
+{
+    int index;
+    for (index = 0; index < HUD_ENTRY_COUNT && HudEntries[index].id != id; index++)
+        ;
+    if (index < HUD_ENTRY_COUNT && !HudEntries[index].locked) {
+        HudEntry *entry = &HudEntries[index];
+        entry->timer = frames < entry->timer ? entry->timer : frames;
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_UpdateCounter);
 
@@ -160,7 +209,12 @@ void HudEntry_UpdateCounterWrap(HudEntry *entry)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_PromptMsg);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", GetHelpLen);
+void GetHelpLen(char *text)
+{
+    if (strlen(text) < 80)
+        strcpy(PromptMessageText, "(Message too long)");
+    strcpy(PromptMessageText, text);
+}
 
 void HudEntry_InitCounter(HudEntry *entry);
 
@@ -169,7 +223,18 @@ void Hud_GetTexIndex(HudEntry *entry)
     HudEntry_InitCounter(entry);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Moby849Hud_Update);
+void Moby849Hud_Update(HudEntry *entry)
+{
+    HudEntry_UpdateCounter(entry);
+    if (GoldSuckCannon)
+        entry->maximum = 10;
+    else
+        entry->maximum = 5;
+    if (Hero.items[0].itemId == ITEM_SUCK_CANNON && !Hero.type)
+        entry->timer = FastScaleRoundInt(120) + 30;
+    else if (entry->timer > 30)
+        entry->timer = 30;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_Moby849Meter);
 
@@ -179,7 +244,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", UpdateQuickSelect);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_QuickSelectHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024E1A8);
+TEXT_PADDING(0x27BD0120, 0x00000000, 0x27BD0070, 0x00000000);
+void HudEntry_InitNanotech(HudEntry *entry)
+{
+    entry->timer = FastScaleRoundInt(180) + 30;
+    entry->width = 64;
+    entry->height = 64;
+    entry->offsetX = 32;
+    entry->offsetY = 0;
+    HudEntry_CalcNumberSize(entry);
+    entry->counter = &NanotechHudCount;
+    NanotechHudActive = 1;
+    NanotechHudCount = 0;
+    NanotechHudPrevious = 0;
+    NanotechHudTimer = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_DrawIcon);
 
@@ -222,9 +301,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ResetAllEntries
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_RegisterGameplayEntries);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ClearAmmoEntry);
+void Hud_ClearAmmoEntry(void)
+{
+    Hud_UnregisterById();
+    AmmoHudClearDelay = 1;
+    AmmoHudHandle = -1;
+    AmmoHudState = 0;
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudStub);
+void HudStub(void)
+{
+    if (AmmoHudClearDelay)
+        AmmoHudClearDelay--;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", DrawGameplayHud);
 
@@ -266,4 +355,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_00251AA8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBoxFrame);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBoxCentered);
+void Hud_DrawTextBoxCentered(int x, int y, int color, char *text)
+{
+    int alpha = color >> 24;
+    if (alpha > 80)
+        alpha = 80;
+    int shadow = color & 0xff000000;
+    int left = FontPrintCenterLarge(x + 1, y + 1, (unsigned long)shadow, text, -1) - 32;
+    Hud_DrawTextBoxFrame(left, y - 8, (x - left) * 2, 32, alpha);
+    FontPrintCenterLarge(x, y, (unsigned long)color, text, -1);
+}

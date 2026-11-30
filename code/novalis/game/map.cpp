@@ -2,6 +2,11 @@
 #include "vuchain.h"
 #include "pause.h"
 #include "map.h"
+#include "npc.h"
+#include "gameglobals.h"
+#include "hero.h"
+#include "mathfunc_inline.h"
+#include "fastfunc.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_LoadPlanetMap);
 
@@ -68,7 +73,33 @@ int Map_GetGalacticMapIndex(int id)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_ChooseCacheSlotToEvict);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_MergeByMask);
+void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsigned char *clearSource, unsigned char *mask)
+{
+    int maskIndex = 0;
+    int lastMaskIndex = 0x7FFF;
+    do {
+        int bit = 1;
+        unsigned char *nextMask = mask + 1;
+        int remainingBits = 7;
+        do {
+            unsigned char pixel;
+            if (*mask & bit)
+                pixel = *setSource;
+
+            else
+                pixel = *clearSource;
+
+            *destination = pixel;
+            setSource++;
+            clearSource++;
+            destination++;
+            remainingBits--;
+            bit <<= 1;
+        } while (remainingBits >= 0);
+        maskIndex++;
+        mask = nextMask;
+    } while (maskIndex <= lastMaskIndex);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_UpdateZoomPan);
 
@@ -121,9 +152,38 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025D4E0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d590);
+int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float worldZ)
+{
+    int inWater = 0;
+    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
+        inWater = 1;
+    if (y >= 261) {
+        if (MapRegionUnlockedD590) {
+            if (worldZ >= 47.7f)
+                return 1;
+        }
+        return 0;
+    }
+    if (y < 193)
+        return inWater;
+    if (Map_PointSideOfLine(x, y, 217, 184, 342, 210))
+        inWater = 0;
+    return inWater;
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d648);
+int Map_RegionVisible_d648(int x, int y, float worldX, float worldY, float worldZ)
+{
+    int inWater = 0;
+    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
+        inWater = 1;
+    if (inWater)
+        return 0;
+    if (worldZ < 71.5f)
+        return 0;
+    if (Map_PointSideOfLine(x, y, 305, 226, 198, 147))
+        return 0;
+    return Map_PointSideOfLine(x, y, 400, 137, 209, 251) == 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025D710);
 
@@ -177,7 +237,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DC98);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DCA0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_dca8);
+int Map_RegionVisible_dca8(int x, int y)
+{
+    if (!MapRegionUnlockedDca8) {
+        Vec4 position;
+        Vec4 center;
+        ClearVec4(&position);
+        ClearVec4(&center);
+        position.x = (float)x;
+        position.y = (float)y;
+        center.x = 161.5f;
+        center.y = 249.0f;
+        return FastVec3DistLen(&position, &center) <= 35.0f;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DD48);
 
@@ -218,7 +292,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RevealAroundPos
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_GetIconLabel);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegisterLevelObject);
+void Map_RegisterLevelObject(MobyInstance *moby, int index)
+{
+    if (Level < 19) {
+        index += LevelObjectStart[Level];
+        LevelObjectMobys[index] = moby;
+    }
+}
 
 enum { MAP_ROTATED_LEVEL_OFFSET = 100, MAP_ROTATED_LEVEL = 6, MAP_TRANSFORM_LAST_LEVEL = 18 };
 static const float MAP_COORD_SCALE = 1.0f / 512.0f;
@@ -258,7 +338,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025E8F8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DrawIcon);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_SaveLevelObjectState);
+void map_SaveLevelObjectState(void)
+{
+    if ((unsigned int)Level < 19) {
+        for (int objectIndex = LevelObjectStart[Level]; objectIndex < LevelObjectStart[Level + 1]; objectIndex++) {
+            MobyInstance *moby = LevelObjectMobys[objectIndex];
+            if (moby) {
+                LevelObjectStates[objectIndex].x = moby->pos.x;
+                LevelObjectStates[objectIndex].y = moby->pos.y;
+                LevelObjectStates[objectIndex].z = moby->rotation.z;
+            }
+        }
+    }
+}
 
 void map_stub(void)
 {

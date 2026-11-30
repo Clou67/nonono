@@ -5,6 +5,8 @@
 #include "mathfunc_inline.h"
 #include "vtbl.h"
 #include "camera.h"
+#include "hero.h"
+#include "part.h"
 
 void Camera_ClearPolar(Polar *polar)
 {
@@ -44,7 +46,12 @@ void BackupCurrentCam(void)
     BackupCamera.control = &CameraControls.backup;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", ExecuteCamPostUpdFuncs);
+void ExecuteCamPostUpdFuncs(void)
+{
+    for (int index = 0; index < CameraPostUpdateCount; index++)
+        CameraPostUpdateCallbacks[index]();
+    CameraPostUpdateCount = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_FindCameraOfType);
 
@@ -134,7 +141,127 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_InitBlend
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_BlendCamsPosQuat);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_BlendCamsPolQuat);
+int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit) {
+    enum {
+        CAMERA_TRANSITION_KIND_STORED_FOCUS_ORBIT = 2
+    };
+    Vec4 orbitAngles;
+    Vec4 forward_axis;
+    Vec4 horizontal_axis;
+    Vec4 vertical_axis;
+    Vec4 focus_position;
+    Vec4 camera_offset;
+    Vec4 projected_difference;
+    Vec4 axis_projection;
+    Mtx3 rotationMatrix;
+    Vec4 smoothed_axis_0;
+    Vec4 smoothed_axis_1;
+    Vec4 rotation_reference;
+    Vec4 rotation_quaternion;
+    float          step;
+    float          orbit_yaw_delta;
+    float          orbit_pitch_delta;
+    float          alignment_angle;
+    float          rotation_step;
+    float          roll_sign;
+    float          tilt_sign;
+    float          projection;
+    HeroState *hero_state;
+
+    if (orbit->interpFrames <= 0) {
+        return 1;
+    }
+    step = 1.0f / MB_CosineInterpolate(
+                      1.0f, (float)orbit->reqInterpFrames, (float)orbit->interpFrames * orbit->interpMaxInv);
+    if (GameCamera.blender.type == CAMERA_TRANSITION_KIND_STORED_FOCUS_ORBIT) {
+        CopyVec4Inline(&focus_position, &HeroPosition);
+        CopyVec4Inline(&forward_axis, &orbit->fwd);
+        CopyVec4Inline(&vertical_axis, &orbit->up);
+        FastVec3Cross(&horizontal_axis, &forward_axis, &vertical_axis);
+        Camera_Pos2Polar3d(&orbitAngles,
+                              &targetCamera->pos,
+                              &focus_position,
+                              &forward_axis,
+                              &horizontal_axis,
+                              &vertical_axis);
+    } else {
+        CopyVec4Inline(&focus_position, &targetCamera->pos);
+        hero_state = &Hero;
+        FastVec3Normalize(&forward_axis, &hero_state->moby->transform.v0, 1.0f);
+        FastVec3Normalize(&vertical_axis, &hero_state->moby->transform.v2, 1.0f);
+        orbitAngles.z = 0.0f;
+        orbitAngles.y = 0.0f;
+        orbitAngles.x = 3.1415927f;
+    }
+    orbit_yaw_delta = FastSubRots(orbitAngles.x, orbit->orgPol.azimuth);
+    orbit->orgPol.azimuth = FastAddRots(orbit->orgPol.azimuth, orbit_yaw_delta * step);
+    orbit_pitch_delta = FastSubRots(orbitAngles.y, orbit->orgPol.elevation);
+    orbit->orgPol.elevation = FastAddRots(orbit->orgPol.elevation, orbit_pitch_delta * step);
+    orbit->orgPol.radius = orbit->orgPol.radius + (orbitAngles.z - orbit->orgPol.radius) * step;
+    FastVec3Normalize(&camera_offset, &forward_axis, orbit->orgPol.radius);
+    MB_RotateQuatAxisAngle(&camera_offset, &camera_offset, &vertical_axis, orbit->orgPol.azimuth);
+    FastVec3Cross(&horizontal_axis, &camera_offset, &vertical_axis);
+    FastVec3Normalize(&horizontal_axis, &horizontal_axis, 1.0f);
+    MB_RotateQuatAxisAngle(&camera_offset, &camera_offset, &horizontal_axis, orbit->orgPol.elevation);
+    FastVec3Add(&orbit->pos, &focus_position, &camera_offset);
+    if (CameraPositionFrozen[0] == 0) {
+        CopyVec4Inline(&GameCamera.position, &orbit->pos);
+    }
+    FastQuaternionToMtx4Identity(&orbit->orgQuat, (Mtx4 *)&rotationMatrix);
+    projection = FastVec3Dot(&rotationMatrix.v2, &targetCamera->mtx.v0);
+    FastVec3Scale(&axis_projection, &rotationMatrix.v2, projection);
+    FastSubVec3(&projected_difference, &targetCamera->mtx.v0, &axis_projection);
+    alignment_angle =
+        1.5707964f - FastArcSin(FastVec3Dot(&rotationMatrix.v0, &projected_difference) /
+                                  FastVec3Length2(&projected_difference));
+    roll_sign = -1.0f;
+    if (FastVec3Dot(&projected_difference, &rotationMatrix.v1) >= 0.0f) {
+        roll_sign = 1.0f;
+    }
+    alignment_angle = alignment_angle * roll_sign;
+    if (FastAbsF(orbit_yaw_delta) > 1.5707964f &&
+        ((orbit_yaw_delta >= 0.0f && roll_sign < 0.0f) ||
+         (orbit_yaw_delta < 0.0f && roll_sign >= 0.0f))) {
+        if (alignment_angle < 0.0f) {
+            alignment_angle += 6.2831855f;
+        } else {
+            alignment_angle -= 6.2831855f;
+        }
+    }
+    rotation_step = alignment_angle * step;
+    if (FastAbsF(rotation_step) < 1e-5f) {
+        CopyVec4Inline(&smoothed_axis_0, &rotationMatrix.v0);
+        CopyVec4Inline(&smoothed_axis_1, &rotationMatrix.v1);
+    } else {
+        MB_AxisAngleToQuat(&rotation_reference, &rotationMatrix.v2, rotation_step);
+        MB_QuatMultiply(&smoothed_axis_0, &rotationMatrix.v0, &rotation_reference);
+        MB_QuatMultiply(&smoothed_axis_1, &rotationMatrix.v1, &rotation_reference);
+    }
+    if (FastAbsF(alignment_angle) < 1e-5f) {
+        CopyVec4Inline(&rotation_reference, &rotationMatrix.v0);
+    } else {
+        MB_AxisAngleToQuat(
+            &rotation_quaternion, &rotationMatrix.v2, alignment_angle);
+        MB_QuatMultiply(&rotation_reference, &rotationMatrix.v0, &rotation_quaternion);
+    }
+    alignment_angle = 1.5707964f - FastArcSin(FastVec3Dot(&rotation_reference, &targetCamera->mtx.v0));
+    projection = FastVec3Dot(&rotation_reference, &targetCamera->mtx.v2);
+    tilt_sign = -1.0f;
+    if (projection >= 0.0f) {
+        tilt_sign = 1.0f;
+    }
+    alignment_angle *= tilt_sign;
+    MB_RotateQuatAxisAngle(
+        &smoothed_axis_0, &smoothed_axis_0, &smoothed_axis_1, alignment_angle * step);
+    FastVec3Normalize(&GameCamera.orientMtx.forward, &smoothed_axis_0, 1.0f);
+    FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.forward, &ParticleProximityAxis);
+    FastVec3Normalize(&GameCamera.orientMtx.right, &GameCamera.orientMtx.right, -1.0f);
+    FastVec3Cross(&GameCamera.orientMtx.up, &GameCamera.orientMtx.right, &GameCamera.orientMtx.forward);
+    MB_TransformToQuat(&orbit->q, (Mtx4 *)&GameCamera.orientMtx);
+    MB_TransformToQuat(&orbit->orgQuat, (Mtx4 *)&GameCamera.orientMtx);
+    FastDecTimer(orbit->interpFrames);
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_BlendCams);
 
@@ -161,7 +288,13 @@ void Camera_HandleScreenFade(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", UpdateCameras);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_GetFuncIdx);
+int Camera_GetFuncIdx(int type)
+{
+    int index;
+    for (index = 0; cameraupdate_vtbl[index].id != -1 && cameraupdate_vtbl[index].id != type; index++)
+        ;
+    return index;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_resetToFollow);
 

@@ -2,6 +2,7 @@
 #include "font.h"
 #include "framebuf.h"
 #include "draw.h"
+#include "hero.h"
 #include "fastfunc.h"
 #include "viewcontext.h"
 #include "mathfunc_inline.h"
@@ -47,7 +48,23 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub2);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub3);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetFrameBufferForCutscene__Fv);
+void ResetFrameBufferForCutscene(void)
+{
+    CutscenePlaying = 1;
+    VifChainFlags = 0;
+    DMAC_VIF1_Disable();
+    sceDmaReset(1);
+    DmaInit();
+    sceGsResetGraph(0, 1, videoModePal ? 3 : 2, 0);
+    resetVif1Gif();
+    VU1_initChain();
+    int savedBase = GSbase;
+    vu1_bufPtr.bytes = 0;
+    SetPalMode();
+    GSbase = savedBase;
+    VU1_initChain();
+    DMAC_VIF1_Enable();
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ComposeCameraMatrix);
 
@@ -59,7 +76,14 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", GetOcclGridFromPai
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", BuildOcclVisibility);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateOcclusion);
+void UpdateOcclusion(void)
+{
+    if (!DrawDebug.occlMode)
+        FastMemSet(OcclVisibility, -1, 0x80);
+
+    else if (DrawDebug.occlMode == 2)
+        BuildOcclVisibility();
+}
 
 void InitViewContext(void)
 {
@@ -276,18 +300,20 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetDrawGlobals);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupFogColorGsReg);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetGsRegistersPr);
+void ResetGsRegistersPr(void)
+{
+    GS_BGCOLOR = 0;
+    GS_PMODE = 0xffa1;
+    GS_SMODE2 = gsDisplaySettings.smode2;
+    GS_DISPFB1 = gsDisplaySettings.dispfb;
+    GS_DISPFB2 = gsDisplaySettings.dispfb;
+    GS_DISPLAY1 = gsDisplaySettings.display;
+    GS_DISPLAY2 = gsDisplaySettings.display;
+    GS_EXTWRITE = 0;
+}
 
 
 extern float g_SceneFlash;
-// Debug switches for the draw loop.
-struct DrawDebugState {
-    int occlMode;
-    char unk_04[0x14];
-    int forceClear;
-};
-
-extern DrawDebugState DrawDebug;
 extern int OcclMode;
 extern int PostDrawCnt;
 extern int PostPreDrawCnt;
@@ -571,7 +597,15 @@ void DefaultDraw(void)
 
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupDefaultDraw);
+void SetupDefaultDraw(void)
+{
+    if (!CutscenePlaying && !Hero.outOfBounds) {
+        RenderFlags = (RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS | RENDER_HUD | RENDER_DEBUG);
+        if (gameMode == GAME_MODE_PAUSE)
+            RenderFlags = (RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS);
+        DefaultDraw();
+    }
+}
 
 extern int CutscenePlaying;
 void DefaultDraw(void);
@@ -620,11 +654,23 @@ void RegisterMobyDraw(DrawMobyCallback draw, MobyInstance *moby)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecuteRegisteredMobyFuncs);
+void ExecuteRegisteredMobyFuncs(void)
+{
+    for (int callback = 0; callback < MobyFnListCnt; callback++)
+        MobyFnList[callback](MobyFnListArgs[callback]);
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePostDraws);
+void ExecutePostDraws(void)
+{
+    for (int callback = 0; callback < PostDrawCnt; callback++)
+        PostDrawCallbacks[callback](PostDrawArgs[callback]);
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePostPreDraws);
+void ExecutePostPreDraws(void)
+{
+    for (int callback = 0; callback < PostPreDrawCnt; callback++)
+        PostPreDrawCallbacks[callback](PostPreDrawArgs[callback]);
+}
 
 extern int PreDrawCnt;
 extern DrawMobyCallback PreDrawCallbacks[];
@@ -641,13 +687,24 @@ void RegisterPreDraw(DrawMobyCallback draw, MobyInstance *moby)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePreDraws);
+void ExecutePreDraws(void)
+{
+    for (int callback = 0; callback < PreDrawCnt; callback++)
+        PreDrawCallbacks[callback](PreDrawArgs[callback]);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawLameShadows);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FadeToBlack);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", Draw_FlushAndPresent);
+void Draw_FlushAndPresent(void *destination)
+{
+    VU1_syncChain(1);
+    sceGsSyncV(0);
+    gsFrame++;
+    VU1_initChain();
+    StashGSMem(destination, GSmemDraw, Scrn.paramY << 11);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSubtitles);
 
@@ -657,7 +714,15 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenEffect);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenInsertEffect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetScreenClearColorPacket);
+void SetScreenClearColorPacket(int red, int green, int blue, int alpha)
+{
+    VU1_addGSregister(1, (unsigned long)red | ((unsigned long)green << 8) | ((unsigned long)blue << 16) | ((unsigned long)alpha << 24));
+    VU1_CHAIN_WORD(0) = 0x30000014;
+    VU1_CHAIN_WORD(4) = (unsigned int)gif_clear_screen;
+    VU1_CHAIN_WORD(8) = 0;
+    VU1_CHAIN_WORD(12) = 0x50000014;
+    vu1_bufPtr.words += 4;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawRectOverlay);
 
@@ -669,7 +734,98 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteF);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteFont);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", Sprite_DrawRotated);
+void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float quad_height, float angle, int texture_width, int texture_height, long texture_tex0, long z_and_fog, int color, unsigned char flip_u, unsigned char flip_v, float pivot_u, float pivot_v)
+{
+    Vec4          vertical_edge;
+    Vec4          horizontal_edge;
+    Vec4          center;
+    Vec4          temporary;
+    Vec4          top_left;
+    Vec4          top_right;
+    Vec4          bottom_left;
+    Vec4          bottom_right;
+    DmaTag *tag;
+    unsigned long           *packet_words;
+    int            texture_left;
+    int            texture_right;
+    int            texture_top;
+    int            texture_bottom;
+    float            inverse_pivot_u;
+    float            inverse_pivot_v;
+
+    if (flip_u != 0) {
+        texture_left = ((unsigned int)texture_width << 4);
+        texture_right = 0x10;
+    } else {
+        texture_right = ((unsigned int)texture_width << 4);
+        texture_left = 0x10;
+    }
+    if (flip_v != 0) {
+        texture_top = ((unsigned int)texture_height << 20);
+        texture_bottom = 0x100000;
+    } else {
+        texture_bottom = ((unsigned int)texture_height << 20);
+        texture_top = 0x100000;
+    }
+    center.x = center_x;
+    center.y = center_y;
+    inverse_pivot_v = 1.0f - pivot_v;
+    vertical_edge.x = quad_height * FastAngleCosF(angle);
+    vertical_edge.y = quad_height * FastAngleSinF(angle);
+    horizontal_edge.x = quad_width * FastAngleSinF(angle);
+    horizontal_edge.y = -quad_width * FastAngleCosF(angle);
+    inverse_pivot_u = 1.0f - pivot_u;
+    FastVec3Scale(&temporary, &vertical_edge, inverse_pivot_v);
+    FastVec3Add(&top_left, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontal_edge, inverse_pivot_u);
+    FastSubVec3(&top_left, &top_left, &temporary);
+    FastVec3Scale(&temporary, &vertical_edge, inverse_pivot_v);
+    FastVec3Add(&top_right, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontal_edge, pivot_u);
+    FastVec3Add(&top_right, &top_right, &temporary);
+    FastVec3Scale(&temporary, &vertical_edge, pivot_v);
+    FastSubVec3(&bottom_left, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontal_edge, inverse_pivot_u);
+    FastSubVec3(&bottom_left, &bottom_left, &temporary);
+    FastVec3Scale(&temporary, &vertical_edge, pivot_v);
+    FastSubVec3(&bottom_right, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontal_edge, pivot_u);
+    FastVec3Add(&bottom_right, &bottom_right, &temporary);
+    vu1_bufPtr.tag->tag = 0x10000007;
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = 0x50000007;
+    tag = vu1_bufPtr.tag;
+    packet_words = (unsigned long *)(tag + 1);
+    vu1_bufPtr.tag = tag + 1;
+    packet_words[0] = 0xB400000000008001;
+    packet_words[1] = 0x53535353106;
+    packet_words[2] = texture_tex0;
+    packet_words[3] = 0x154;
+    packet_words[4] = color;
+    packet_words[5] = texture_left | texture_top;
+    packet_words[6] =
+        (FastFloatToInt(top_left.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(top_left.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)z_and_fog << 32);
+    packet_words[7] = texture_right | texture_top;
+    packet_words[8] =
+        (FastFloatToInt(top_right.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(top_right.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)z_and_fog << 32);
+    packet_words[9] = texture_left | texture_bottom;
+    packet_words[10] =
+        (FastFloatToInt(bottom_left.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(bottom_left.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)z_and_fog << 32);
+    packet_words[11] = texture_right | texture_bottom;
+    packet_words[12] =
+        (FastFloatToInt(bottom_right.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(bottom_right.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)z_and_fog << 32);
+    packet_words[13] = 0;
+    vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x70);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021C950);
 
@@ -868,7 +1024,17 @@ void EndAuxDrawMode(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawWorldEffectsPass);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", InitAlphaPal);
+void InitAlphaPal(void)
+{
+    for (int alpha = 0; alpha < 256; alpha++) {
+        int slot = alpha & 0xe7;
+        if (alpha & 8)
+            slot |= 16;
+        if (alpha & 16)
+            slot |= 8;
+        AlphaPalette[slot] = (alpha >> 1) << 24;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FontPrintCenterScaled);
 

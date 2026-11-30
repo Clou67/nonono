@@ -64,6 +64,8 @@ segments:
     align: 4
     subsegments:
     - [0x1000, lit4]
+    - [0x10c0, .sdata, game/debug]
+    - [0x10d0, lit4]
     - [0x13f0, .sdata, game/draw]  # draw state and DefaultDraw timer labels
     - [0x1568, lit4]
     - [0x15a8, .sdata, game/freeze]  # layout values, format strings
@@ -72,6 +74,8 @@ segments:
     - [0x1754, lit4]
     - [0x1778, .sdata, game/hero]  # hero timers and tables, slide anim frames, pack jump velocity keys
     - [0x17f8, lit4]
+    - [0x1a68, .sdata, game/hud]  # delayed ammo HUD reset
+    - [0x1a6c, lit4]
     - [0x1d00, .sdata, game/loaders]  # ship texture defs, hud bank labels, occlusion chars, byte grid
     - [0x1db0, .sdata, game/main]  # ClearMem warning, system misc timer label
     - [0x1dc8, lit4]
@@ -84,6 +88,8 @@ segments:
     - [0x2260, lit4]
     - [0x2290, .sdata, game/partupd]  # Floor burst limit, retained literal words, alpha fade step
     - [0x2370, lit4]
+    - [0x2378, .sdata, game/pause]  # Text shadow offsets
+    - [0x2380, lit4]
     - [0x2570, .sdata, game/shrubfunc]  # shrub texs, shrub draw labels
     - [0x2590, lit4]
     - [0x25c8, .sdata, game/skyfunc]  # scratchpad DMA buffers and index, unused packet data, sky texture label; trailing zero fill includes Sky at 0x16051c
@@ -127,6 +133,8 @@ segments:
     - [0xaace0, .rodata, game/help]  # jump tables
     - [0xaad50, .rodata, game/hero]  # gadget helper tables and the Hero_DoBehavior, Hero_InitBodyState, Hero_GadgetTransitions and Hero_Transitions jump tables
     - [0xab670, data]
+    - [0xab688, .rodata, game/hud]  # prompt length diagnostic
+    - [0xab6a0, data]
     - [0xab730, .rodata, game/lights]  # debug strings
     - [0xab7a0, .rodata, game/loaders]  # moby memory and occlusion messages, LoadLevelFiles jump table
     - [0xabc30, .rodata, game/main]  # mode switch jump table
@@ -135,6 +143,7 @@ segments:
     - [0xabfa0, data]
     - [0xabfd0, .rodata, game/mobyfunc]  # create failure, chain overflow, env sample messages
     - [0xac060, data]
+    - [0xac258, .rodata, game/music]
     - [0xac280, .rodata, game/npc]  # separators, jump table
     - [0xac2c0, data]
     - [0xac4d0, .rodata, game/shrubfunc]  # texture overflow message

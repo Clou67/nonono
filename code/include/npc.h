@@ -66,7 +66,10 @@ struct ActiveInfobotHint {
 // Price table entry.
 struct VendorPrice {
     int bolts;
-    char unk4[0xA];
+    int discountedBolts;
+    unsigned short ammoPrice;
+    unsigned short discountedAmmoPrice;
+    unsigned short unk_0C;
     unsigned short maxAmmo;
     char unk10[4];
     unsigned short goldBoltPrice;
@@ -75,7 +78,9 @@ struct VendorPrice {
 
 // Per-object state of the level's mobys (core).
 struct LevelObjectState {
-    char unk0[0xC];
+    float x;
+    float y;
+    float z;
     int state;
 };
 

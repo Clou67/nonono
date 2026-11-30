@@ -378,4 +378,9 @@ void MB_UpdateLightAngle(void);
 
 void MobyComputeJointMtxs(MobyInstance *moby, int count, Mtx4 *out);
 
+void DrawMobyListProc(MobyInstance *moby, int mode);
+
+void UpdateMobyAnimFrame(MobyInstance *moby);
+void PostUpdateMobyBsphere(MobyInstance *moby);
+
 #endif

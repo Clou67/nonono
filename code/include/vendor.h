@@ -13,6 +13,32 @@ extern unsigned char PurchasableVendorItems[VENDOR_ITEM_COUNT] __attribute__((se
 
 struct MobyInstance;
 
+struct VendorMenuRow {
+    int item;
+    int isAmmo;
+    int state;
+    int unk_0C;
+    int sound;
+};
+
+struct VendorMenuState {
+    char unk_00[0x20];
+    MobyInstance *menuMobys;
+    char unk_24[0x1C];
+    int ammoDiscount;
+    char unk_44[0x14];
+    int cursor;
+    char unk_5C[0x74];
+    VendorMenuRow rows[16];
+};
+
+extern VendorMenuState VendorMenu;
+void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y);
+extern int VendorAmmoQuantity;
+extern char VendorBoltsFormat[];
+extern char VendorArrowLeft[];
+extern char VendorArrowRight[];
+
 struct VendorRenderState {
     char unk_00[0x24];
     MobyInstance *dudeMoby;

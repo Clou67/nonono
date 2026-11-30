@@ -777,3 +777,69 @@ SpawnPart_067__FP12MobyInstanceP4Vec4iffiiP4Vec4 = 0x00289850;
 UpdatePart_006__FP12PartInstance = 0x0027EB08;
 
 UpdatePart_022__FP12PartInstance = 0x0027C6F0;
+
+FastArcSin__Ff = 0x00221728;
+
+FastQuaternionToMtx4Identity__FP4Vec4P4Mtx4 = 0x00221EF8;
+
+Camera_Pos2Polar3d__FP4Vec4N50 = 0x0020D730;
+
+MB_TransformToQuat__FP4Vec4P4Mtx4 = 0x00272028;
+
+DrawFlatOverlay__Fiii = 0x002932F0;
+
+GetMenuFadeColor__Fiii = 0x0028F0E0;
+
+Hero_MoveWithPlatform__FP12MobyInstanceP4Vec4T1 = 0x00249618;
+
+Hero_ResolveCollisionWithHistory__Fv = 0x00233D08;
+
+Hero_GetGroundInfo__Fv = 0x00232DC0;
+
+Hero_SnapToGround__Fv = 0x00233588;
+
+Map_GetIconLabel__FiPc = 0x0025E630;
+
+Hero_GetBackpackAnim__FiPiPf = 0x002476D0;
+
+HudEntry_DrawIcon__FP8HudEntry = 0x0024E238;
+
+Draw_NanotechUI__FP8HudEntry = 0x0024E418;
+
+MB_SwingMotion__FP12MobyInstancePfT1fff = 0x00277A80;
+
+Hud_UnregisterById__Fv = 0x0024AF10;
+
+Hud_DrawTextBoxFrame__Fiiiii = 0x00251AB0;
+
+UpdateMobyAnimFrame__FP12MobyInstance = 0x00265260;
+
+PostUpdateMobyBsphere__FP12MobyInstance = 0x00265D78;
+
+music_Update__Fv = 0x0027A688;
+
+ShadowClipEdge__FP16ShadowClipRecord = 0x0029BF88;
+
+ShadowCalcHull__FP16ShadowHullRecord = 0x0029C0D8;
+
+DebugFontDrawString__FiiUiPc = 0x00215370;
+
+BuildOcclVisibility__Fv = 0x00219008;
+
+MB_ShowPersistentMessage__Fii = 0x00278F58;
+
+FastClampFloat__Ffff = 0x00221150;
+
+CollLine__FP4Vec4T0iP12MobyInstanceP11COLL_DAM_IN = 0x00211870;
+
+sound_Play__FP8SoundDefiP12MobyInstanceP4Vec4i = 0x002A13A0;
+
+FastVectorFromPackedChars__FP4Vec4Ui = 0x00221638;
+
+hero_SetManipulator__FP11HeroTweaker = 0x00227050;
+
+DmaInit__Fv = 0x002616E8;
+
+resetVif1Gif__Fv = 0x001204B8;
+
+SetPalMode__Fv = 0x00219CD0;

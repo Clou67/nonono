@@ -385,4 +385,44 @@ struct Path;
 void MB_PathPosAtDist(float distance, float spacing, Path *path, int *node, float *remaining, Vec4 *out);
 void MB_DamageMobyList(MobyInstance *damager, Vec4 *center, MobyInstance **list, int count, MobyInstance *skip, unsigned int flags, int damageClass, int damageStrength, float damageHp, float pushSpeed, float pushHeight);
 
+void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *matrix);
+
+void MB_SwingMotion(MobyInstance *moby, float *phase, float *speed, float amplitude, float accel, float maxSpeed);
+
+struct MobyPath;
+int MB_PathStepIndex(MobyPath *path, int index, int step, int wrap);
+
+void MB_ToastMessageFmt(int message, int value, int frames);
+extern char ToastMsgBuff[];
+extern int ToastMsgTimer;
+
+void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity);
+
+void MB_NormalizeMtx3Columns(Mtx4 *matrix);
+
+void MB_GetOrientation(Vec4 *rotation, Vec4 *position, Vec4 *firstRotation, Vec4 *secondRotation);
+void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *rotation);
+
+void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass);
+
+enum { PERSISTENT_MESSAGE_PENDING = 2, HELP_MESSAGE_REQUESTED = 3 };
+extern int ItemSelectorDisabled;
+extern int PersistentMessageState;
+extern int PersistentMessageTextId;
+int MB_ShowPersistentMessage(int selector, int messageId);
+
+extern int PersistentMessageHudHandle;
+int MB_ClearHelpMessage(int selector);
+
+int MB_CountActiveMobysByGroup(int group, int excludedState);
+
+// Shared prefix for mobys registered in MobyIdListA.
+struct MobyVarId {
+    char unk_00[0x18];
+    int id;
+};
+MobyInstance *MB_FindMobyByVarId(int id);
+
+int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
+
 #endif

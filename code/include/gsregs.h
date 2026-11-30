@@ -45,4 +45,15 @@ union GsTex0 {
 #define GS_CLAMP_REPEAT 0
 #define GS_CLAMP_CLAMP 5
 
+struct GsDisplaySettings { unsigned long smode2; unsigned long dispfb; unsigned long display; };
+extern GsDisplaySettings gsDisplaySettings;
+#define GS_PMODE (*(volatile unsigned long *)0x12000000)
+#define GS_SMODE2 (*(volatile unsigned long *)0x12000020)
+#define GS_DISPFB1 (*(volatile unsigned long *)0x12000070)
+#define GS_DISPLAY1 (*(volatile unsigned long *)0x12000080)
+#define GS_DISPFB2 (*(volatile unsigned long *)0x12000090)
+#define GS_DISPLAY2 (*(volatile unsigned long *)0x120000A0)
+#define GS_EXTWRITE (*(volatile unsigned long *)0x120000D0)
+#define GS_BGCOLOR (*(volatile unsigned long *)0x120000E0)
+
 #endif

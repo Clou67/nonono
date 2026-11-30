@@ -1,7 +1,7 @@
 #ifndef FREEZE_H
 #define FREEZE_H
 
-extern char FontNormalMetrics[];
+#include "font.h"
 extern int freezeStatsTimeRefA[2];
 extern int freezeStatsScoreRefA[2];
 

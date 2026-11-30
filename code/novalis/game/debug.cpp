@@ -1,6 +1,10 @@
 #include "common.h"
 #include "draw.h"
 #include "debug.h"
+#include "libc.h"
+
+char *DebugFontTextCursor = DebugFontText;
+int DebugFontEntryCount = 0;
 
 void ResetDebugEnables(void)
 {
@@ -11,13 +15,47 @@ void ResetDebugEnables(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", func_00215278);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontQueue);
+void DebugFontQueue(int x, int y, unsigned int color, char *text)
+{
+    DebugFontEntries[DebugFontEntryCount].x = x;
+    DebugFontEntries[DebugFontEntryCount].y = y;
+    DebugFontEntries[DebugFontEntryCount].color = color;
+    DebugFontEntries[DebugFontEntryCount].text = DebugFontTextCursor;
+    DebugFontEntryCount++;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontFlush);
+    DebugFontTextCursor += sprintf(DebugFontTextCursor, "%s", text) + 1;
+}
+
+void DebugFontFlush(void)
+{
+    for (int entryIndex = 0; entryIndex < DebugFontEntryCount; entryIndex++) {
+        DebugFontEntry *entry = &DebugFontEntries[entryIndex];
+        DebugFontDrawString(entry->x, entry->y, entry->color, entry->text);
+    }
+
+    DebugFontEntryCount = 0;
+    DebugFontTextCursor = DebugFontText;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontDrawString);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontPrintCenter);
+int DebugFontPrintCenter(int x, int y, unsigned int color, char *text)
+{
+    int width = 0;
+    unsigned char *cursor = (unsigned char *)text;
+    while (*cursor) {
+        unsigned char character = *cursor++ - 0x20;
+        int glyph = character;
+        if (character >= 0x60)
+            glyph = 0x20;
+
+        width += DebugFontCharWidths[glyph];
+    }
+
+    x -= width >> 1;
+    DebugFontQueue(x, y, color, text);
+    return x;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", func_00215670);
 

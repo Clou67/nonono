@@ -11,6 +11,7 @@
 #include "pad.h"
 #include "galaxymap.h"
 #include "help.h"
+#include "hud.h"
 #include "libc.h"
 #include "gameglobals.h"
 #include "memcard.h"
@@ -164,7 +165,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDeltAng
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D1C0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", GetGroundZ);
+int GetGroundZ(Vec4 *position, MobyInstance *ignore, int flags, float up, float down)
+{
+    Vec4 raised;
+    Vec4 lowered;
+    CopyVec4Inline(&raised, position);
+    raised.z += up;
+    CopyVec4Inline(&lowered, position);
+    lowered.z -= down;
+    if (lowered.z < 0.0f)
+        lowered.z = 0.0f;
+
+    int result = CollLine(&raised, &lowered, 0x22, ignore, 0);
+    if (CollOutput.poly < 0)
+        result = 0;
+
+    if (flags && CollOutput.pMoby)
+        result = 0;
+
+    return result;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollMovingSphere);
 
@@ -320,7 +340,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MoveAndColl
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DFF8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CountActiveMobysByGroup);
+int MB_CountActiveMobysByGroup(int group, int excludedState)
+{
+    int count = 0;
+    if (!MobyGroupEntries[group])
+        return 0;
+
+    short *entry = MobyGroupEntries[group];
+    do {
+        MobyInstance *moby = (MobyInstance *)(((*entry & 0x7FFF) << 8) + (int)MobyInstances);
+        if ((signed char)moby->state >= 0 && (excludedState == -1 || moby->state != excludedState))
+            count++;
+    } while (*entry++ >= 0);
+
+    return count;
+}
 
 extern short *MobyGroupEntries[];
 extern MobyInstance *MobyInstances;
@@ -417,7 +451,7 @@ int MB_SolveQuad(float first, float second, float third, float *largerRoot, floa
 }
 
 enum { COLL_LINE_GROUND_QUERY = 2 };
-int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, MobyInstance *ignoreOther);
+
 
 float MB_CollLineDown(Vec4 *position, float height, int flags)
 {
@@ -939,9 +973,32 @@ unsigned int ReorderRGB(unsigned int rgba, int mask)
     return (alpha << 24) | (blue << 16) | (green << 8) | red;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_NormalizeMtx3Columns);
+void MB_NormalizeMtx3Columns(Mtx4 *matrix)
+{
+    float (*rows)[4] = (float (*)[4])matrix;
+    for (int column = 0; column < 3; column++) {
+        Vec4 normal;
+        normal.w = 0;
+        for (int row = 0; row < 3; row++)
+            ((float *)&normal)[row] = rows[row][column];
+        FastVec3Normalize(&normal, &normal, 1.0f);
+        for (int row = 0; row < 3; row++)
+            rows[row][column] = ((float *)&normal)[row];
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetNormalizedMtxElem);
+float MB_GetNormalizedMtxElem(Vec4 *origin, Mtx4 *rotation, Vec4 *position, int component)
+{
+    float delta[4];
+    float localDelta[4];
+    float inverseRotation[16];
+    float *components = localDelta;
+
+    FastSubVec3((Vec4 *)delta, position, origin);
+    FastMtx3Transpose((Mtx4 *)inverseRotation, rotation);
+    FastTransformVec4((Vec4 *)components, (Vec4 *)delta, (Mtx4 *)inverseRotation);
+    return components[component];
+}
 
 void FastVec3Normalize(Vec4 *out, Vec4 *vector, float magnitude);
 float FastVec3Dot(Vec4 *first, Vec4 *second);
@@ -1205,7 +1262,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_UpdateLight
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ColorDyingMoby);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathStepIndex);
+int MB_PathStepIndex(MobyPath *path, int index, int step, int wrap)
+{
+    if (wrap)
+        index = (index + step + path->pointCount) % path->pointCount;
+    else {
+        index += step;
+        if (step < 0)
+            index = index > -1 ? index : 0;
+        else
+            index = index > path->pointCount - 1 ? path->pointCount - 1 : index;
+    }
+    return index;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathMoveDist);
 
@@ -1610,7 +1679,17 @@ void ClampVec3Magnitude(Vec4 *vector, float maximum)
         FastVec3Normalize(vector, vector, maximum);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_AddMobyToDynamicGroup);
+void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity)
+{
+    short index = moby - MobyInstances;
+    for (int slot = 1; slot <= group[0]; slot++)
+        if (group[slot] == index)
+            return;
+    if (group[0] < capacity) {
+        group[0]++;
+        group[group[0]] = index;
+    }
+}
 
 void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, short *group)
 {
@@ -1625,7 +1704,16 @@ void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, short *group)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_FindMobyByVarId);
+MobyInstance *MB_FindMobyByVarId(int id)
+{
+    for (int entry = 1; entry <= MobyIdListA[0]; entry++) {
+        MobyInstance *moby = (MobyInstance *)(MobyIdListA[entry] * sizeof(MobyInstance) + (int)MobyInstances);
+        if (((MobyVarId *)moby->pVar)->id == id)
+            return moby;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00274798);
 
@@ -1754,7 +1842,18 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformLoc
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformWorldToLocal);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetOrientation);
+void MB_GetOrientation(Vec4 *rotation, Vec4 *position, Vec4 *firstRotation, Vec4 *secondRotation)
+{
+    Mtx4 inverse;
+    Mtx4 target;
+    Mtx4 relative;
+    FastEulerToMtx1(&inverse, firstRotation);
+    FastMtx3Transpose(&inverse, &inverse);
+    FastEulerToMtx1(&target, secondRotation);
+    FastMtxTransform(&relative, &inverse, &target);
+    MB_GetOrientationMtx(&relative, rotation);
+    CopyVec4Inline(rotation + 1, position);
+}
 
 int FastBsphereCheck(Vec4 *sphere, float radius);
 
@@ -2032,7 +2131,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276378)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_compressVector);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_decompressVector);
+void MB_decompressVector(Vec4 *vector, unsigned int *packed)
+{
+    struct PackedVectorWork {
+        Vec4 vector;
+        Vec4 bias;
+    } work;
+    ClearVec4(&work.bias);
+    work.bias.x = 127.0f;
+    work.bias.y = 127.0f;
+    work.bias.z = 127.0f;
+
+    FastVectorFromPackedChars(&work.vector, *packed);
+    float scale = work.vector.w * 0.0001f;
+    FastSubVec3(&work.vector, &work.vector, &work.bias);
+    FastVec3Scale(vector, &work.vector, scale);
+}
 
 float MB_RoundToDecimals(float value, int digits)
 {
@@ -2203,7 +2317,15 @@ int MB_HeroStandingOnMoby(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278010);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SampleByteGrid);
+float MB_SampleByteGrid(Vec4 *position)
+{
+    Vec4 sample;
+    CopyVec4(&sample, position);
+    int row = sample.y;
+    int column = sample.x;
+
+    return (byteGridMax - byteGridMin) * (1.0f - (byteGridData + byteGridStride * row)[column] / 255.0f) + byteGridMin;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnGridParticles);
 
@@ -2261,21 +2383,91 @@ void MB_ToastMessage(int message, int time)
     ToastMsgTimer = time;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ToastMessageFmt);
+void MB_ToastMessageFmt(int message, int value, int frames)
+{
+    if (frames == -1)
+        frames = FastScaleRoundInt(180);
+    sprintf(ToastMsgBuff, msg_string(message), value);
+    ToastMsgTimer = frames;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278AD0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnDebrisMoby);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnReplacementMoby);
+void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass)
+{
+    MobyInstance *replacement = CreateMoby(oClass);
+    if (replacement) {
+        replacement->drawDistance = 255;
+        replacement->drawn = 1;
+        replacement->scale *= moby->scale / moby->pClass->scale;
+        CopyVec4Inline(&replacement->pos, &moby->pos);
+        CopyVec4Inline(&replacement->rotation, &moby->rotation);
+        replacement->lights = moby->lights;
+        replacement->updateDistance = 0;
+        replacement->modeBits = 0;
+        PostUpdateMoby(replacement);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleGameplayHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ShowPersistentMessage);
+int MB_ShowPersistentMessage(int selector, int messageId)
+{
+    if (ItemSelectorDisabled == selector) {
+        if (messageId)
+            GetHelpLen(msg_string(messageId));
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_RequestHelpMessage);
+        PersistentMessageTextId = messageId;
+        PersistentMessageState = PERSISTENT_MESSAGE_PENDING;
+        return PERSISTENT_MESSAGE_PENDING;
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ClearHelpMessage);
+    else if (!ItemSelectorDisabled) {
+        if (messageId)
+            GetHelpLen(msg_string(messageId));
+
+        ItemSelectorDisabled = selector;
+        PersistentMessageState = PERSISTENT_MESSAGE_PENDING;
+        PersistentMessageTextId = messageId;
+        return 1;
+    }
+
+    return 0;
+}
+
+int MB_RequestHelpMessage(int selector, int messageId)
+{
+    int result = MB_ShowPersistentMessage(selector, messageId);
+    if (!result) {
+        if (messageId)
+            GetHelpLen(msg_string(messageId));
+
+        ItemSelectorDisabled = selector;
+        PersistentMessageState = PERSISTENT_MESSAGE_PENDING;
+        PersistentMessageTextId = messageId;
+        result = HELP_MESSAGE_REQUESTED;
+    }
+
+    return result;
+}
+
+int MB_ClearHelpMessage(int selector)
+{
+    if (ItemSelectorDisabled == selector) {
+        if (PersistentMessageHudHandle == -1)
+            return 0;
+
+        PersistentMessageState = 0;
+        ItemSelectorDisabled = 0;
+        Hud_SetEntryIconById(PersistentMessageHudHandle);
+        PersistentMessageHudHandle = -1;
+        return 1;
+    }
+
+    return 0;
+}
 
 enum { GOLD_WEAPON_GOLD_BOLT_COST = 4 };
 

@@ -152,4 +152,55 @@ extern char *OcclGrid;
 void SetupFogColorGsReg(void);
 void ResetGsRegistersPr(void);
 
+void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float quad_height, float angle, int texture_width, int texture_height, long texture_tex0, long z_and_fog, int color, unsigned char flip_u, unsigned char flip_v, float pivot_u, float pivot_v);
+
+void DrawMobyListProc(MobyInstance *mobys, int count);
+
+extern int MobyFnListCnt;
+extern DrawMobyCallback MobyFnList[];
+extern MobyInstance *MobyFnListArgs[];
+void ExecuteRegisteredMobyFuncs(void);
+
+extern int PostDrawCnt;
+extern void (*PostDrawCallbacks[])(void *);
+extern void *PostDrawArgs[];
+void ExecutePostDraws(void);
+
+extern int PostPreDrawCnt;
+extern void (*PostPreDrawCallbacks[])(void *);
+extern void *PostPreDrawArgs[];
+void ExecutePostPreDraws(void);
+
+extern int PreDrawCnt;
+extern DrawMobyCallback PreDrawCallbacks[];
+extern MobyInstance *PreDrawArgs[];
+void ExecutePreDraws(void);
+
+extern unsigned int AlphaPalette[];
+void InitAlphaPal(void);
+
+void Draw_FlushAndPresent(void *destination);
+
+void SetupDefaultDraw(void);
+
+void ResetGsRegistersPr(void);
+
+// Debug switches for the draw loop.
+struct DrawDebugState {
+    int occlMode;
+    char unk_04[0x14];
+    int forceClear;
+};
+
+extern DrawDebugState DrawDebug;
+
+extern unsigned char OcclVisibility[];
+void BuildOcclVisibility(void);
+void UpdateOcclusion(void);
+
+void DmaInit(void);
+void resetVif1Gif(void);
+void SetPalMode(void);
+extern int GSbase;
+
 #endif

@@ -38,4 +38,6 @@ int PathFindClosestPnt(float distance, Vec4 *position, MobyPath *path);
 
 void InitFollower(PathFollower *follower);
 
+Vec4 *PathFollower_GetPntPtr(PathFollower *follower, int index);
+
 #endif

@@ -18,16 +18,40 @@
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetHero);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_InitStuff);
+void Hero_InitStuff(void)
+{
+    HeroState *hero = &Hero;
+    hero->collTop = 0.8f;
+    hero->collRadius = 0.45f;
+    hero->collTopTarget = 0.8f;
+    hero->collBottom = 0.7f;
+    hero->collBottomTarget = 0.7f;
+    hero->ventUpdraft = 0;
+    hero->state = HERO_STATE_IDLE;
+    HeroRespawnOverride = 0;
+    hero->animFrameRate = 1.0f;
+    Hero_ClearNextAnim();
+    Hero_InitBodyState(HERO_STATE_IDLE, 1);
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetIdleAnim);
+int Hero_GetIdleAnim(int allowFiring)
+{
+    if (Hero.type == HERO_TYPE_HOLOGUISE)
+        return 0;
+    if (Hero.health == 1)
+        return HERO_ANIM_LOW_HEALTH_IDLE;
+    if (allowFiring && Hero.itemAnimActive && Hero.weaponUp && !Hero.weaponLowered) {
+        int item = Hero_GetGadgetMoby(0);
+        return Gadgets[item].animation;
+    }
+    return 0;
+}
 
 int Hero_GetAnim(int animation)
 {
     return animation;
 }
 
-int Hero_RegisterHealthHud(void);
 
 void TakeDamage(int damage)
 {
@@ -43,11 +67,27 @@ void TakeDamage(int damage)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetTweakerMoby);
+MobyInstance *Hero_GetTweakerMoby(int which)
+{
+    if (which == 0 || which == 2 || which == 3 || which == 4)
+        return Hero.moby;
+    if (which == 1)
+        return Hero.items[3].moby2;
+    if (which == 5)
+        return Hero.items[0].moby;
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_SetManipulator);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateTweakers);
+void Hero_UpdateTweakers(void)
+{
+    HeroTweaker *tweaker = HeroTweaks;
+    do {
+        hero_SetManipulator(tweaker);
+        tweaker++;
+    } while ((int)tweaker < (int)(HeroTweaks + 31));
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetTweakers);
 
@@ -96,7 +136,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateColorEf
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetHeroRelativeVector);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RotEffects);
+void Hero_RotEffects(void)
+{
+    if (Hero.state == HERO_STATE_ICEWATER_FREEZE)
+        MB_SwingMotion(Hero.moby, &Hero.swingPhase, &Hero.swingSpeed, 0.174532920122147f, frameTime * 1.57079637050629f, frameTime * 2.09439516067505f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateScaleEffect);
 
@@ -114,7 +158,16 @@ void Hero_RegisterGlowDraw(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_DrawGlows);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetColor);
+void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade)
+{
+    int index = Hero.glowCount;
+    CopyVec4Inline(&Hero.glowPos[index], position);
+    Hero.glowRgba[index] = color;
+    Hero.glowScale[Hero.glowCount] = scale;
+    Hero.glowFade[Hero.glowCount] = fade;
+    Hero_RegisterGlowDraw();
+    Hero.glowCount++;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetGlows);
 
@@ -142,7 +195,15 @@ void Hero_ApplyRootMotion(float x, float y, float z)
     Hero_ApplyRootMotionDelta(&displacement, x, y, z);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetJoint9Mtx);
+void Hero_GetJoint9Mtx(MobyInstance *moby)
+{
+    HeroJointSelection selection;
+    if (!moby)
+        moby = Hero.moby;
+
+    selection = HeroJoint9Selection;
+    MB_GetJointsWorldMtx(moby, 9, selection.joints, Hero.jointMatrices);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_BuildPoseFromJoints);
 
@@ -186,7 +247,71 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCrateTa
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ClearBlock);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCheatTweaks);
+void Hero_UpdateCheatTweaks(void) {
+    float     pitch_target_radians, random_blend_factor;
+    int     hero_animation_sequence_index;
+    int     min_delay_frames;
+
+    if (CheatsActivated[3] != 0 && Hero.items[3].moby2 != 0) {
+        HeroTweaks[18].scale = HeroItemScale;
+    }
+    HeroTweaks[17].scale = HeroHeadScale;
+    if (CheatsActivated[1] != 0) {
+        Delt(HeroHeadScale, 1.57f, 0.05f);
+    } else {
+        Delt(HeroHeadScale, 0.92f, 0.05f);
+    }
+    if (Hero.forwardDropDetected != 0 && 1.4f < Hero.forwardDropDistance && 1.0f < Hero.wallProbeDistance) {
+        Hero_SetTweaker3(transStepScaleSq * 0.015f, transStepScaleSq * 0.3f);
+        pitch_target_radians = Hero.forwardDropDistance * 1.5f * 0.017453292f + 0.19198622f;
+        if (0.47123888f < pitch_target_radians)
+            pitch_target_radians = 0.47123888f;
+        if ((1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f <
+            pitch_target_radians)
+            pitch_target_radians = (1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f;
+        HeroTweaks[3].target.y = pitch_target_radians;
+        Hero_SetTweaker1(transStepScaleSq * 0.008f, transStepScaleSq * 0.3f);
+        HeroTweaks[1].target.y = HeroTweaks[3].target.y * 0.7f;
+        return;
+    }
+    if (Hero.state != 0)
+        return;
+    hero_animation_sequence_index = Hero.moby->animationId;
+    if ((unsigned char)hero_animation_sequence_index >= 3 && (unsigned char)hero_animation_sequence_index != 0x3A)
+        return;
+    if (Hero.trackedTargetMoby != 0)
+        return;
+    if ((unsigned int)(hero_animation_sequence_index - 1) < 2) {
+        min_delay_frames = FastScaleRoundInt(40);
+        Hero.headLookTimer = MB_randRange(min_delay_frames, FastScaleRoundInt(70));
+    }
+    if (FastDecTimer(Hero.headLookTimer) != 0) {
+        Hero.idlePitchTarget = -MB_randRangeFloat(-0.15707964f, 0.43633232f);
+        Hero.idleYawTarget = MB_randRangeSigned(0.34906584f, 0.99483764f);
+        random_blend_factor = MB_randRangeFloat(0.0f, 1.0f);
+        Hero.idleLookEaseRate = Lerp(0.015f, 0.007f, random_blend_factor);
+        Hero.idleLookDamping = Lerp(0.29f, 0.3f, random_blend_factor);
+        min_delay_frames = FastScaleRoundInt(90);
+        Hero.headLookTimer = MB_randRange(min_delay_frames, FastScaleRoundInt(200));
+        Hero.headLookTimer += FastFloatToInt((float)FastScaleRoundInt(80) * random_blend_factor);
+    }
+    if ((unsigned int) Hero.moby->animationId - 1 < 2) {
+        if (0.34906584f < Hero.idleYawTarget)
+            Hero.idleYawTarget = 0.34906584f;
+        else if (Hero.idleYawTarget < -0.34906584f)
+            Hero.idleYawTarget = -0.34906584f;
+        if (0.2617994f < Hero.idlePitchTarget)
+            Hero.idlePitchTarget = 0.2617994f;
+        if (Hero.idlePitchTarget < 0.0f)
+            Hero.idlePitchTarget = 0.0f;
+    }
+    Hero_SetTweaker3(Hero.idleLookEaseRate, Hero.idleLookDamping);
+    HeroTweaks[3].target.z = Hero.idleYawTarget;
+    HeroTweaks[3].target.y = Hero.idlePitchTarget;
+    Hero_SetTweaker1(transStepScaleSq * 0.008f, transStepScaleSq * 0.3f);
+    HeroTweaks[1].target.z = HeroTweaks[3].target.z * 0.52f;
+    HeroTweaks[1].target.y = HeroTweaks[3].target.y * 0.55f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateIdleLook);
 
@@ -206,7 +331,115 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGroundT
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeGrab);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeAhead);
+
+
+
+int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
+    Vec4 probe, top, low, wall, edge;
+    float  drop, fwd, probeHeight, reach;
+    float  yaw_to_ledge, wall_yaw, wall_normal_offset, step, top_margin, max_slope, one, five, half,
+        inc, limit;
+    int found, hit, forwardProbeIndex, wallProbeIndex, material;
+
+    if (Hero.onMagnerail == 2)
+        return 0;
+
+    drop = -0.7f;
+    fwd = 0.3f;
+    probeHeight = 1.5f;
+    reach = 1.15f;
+    wall_yaw = 0.0f;
+    found = 0;
+    CopyVec4Inline(&probe, ledge_probe_origin);
+    step = 0.25f;
+    forwardProbeIndex = 0;
+    top_margin = 0.15f;
+    max_slope = 0.34906584f; 
+    probe.x += FastAngleSinF(Hero.rotation.z) * Hero.collRadius;
+    probe.y += FastAngleCosF(Hero.rotation.z) * Hero.collRadius;
+    do {
+        probe.x += FastAngleSinF(Hero.rotation.z) * fwd * step;
+        probe.y += FastAngleCosF(Hero.rotation.z) * fwd * step;
+        CopyVec4Inline(&top, &probe);
+        top.z += probeHeight + top_margin;
+        CopyVec4Inline(&low, &probe);
+        low.z += reach;
+        if (CollLine(&top, &low, 4, Hero.moby, 0)) {
+            material = CollHotspot();
+            if (material != 9 && material != 12) {
+                if (FastArcTan(CollOutput.normal.z, FastVec3Length(&CollOutput.normal.x)) <
+                    max_slope)
+                    found = 1;
+            }
+        }
+        forwardProbeIndex++;
+        if (found)
+            break;
+    } while (forwardProbeIndex < 4);
+    if (!found)
+        return 0;
+    if (ledge_probe_origin->z + probeHeight < CollOutput.ip.z)
+        return 0;
+
+    CopyVec4Inline(&top, &CollOutput.ip);
+    yaw_to_ledge =
+        FastArcTan(top.x - ledge_probe_origin->x, top.y - ledge_probe_origin->y);
+    if (top.z - Hero.groundHeight < 1.8f)
+        return 0;
+
+    
+    five = 5.0f;
+    one = 1.0f;
+    hit = 0;
+    for (wallProbeIndex = 0; wallProbeIndex < 5; wallProbeIndex++) {
+        CopyVec4Inline(&low, ledge_probe_origin);
+        CopyVec4Inline(&wall, &top);
+        OffsetCircleInline(&wall, yaw_to_ledge, Hero.collRadius);
+        wall.z += drop * (one - wallProbeIndex / five);
+        low.z = wall.z;
+        if (CollLine(&low, &wall, 2, 0, 0)) {
+            hit = 1;
+            wall_yaw = FastArcTan(CollOutput.normal.x, CollOutput.normal.y);
+            break;
+        }
+    }
+    if (!hit)
+        return 0;
+
+    if (FastDiffRots(*facing_yaw, FastAddRots(wall_yaw, 3.14159274f)) <
+        1.13446403f) {
+        
+        limit = 2.4f;
+        inc = 0.07f;
+        wall_normal_offset = 0.0f;
+        half = 0.5f;
+        do {
+            CopyVec4Inline(&wall, &top);
+            wall.z = top.z;
+            wall.x += FastAngleSinF(wall_yaw) * wall_normal_offset;
+            wall.y += FastAngleCosF(wall_yaw) * wall_normal_offset;
+            CopyVec4Inline(&low, &wall);
+            wall.z += half;
+            low.z -= half;
+            if (CollLine(&wall, &low, 4, Hero.moby, 0)) {
+                wall_normal_offset += inc;
+                continue;
+            }
+            
+            CopyVec4Inline(&edge, &wall);
+            wall_normal_offset = inc * half;
+            wall_normal_offset = -wall_normal_offset;
+            edge.z = top.z;
+            edge.x += FastAngleSinF(wall_yaw) * wall_normal_offset;
+            edge.y += FastAngleCosF(wall_yaw) * wall_normal_offset;
+            if (0.52359879f < FastDiffRots(
+                                  FastAddRots(wall_yaw, 3.14159274f), *facing_yaw))
+                return 0;
+            return 1;
+        } while (wall_normal_offset < limit);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandGadgetID);
 
@@ -255,7 +488,41 @@ int Hero_DefaultByteIfFF(MobyInstance *moby, int animation)
     return animation;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetGadgetAnimBlend);
+extern const unsigned int HeroUpdateGadgetGlowsJumpTable[8] __attribute__((section(".rodata"), aligned(16))) = {
+    0x00229E30, 0x00229EF4, 0x00229EF4, 0x00229A48, 0x00229904, 0x00229EF4, 0x00229B98,
+    0x00229CB8
+};
+
+extern const HeroJointSelection HeroJoint9Selection __attribute__((section(".rodata"), aligned(16))) = {
+    {0, 1, 2, 3, 4, 5, 6, 29, 30}
+};
+
+int Hero_GetGadgetAnimBlend(int animation, float *pitch)
+{
+    *pitch = 0.0f;
+    switch (animation) {
+    case HERO_ANIM_UNK_55:
+        *pitch = -0.9599311f;
+        return 1;
+    case HERO_ANIM_UNK_49:
+    case HERO_ANIM_UNK_50:
+    case HERO_ANIM_UNK_74:
+    case HERO_ANIM_UNK_75:
+    case HERO_ANIM_UNK_80:
+    case HERO_ANIM_WADE_STRUGGLE:
+    case HERO_ANIM_UNK_109:
+    case HERO_ANIM_UNK_110:
+        return 1;
+    case HERO_ANIM_SIDEFLIP_RIGHT:
+    case HERO_ANIM_SIDEFLIP_LEFT:
+    case HERO_ANIM_BACKFLIP:
+        if (25.0f < Hero.animFrame)
+            *pitch = -1.3089969f;
+
+        return 1;
+    }
+    return 0;
+}
 
 enum { HERO_HISTORY_COUNT = 32 };
 
@@ -295,7 +562,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWeaponR
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlayFiringAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlayBackpackIdle);
+void Hero_PlayBackpackIdle(void)
+{
+    HeroState *hero = &Hero;
+    if (hero->itemAnimActive) {
+        if (hero->heldItemAnimMoby[0])
+            hero->armLayerFade = 1;
+
+        else if (hero->state == 0) {
+            if (hero->moby->animationId == hero->itemHoldAnim) {
+                int animation = Hero_GetIdleAnim(0);
+                Hero_TransAnim(animation, 0, -2.0f);
+            }
+        }
+
+        Hero.itemAnimActive = 0;
+        Hero.weaponUp = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateFiringAnimLayer);
 
@@ -320,11 +604,34 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetM
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KillGadget);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetSwitchTimerA);
+void Hero_SetGadgetSwitchTimerA(int itemId)
+{
+    switch (itemId) {
+    case ITEM_SUCK_CANNON:
+    case ITEM_DEVASTATOR:
+    case ITEM_VISIBOMB_GUN:
+    case ITEM_PYROCITOR:
+    case ITEM_RYNO:
+        HeroState *hero = &Hero;
+        hero->faceExpression = HERO_FACE_WEAPON_READY;
+        hero->faceExpressionTimer = FastScaleRoundInt(70);
+        break;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetSwitchTimerB);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CanSwitchGadget);
+int Hero_CanSwitchGadget(void)
+{
+    if (Hero_GetSpecialStateKind())
+        return 0;
+    if (gameMode)
+        return 0;
+    HeroState *hero = &Hero;
+    if (hero->type == HERO_TYPE_RATCHET && ((unsigned int)hero->stateType < HERO_STATE_TYPE_LEDGE || hero->stateType == HERO_STATE_TYPE_JUMP))
+        return !hero->hotSpotWater;
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGadgetSwitching);
 
@@ -429,7 +736,25 @@ void Hero_Turn(float gain, float damping, float limit, int direction)
         Hero.turnDelta = AccelDeltAng(Hero.rotation.z, Hero.idealRotZ, Hero.turnSpeed, gain, damping, limit, direction);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GunTurnWalk);
+void Hero_GunTurnWalk(void)
+{
+    float gain;
+    float damping;
+    float limit;
+    if (Hero_GetGadgetMoby(0) == 16) {
+        gain = transStepScaleSq * 0.006f;
+        damping = transStepScaleSq * 0.07f;
+        limit = frameTime * 13.962634086608887f;
+    }
+
+    else {
+        gain = transStepScaleSq * 0.002f;
+        damping = transStepScaleSq * 0.07f;
+        limit = frameTime * 6.981317043304443f;
+    }
+
+    Hero_Turn(gain, damping, limit, 0);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TurnWalk);
 
@@ -456,7 +781,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapToGround)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrustToMotion);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SinCosDot);
+float Hero_SinCosDot(Vec4 *vector)
+{
+    Vec4 value;
+    Vec4 direction;
+    CopyVec4(&value, vector);
+    direction.x = FastAngleSinF(Hero.rotation.z);
+    direction.y = FastAngleCosF(Hero.rotation.z);
+    direction.z = 0.0f;
+    return FastVec3Dot(&value, &direction);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollision);
 
@@ -464,9 +798,144 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00233D04);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollisionWithHistory);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ApplyMotion);
+void Hero_ApplyMotion(void) {
+    Vec4 old_pos;
+    Vec4 movement_vector_scratch;
+    Vec4 projection_velocity;
+    float  limit;
+    float  velocity_scalar;
+    float  saved_platform_delta_w;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ScaleMotion);
+    CopyVec4Inline(&old_pos, &Hero.position);
+    Hero_MoveWithPlatform(Hero.ledgeMoby, &Hero.platformDelta, &Hero.rotation);
+
+    
+    if (Hero.state == HERO_STATE_ROCKET_STOMP || Hero.state == HERO_STATE_JUMP_ATTACK) {
+        if (Hero.ghostFrames == 0) {
+            velocity_scalar = Hero_RelativeXYLength((float *)&Hero.velocity);
+            limit = Hero.collRadius - 0.02f;
+            if (limit < velocity_scalar) {
+                FastVec3Normalize(&Hero.velocity, &Hero.velocity, limit);
+            }
+        }
+        velocity_scalar = Hero_RelativeZComponent(&Hero.velocity);
+        limit = -Hero.groundDist;
+        if (velocity_scalar < limit) {
+            if (0.0f < limit) {
+                limit = 0.0f;
+            }
+            Hero_ToHeroRelative(&Hero.velocity, &Hero.velocity, limit);
+        }
+    } else if (Hero.ghostFrames == 0) {
+        velocity_scalar = FastVec3Length2(&Hero.velocity);
+        limit = Hero.collRadius - 0.02f;
+        if (limit < velocity_scalar) {
+            FastVec3Normalize(&Hero.velocity, &Hero.velocity, limit);
+        }
+    }
+
+    FastVec3Add(&Hero.position, &Hero.position, &Hero.velocity);
+    FastVec3Add(&Hero.position, &Hero.position, &Hero.moveImpulse);
+    FastVecZero(&Hero.moveImpulse);
+    Hero.wallHit = 0;
+    Hero.collHitMoby = 0;
+
+    if (FastVec3Length2(&Hero.platformDelta) <= 0.0001f) {
+        Hero_ResolveCollisionWithHistory();
+        Hero_GetGroundInfo();
+        FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+        Hero_SnapToGround();
+    } else {
+        Hero_GetGroundInfo();
+    }
+
+    
+    FastSubVec3(&Hero.resolvedVelocity, &Hero.position, &old_pos);
+    CopyVec4Inline(&Hero.resolvedVelocityXY, &Hero.resolvedVelocity);
+    CopyVec4Inline(&Hero.resolvedVelocityZ, &Hero.resolvedVelocity);
+    FastVec3Normalize(&Hero.resolvedVelocity, &Hero.resolvedVelocity, 1.0f);
+    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocity, &Hero.velocity);
+    if (velocity_scalar < 0.0f) {
+        velocity_scalar = 0.0f;
+    }
+    FastVec3Normalize(&Hero.resolvedVelocity, &Hero.velocity, velocity_scalar);
+
+    CopyVec4Inline(&movement_vector_scratch, &Hero.velocity);
+    Hero_ForwardComponent(&movement_vector_scratch, &movement_vector_scratch);
+    Hero_ForwardComponent(&Hero.resolvedVelocityXY, &Hero.resolvedVelocityXY);
+    FastVec3Normalize(&Hero.resolvedVelocityXY, &Hero.resolvedVelocityXY, 1.0f);
+    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocityXY, &movement_vector_scratch);
+    if (velocity_scalar < 0.0f) {
+        velocity_scalar = 0.0f;
+    }
+    FastVec3Normalize( &Hero.resolvedVelocityXY, &movement_vector_scratch, velocity_scalar);
+
+    CopyVec4Inline(&projection_velocity, &Hero.velocity);
+    Hero_SetRelativeZ( &projection_velocity, &projection_velocity, 0.0f);
+    Hero_SetRelativeZ( &Hero.resolvedVelocityZ, &Hero.resolvedVelocityZ, 0.0f);
+    FastVec3Normalize(&Hero.resolvedVelocityZ, &Hero.resolvedVelocityZ, 1.0f);
+    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocityZ, &projection_velocity);
+    if (velocity_scalar < 0.0f) {
+        velocity_scalar = 0.0f;
+    }
+    FastVec3Normalize(&Hero.resolvedVelocityZ, &projection_velocity, velocity_scalar);
+
+    Hero.speedXY = FastVec3Length2(&Hero.resolvedVelocity);
+    Hero.flatSpeed = FastVec3Length((float *)&Hero.resolvedVelocity);
+    
+    CopyVec4(&movement_vector_scratch, &Hero.resolvedVelocity);
+    Hero.forwardSpeed = Hero_SinCosDot(&movement_vector_scratch);
+    if (Hero.forwardSpeed < 0.0f) {
+        Hero.forwardSpeed = 0.0f;
+    }
+
+    
+    CopyVec4Inline(&movement_vector_scratch, &Hero.position);
+    if (FastVec3Length2(&Hero.platformDelta) > 0.0001f) {
+        FastVec3Add(&Hero.position, &Hero.position, &Hero.platformDelta);
+        saved_platform_delta_w = Hero.platformDelta.w;
+        FastVecZero(&Hero.platformDelta);
+        Hero.platformDelta.w = saved_platform_delta_w;
+        Hero_ResolveCollisionWithHistory();
+        Hero_GetGroundInfo();
+        FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+        Hero_SnapToGround();
+    }
+    FastSubVec3(&Hero.frameMove, &Hero.position, &movement_vector_scratch);
+    {
+        
+        float push_w = Hero.platformDelta.w;
+
+        Hero.platformDelta.w = 0.0f;
+        Hero.frameMove.w = push_w;
+    }
+
+    FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+    Hero.moveSlope = 0.0f;
+    if (Hero.flatSpeed > 0.004f) {
+        Hero.moveSlope = Hero.displacement.z / Hero.flatSpeed;
+        if (Hero.moveSlope > 0.5f) {
+            Hero.moveSlope = 0.5f;
+        } else if (Hero.moveSlope < -0.5f) {
+            Hero.moveSlope = -0.5f;
+        }
+    }
+
+    
+    if (Hero.speedXY > frameTime * 52.0f) {
+        FastVec3Scale(&Hero.displacement, &Hero.displacement, frameTime * 52.0f / Hero.speedXY);
+        Hero.speedXY = frameTime * 52.0f;
+    }
+}
+
+void Hero_ScaleMotion(float scale)
+{
+    FastVec3Scale(&Hero.displacement, &Hero.displacement, scale);
+    FastVec3Scale(&Hero.resolvedVelocity, &Hero.resolvedVelocity, scale);
+    FastVec3Scale(&Hero.velocity, &Hero.velocity, scale);
+    FastVec3Scale(&Hero.externalMomentum, &Hero.externalMomentum, scale);
+    Hero.storedNeutralSpeed *= scale;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpTranslation);
 
@@ -478,7 +947,145 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateAutoTar
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetMagnebootsTweaks);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetBankTwistSway);
+void Hero_SetBankTwistSway(void) {
+    float run_step_pose_input, opposingRunInput, speedWeight, run_pose_magnitude, motion_correction_scale,
+        relative_displacement_angle;
+    float run_pose_weight, opposingPoseWeight;
+    float scaled_pose_input, unclamped_opposing_pose_target, unclamped_amplified_pose_target,
+        unclamped_pose_magnitude;
+    float turnInput;
+
+    if (Hero.state == HERO_STATE_WALK) {
+        Hero_SetTweaker0(0.04f, 0.2f);
+        Hero_SetTweaker1(0.04f, 0.2f);
+        Hero_SetTweaker2(0.04f, 0.2f);
+        Hero_SetTweaker3(0.02f, 0.2f);
+        if (Hero.subState == 1) {
+            run_step_pose_input = Hero.turnDelta;
+            if (1.4f < run_step_pose_input)
+                run_step_pose_input = 1.4f;
+            else if (run_step_pose_input < -1.4f)
+                run_step_pose_input = -1.4f;
+            opposingRunInput = -run_step_pose_input;
+            HeroTweaks[0].target.x = opposingRunInput * 0.14f;
+            speedWeight = Hero.flatSpeed / (frameTime * 5.7f);
+            if (1.0f < speedWeight)
+                speedWeight = 1.0f;
+            if (speedWeight < 0.0f)
+                speedWeight = 0.0f;
+            HeroTweaks[0].target.x = opposingRunInput * 0.14f * speedWeight;
+            HeroTweaks[1].target.z = run_step_pose_input * 0.16f;
+            HeroTweaks[2].target.x = run_step_pose_input * -0.12f;
+            HeroTweaks[3].target.z = run_step_pose_input * 0.65f;
+            HeroTweaks[3].target.y = FastAbsF(run_step_pose_input) * -0.15f;
+            HeroTweaks[3].target.x = FastAbsF(run_step_pose_input) * 0.16f;
+            HeroTweaks[13].target.z = opposingRunInput * 0.35f;
+            HeroTweaks[14].target.z = opposingRunInput * 0.3f;
+            HeroTweaks[15].target.z = opposingRunInput * 0.3f;
+            HeroTweaks[16].target.z = opposingRunInput * 0.3f;
+            HeroTweaks[13].target.y = FastAbsF(run_step_pose_input) * 0.35f;
+            HeroTweaks[14].target.y = FastAbsF(run_step_pose_input) * 0.2f;
+        } else {
+            run_pose_weight = Hero.turnDelta * 0.5f;
+            if (0.8f < run_pose_weight)
+                run_pose_weight = 0.8f;
+            else if (run_pose_weight < -0.8f)
+                run_pose_weight = -0.8f;
+            run_pose_weight = run_pose_weight * FastAbsF(run_pose_weight) * 1.25f;
+            HeroTweaks[1].target.z = run_pose_weight;
+            HeroTweaks[3].target.z = run_pose_weight;
+            run_pose_magnitude = FastAbsF(run_pose_weight);
+            opposingPoseWeight = -run_pose_weight;
+            HeroTweaks[3].target.y = run_pose_magnitude * 0.25f;
+            HeroTweaks[13].target.z = opposingPoseWeight * 0.35f;
+            HeroTweaks[14].target.z = opposingPoseWeight * 0.3f;
+            HeroTweaks[15].target.z = opposingPoseWeight * 0.3f;
+            HeroTweaks[16].target.z = opposingPoseWeight * 0.3f;
+        }
+    } else if (Hero.state == HERO_STATE_LAND || Hero.state == HERO_STATE_ROCKET_HOVER) {
+        Hero_SetTweaker0(0.008f, 0.08f);
+        Hero_SetTweaker1(0.015f, 0.08f);
+        Hero_SetTweaker2(0.015f, 0.08f);
+        Hero_SetTweaker3(0.008f, 0.1f);
+        scaled_pose_input = Hero.turnDelta * 1.6f;
+        if (1.25f < scaled_pose_input)
+            scaled_pose_input = 1.25f;
+        else if (scaled_pose_input < -1.25f)
+            scaled_pose_input = -1.25f;
+        if (Hero.state == HERO_STATE_ROCKET_HOVER) {
+            scaled_pose_input = Hero.turnDelta * 0.8f;
+            if (1.1f < scaled_pose_input)
+                scaled_pose_input = 1.1f;
+            else if (scaled_pose_input < -1.1f)
+                scaled_pose_input = -1.1f;
+        }
+        unclamped_opposing_pose_target = -scaled_pose_input * 0.52f;
+        HeroTweaks[0].target.x = unclamped_opposing_pose_target;
+        if (0.28f < unclamped_opposing_pose_target)
+            HeroTweaks[0].target.x = 0.28f;
+        else if (unclamped_opposing_pose_target < -0.28f)
+            HeroTweaks[0].target.x = -0.28f;
+        unclamped_amplified_pose_target = scaled_pose_input * 1.2f;
+        HeroTweaks[3].target.z = unclamped_amplified_pose_target;
+        HeroTweaks[1].target.z = scaled_pose_input * 0.58f;
+        HeroTweaks[2].target.x = scaled_pose_input * -0.28f;
+        if (0.6f < unclamped_amplified_pose_target)
+            HeroTweaks[3].target.z = 0.6f;
+        else if (unclamped_amplified_pose_target < -0.6f)
+            HeroTweaks[3].target.z = -0.6f;
+        unclamped_pose_magnitude = FastAbsF(scaled_pose_input) * 0.2f;
+        HeroTweaks[3].target.y = unclamped_pose_magnitude;
+        if (0.2f < unclamped_pose_magnitude)
+            HeroTweaks[3].target.y = 0.2f;
+        else if (unclamped_pose_magnitude < -0.2f)
+            HeroTweaks[3].target.y = -0.2f;
+        HeroTweaks[3].target.x = FastAbsF(scaled_pose_input) * 0.16f;
+        if (Hero.state == HERO_STATE_ROCKET_HOVER) {
+            if (frameTime * 0.5f < Hero.flatSpeed) {
+                relative_displacement_angle = FastSubRots(
+                    FastArcTan(Hero.displacement.x, Hero.displacement.y),
+                    Hero.rotation.z);
+                motion_correction_scale = Hero.flatSpeed * 3.0f;
+                HeroTweaks[0].target.x =
+                    -FastAngleCosF(relative_displacement_angle) * motion_correction_scale;
+                HeroTweaks[0].target.y =
+                    FastAngleSinF(relative_displacement_angle) * motion_correction_scale;
+                if (0.43633232f < HeroTweaks[0].target.x)
+                    HeroTweaks[0].target.x = 0.43633232f;
+                else if (HeroTweaks[0].target.x < -0.43633232f)
+                    HeroTweaks[0].target.x = -0.43633232f;
+                if (0.43633232f < HeroTweaks[0].target.y)
+                    HeroTweaks[0].target.y = 0.43633232f;
+                else if (HeroTweaks[0].target.y < -0.43633232f)
+                    HeroTweaks[0].target.y = -0.43633232f;
+            }
+            HeroTweaks[0].target.y =
+                FastAddRots(HeroTweaks[0].target.y, -0.12217305f);
+        }
+        HeroTweaks[13].target.z = -scaled_pose_input * 0.35f;
+        HeroTweaks[14].target.z = -scaled_pose_input * 0.3f;
+        HeroTweaks[15].target.z = -scaled_pose_input * 0.3f;
+        HeroTweaks[16].target.z = -scaled_pose_input * 0.3f;
+    } else if (Hero.stateType == HERO_STATE_TYPE_FALL ||
+               Hero.stateType == HERO_STATE_TYPE_JUMP) {
+        Hero_SetTweaker0(0.04f, 0.2f);
+        Hero_SetTweaker1(0.04f, 0.2f);
+        Hero_SetTweaker2(0.04f, 0.2f);
+        Hero_SetTweaker3(0.02f, 0.2f);
+        turnInput = Hero.turnDelta;
+        if (1.4f < turnInput)
+            turnInput = 1.4f;
+        else if (turnInput < -1.4f)
+            turnInput = -1.4f;
+        HeroTweaks[1].target.z = turnInput * 0.29f;
+        HeroTweaks[2].target.x = turnInput * -0.27f;
+        HeroTweaks[3].target.z = turnInput * 0.87f;
+        HeroTweaks[13].target.z = -turnInput * 0.35f;
+        HeroTweaks[14].target.z = -turnInput * 0.3f;
+        HeroTweaks[15].target.z = -turnInput * 0.3f;
+        HeroTweaks[16].target.z = -turnInput * 0.3f;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetBackpackSway);
 
@@ -524,9 +1131,32 @@ void Hero_PlayLoopSound(int slot, MobyInstance *moby, int soundId)
     Hero.loopSoundMobys[slot] = moby;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_QueueSound);
+void Hero_QueueSound(int sound, int delay, int flags)
+{
+    HeroState *hero = &Hero;
+    HeroQueuedSound *entry = hero->soundQueue;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateQueuedSounds);
+    for (int slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++, entry++) {
+        if (!entry->active) {
+            entry->active = 1;
+            entry->flags = flags;
+            entry->timer = delay;
+            entry->soundId = sound;
+
+            return;
+        }
+    }
+}
+
+void Hero_UpdateQueuedSounds(void)
+{
+    for (int slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++) {
+        if (FastDecTimer(Hero.soundQueue[slot].timer) == 2) {
+            Hero.soundQueue[slot].active = 0;
+            Hero_PlaySound(Hero.soundQueue[slot].soundId, Hero.soundQueue[slot].flags);
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_Warp);
 
@@ -538,36 +1168,9 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrowWrench);
 
 // Jump tables and data of the gadget helpers that are not decompiled yet. They sit in the same .rodata
 // piece as the jump table of Hero_DoBehavior.
-extern const unsigned int HeroUpdateGadgetGlowsJumpTable[8] __attribute__((section(".rodata"), aligned(16))) = {
-    0x00229E30, 0x00229EF4, 0x00229EF4, 0x00229A48, 0x00229904, 0x00229EF4, 0x00229B98,
-    0x00229CB8
-};
 
-extern const int HeroJoint9Gadgets[12] __attribute__((section(".rodata"), aligned(16))) = {
-    0, 1, 2, 3, 4, 5, 6,
-    29, 30, 0, 0, 0
-};
 
-extern const unsigned int HeroGetGadgetAnimBlendJumpTable[84] __attribute__((section(".rodata"), aligned(16))) = {
-    0x0022DF5C, 0x0022DF5C, 0x0022DF90, 0x0022DF5C, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF54, 0x0022DF54, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF3C,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF54, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF54, 0x00000000
-};
 
-extern const unsigned int HeroSetGadgetSwitchTimerAJumpTable[16] __attribute__((section(".rodata"), aligned(16))) = {
-    0x002306F4, 0x00230710, 0x002306F4, 0x00230710, 0x002306F4, 0x00230710, 0x00230710,
-    0x002306F4, 0x00230710, 0x00230710, 0x00230710, 0x00230710, 0x00230710, 0x00230710,
-    0x002306F4, 0x00000000
-};
 
 extern const unsigned int HeroSetGadgetSwitchTimerBJumpTable[20] __attribute__((section(".rodata"), aligned(16))) = {
     0x00230750, 0x00230760, 0x00230750, 0x00230760, 0x00230750, 0x00230750, 0x00230750,
@@ -673,7 +1276,7 @@ float FastSubRots(float first, float second);
 float FastDiffRots(float first, float second);
 float FastVec3Length(Vec4 *vector);
 int CollMobySphere(float radius, Vec4 *center, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
-int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, MobyInstance *ignoreSecond);
+
 void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
 int SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
 void *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale);
@@ -4806,7 +5409,17 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpCheckHeld
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWalkAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CleanupAttachedMobys);
+void Hero_CleanupAttachedMobys(void)
+{
+    if (Hero.fidgetPropMoby) {
+        DeleteMoby(Hero.fidgetPropMoby);
+        Hero.fidgetPropMoby = 0;
+    }
+    if (Hero.items[3].moby)
+        Hero.items[3].moby->modeBits &= ~0x41;
+    if (Hero.items[3].moby2)
+        Hero.items[3].moby2->modeBits &= ~0x41;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetSpecialIdle);
 
@@ -7047,7 +7660,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransBackpack
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBackpackAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SyncBackpackAnimSpeed);
+void Hero_SyncBackpackAnimSpeed(void)
+{
+    int animation;
+    float speed;
+    if (Hero.type == HERO_TYPE_RATCHET && Hero.items[3].state == 2) {
+        if (Hero_GetBackpackAnim(Hero.moby->animationId, &animation, &speed)) {
+            if (Hero.items[3].moby)
+                Hero.items[3].moby->animIScale = Hero.animSpeed;
+            if (Hero.items[3].moby2)
+                Hero.items[3].moby2->animIScale = Hero.animSpeed;
+        }
+    }
+}
 
 void Hero_ClearBoardMoby(void)
 {
@@ -7137,7 +7762,14 @@ void Hero_ShowHeroMoby(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00248918);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetTiltWobbleParams);
+void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags)
+{
+    Hero.items[6].effectUpdatesLeft = updates;
+    Hero.items[6].effectCountPerPoint = count;
+    Hero.items[6].effectFlags = (Hero.items[6].effectFlags & ~clearFlags) | setFlags;
+    Hero.items[6].effectRandomBase = randomBase;
+    Hero.items[6].effectRandomHalfRange = randomHalfRange;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetThrustRelativeToGravity);
 
@@ -7187,21 +7819,107 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ToWorldPos);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ForwardComponent);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeXYLength);
+float Hero_RelativeXYLength(Vec4 *vector)
+{
+    Mtx4 matrix;
+    Mtx4 inverse;
+    Vec4 relative;
+    switch (Hero.gravityMode) {
+    case 0:
+        return FastVec3Length(&vector->x);
+    case 1:
+    case 2:
+        FastEulerToMtx1(&matrix, &Hero.moby->rotation);
+        FastMtx3Transpose(&inverse, &matrix);
+        FastTransformVec4(&relative, vector, &inverse);
+        return FastVec3Length(&relative.x);
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeZComponent);
+    return 0.0f;
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ToHeroRelative);
+float Hero_RelativeZComponent(Vec4 *vector)
+{
+    Mtx4 matrix;
+    Vec4 up;
+    switch (Hero.gravityMode) {
+    case 0:
+        return vector->z;
+    case 1:
+    case 2:
+        FastVecZero(&up);
+        up.z = 1.0f;
+        FastEulerToMtx1(&matrix, &Hero.moby->rotation);
+        FastTransformVec4(&up, &up, &matrix);
+        return FastVec3Dot(&up, vector);
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetRelativeZ);
+    return 0.0f;
+}
+
+void Hero_ToHeroRelative(Vec4 *out, Vec4 *vector, float height)
+{
+    switch (Hero.gravityMode) {
+    case 0:
+        CopyVec4Inline(out, vector);
+        out->z = height;
+        break;
+    case 1:
+    case 2:
+        FastTransformVec4(out, vector, &Hero.gravityMtx);
+        out->z = height;
+        FastTransformVec4(out, out, &Hero.mtx);
+        break;
+    }
+}
+
+void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float height)
+{
+    switch (Hero.gravityMode) {
+    case 0:
+        FastVec3RSqrtScale(out, vector, height);
+        break;
+    case 1:
+    case 2:
+        FastTransformVec4(out, vector, &Hero.gravityMtx);
+        FastVec3RSqrtScale(out, out, height);
+        FastTransformVec4(out, out, &Hero.mtx);
+        break;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetJumpPeak);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeZAngle);
+float Hero_RelativeZAngle(Vec4 *vector)
+{
+    Vec4 relative;
+    switch (Hero.gravityMode) {
+    case 0:
+        return FastArcTan(vector->z, FastVec3Length(&vector->x));
+    case 1:
+    case 2:
+        CopyVec4Inline(&relative, vector);
+        FastTransformVec4(&relative, &relative, &Hero.gravityMtx);
+        return FastArcTan(relative.z, FastVec3Length(&relative.x));
+    }
+
+    return 0.0f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_ConsumeAmmo);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_GiveAmmo);
+int hero_GiveAmmo(int item, int count)
+{
+    WeaponAmmo[item] += count;
+    if (VendorPrices[item].maxAmmo) {
+        int excess = WeaponAmmo[item] - VendorPrices[item].maxAmmo;
+        if (excess > 0) {
+            WeaponAmmo[item] = VendorPrices[item].maxAmmo;
+            return excess;
+        }
+    }
+    return 0;
+}
 
 int Hero_GetWeaponAmmo(int item)
 {
@@ -7214,7 +7932,15 @@ int Hero_GetWeaponAmmo(int item)
     return WeaponAmmo[item];
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_StartHit);
+void Hero_StartHit(Vec4 *position, int option, float rotation)
+{
+    CopyVec4Inline(&Hero.targetPose, position);
+    Hero.targetPose.w = rotation;
+    Hero.stateEntryOption = option;
+
+    if ((unsigned int)(Hero.state - HERO_STATE_WALK_TO_POS) >= 3)
+        Hero_InitBodyState(HERO_STATE_WALK_TO_POS, 1);
+}
 
 int Hero_GetSpecialStateKind(void)
 {
@@ -7249,6 +7975,15 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapMobyToBon
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", SetPositionAfterMovie);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RegisterHealthHud);
+int Hero_RegisterHealthHud(void)
+{
+    return RegisterHUDCallback(1, 0x7535, HudEntry_InitNanotech, HudEntry_DrawIcon, Draw_NanotechUI, &Hero.health, 8);
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_FindHudEntry);
+int Hero_FindHudEntry(int id)
+{
+    int index;
+    for (index = 0; HudState.icons[index].id != 0xffff && HudState.icons[index].id != id; index++)
+        ;
+    return index;
+}
