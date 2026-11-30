@@ -7,7 +7,33 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_CamOfs);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Occl);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_GetFade);
+int sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRange)
+{
+    int result;
+    if (sound->flags & SOUND_DEF_SQUARED_FADE) {
+        if (distance <= nearRange)
+            result = sound->maxVolume;
+        else if (farRange <= distance)
+            result = sound->minVolume;
+        else {
+            float volume = FastIntToFloat(sound->maxVolume - sound->minVolume);
+            float remaining = farRange - distance;
+            float range = farRange - nearRange;
+            result = sound->minVolume + FastFloatToInt(remaining * remaining * volume / (range * range));
+        }
+    }
+    else {
+        if (distance <= nearRange)
+            result = sound->maxVolume;
+        else if (farRange <= distance)
+            result = sound->minVolume;
+        else {
+            float volume = FastIntToFloat(sound->maxVolume - sound->minVolume);
+            result = sound->minVolume + FastFloatToInt((farRange - distance) * volume / (farRange - nearRange));
+        }
+    }
+    return result;
+}
 
 int sound_GetFade(SoundDef *definition, float distance, float nearDistance, float farDistance);
 

@@ -118,4 +118,7 @@ void sound_StopAllSounds(void);
 
 int sound_IsHandlePlaying(MobyInstance *moby, int channel);
 
+enum { SOUND_DEF_SQUARED_FADE = 1 };
+int sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRange);
+
 #endif
