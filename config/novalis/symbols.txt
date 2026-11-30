@@ -674,7 +674,7 @@ Draw_Moby185Meter = 0x0024C4E8; // type:func size:0x340
 HudEntry_InitCounterSlide__FP8HudEntry = 0x0024C828; // type:func size:0x4C
 HudEntry_UpdateCounterWrap__FP8HudEntry = 0x0024C878; // type:func size:0x1C
 Draw_PromptMsg = 0x0024C898; // type:func size:0x514
-GetHelpLen = 0x0024CDB0; // type:func size:0x80
+GetHelpLen__FPc = 0x0024CDB0; // type:func size:0x80
 Hud_GetTexIndex__FP8HudEntry = 0x0024CE30; // type:func size:0x1C
 Moby849Hud_Update = 0x0024CE50; // type:func size:0x84
 Draw_Moby849Meter = 0x0024CED8; // type:func size:0x2A8
@@ -2620,3 +2620,5 @@ AmmoHudClearDelay = 0x0015F968;
 AmmoHudState = 0x0015F96C;
 
 AmmoHudHandle = 0x0015F970;
+
+PromptMessageText = 0x0017E9B0;

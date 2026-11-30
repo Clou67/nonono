@@ -153,4 +153,6 @@ void Hud_ClearAmmoEntry(void);
 extern int AmmoHudState;
 extern int AmmoHudHandle;
 
+extern char PromptMessageText[];
+
 #endif

@@ -3,6 +3,7 @@
 #include "vuchain.h"
 #include "fastfunc.h"
 #include "hud.h"
+#include "libc.h"
 
 int AmmoHudClearDelay = 0;
 
@@ -198,7 +199,12 @@ void HudEntry_UpdateCounterWrap(HudEntry *entry)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_PromptMsg);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", GetHelpLen);
+void GetHelpLen(char *text)
+{
+    if (strlen(text) < 80)
+        strcpy(PromptMessageText, "(Message too long)");
+    strcpy(PromptMessageText, text);
+}
 
 void HudEntry_InitCounter(HudEntry *entry);
 

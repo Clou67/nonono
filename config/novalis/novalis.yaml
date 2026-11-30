@@ -131,6 +131,8 @@ segments:
     - [0xaace0, .rodata, game/help]  # jump tables
     - [0xaad50, .rodata, game/hero]  # gadget helper tables and the Hero_DoBehavior, Hero_InitBodyState, Hero_GadgetTransitions and Hero_Transitions jump tables
     - [0xab670, data]
+    - [0xab688, .rodata, game/hud]  # prompt length diagnostic
+    - [0xab6a0, data]
     - [0xab730, .rodata, game/lights]  # debug strings
     - [0xab7a0, .rodata, game/loaders]  # moby memory and occlusion messages, LoadLevelFiles jump table
     - [0xabc30, .rodata, game/main]  # mode switch jump table

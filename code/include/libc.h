@@ -11,6 +11,7 @@ char *strstr(const char *string, const char *search);
 int sprintf(char *buffer, const char *format, ...);
 void srand(unsigned int seed);
 int rand(void);
+unsigned int strlen(const char *text);
 }
 
 #endif
