@@ -126,4 +126,10 @@ int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix);
 enum { SOUND_OCCLUSION_QUERY = 0x82 };
 int sound_Occl(SoundVoice *voice, Vec4 *listenerPosition);
 
+struct SoundUpdateEntry {
+    int oClass;
+    SoundUpdateFunc pUpdate;
+};
+extern SoundUpdateEntry soundupdate_vtbl[];
+
 #endif

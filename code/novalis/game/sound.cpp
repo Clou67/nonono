@@ -131,7 +131,14 @@ int sound_SetPitch(int handle, int pitch)
     return 1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_SetupAmbientFunctions);
+void sound_SetupAmbientFunctions(SoundInstance *sound)
+{
+    int handler;
+    for (handler = 0; soundupdate_vtbl[handler].oClass != -1 && soundupdate_vtbl[handler].oClass != sound->oClass; handler++) {}
+
+    sound->mClass = handler;
+    sound->pUpdate = soundupdate_vtbl[handler].pUpdate;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_UpdateAmbient);
 
