@@ -137,4 +137,7 @@ void sound_UpdateAmbient(void);
 extern int LevelSoundCount;
 int sound_Play(SoundDef *sound, int flags, MobyInstance *moby, Vec4 *position, int volume);
 
+extern int LevelSoundCnt;
+int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume);
+
 #endif

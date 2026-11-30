@@ -122,7 +122,20 @@ int sound_LevelPlay(int entry, int flags, int owner)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1800);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_AmbientPlay);
+int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume)
+{
+    if (entry >= LevelSoundCnt)
+        return -1;
+
+    int handle = sound_Play(&LevelSounds[entry], flags, 0, &sound->cuboid.pos, volume);
+    if (handle >= 0) {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.ownerContext = (int)sound;
+        window->voice.soundId = entry;
+    }
+
+    return handle;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_FootstepPlay);
 
