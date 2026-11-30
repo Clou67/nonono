@@ -24,7 +24,15 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Init);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_IsHandlePlaying);
+int sound_IsHandlePlaying(MobyInstance *moby, int channel)
+{
+    if (channel >= 0 && audioState.voices[channel].pMoby == moby) {
+        unsigned int status = audioState.voices[channel].status;
+        if (status - 1 < 2)
+            return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1338);
 

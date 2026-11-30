@@ -116,4 +116,6 @@ void snd_StreamSafeCdCallback(void (*callback)(int reason));
 int snd_StreamSafeCdSync(int wait);
 void sound_StopAllSounds(void);
 
+int sound_IsHandlePlaying(MobyInstance *moby, int channel);
+
 #endif
