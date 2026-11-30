@@ -66,4 +66,6 @@ extern MapMissionLinks MapLinks;
 void Map_GetIconLabel(int index, char *text);
 void UpdateMissionDisplay(int level, int flag);
 
+void Map_RegisterLevelObject(MobyInstance *moby, int index);
+
 #endif

@@ -2,6 +2,8 @@
 #include "vuchain.h"
 #include "pause.h"
 #include "map.h"
+#include "npc.h"
+#include "gameglobals.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_LoadPlanetMap);
 
@@ -218,7 +220,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RevealAroundPos
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_GetIconLabel);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegisterLevelObject);
+void Map_RegisterLevelObject(MobyInstance *moby, int index)
+{
+    if (Level < 19) {
+        index += LevelObjectStart[Level];
+        LevelObjectMobys[index] = moby;
+    }
+}
 
 enum { MAP_ROTATED_LEVEL_OFFSET = 100, MAP_ROTATED_LEVEL = 6, MAP_TRANSFORM_LAST_LEVEL = 18 };
 static const float MAP_COORD_SCALE = 1.0f / 512.0f;
