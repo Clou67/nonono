@@ -416,4 +416,11 @@ int MB_ClearHelpMessage(int selector);
 
 int MB_CountActiveMobysByGroup(int group, int excludedState);
 
+// Shared prefix for mobys registered in MobyIdListA.
+struct MobyVarId {
+    char unk_00[0x18];
+    int id;
+};
+MobyInstance *MB_FindMobyByVarId(int id);
+
 #endif

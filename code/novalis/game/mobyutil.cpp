@@ -1685,7 +1685,16 @@ void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, short *group)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_FindMobyByVarId);
+MobyInstance *MB_FindMobyByVarId(int id)
+{
+    for (int entry = 1; entry <= MobyIdListA[0]; entry++) {
+        MobyInstance *moby = (MobyInstance *)(MobyIdListA[entry] * sizeof(MobyInstance) + (int)MobyInstances);
+        if (((MobyVarId *)moby->pVar)->id == id)
+            return moby;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00274798);
 
