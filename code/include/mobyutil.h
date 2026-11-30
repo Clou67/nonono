@@ -392,4 +392,8 @@ void MB_SwingMotion(MobyInstance *moby, float *phase, float *speed, float amplit
 struct MobyPath;
 int MB_PathStepIndex(MobyPath *path, int index, int step, int wrap);
 
+void MB_ToastMessageFmt(int message, int value, int frames);
+extern char ToastMsgBuff[];
+extern int ToastMsgTimer;
+
 #endif

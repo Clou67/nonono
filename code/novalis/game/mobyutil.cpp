@@ -2273,7 +2273,13 @@ void MB_ToastMessage(int message, int time)
     ToastMsgTimer = time;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ToastMessageFmt);
+void MB_ToastMessageFmt(int message, int value, int frames)
+{
+    if (frames == -1)
+        frames = FastScaleRoundInt(180);
+    sprintf(ToastMsgBuff, msg_string(message), value);
+    ToastMsgTimer = frames;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278AD0);
 
