@@ -277,7 +277,17 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetDrawGlobals);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupFogColorGsReg);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetGsRegistersPr);
+void ResetGsRegistersPr(void)
+{
+    GS_BGCOLOR = 0;
+    GS_PMODE = 0xffa1;
+    GS_SMODE2 = gsDisplaySettings.smode2;
+    GS_DISPFB1 = gsDisplaySettings.dispfb;
+    GS_DISPFB2 = gsDisplaySettings.dispfb;
+    GS_DISPLAY1 = gsDisplaySettings.display;
+    GS_DISPLAY2 = gsDisplaySettings.display;
+    GS_EXTWRITE = 0;
+}
 
 
 extern float g_SceneFlash;

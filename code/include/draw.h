@@ -183,4 +183,6 @@ void Draw_FlushAndPresent(void *destination);
 
 void SetupDefaultDraw(void);
 
+void ResetGsRegistersPr(void);
+
 #endif
