@@ -252,7 +252,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawShipEff
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawQuadStrip);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawHelper);
+void Space_DrawHelper(int alpha)
+{
+    VU1_addGSregister(0x47, 0x31801);
+    VU1_addGSregister(0x42, ((unsigned long)0x8000 << 24) | 0x44);
+    DrawSprite(0x20, Scrn.paramY - 0x58, 0x100, 0x20, 0, 0, 0x100, 0x20, (long)((alpha << 24) | 0x808080), SpacePlanetTextTex0);
+    VU1_addGSregister(0x47, 0x5360B);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_UpdateCutsceneScene);
 

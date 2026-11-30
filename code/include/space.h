@@ -131,4 +131,6 @@ void Space_EnableShip(void);
 
 void Space_StartTakeoffCutscene(void);
 
+void Space_DrawHelper(int alpha);
+
 #endif
