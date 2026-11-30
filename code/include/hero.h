@@ -134,7 +134,9 @@ struct HeroState {
     char unk1F8[0x28];
     float collTop;
     float collBottom;
-    char unk228[0xC];
+    float collTopTarget;
+    float collBottomTarget;
+    char unk230[4];
     float collRadius;
     float collRadiusSpeed;
     MobyInstance *collHitMoby;
@@ -327,7 +329,7 @@ struct HeroState {
     MobyInstance *ratchetMoby;
     char unkA8C[0x4];
     float animSpeed;
-    char unkA94[0x4];
+    float animFrameRate;
     int animFlags;
     int animChanging;
     int animBlendCurve;
@@ -463,7 +465,7 @@ struct HeroState {
     int slot3AnimTimer;
     short weaponLowered;
     unsigned char hoverLatch;
-    char unk22CB[0x1];
+    unsigned char ventUpdraft;
     short requestedState;
     char unk22CE[0x4];
     short itemSelectorTimer;
@@ -1026,5 +1028,8 @@ extern unsigned char GoldSuckCannon __attribute__((section(".data")));
 extern unsigned char UnlockableItems[];
 
 void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags);
+
+void Hero_InitStuff(void);
+extern int HeroRespawnOverride __attribute__((section(".data")));
 
 #endif

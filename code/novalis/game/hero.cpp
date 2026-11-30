@@ -18,7 +18,21 @@
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetHero);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_InitStuff);
+void Hero_InitStuff(void)
+{
+    HeroState *hero = &Hero;
+    hero->collTop = 0.8f;
+    hero->collRadius = 0.45f;
+    hero->collTopTarget = 0.8f;
+    hero->collBottom = 0.7f;
+    hero->collBottomTarget = 0.7f;
+    hero->ventUpdraft = 0;
+    hero->state = HERO_STATE_IDLE;
+    HeroRespawnOverride = 0;
+    hero->animFrameRate = 1.0f;
+    Hero_ClearNextAnim();
+    Hero_InitBodyState(HERO_STATE_IDLE, 1);
+}
 
 int Hero_GetIdleAnim(int allowFiring)
 {
