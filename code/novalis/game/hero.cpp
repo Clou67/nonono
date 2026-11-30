@@ -7670,7 +7670,14 @@ void Hero_ShowHeroMoby(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00248918);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetTiltWobbleParams);
+void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags)
+{
+    Hero.items[6].effectUpdatesLeft = updates;
+    Hero.items[6].effectCountPerPoint = count;
+    Hero.items[6].effectFlags = (Hero.items[6].effectFlags & ~clearFlags) | setFlags;
+    Hero.items[6].effectRandomBase = randomBase;
+    Hero.items[6].effectRandomHalfRange = randomHalfRange;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetThrustRelativeToGravity);
 

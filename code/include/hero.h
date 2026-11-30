@@ -1025,4 +1025,6 @@ extern unsigned char GoldSuckCannon __attribute__((section(".data")));
 
 extern unsigned char UnlockableItems[];
 
+void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags);
+
 #endif
