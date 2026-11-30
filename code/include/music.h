@@ -129,4 +129,6 @@ void music_FreshenCB(unsigned int result, unsigned long long data);
 
 void music_StartCB(unsigned int result, unsigned long long data);
 
+void music_StartBodyCB(unsigned int result, unsigned long long data);
+
 #endif

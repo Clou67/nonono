@@ -366,7 +366,25 @@ void music_StartCB(unsigned int result, unsigned long long data)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AEC8);
+void music_StartBodyCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        if ((int)result < 0)
+            playing->handle = result;
+
+        if (result) {
+            if (playing->status == MUSIC_STATE_REPLACE_PENDING) {
+                playing->status = MUSIC_STATE_PLAYING;
+                if (playing->transition)
+                    musicGlobals.crossfadeState = MUSIC_CROSSFADE_ARMED;
+            }
+        }
+
+        else
+            playing->status = MUSIC_STATE_IDLE;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AF20);
 
