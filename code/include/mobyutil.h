@@ -396,4 +396,6 @@ void MB_ToastMessageFmt(int message, int value, int frames);
 extern char ToastMsgBuff[];
 extern int ToastMsgTimer;
 
+void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity);
+
 #endif

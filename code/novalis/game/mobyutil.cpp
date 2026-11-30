@@ -1622,7 +1622,17 @@ void ClampVec3Magnitude(Vec4 *vector, float maximum)
         FastVec3Normalize(vector, vector, maximum);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_AddMobyToDynamicGroup);
+void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity)
+{
+    short index = moby - MobyInstances;
+    for (int slot = 1; slot <= group[0]; slot++)
+        if (group[slot] == index)
+            return;
+    if (group[0] < capacity) {
+        group[0]++;
+        group[group[0]] = index;
+    }
+}
 
 void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, short *group)
 {
