@@ -70,7 +70,8 @@ int music_PlayPreseekedSpeech(void);
 // Nonzero while a music_LoadFile read is still streaming in.
 extern short CdReadActive[];
 
-void music_LoadFile(void *destination, int sector, int length);
+// Returns the byte count when the asynchronous read starts, or zero on failure.
+int music_LoadFile(void *destination, int sector, int length);
 int music_LoadFileSync(void *destination, int sector, int length);
 
 void music_UnpauseDelay(int time);
@@ -88,5 +89,7 @@ void music_SpeechPreseekCB(unsigned int result, unsigned long long data);
 void music_StopCB(unsigned int result, unsigned long long data);
 
 void music_Stop(void);
+
+void music_Update(void);
 
 #endif

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vuchain.h"
 #include "music.h"
+#include "sound.h"
 
 // Device prefix for music files on the disc; nothing in the overlay reads it.
 char MusicCdromDevice[] = "cdrom0:";
@@ -122,7 +123,20 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_LoadBankFro
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_LoadFile);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_LoadFileSync);
+int music_LoadFileSync(void *destination, int sector, int length)
+{
+    int result = music_LoadFile(destination, sector, length);
+    if (result) {
+        while (musicGlobals.read_state) {
+            sceGsSyncV(0);
+            music_Update();
+            snd_UnkFunction_0012eb00();
+            snd_FlushSoundCommands();
+            snd_UnkFunction_0012eaf0();
+        }
+    }
+    return result;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_Sync);
 

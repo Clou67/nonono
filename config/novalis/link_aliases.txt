@@ -815,3 +815,5 @@ Hud_DrawTextBoxFrame__Fiiiii = 0x00251AB0;
 UpdateMobyAnimFrame__FP12MobyInstance = 0x00265260;
 
 PostUpdateMobyBsphere__FP12MobyInstance = 0x00265D78;
+
+music_Update__Fv = 0x0027A688;

@@ -371,4 +371,9 @@ int EnableIntc(int cause);
 // EE timer 1 count register (eeregs.h).
 #define T1_COUNT ((volatile unsigned int *)(0x10000800))
 
+extern "C" {
+void snd_UnkFunction_0012eb00(void);
+void snd_UnkFunction_0012eaf0(void);
+}
+
 #endif
