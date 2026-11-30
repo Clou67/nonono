@@ -626,7 +626,11 @@ void ExecuteRegisteredMobyFuncs(void)
         MobyFnList[callback](MobyFnListArgs[callback]);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePostDraws);
+void ExecutePostDraws(void)
+{
+    for (int callback = 0; callback < PostDrawCnt; callback++)
+        PostDrawCallbacks[callback](PostDrawArgs[callback]);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePostPreDraws);
 

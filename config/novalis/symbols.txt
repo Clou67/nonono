@@ -246,7 +246,7 @@ FinalizeVU1FramePacketChain = 0x0021AD78; // type:func size:0x11C
 FontSet = 0x0021AE98; // type:func size:0x148
 RegisterMobyDraw__FPFP12MobyInstance_vP12MobyInstance = 0x0021AFE0; // type:func size:0x50
 ExecuteRegisteredMobyFuncs__Fv = 0x0021B030; // type:func size:0x78
-ExecutePostDraws = 0x0021B0A8; // type:func size:0x78
+ExecutePostDraws__Fv = 0x0021B0A8; // type:func size:0x78
 ExecutePostPreDraws = 0x0021B120; // type:func size:0x78
 RegisterPreDraw__FPFP12MobyInstance_vP12MobyInstance = 0x0021B198; // type:func size:0x50
 ExecutePreDraws = 0x0021B1E8; // type:func size:0x78
@@ -2600,3 +2600,7 @@ NanotechHudActive = 0x0015FAB6;
 MenuStreamLoadState = 0x001BA60C;
 
 MenuStreamLoadTimer = 0x00160410;
+
+PostDrawCallbacks = 0x0016E100;
+
+PostDrawArgs = 0x0016E200;

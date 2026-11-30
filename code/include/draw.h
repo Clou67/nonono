@@ -161,4 +161,9 @@ extern DrawMobyCallback MobyFnList[];
 extern MobyInstance *MobyFnListArgs[];
 void ExecuteRegisteredMobyFuncs(void);
 
+extern int PostDrawCnt;
+extern void (*PostDrawCallbacks[])(void *);
+extern void *PostDrawArgs[];
+void ExecutePostDraws(void);
+
 #endif
