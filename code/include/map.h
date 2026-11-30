@@ -68,4 +68,6 @@ void UpdateMissionDisplay(int level, int flag);
 
 void Map_RegisterLevelObject(MobyInstance *moby, int index);
 
+int Map_RegionVisible_d648(int x, int y, float worldX, float worldY, float worldZ);
+
 #endif

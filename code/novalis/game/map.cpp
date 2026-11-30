@@ -4,6 +4,9 @@
 #include "map.h"
 #include "npc.h"
 #include "gameglobals.h"
+#include "hero.h"
+#include "mathfunc_inline.h"
+#include "fastfunc.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_LoadPlanetMap);
 
@@ -125,7 +128,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025D4E0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d590);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d648);
+int Map_RegionVisible_d648(int x, int y, float worldX, float worldY, float worldZ)
+{
+    int inWater = 0;
+    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
+        inWater = 1;
+    if (inWater)
+        return 0;
+    if (worldZ < 71.5f)
+        return 0;
+    if (Map_PointSideOfLine(x, y, 305, 226, 198, 147))
+        return 0;
+    return Map_PointSideOfLine(x, y, 400, 137, 209, 251) == 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025D710);
 
