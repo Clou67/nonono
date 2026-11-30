@@ -179,4 +179,6 @@ void ExecutePreDraws(void);
 extern unsigned int AlphaPalette[];
 void InitAlphaPal(void);
 
+void Draw_FlushAndPresent(void *destination);
+
 #endif

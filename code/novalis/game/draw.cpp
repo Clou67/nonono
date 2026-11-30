@@ -663,7 +663,14 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawLameShadows);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FadeToBlack);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", Draw_FlushAndPresent);
+void Draw_FlushAndPresent(void *destination)
+{
+    VU1_syncChain(1);
+    sceGsSyncV(0);
+    gsFrame++;
+    VU1_initChain();
+    StashGSMem(destination, GSmemDraw, Scrn.paramY << 11);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSubtitles);
 
