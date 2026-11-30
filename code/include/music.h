@@ -117,4 +117,6 @@ void music_StartSpeech_Bindata(int speech, int flags, int volume);
 
 void music_StartSpeech_Space(int speech, int flags, int volume);
 
+void music_StartSpeech_Helpgirl(int speech, int flags, int volume);
+
 #endif
