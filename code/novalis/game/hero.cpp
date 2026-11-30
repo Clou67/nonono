@@ -188,7 +188,15 @@ void Hero_ApplyRootMotion(float x, float y, float z)
     Hero_ApplyRootMotionDelta(&displacement, x, y, z);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetJoint9Mtx);
+void Hero_GetJoint9Mtx(MobyInstance *moby)
+{
+    HeroJointSelection selection;
+    if (!moby)
+        moby = Hero.moby;
+
+    selection = HeroJoint9Selection;
+    MB_GetJointsWorldMtx(moby, 9, selection.joints, Hero.jointMatrices);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_BuildPoseFromJoints);
 
@@ -478,9 +486,8 @@ extern const unsigned int HeroUpdateGadgetGlowsJumpTable[8] __attribute__((secti
     0x00229CB8
 };
 
-extern const int HeroJoint9Gadgets[12] __attribute__((section(".rodata"), aligned(16))) = {
-    0, 1, 2, 3, 4, 5, 6,
-    29, 30, 0, 0, 0
+extern const HeroJointSelection HeroJoint9Selection __attribute__((section(".rodata"), aligned(16))) = {
+    {0, 1, 2, 3, 4, 5, 6, 29, 30}
 };
 
 int Hero_GetGadgetAnimBlend(int animation, float *pitch)

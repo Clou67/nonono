@@ -71,6 +71,10 @@ struct HeroItemSlot {
 // The hero. Field names from the PS3 project's hero globals (same layout), plus RC1-only fields.
 extern int WeaponAmmo[];
 
+struct HeroJointSelection {
+    int joints[9];
+};
+
 struct HeroState {
     Mtx4 mtx;
     Mtx4 gravityMtx;
@@ -339,7 +343,9 @@ struct HeroState {
     int nextAnimation;
     int nextAnimationFrame;
     int queuedFrameRequest;
-    char unkABC[0x24C];
+    char unkABC[4];
+    Mtx4 jointMatrices[9];
+    char unkD00[8];
     MobyInstance *heldItemAnimMoby[2];
     char unkD10[0x4];
     int armLayerFade;
@@ -1042,5 +1048,8 @@ void Hero_InitStuff(void);
 extern int HeroRespawnOverride __attribute__((section(".data")));
 
 int Hero_GetGadgetAnimBlend(int animation, float *pitch);
+
+void Hero_GetJoint9Mtx(MobyInstance *moby);
+extern const HeroJointSelection HeroJoint9Selection;
 
 #endif
