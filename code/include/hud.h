@@ -148,4 +148,9 @@ int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y);
 
 extern int AmmoHudClearDelay;
 
+void Hud_UnregisterById(void);
+void Hud_ClearAmmoEntry(void);
+extern int AmmoHudState;
+extern int AmmoHudHandle;
+
 #endif

@@ -807,3 +807,5 @@ HudEntry_DrawIcon__FP8HudEntry = 0x0024E238;
 Draw_NanotechUI__FP8HudEntry = 0x0024E418;
 
 MB_SwingMotion__FP12MobyInstancePfT1fff = 0x00277A80;
+
+Hud_UnregisterById__Fv = 0x0024AF10;

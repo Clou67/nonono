@@ -274,7 +274,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ResetAllEntries
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_RegisterGameplayEntries);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ClearAmmoEntry);
+void Hud_ClearAmmoEntry(void)
+{
+    Hud_UnregisterById();
+    AmmoHudClearDelay = 1;
+    AmmoHudHandle = -1;
+    AmmoHudState = 0;
+}
 
 void HudStub(void)
 {
