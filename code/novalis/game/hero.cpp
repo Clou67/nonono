@@ -7819,7 +7819,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ToWorldPos);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ForwardComponent);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeXYLength);
+float Hero_RelativeXYLength(Vec4 *vector)
+{
+    Mtx4 matrix;
+    Mtx4 inverse;
+    Vec4 relative;
+    switch (Hero.gravityMode) {
+    case 0:
+        return FastVec3Length(&vector->x);
+    case 1:
+    case 2:
+        FastEulerToMtx1(&matrix, &Hero.moby->rotation);
+        FastMtx3Transpose(&inverse, &matrix);
+        FastTransformVec4(&relative, vector, &inverse);
+        return FastVec3Length(&relative.x);
+    }
+
+    return 0.0f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeZComponent);
 
