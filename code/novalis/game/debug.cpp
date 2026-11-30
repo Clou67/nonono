@@ -39,7 +39,23 @@ void DebugFontFlush(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontDrawString);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontPrintCenter);
+int DebugFontPrintCenter(int x, int y, unsigned int color, char *text)
+{
+    int width = 0;
+    unsigned char *cursor = (unsigned char *)text;
+    while (*cursor) {
+        unsigned char character = *cursor++ - 0x20;
+        int glyph = character;
+        if (character >= 0x60)
+            glyph = 0x20;
+
+        width += DebugFontCharWidths[glyph];
+    }
+
+    x -= width >> 1;
+    DebugFontQueue(x, y, color, text);
+    return x;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", func_00215670);
 

@@ -203,7 +203,7 @@ ResetDebugEnables__Fv = 0x00215238; // type:func size:0x3C
 DebugFontQueue__FiiUiPc = 0x00215280; // type:func size:0x74
 DebugFontFlush__Fv = 0x002152F8; // type:func size:0x74
 DebugFontDrawString = 0x00215370; // type:func size:0x270
-DebugFontPrintCenter = 0x002155E0; // type:func size:0x8C
+DebugFontPrintCenter__FiiUiPc = 0x002155E0; // type:func size:0x8C
 DebugCamera = 0x002156A0; // type:func size:0x9EC
 UpdateDebugCamera = 0x00216090; // type:func size:0x104
 UpdateDebugSelections = 0x00216198; // type:func size:0x1340
@@ -2650,3 +2650,5 @@ HeroRespawnOverride = 0x00141668;
 HeroJoint9Selection = 0x00208C70;
 
 HelpSpeechSectors = 0x0011C178;
+
+DebugFontCharWidths = 0x00169F80;
