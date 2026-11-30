@@ -156,4 +156,9 @@ void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float 
 
 void DrawMobyListProc(MobyInstance *mobys, int count);
 
+extern int MobyFnListCnt;
+extern DrawMobyCallback MobyFnList[];
+extern MobyInstance *MobyFnListArgs[];
+void ExecuteRegisteredMobyFuncs(void);
+
 #endif

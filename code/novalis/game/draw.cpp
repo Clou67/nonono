@@ -620,7 +620,11 @@ void RegisterMobyDraw(DrawMobyCallback draw, MobyInstance *moby)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecuteRegisteredMobyFuncs);
+void ExecuteRegisteredMobyFuncs(void)
+{
+    for (int callback = 0; callback < MobyFnListCnt; callback++)
+        MobyFnList[callback](MobyFnListArgs[callback]);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePostDraws);
 
