@@ -848,6 +848,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SaveGame_Write);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PrepareChallengeModeSave);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Respawn_IncCounter);
+void Respawn_IncCounter(void)
+{
+    int previousTime = ElapsedTime;
+    if (!FrameOverrun) {
+        int period = 50;
+        int nextTime = previousTime + 1;
+        ElapsedTime = nextTime;
+        if (nextTime % period == 0 && videoModePal)
+            ElapsedTime = previousTime + 11;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", BeginMenu_InitHudTables);

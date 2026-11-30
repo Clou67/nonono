@@ -249,4 +249,8 @@ int GameComplete_OnExit(GameCompleteWidget *widget);
 
 void *Menu_AllocStreamBuffer(int large);
 
+extern int FrameOverrun;
+extern int ElapsedTime __attribute__((section(".sdata")));
+void Respawn_IncCounter(void);
+
 #endif
