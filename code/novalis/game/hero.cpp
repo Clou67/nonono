@@ -580,7 +580,20 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetM
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KillGadget);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetSwitchTimerA);
+void Hero_SetGadgetSwitchTimerA(int itemId)
+{
+    switch (itemId) {
+    case ITEM_SUCK_CANNON:
+    case ITEM_DEVASTATOR:
+    case ITEM_VISIBOMB_GUN:
+    case ITEM_PYROCITOR:
+    case ITEM_RYNO:
+        HeroState *hero = &Hero;
+        hero->faceExpression = HERO_FACE_WEAPON_READY;
+        hero->faceExpressionTimer = FastScaleRoundInt(70);
+        break;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetSwitchTimerB);
 
@@ -1108,11 +1121,6 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrowWrench);
 
 
 
-extern const unsigned int HeroSetGadgetSwitchTimerAJumpTable[16] __attribute__((section(".rodata"), aligned(16))) = {
-    0x002306F4, 0x00230710, 0x002306F4, 0x00230710, 0x002306F4, 0x00230710, 0x00230710,
-    0x002306F4, 0x00230710, 0x00230710, 0x00230710, 0x00230710, 0x00230710, 0x00230710,
-    0x002306F4, 0x00000000
-};
 
 extern const unsigned int HeroSetGadgetSwitchTimerBJumpTable[20] __attribute__((section(".rodata"), aligned(16))) = {
     0x00230750, 0x00230760, 0x00230750, 0x00230760, 0x00230750, 0x00230750, 0x00230750,

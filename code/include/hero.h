@@ -122,7 +122,8 @@ struct HeroState {
     int idleReturnDelay;
     int jumpBufferLockout;
     short noWaterJump;
-    char unk1DA[0x4];
+    short unk1DA;
+    short faceExpressionTimer;
     short noWaterDive;
     short sinkingFloorHold;
     short stillFrames;
@@ -473,7 +474,8 @@ struct HeroState {
     unsigned char hoverLatch;
     unsigned char ventUpdraft;
     short requestedState;
-    char unk22CE[0x4];
+    short faceExpression;
+    char unk22D0[2];
     short itemSelectorTimer;
     short quickSwapTapTimer;
     short quickSwapTapWindow;
@@ -1051,5 +1053,8 @@ int Hero_GetGadgetAnimBlend(int animation, float *pitch);
 
 void Hero_GetJoint9Mtx(MobyInstance *moby);
 extern const HeroJointSelection HeroJoint9Selection;
+
+enum { HERO_FACE_WEAPON_READY = 3 };
+void Hero_SetGadgetSwitchTimerA(int itemId);
 
 #endif
