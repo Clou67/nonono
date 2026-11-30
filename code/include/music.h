@@ -98,4 +98,19 @@ extern int cdSpindleControl;
 extern int cdStallFrames;
 extern int cdSlowedDown __attribute__((section(".sdata")));
 
+void music_StartSpeech_Vendor(int speech, int flags, int volume);
+#define MUSIC_PENDING_HANDLE 0xFFFFFFFFU
+enum {
+    MUSIC_VENDOR_SPEECH_BASE = 10000,
+    MUSIC_BINDATA_SPEECH_BASE = 20000,
+    MUSIC_SPACE_SPEECH_BASE = 40000,
+    MUSIC_QWARK_SPEECH_BASE = 50000,
+    MUSIC_HELPGIRL_SPEECH_BASE = 60000,
+    MUSIC_HELP_SPEECH_COUNT = 150,
+    MUSIC_STREAM_POLL_FRAMES = 10,
+    MUSIC_INITIAL_SAMPLE_COUNT = 48000,
+    MUSIC_STREAM_PRESEEK_FLAGS = 0x21,
+    MUSIC_GROUP_SPEECH = 2
+};
+
 #endif

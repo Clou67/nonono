@@ -21,25 +21,34 @@ struct BootAssets {
     int headerSize;                 // 0x0004
     WadEntry debugFont;             // 0x0008
     WadEntry savegame;              // 0x0010
-    char unk_18[0x4F8 - 0x18];
+    char unk_18[0x1A0 - 0x18];
+    WadEntry vendorSpeech[37]; // 0x01A0
+    char unk_2C8[0x4F8 - 0x2C8];
     WadEntry frontbin;              // 0x04F8
-    char unk_500[0x12C8 - 0x500];
+    char unk_500[0xF00 - 0x500];
+    int qwarkSpeech[40][6]; // 0x0F00
+    WadEntry startupArchive; // 0x12C0
     WadEntry spaceships[4];         // 0x12C8
     WadEntry spaceScenes[10];       // 0x12E8 (Wrench anim_looking_thing_2[20]: NTSC then PAL)
     WadEntry palSpaceScenes[10];    // 0x1338
     WadEntry spacePlates[6];        // 0x1388
     WadEntry transition;            // 0x13B8
-    char unk_13C0[0x14F8 - 0x13C0];
+    WadEntry spaceSpeech[36]; // 0x13C0
+    char unk_14E0[0x18];
     WadEntry hudHeader;             // 0x14F8
     WadEntry hudBanks[5];           // 0x1500
     WadEntry allText;               // 0x1528
     WadEntry weaponScenes[14];      // 0x1530 (Wrench things[28]: NTSC then PAL)
     WadEntry palWeaponScenes[14];   // 0x15A0
-    char unk_1610[0x2968 - 0x1610];
+    WadEntry animationTable; // 0x1610
+    WadEntry helpgirlSpeech[62]; // 0x1618
+    char unk_1808[0x2968 - 0x1808];
     WadEntry soundBank;             // 0x2968 IOP sound bank archive
     WadEntry gameplayNtsc;          // 0x2970
     WadEntry gameplayPal;           // 0x2978
-    char unk_2980[0x2AFC - 0x2980];
+    char unk_2980[8];
+    WadEntry bindataSpeech[36]; // 0x2988
+    int musicTracks[21]; // 0x2AA8
     NpcSceneSectors scenes[1];  // 0x2AFC; count unknown
 };
 

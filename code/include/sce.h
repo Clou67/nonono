@@ -380,4 +380,6 @@ extern "C" int snd_InitVAGStreamingEx(int channels, int bufferSize, int reserved
 
 extern "C" int snd_StreamSafeCdRead(unsigned int sector, unsigned int sectors, void *destination, sceCdRMode *mode);
 
+extern "C" void snd_PlayVAGStreamByLocEx_CB(int sector, int offset, int sector2, int offset2, short volume, int pan, int group, int priority, int flags, void (*callback)(unsigned int, unsigned long long), unsigned long long userData);
+
 #endif
