@@ -712,7 +712,25 @@ void Hero_Turn(float gain, float damping, float limit, int direction)
         Hero.turnDelta = AccelDeltAng(Hero.rotation.z, Hero.idealRotZ, Hero.turnSpeed, gain, damping, limit, direction);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GunTurnWalk);
+void Hero_GunTurnWalk(void)
+{
+    float gain;
+    float damping;
+    float limit;
+    if (Hero_GetGadgetMoby(0) == 16) {
+        gain = transStepScaleSq * 0.006f;
+        damping = transStepScaleSq * 0.07f;
+        limit = frameTime * 13.962634086608887f;
+    }
+
+    else {
+        gain = transStepScaleSq * 0.002f;
+        damping = transStepScaleSq * 0.07f;
+        limit = frameTime * 6.981317043304443f;
+    }
+
+    Hero_Turn(gain, damping, limit, 0);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TurnWalk);
 

@@ -1060,4 +1060,6 @@ void Hero_SetGadgetSwitchTimerA(int itemId);
 int Hero_PlaySound(int sound, int flags);
 void Hero_UpdateQueuedSounds(void);
 
+void Hero_GunTurnWalk(void);
+
 #endif
