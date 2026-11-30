@@ -232,4 +232,9 @@ void ResetMenuCamera(void);
 
 int WeaponView_Draw(ItemViewWidget *widget);
 
+struct MenuMobyOwner { char unk00[0x44]; MobyInstance *moby; };
+struct MenuAttachmentVars { MenuMobyOwner *owner; };
+
+void MenuHero_MobyUpdateE(MobyInstance *moby);
+
 #endif

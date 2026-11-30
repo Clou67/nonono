@@ -811,3 +811,7 @@ MB_SwingMotion__FP12MobyInstancePfT1fff = 0x00277A80;
 Hud_UnregisterById__Fv = 0x0024AF10;
 
 Hud_DrawTextBoxFrame__Fiiiii = 0x00251AB0;
+
+UpdateMobyAnimFrame__FP12MobyInstance = 0x00265260;
+
+PostUpdateMobyBsphere__FP12MobyInstance = 0x00265D78;

@@ -4,6 +4,7 @@
 #include "vuchain.h"
 #include "fastfunc.h"
 #include "moby.h"
+#include "mobyclasses.h"
 #include "pause.h"
 #include "camera.h"
 #include "mathfunc_inline.h"
@@ -671,7 +672,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpda
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateD);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateE);
+void MenuHero_MobyUpdateE(MobyInstance *moby)
+{
+    MenuAttachmentVars *vars = (MenuAttachmentVars *)moby->pVar;
+    MobyInstance *parent = vars->owner->moby;
+    UpdateMobyAnimFrame(moby);
+    PostUpdateMoby(moby);
+    Mtx4 bone;
+    MB_GetBoneTransformation(parent, (short)moby->oClass == OCLASS_PERSUADER_407 ? 30 : 29, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    FastMtx4Copy(&moby->transform, &bone);
+    MB_NormalizeMtx3Columns(&moby->transform);
+    PostUpdateMobyBsphere(moby);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateF);
 

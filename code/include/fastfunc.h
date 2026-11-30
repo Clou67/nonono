@@ -80,4 +80,6 @@ void FastQuaternionToMtx4Identity(Vec4 *quat, Mtx4 *matrix);
 
 void FastMtx3Transpose(Mtx4 *out, Mtx4 *matrix);
 
+void FastMtx4Copy(Mtx4 *out, Mtx4 *matrix);
+
 #endif
