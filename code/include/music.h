@@ -113,4 +113,6 @@ enum {
     MUSIC_GROUP_SPEECH = 2
 };
 
+void music_StartSpeech_Bindata(int speech, int flags, int volume);
+
 #endif
