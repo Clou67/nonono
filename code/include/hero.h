@@ -510,6 +510,15 @@ enum HeroStateType {
 // Hero states, named after Deadlocked where the behaviour lines up.
 // Hero animation ids, named from what each clip shows. Unlabeled ids are still raw numbers.
 enum HeroAnimId {
+    HERO_ANIM_UNK_49 = 49,
+    HERO_ANIM_UNK_50 = 50,
+    HERO_ANIM_UNK_55 = 55,
+    HERO_ANIM_UNK_74 = 74,
+    HERO_ANIM_UNK_75 = 75,
+    HERO_ANIM_UNK_80 = 80,
+    HERO_ANIM_UNK_109 = 109,
+    HERO_ANIM_UNK_110 = 110,
+
     HERO_ANIM_IDLE = 0,
     HERO_ANIM_LOOK_RIGHT = 1,
     HERO_ANIM_LOOK_LEFT = 2,
@@ -1031,5 +1040,7 @@ void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short upd
 
 void Hero_InitStuff(void);
 extern int HeroRespawnOverride __attribute__((section(".data")));
+
+int Hero_GetGadgetAnimBlend(int animation, float *pitch);
 
 #endif

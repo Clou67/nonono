@@ -473,7 +473,42 @@ int Hero_DefaultByteIfFF(MobyInstance *moby, int animation)
     return animation;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetGadgetAnimBlend);
+extern const unsigned int HeroUpdateGadgetGlowsJumpTable[8] __attribute__((section(".rodata"), aligned(16))) = {
+    0x00229E30, 0x00229EF4, 0x00229EF4, 0x00229A48, 0x00229904, 0x00229EF4, 0x00229B98,
+    0x00229CB8
+};
+
+extern const int HeroJoint9Gadgets[12] __attribute__((section(".rodata"), aligned(16))) = {
+    0, 1, 2, 3, 4, 5, 6,
+    29, 30, 0, 0, 0
+};
+
+int Hero_GetGadgetAnimBlend(int animation, float *pitch)
+{
+    *pitch = 0.0f;
+    switch (animation) {
+    case HERO_ANIM_UNK_55:
+        *pitch = -0.9599311f;
+        return 1;
+    case HERO_ANIM_UNK_49:
+    case HERO_ANIM_UNK_50:
+    case HERO_ANIM_UNK_74:
+    case HERO_ANIM_UNK_75:
+    case HERO_ANIM_UNK_80:
+    case HERO_ANIM_WADE_STRUGGLE:
+    case HERO_ANIM_UNK_109:
+    case HERO_ANIM_UNK_110:
+        return 1;
+    case HERO_ANIM_SIDEFLIP_RIGHT:
+    case HERO_ANIM_SIDEFLIP_LEFT:
+    case HERO_ANIM_BACKFLIP:
+        if (25.0f < Hero.animFrame)
+            *pitch = -1.3089969f;
+
+        return 1;
+    }
+    return 0;
+}
 
 enum { HERO_HISTORY_COUNT = 32 };
 
@@ -1063,30 +1098,8 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrowWrench);
 
 // Jump tables and data of the gadget helpers that are not decompiled yet. They sit in the same .rodata
 // piece as the jump table of Hero_DoBehavior.
-extern const unsigned int HeroUpdateGadgetGlowsJumpTable[8] __attribute__((section(".rodata"), aligned(16))) = {
-    0x00229E30, 0x00229EF4, 0x00229EF4, 0x00229A48, 0x00229904, 0x00229EF4, 0x00229B98,
-    0x00229CB8
-};
 
-extern const int HeroJoint9Gadgets[12] __attribute__((section(".rodata"), aligned(16))) = {
-    0, 1, 2, 3, 4, 5, 6,
-    29, 30, 0, 0, 0
-};
 
-extern const unsigned int HeroGetGadgetAnimBlendJumpTable[84] __attribute__((section(".rodata"), aligned(16))) = {
-    0x0022DF5C, 0x0022DF5C, 0x0022DF90, 0x0022DF5C, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF54, 0x0022DF54, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF3C,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF54, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90,
-    0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF90, 0x0022DF54, 0x0022DF54, 0x00000000
-};
 
 extern const unsigned int HeroSetGadgetSwitchTimerAJumpTable[16] __attribute__((section(".rodata"), aligned(16))) = {
     0x002306F4, 0x00230710, 0x002306F4, 0x00230710, 0x002306F4, 0x00230710, 0x00230710,
