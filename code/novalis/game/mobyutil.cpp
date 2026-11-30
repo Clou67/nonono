@@ -165,7 +165,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDeltAng
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D1C0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", GetGroundZ);
+int GetGroundZ(Vec4 *position, MobyInstance *ignore, int flags, float up, float down)
+{
+    Vec4 raised;
+    Vec4 lowered;
+    CopyVec4Inline(&raised, position);
+    raised.z += up;
+    CopyVec4Inline(&lowered, position);
+    lowered.z -= down;
+    if (lowered.z < 0.0f)
+        lowered.z = 0.0f;
+
+    int result = CollLine(&raised, &lowered, 0x22, ignore, 0);
+    if (CollOutput.poly < 0)
+        result = 0;
+
+    if (flags && CollOutput.pMoby)
+        result = 0;
+
+    return result;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollMovingSphere);
 
@@ -432,7 +451,7 @@ int MB_SolveQuad(float first, float second, float third, float *largerRoot, floa
 }
 
 enum { COLL_LINE_GROUND_QUERY = 2 };
-int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, MobyInstance *ignoreOther);
+
 
 float MB_CollLineDown(Vec4 *position, float height, int flags)
 {

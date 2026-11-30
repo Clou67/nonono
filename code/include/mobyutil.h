@@ -423,4 +423,6 @@ struct MobyVarId {
 };
 MobyInstance *MB_FindMobyByVarId(int id);
 
+int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
+
 #endif

@@ -324,7 +324,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGroundT
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeGrab);
 
-int CollLine(Vec4 *from, Vec4 *to, int flags, MobyInstance *ignore, MobyInstance *damage);
+
 
 
 int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {

@@ -829,3 +829,5 @@ BuildOcclVisibility__Fv = 0x00219008;
 MB_ShowPersistentMessage__Fii = 0x00278F58;
 
 FastClampFloat__Ffff = 0x00221150;
+
+CollLine__FP4Vec4T0iP12MobyInstanceP11COLL_DAM_IN = 0x00211870;
