@@ -2,10 +2,19 @@
 #include "camera.h"
 #include "fastfunc.h"
 #include "sound.h"
+#include "collision.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_CamOfs);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Occl);
+int sound_Occl(SoundVoice *voice, Vec4 *listenerPosition)
+{
+    Vec4 testPosition;
+    FastSubVec3(&testPosition, &voice->pos, &GameCamera.position);
+    FastVec3Scale(&testPosition, &testPosition, 0.75f);
+    FastVec4ScaleLength(&testPosition, &testPosition, 64.0f);
+    FastVec3Add(&testPosition, &testPosition, &GameCamera.position);
+    return CollLine(listenerPosition, &testPosition, SOUND_OCCLUSION_QUERY, voice->pMoby, 0);
+}
 
 int sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRange)
 {
