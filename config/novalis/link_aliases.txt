@@ -827,3 +827,5 @@ DebugFontDrawString__FiiUiPc = 0x00215370;
 BuildOcclVisibility__Fv = 0x00219008;
 
 MB_ShowPersistentMessage__Fii = 0x00278F58;
+
+FastClampFloat__Ffff = 0x00221150;

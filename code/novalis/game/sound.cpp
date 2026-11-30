@@ -44,7 +44,15 @@ int sound_GetFadeChannel(SoundVoice *channel, Vec4 *position)
     return sound_GetFade(definition, distance, definition->minRange, definition->maxRange);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_GetPan);
+int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix)
+{
+    Vec4 relativePosition;
+    FastSubVec3(&relativePosition, position, &GameCamera.position);
+    FastTransformVec4(&relativePosition, &relativePosition, listenerMatrix);
+
+    float panScale = FastClampFloat(FastVec3Length(&relativePosition.x) - 1.0f, 0.0f, 1.0f);
+    return FastFloatToInt(-FastArcTan(relativePosition.x, relativePosition.y) * 180.0f * panScale * 0.31830987f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Init);
 

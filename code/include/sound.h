@@ -121,4 +121,6 @@ int sound_IsHandlePlaying(MobyInstance *moby, int channel);
 enum { SOUND_DEF_SQUARED_FADE = 1 };
 int sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRange);
 
+int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix);
+
 #endif

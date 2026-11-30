@@ -82,4 +82,6 @@ void FastMtx3Transpose(Mtx4 *out, Mtx4 *matrix);
 
 void FastMtx4Copy(Mtx4 *out, Mtx4 *matrix);
 
+float FastClampFloat(float value, float minimum, float maximum);
+
 #endif
