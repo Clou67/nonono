@@ -1317,7 +1317,7 @@ ItemView_Update = 0x002919A0; // type:func size:0x174
 ItemView_Draw = 0x00291B18; // type:func size:0xE4
 ItemView_SpinMobyUpdate__FP12MobyInstance = 0x00291C00; // type:func size:0x38
 WeaponView_Update = 0x00291C38; // type:func size:0x3D8
-WeaponView_Draw = 0x00292010; // type:func size:0x8C
+WeaponView_Draw__FP14ItemViewWidget = 0x00292010; // type:func size:0x8C
 WeaponView_MobyUpdate = 0x002920A0; // type:func size:0x130
 PlanetInfo_Draw = 0x00292298; // type:func size:0x1B8
 GoldBoltWidget_SpawnMoby = 0x00292450; // type:func size:0xA8
@@ -2626,3 +2626,5 @@ PromptMessageText = 0x0017E9B0;
 GoldSuckCannon = 0x0013E529;
 
 gsDisplaySettings = 0x00151788;
+
+UnlockableItems = 0x0013D4C0;

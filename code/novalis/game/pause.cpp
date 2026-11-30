@@ -9,6 +9,7 @@
 #include "mathfunc_inline.h"
 #include "draw.h"
 #include "help.h"
+#include "hero.h"
 #include "music.h"
 #include "mobyutil.h"
 #include "gameglobals.h"
@@ -449,7 +450,18 @@ void ItemView_SpinMobyUpdate(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", WeaponView_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", WeaponView_Draw);
+int WeaponView_Draw(ItemViewWidget *widget)
+{
+    MenuScreen *menu = PauseMenu.current->focus;
+    int item = menu->data.weapons.items[menu->data.weapons.selected].item;
+    if (!UnlockableItems[item])
+        return 0;
+    if (widget->moby)
+        DrawMobyListProc(widget->moby, 1);
+    if (widget->otherMoby)
+        DrawMobyListProc(widget->otherMoby, 1);
+    return 8;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", WeaponView_MobyUpdate);
 

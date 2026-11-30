@@ -36,6 +36,19 @@ struct MenuTextListData {
     int scroll;
 };
 
+struct WeaponMenuItem {
+    short unk00[3];
+    short item;
+    short unk08;
+};
+
+struct WeaponMenuListData {
+    char unk00[0xC];
+    int selected;
+    char unk10[8];
+    WeaponMenuItem *items;
+};
+
 struct MenuScreen {
     int (*update)(MenuScreen *);
     int (*draw)(MenuScreen *);
@@ -50,6 +63,7 @@ struct MenuScreen {
     char unk_28[8];
     union {
         MenuTextListData list;
+        WeaponMenuListData weapons;
     } data;
 };
 
@@ -215,5 +229,7 @@ int Menu_StopStreamLoad(void);
 int ImageWidget_OnEnter(ImageWidget *widget);
 
 void ResetMenuCamera(void);
+
+int WeaponView_Draw(ItemViewWidget *widget);
 
 #endif

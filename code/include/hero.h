@@ -1023,4 +1023,6 @@ int hero_GiveAmmo(int item, int count);
 
 extern unsigned char GoldSuckCannon __attribute__((section(".data")));
 
+extern unsigned char UnlockableItems[];
+
 #endif
