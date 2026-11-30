@@ -237,4 +237,6 @@ struct MenuAttachmentVars { MenuMobyOwner *owner; };
 
 void MenuHero_MobyUpdateE(MobyInstance *moby);
 
+int ExitSelectPrompt_Draw(void);
+
 #endif

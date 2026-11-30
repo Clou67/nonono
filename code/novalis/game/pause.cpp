@@ -10,6 +10,7 @@
 #include "mathfunc_inline.h"
 #include "draw.h"
 #include "help.h"
+#include "helpstrings.h"
 #include "hero.h"
 #include "music.h"
 #include "mobyutil.h"
@@ -505,7 +506,16 @@ int MapPage_Draw(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapMenu_DrawOptions);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ExitSelectPrompt_Draw);
+int ExitSelectPrompt_Draw(void)
+{
+    VU1_addGSregister(0x42, 0x44);
+    VU1_addGSregister(0x47, 0xb);
+    FlipAndExploreTimersVU1(0);
+    FontPrintMediumLeft(4, 7, 0x80ffa888UL, msg_string(HELP_STR_EXIT), -1);
+    FontPrintMediumLeft(4, 23, 0x80ffa888UL, msg_string(HELP_STR_SELECT), -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawMissionsFrame);
 
