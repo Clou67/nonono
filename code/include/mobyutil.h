@@ -398,4 +398,6 @@ extern int ToastMsgTimer;
 
 void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity);
 
+void MB_NormalizeMtx3Columns(Mtx4 *matrix);
+
 #endif

@@ -939,7 +939,19 @@ unsigned int ReorderRGB(unsigned int rgba, int mask)
     return (alpha << 24) | (blue << 16) | (green << 8) | red;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_NormalizeMtx3Columns);
+void MB_NormalizeMtx3Columns(Mtx4 *matrix)
+{
+    float (*rows)[4] = (float (*)[4])matrix;
+    for (int column = 0; column < 3; column++) {
+        Vec4 normal;
+        normal.w = 0;
+        for (int row = 0; row < 3; row++)
+            ((float *)&normal)[row] = rows[row][column];
+        FastVec3Normalize(&normal, &normal, 1.0f);
+        for (int row = 0; row < 3; row++)
+            rows[row][column] = ((float *)&normal)[row];
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetNormalizedMtxElem);
 
