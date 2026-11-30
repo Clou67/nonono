@@ -321,7 +321,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MoveAndColl
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DFF8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CountActiveMobysByGroup);
+int MB_CountActiveMobysByGroup(int group, int excludedState)
+{
+    int count = 0;
+    if (!MobyGroupEntries[group])
+        return 0;
+
+    short *entry = MobyGroupEntries[group];
+    do {
+        MobyInstance *moby = (MobyInstance *)(((*entry & 0x7FFF) << 8) + (int)MobyInstances);
+        if ((signed char)moby->state >= 0 && (excludedState == -1 || moby->state != excludedState))
+            count++;
+    } while (*entry++ >= 0);
+
+    return count;
+}
 
 extern short *MobyGroupEntries[];
 extern MobyInstance *MobyInstances;

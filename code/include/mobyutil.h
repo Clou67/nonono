@@ -414,4 +414,6 @@ int MB_ShowPersistentMessage(int selector, int messageId);
 extern int PersistentMessageHudHandle;
 int MB_ClearHelpMessage(int selector);
 
+int MB_CountActiveMobysByGroup(int group, int excludedState);
+
 #endif
