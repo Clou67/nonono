@@ -1,6 +1,7 @@
 #include "common.h"
 #include "draw.h"
 #include "debug.h"
+#include "libc.h"
 
 char *DebugFontTextCursor = DebugFontText;
 int DebugFontEntryCount = 0;
@@ -14,7 +15,16 @@ void ResetDebugEnables(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", func_00215278);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontQueue);
+void DebugFontQueue(int x, int y, unsigned int color, char *text)
+{
+    DebugFontEntries[DebugFontEntryCount].x = x;
+    DebugFontEntries[DebugFontEntryCount].y = y;
+    DebugFontEntries[DebugFontEntryCount].color = color;
+    DebugFontEntries[DebugFontEntryCount].text = DebugFontTextCursor;
+    DebugFontEntryCount++;
+
+    DebugFontTextCursor += sprintf(DebugFontTextCursor, "%s", text) + 1;
+}
 
 void DebugFontFlush(void)
 {

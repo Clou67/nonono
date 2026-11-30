@@ -50,4 +50,6 @@ extern char *DebugFontTextCursor;
 void DebugFontDrawString(int x, int y, unsigned int color, char *text);
 void DebugFontFlush(void);
 
+void DebugFontQueue(int x, int y, unsigned int color, char *text);
+
 #endif
