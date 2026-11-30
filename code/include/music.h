@@ -62,7 +62,7 @@ extern MusicGlobals musicGlobals;
 
 int music_LoadBankFromEE(void *buffer, int sector, int sectorCount);
 
-void music_Sync(int wait);
+int music_Sync(int wait);
 void music_Pause(int speech);
 void music_Unpause(void);
 void music_RegisterBankCB(void);

@@ -138,7 +138,27 @@ int music_LoadFileSync(void *destination, int sector, int length)
     return result;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_Sync);
+int music_Sync(int wait)
+{
+    if (wait) {
+        while (musicGlobals.read_state) {
+            sceGsSyncV(0);
+            music_Update();
+            snd_UnkFunction_0012eb00();
+            snd_FlushSoundCommands();
+            snd_UnkFunction_0012eaf0();
+        }
+    }
+
+    else {
+        music_Update();
+        snd_UnkFunction_0012eb00();
+        snd_FlushSoundCommands();
+        snd_UnkFunction_0012eaf0();
+    }
+
+    return musicGlobals.read_state;
+}
 
 int snd_StreamSafeCdGetError(void);
 enum { MUSIC_READ_COMPLETE = 1, MUSIC_READ_IDLE = 0, MUSIC_READ_FAILED = 2 };
