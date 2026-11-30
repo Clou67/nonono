@@ -1057,4 +1057,7 @@ extern const HeroJointSelection HeroJoint9Selection;
 enum { HERO_FACE_WEAPON_READY = 3 };
 void Hero_SetGadgetSwitchTimerA(int itemId);
 
+int Hero_PlaySound(int sound, int flags);
+void Hero_UpdateQueuedSounds(void);
+
 #endif

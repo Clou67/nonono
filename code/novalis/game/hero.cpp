@@ -1106,7 +1106,15 @@ void Hero_QueueSound(int sound, int delay, int flags)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateQueuedSounds);
+void Hero_UpdateQueuedSounds(void)
+{
+    for (int slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++) {
+        if (FastDecTimer(Hero.soundQueue[slot].timer) == 2) {
+            Hero.soundQueue[slot].active = 0;
+            Hero_PlaySound(Hero.soundQueue[slot].soundId, Hero.soundQueue[slot].flags);
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_Warp);
 
