@@ -80,7 +80,14 @@ MobyInstance *Hero_GetTweakerMoby(int which)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_SetManipulator);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateTweakers);
+void Hero_UpdateTweakers(void)
+{
+    HeroTweaker *tweaker = HeroTweaks;
+    do {
+        hero_SetManipulator(tweaker);
+        tweaker++;
+    } while ((int)tweaker < (int)(HeroTweaks + 31));
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetTweakers);
 

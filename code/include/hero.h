@@ -971,7 +971,7 @@ struct HeroTweaker {
     float scale;
 };
 
-extern HeroTweaker HeroTweaks[19];
+extern HeroTweaker HeroTweaks[31];
 
 void Hero_SetTweaker0(float gain, float damp);
 
@@ -1064,5 +1064,8 @@ void Hero_GunTurnWalk(void);
 
 void Hero_TransAnim(int animation, int frame, float blend);
 void Hero_PlayBackpackIdle(void);
+
+void hero_SetManipulator(HeroTweaker *tweaker);
+void Hero_UpdateTweakers(void);
 
 #endif
