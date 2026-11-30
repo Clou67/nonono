@@ -7856,7 +7856,21 @@ void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float height)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetJumpPeak);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeZAngle);
+float Hero_RelativeZAngle(Vec4 *vector)
+{
+    Vec4 relative;
+    switch (Hero.gravityMode) {
+    case 0:
+        return FastArcTan(vector->z, FastVec3Length(&vector->x));
+    case 1:
+    case 2:
+        CopyVec4Inline(&relative, vector);
+        FastTransformVec4(&relative, &relative, &Hero.gravityMtx);
+        return FastArcTan(relative.z, FastVec3Length(&relative.x));
+    }
+
+    return 0.0f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_ConsumeAmmo);
 
