@@ -76,4 +76,6 @@ int Map_RegionVisible_dca8(int x, int y);
 extern int MapRegionUnlockedD590 __attribute__((section(".data")));
 int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float worldZ);
 
+void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsigned char *clearSource, unsigned char *mask);
+
 #endif

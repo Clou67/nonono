@@ -73,7 +73,33 @@ int Map_GetGalacticMapIndex(int id)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_ChooseCacheSlotToEvict);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_MergeByMask);
+void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsigned char *clearSource, unsigned char *mask)
+{
+    int maskIndex = 0;
+    int lastMaskIndex = 0x7FFF;
+    do {
+        int bit = 1;
+        unsigned char *nextMask = mask + 1;
+        int remainingBits = 7;
+        do {
+            unsigned char pixel;
+            if (*mask & bit)
+                pixel = *setSource;
+
+            else
+                pixel = *clearSource;
+
+            *destination = pixel;
+            setSource++;
+            clearSource++;
+            destination++;
+            remainingBits--;
+            bit <<= 1;
+        } while (remainingBits >= 0);
+        maskIndex++;
+        mask = nextMask;
+    } while (maskIndex <= lastMaskIndex);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_UpdateZoomPan);
 
