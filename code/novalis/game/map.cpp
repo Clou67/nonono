@@ -312,7 +312,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025E8F8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DrawIcon);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_SaveLevelObjectState);
+void map_SaveLevelObjectState(void)
+{
+    if ((unsigned int)Level < 19) {
+        for (int objectIndex = LevelObjectStart[Level]; objectIndex < LevelObjectStart[Level + 1]; objectIndex++) {
+            MobyInstance *moby = LevelObjectMobys[objectIndex];
+            if (moby) {
+                LevelObjectStates[objectIndex].x = moby->pos.x;
+                LevelObjectStates[objectIndex].y = moby->pos.y;
+                LevelObjectStates[objectIndex].z = moby->rotation.z;
+            }
+        }
+    }
+}
 
 void map_stub(void)
 {
