@@ -185,4 +185,17 @@ void SetupDefaultDraw(void);
 
 void ResetGsRegistersPr(void);
 
+// Debug switches for the draw loop.
+struct DrawDebugState {
+    int occlMode;
+    char unk_04[0x14];
+    int forceClear;
+};
+
+extern DrawDebugState DrawDebug;
+
+extern unsigned char OcclVisibility[];
+void BuildOcclVisibility(void);
+void UpdateOcclusion(void);
+
 #endif

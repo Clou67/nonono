@@ -60,7 +60,14 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", GetOcclGridFromPai
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", BuildOcclVisibility);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateOcclusion);
+void UpdateOcclusion(void)
+{
+    if (!DrawDebug.occlMode)
+        FastMemSet(OcclVisibility, -1, 0x80);
+
+    else if (DrawDebug.occlMode == 2)
+        BuildOcclVisibility();
+}
 
 void InitViewContext(void)
 {
@@ -291,14 +298,6 @@ void ResetGsRegistersPr(void)
 
 
 extern float g_SceneFlash;
-// Debug switches for the draw loop.
-struct DrawDebugState {
-    int occlMode;
-    char unk_04[0x14];
-    int forceClear;
-};
-
-extern DrawDebugState DrawDebug;
 extern int OcclMode;
 extern int PostDrawCnt;
 extern int PostPreDrawCnt;

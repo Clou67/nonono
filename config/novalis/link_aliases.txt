@@ -823,3 +823,5 @@ ShadowClipEdge__FP16ShadowClipRecord = 0x0029BF88;
 ShadowCalcHull__FP16ShadowHullRecord = 0x0029C0D8;
 
 DebugFontDrawString__FiiUiPc = 0x00215370;
+
+BuildOcclVisibility__Fv = 0x00219008;

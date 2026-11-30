@@ -227,7 +227,7 @@ UpdateFog = 0x00218D70; // type:func size:0x104
 ParseOcclGrid = 0x00218E78; // type:func size:0xD4
 GetOcclGridFromPair = 0x00218F50; // type:func size:0xB8
 BuildOcclVisibility = 0x00219008; // type:func size:0x3F0
-UpdateOcclusion = 0x002193F8; // type:func size:0x50
+UpdateOcclusion__Fv = 0x002193F8; // type:func size:0x50
 InitViewContext__Fv = 0x00219448; // type:func size:0x134
 UpdateViewContext__Fv = 0x00219580; // type:func size:0x61C
 SetUserViewContext = 0x00219BA0; // type:func size:0x130
@@ -2636,3 +2636,5 @@ DebugFontText = 0x0016A4C0;
 DebugFontTextCursor = 0x0015EFC0;
 
 DebugFontEntryCount = 0x0015EFC4;
+
+OcclVisibility = 0x00174180;
