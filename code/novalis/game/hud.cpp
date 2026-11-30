@@ -62,7 +62,15 @@ void HudEntry_Restore(HudEntry *entry)
     entry->locked = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_UnregisterById);
+void Hud_UnregisterById(void)
+{
+    for (int entryIndex = 0; entryIndex < HUD_ENTRY_COUNT; entryIndex++) {
+        RegisterHUDCallback(entryIndex, 0xFFFF, 0, 0, 0, 0, 1);
+        HudEntries[entryIndex].timer = 0;
+        HudEntries[entryIndex].slide = -6;
+        HudEntry_Restore(&HudEntries[entryIndex]);
+    }
+}
 
 enum { HUD_NO_ICON = 0xFFFF };
 

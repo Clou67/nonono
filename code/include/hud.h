@@ -43,7 +43,8 @@ struct HudEntry {
     unsigned int alignFlags;
     int id;
     int locked;
-    char unk6C[0x10];
+    int slide; // 0x6C: entry slide offset
+    char unk70[0xC];
     int timer;
     short *counter;
     char unk84[0xC];
