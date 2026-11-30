@@ -680,7 +680,15 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenEffect);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenInsertEffect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetScreenClearColorPacket);
+void SetScreenClearColorPacket(int red, int green, int blue, int alpha)
+{
+    VU1_addGSregister(1, (unsigned long)red | ((unsigned long)green << 8) | ((unsigned long)blue << 16) | ((unsigned long)alpha << 24));
+    VU1_CHAIN_WORD(0) = 0x30000014;
+    VU1_CHAIN_WORD(4) = (unsigned int)gif_clear_screen;
+    VU1_CHAIN_WORD(8) = 0;
+    VU1_CHAIN_WORD(12) = 0x50000014;
+    vu1_bufPtr.words += 4;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawRectOverlay);
 
