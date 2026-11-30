@@ -2131,7 +2131,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276378)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_compressVector);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_decompressVector);
+void MB_decompressVector(Vec4 *vector, unsigned int *packed)
+{
+    struct PackedVectorWork {
+        Vec4 vector;
+        Vec4 bias;
+    } work;
+    ClearVec4(&work.bias);
+    work.bias.x = 127.0f;
+    work.bias.y = 127.0f;
+    work.bias.z = 127.0f;
+
+    FastVectorFromPackedChars(&work.vector, *packed);
+    float scale = work.vector.w * 0.0001f;
+    FastSubVec3(&work.vector, &work.vector, &work.bias);
+    FastVec3Scale(vector, &work.vector, scale);
+}
 
 float MB_RoundToDecimals(float value, int digits)
 {

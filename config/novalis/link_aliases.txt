@@ -833,3 +833,5 @@ FastClampFloat__Ffff = 0x00221150;
 CollLine__FP4Vec4T0iP12MobyInstanceP11COLL_DAM_IN = 0x00211870;
 
 sound_Play__FP8SoundDefiP12MobyInstanceP4Vec4i = 0x002A13A0;
+
+FastVectorFromPackedChars__FP4Vec4Ui = 0x00221638;

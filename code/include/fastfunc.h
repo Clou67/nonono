@@ -84,4 +84,6 @@ void FastMtx4Copy(Mtx4 *out, Mtx4 *matrix);
 
 float FastClampFloat(float value, float minimum, float maximum);
 
+void FastVectorFromPackedChars(Vec4 *vector, unsigned int packed);
+
 #endif
