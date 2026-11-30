@@ -975,7 +975,17 @@ void EndAuxDrawMode(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawWorldEffectsPass);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", InitAlphaPal);
+void InitAlphaPal(void)
+{
+    for (int alpha = 0; alpha < 256; alpha++) {
+        int slot = alpha & 0xe7;
+        if (alpha & 8)
+            slot |= 16;
+        if (alpha & 16)
+            slot |= 8;
+        AlphaPalette[slot] = (alpha >> 1) << 24;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FontPrintCenterScaled);
 

@@ -176,4 +176,7 @@ extern DrawMobyCallback PreDrawCallbacks[];
 extern MobyInstance *PreDrawArgs[];
 void ExecutePreDraws(void);
 
+extern unsigned int AlphaPalette[];
+void InitAlphaPal(void);
+
 #endif

@@ -293,7 +293,7 @@ SetupVU1WorldDraw = 0x0021E340; // type:func size:0x1E8
 BeginAuxDrawMode = 0x0021E528; // type:func size:0xEC
 EndAuxDrawMode__Fv = 0x0021E618; // type:func size:0x2C
 DrawWorldEffectsPass = 0x0021E648; // type:func size:0x88
-InitAlphaPal = 0x0021E6D0; // type:func size:0x54
+InitAlphaPal__Fv = 0x0021E6D0; // type:func size:0x54
 FontPrintCenterScaled = 0x0021E728; // type:func size:0x174
 DrawTimedHelpMsg = 0x0021E8A0; // type:func size:0x2EC
 FastIntersectVert = 0x0021EB90; // type:func size:0x178
@@ -2608,3 +2608,5 @@ PostDrawArgs = 0x0016E200;
 PostPreDrawCallbacks = 0x0016E300;
 
 PostPreDrawArgs = 0x0016E400;
+
+AlphaPalette = 0x0016E900;
