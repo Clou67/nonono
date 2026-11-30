@@ -7823,7 +7823,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeXYLen
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeZComponent);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ToHeroRelative);
+void Hero_ToHeroRelative(Vec4 *out, Vec4 *vector, float height)
+{
+    switch (Hero.gravityMode) {
+    case 0:
+        CopyVec4Inline(out, vector);
+        out->z = height;
+        break;
+    case 1:
+    case 2:
+        FastTransformVec4(out, vector, &Hero.gravityMtx);
+        out->z = height;
+        FastTransformVec4(out, out, &Hero.mtx);
+        break;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetRelativeZ);
 

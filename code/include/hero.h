@@ -1068,4 +1068,14 @@ void Hero_PlayBackpackIdle(void);
 void hero_SetManipulator(HeroTweaker *tweaker);
 void Hero_UpdateTweakers(void);
 
+void Hero_ToHeroRelative(Vec4 *out, Vec4 *vector, float height);
+
+void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float height);
+
+float Hero_RelativeZAngle(Vec4 *vector);
+
+float Hero_RelativeXYLength(Vec4 *vector);
+
+float Hero_RelativeZComponent(Vec4 *vector);
+
 #endif
