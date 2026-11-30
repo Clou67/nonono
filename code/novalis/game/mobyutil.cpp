@@ -2318,7 +2318,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278AD0)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnDebrisMoby);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnReplacementMoby);
+void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass)
+{
+    MobyInstance *replacement = CreateMoby(oClass);
+    if (replacement) {
+        replacement->drawDistance = 255;
+        replacement->drawn = 1;
+        replacement->scale *= moby->scale / moby->pClass->scale;
+        CopyVec4Inline(&replacement->pos, &moby->pos);
+        CopyVec4Inline(&replacement->rotation, &moby->rotation);
+        replacement->lights = moby->lights;
+        replacement->updateDistance = 0;
+        replacement->modeBits = 0;
+        PostUpdateMoby(replacement);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleGameplayHud);
 
