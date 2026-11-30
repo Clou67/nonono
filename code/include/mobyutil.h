@@ -389,4 +389,7 @@ void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *matrix);
 
 void MB_SwingMotion(MobyInstance *moby, float *phase, float *speed, float amplitude, float accel, float maxSpeed);
 
+struct MobyPath;
+int MB_PathStepIndex(MobyPath *path, int index, int step, int wrap);
+
 #endif

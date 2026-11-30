@@ -1205,7 +1205,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_UpdateLight
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ColorDyingMoby);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathStepIndex);
+int MB_PathStepIndex(MobyPath *path, int index, int step, int wrap)
+{
+    if (wrap)
+        index = (index + step + path->pointCount) % path->pointCount;
+    else {
+        index += step;
+        if (step < 0)
+            index = index > -1 ? index : 0;
+        else
+            index = index > path->pointCount - 1 ? path->pointCount - 1 : index;
+    }
+    return index;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathMoveDist);
 
