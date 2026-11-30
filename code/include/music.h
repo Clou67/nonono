@@ -94,4 +94,8 @@ void music_Update(void);
 
 void music_Init(void);
 
+extern int cdSpindleControl;
+extern int cdStallFrames;
+extern int cdSlowedDown __attribute__((section(".sdata")));
+
 #endif

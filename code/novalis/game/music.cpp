@@ -140,7 +140,15 @@ void music_StopLoad(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_LoadBankFromEE);
+int music_LoadBankFromEE(void *buffer, int sector, int sectorCount)
+{
+    sceCdRMode mode = musicGlobals.cdReadMode;
+    mode.spindlctrl = cdSpindleControl;
+    cdStallFrames = 0;
+    cdSlowedDown = 0;
+    sceCdRead(sector, sectorCount, buffer, &mode);
+    return 1;
+}
 
 int music_LoadFile(void *destination, int sector, int length)
 {
