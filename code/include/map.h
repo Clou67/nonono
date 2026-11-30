@@ -73,4 +73,7 @@ int Map_RegionVisible_d648(int x, int y, float worldX, float worldY, float world
 extern int MapRegionUnlockedDca8 __attribute__((section(".data")));
 int Map_RegionVisible_dca8(int x, int y);
 
+extern int MapRegionUnlockedD590 __attribute__((section(".data")));
+int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float worldZ);
+
 #endif

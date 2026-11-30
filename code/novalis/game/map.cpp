@@ -126,7 +126,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025D4E0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d590);
+int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float worldZ)
+{
+    int inWater = 0;
+    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
+        inWater = 1;
+    if (y >= 261) {
+        if (MapRegionUnlockedD590) {
+            if (worldZ >= 47.7f)
+                return 1;
+        }
+        return 0;
+    }
+    if (y < 193)
+        return inWater;
+    if (Map_PointSideOfLine(x, y, 217, 184, 342, 210))
+        inWater = 0;
+    return inWater;
+}
 
 int Map_RegionVisible_d648(int x, int y, float worldX, float worldY, float worldZ)
 {

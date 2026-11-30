@@ -785,7 +785,7 @@ Map_RegionVisible_d0a8 = 0x0025D0A8; // type:func size:0x138
 Map_RegionVisible_d1e0 = 0x0025D1E0; // type:func size:0x1AC
 Map_RegionVisible_d390 = 0x0025D390; // type:func size:0xC0
 Map_RegionVisible_d450 = 0x0025D450; // type:func size:0x90
-Map_RegionVisible_d590 = 0x0025D590; // type:func size:0xB4
+Map_RegionVisible_d590__Fiifff = 0x0025D590; // type:func size:0xB4
 Map_RegionVisible_d648__Fiifff = 0x0025D648; // type:func size:0xC4
 Map_RegionVisible_dca8__Fii = 0x0025DCA8; // type:func size:0x9C
 Map_FindDecodedLayer = 0x0025DD98; // type:func size:0x120
@@ -2612,3 +2612,5 @@ PostPreDrawArgs = 0x0016E400;
 AlphaPalette = 0x0016E900;
 
 MapRegionUnlockedDca8 = 0x00184928;
+
+MapRegionUnlockedD590 = 0x0018492C;
