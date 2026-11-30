@@ -5,6 +5,8 @@
 #include "fastfunc.h"
 #include "moby.h"
 #include "pause.h"
+#include "camera.h"
+#include "mathfunc_inline.h"
 #include "draw.h"
 #include "help.h"
 #include "music.h"
@@ -13,7 +15,19 @@
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ResetMenuCamera);
+void ResetMenuCamera(void)
+{
+    GameCamera.posZ = 64.0f;
+    GameCamera.posX = 256.0f;
+    GameCamera.posY = 256.0f;
+    ZeroVec4Inline(&GameCamera.orientMtx.forward);
+    ZeroVec4Inline(&GameCamera.orientMtx.right);
+    ZeroVec4Inline(&GameCamera.orientMtx.up);
+    GameCamera.orientMtx.forward.x = 1.0f;
+    GameCamera.orientMtx.right.y = 1.0f;
+    GameCamera.orientMtx.up.z = 1.0f;
+    GameCamera.orientMtx.up.w = 1.0f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", BeginMenu);
 

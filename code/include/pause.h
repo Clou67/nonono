@@ -214,4 +214,6 @@ int Menu_StopStreamLoad(void);
 
 int ImageWidget_OnEnter(ImageWidget *widget);
 
+void ResetMenuCamera(void);
+
 #endif
