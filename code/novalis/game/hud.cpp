@@ -4,6 +4,8 @@
 #include "fastfunc.h"
 #include "hud.h"
 
+int AmmoHudClearDelay = 0;
+
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", hud_InitBanks);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_LoadBankData);
@@ -274,7 +276,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_RegisterGamepla
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ClearAmmoEntry);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudStub);
+void HudStub(void)
+{
+    if (AmmoHudClearDelay)
+        AmmoHudClearDelay--;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", DrawGameplayHud);
 
