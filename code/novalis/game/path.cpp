@@ -83,7 +83,16 @@ TEXT_PADDING(0, 0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B780);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", PathFollower_GetPntPtr);
+Vec4 *PathFollower_GetPntPtr(PathFollower *follower, int index)
+{
+    int last = follower->pathId < 0 ? 0 : follower->path->pointCount - 1;
+    MobyPath *path = follower->path;
+    if (index < 0)
+        return &path->points[last + index + 1];
+    if (index > last)
+        return &path->points[index % (last + 1)];
+    return &path->points[index];
+}
 
 int PathFollower_WrapIdx(PathFollower *follower, int index)
 {
