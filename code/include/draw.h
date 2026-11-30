@@ -198,4 +198,9 @@ extern unsigned char OcclVisibility[];
 void BuildOcclVisibility(void);
 void UpdateOcclusion(void);
 
+void DmaInit(void);
+void resetVif1Gif(void);
+void SetPalMode(void);
+extern int GSbase;
+
 #endif

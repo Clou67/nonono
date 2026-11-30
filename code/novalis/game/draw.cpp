@@ -48,7 +48,23 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub2);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub3);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetFrameBufferForCutscene__Fv);
+void ResetFrameBufferForCutscene(void)
+{
+    CutscenePlaying = 1;
+    VifChainFlags = 0;
+    DMAC_VIF1_Disable();
+    sceDmaReset(1);
+    DmaInit();
+    sceGsResetGraph(0, 1, videoModePal ? 3 : 2, 0);
+    resetVif1Gif();
+    VU1_initChain();
+    int savedBase = GSbase;
+    vu1_bufPtr.bytes = 0;
+    SetPalMode();
+    GSbase = savedBase;
+    VU1_initChain();
+    DMAC_VIF1_Enable();
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ComposeCameraMatrix);
 
