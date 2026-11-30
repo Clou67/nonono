@@ -166,4 +166,9 @@ extern void (*PostDrawCallbacks[])(void *);
 extern void *PostDrawArgs[];
 void ExecutePostDraws(void);
 
+extern int PostPreDrawCnt;
+extern void (*PostPreDrawCallbacks[])(void *);
+extern void *PostPreDrawArgs[];
+void ExecutePostPreDraws(void);
+
 #endif

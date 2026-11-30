@@ -247,7 +247,7 @@ FontSet = 0x0021AE98; // type:func size:0x148
 RegisterMobyDraw__FPFP12MobyInstance_vP12MobyInstance = 0x0021AFE0; // type:func size:0x50
 ExecuteRegisteredMobyFuncs__Fv = 0x0021B030; // type:func size:0x78
 ExecutePostDraws__Fv = 0x0021B0A8; // type:func size:0x78
-ExecutePostPreDraws = 0x0021B120; // type:func size:0x78
+ExecutePostPreDraws__Fv = 0x0021B120; // type:func size:0x78
 RegisterPreDraw__FPFP12MobyInstance_vP12MobyInstance = 0x0021B198; // type:func size:0x50
 ExecutePreDraws = 0x0021B1E8; // type:func size:0x78
 DrawLameShadows = 0x0021B260; // type:func size:0x1D8
@@ -2604,3 +2604,7 @@ MenuStreamLoadTimer = 0x00160410;
 PostDrawCallbacks = 0x0016E100;
 
 PostDrawArgs = 0x0016E200;
+
+PostPreDrawCallbacks = 0x0016E300;
+
+PostPreDrawArgs = 0x0016E400;

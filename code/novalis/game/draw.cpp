@@ -632,7 +632,11 @@ void ExecutePostDraws(void)
         PostDrawCallbacks[callback](PostDrawArgs[callback]);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePostPreDraws);
+void ExecutePostPreDraws(void)
+{
+    for (int callback = 0; callback < PostPreDrawCnt; callback++)
+        PostPreDrawCallbacks[callback](PostPreDrawArgs[callback]);
+}
 
 extern int PreDrawCnt;
 extern DrawMobyCallback PreDrawCallbacks[];
