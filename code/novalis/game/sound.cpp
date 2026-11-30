@@ -79,7 +79,25 @@ int sound_IsHandlePlaying(MobyInstance *moby, int channel)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1338);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_KillChannel);
+enum { SOUND_VOICE_FREE = 0, SOUND_VOICE_STOP_REQUESTED = 4, SOUND_VOICE_STOP_PENDING = 6, SOUND_VOICE_START_QUEUED = 7 };
+
+void sound_KillChannel(int handle)
+{
+    if (handle < 0)
+        return;
+
+    SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+    unsigned char status = window->voice.status;
+    if (status == SOUND_VOICE_START_QUEUED) {
+        window->voice.pMoby = 0;
+        window->voice.ownerContext = 0;
+        window->voice.status = SOUND_VOICE_FREE;
+        return;
+    }
+
+    if (status != SOUND_VOICE_FREE && status != SOUND_VOICE_STOP_PENDING)
+        window->voice.status = SOUND_VOICE_STOP_REQUESTED;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Play);
 
