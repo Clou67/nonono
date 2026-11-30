@@ -378,4 +378,6 @@ void snd_UnkFunction_0012eaf0(void);
 
 extern "C" int snd_InitVAGStreamingEx(int channels, int bufferSize, int reserved, int mode);
 
+extern "C" int snd_StreamSafeCdRead(unsigned int sector, unsigned int sectors, void *destination, sceCdRMode *mode);
+
 #endif
