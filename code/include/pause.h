@@ -7,7 +7,9 @@ struct FontWindow;
 struct MenuScreen;
 
 struct MenuPage {
-    char unk_00[0x40];
+    char unk_00[0x38];
+    MenuPage *back;
+    char unk_3C[4];
     MenuScreen *focus;
     char unk44[0x40];
     int confirmed;
@@ -71,9 +73,12 @@ struct MenuScreen {
 struct PauseMenuState {
     int state;                      // 0x000
     MenuPage *current;               // 0x004
-    char unk_008[0xC3];
+    MenuPage *next;
+    char unk_00C[0xBF];
     unsigned char pendingBuffer;
-    char unk_CC[0x70];
+    char unk_CC[0x58];
+    int closeLocked;
+    char unk_128[0x14];
     int hideActivityIcon;           // 0x13C
 };
 
@@ -252,5 +257,7 @@ void *Menu_AllocStreamBuffer(int large);
 extern int FrameOverrun;
 extern int ElapsedTime __attribute__((section(".sdata")));
 void Respawn_IncCounter(void);
+
+int HudTableHandleExit(MenuScreen *screen);
 
 #endif

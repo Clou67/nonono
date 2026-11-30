@@ -1,4 +1,5 @@
 #include "common.h"
+#include "pad.h"
 #include "font.h"
 #include "loaders.h"
 #include "gsregs.h"
@@ -45,7 +46,25 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", FrontEnd_DrawMenu
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028D768);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", HudTableHandleExit);
+int HudTableHandleExit(MenuScreen *screen)
+{
+    if (PauseMenu.current->focus != screen)
+        return 0;
+
+    if ((padState.hudBitsOn & (PAD_START | PAD_SELECT | PAD_R3)) && !PauseMenu.closeLocked)
+        return 1;
+
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        MenuPage *previousPage = PauseMenu.current->back;
+        if (previousPage)
+            PauseMenu.next = previousPage;
+
+        else if (!PauseMenu.closeLocked)
+            return -1;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", IconList_Update);
 
