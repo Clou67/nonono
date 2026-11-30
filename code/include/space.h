@@ -129,4 +129,6 @@ void Space_DisableShip(void);
 
 void Space_EnableShip(void);
 
+void Space_StartTakeoffCutscene(void);
+
 #endif

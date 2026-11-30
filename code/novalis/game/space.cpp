@@ -3,6 +3,7 @@
 #include "hud.h"
 #include "camera.h"
 #include "common.h"
+#include "help.h"
 #include "draw.h"
 #include "fastfunc.h"
 #include "freeze.h"
@@ -218,7 +219,19 @@ void space_PlayCutscene(int cutscene)
     music_PlayPreseekedSpeech();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_StartTakeoffCutscene);
+void Space_StartTakeoffCutscene(void)
+{
+    if (Hero.health <= 0)
+        Hero.health = 1;
+    CutscenePlaying = 1;
+    music_Pause(0);
+    if ((unsigned int)((unsigned short)musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
+        musicGlobals.speech.status = MUSIC_STATE_STOPPING;
+    sound_Update();
+    Help_Kill();
+    space_PlayCutscene(0);
+    bootSpaceTransitionState.arrivalPending = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", StartLeaveLevelCutscene);
 
