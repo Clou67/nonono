@@ -2260,7 +2260,15 @@ int MB_HeroStandingOnMoby(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278010);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SampleByteGrid);
+float MB_SampleByteGrid(Vec4 *position)
+{
+    Vec4 sample;
+    CopyVec4(&sample, position);
+    int row = sample.y;
+    int column = sample.x;
+
+    return (byteGridMax - byteGridMin) * (1.0f - (byteGridData + byteGridStride * row)[column] / 255.0f) + byteGridMin;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnGridParticles);
 
