@@ -181,4 +181,6 @@ void InitAlphaPal(void);
 
 void Draw_FlushAndPresent(void *destination);
 
+void SetupDefaultDraw(void);
+
 #endif

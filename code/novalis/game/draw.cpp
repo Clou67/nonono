@@ -2,6 +2,7 @@
 #include "font.h"
 #include "framebuf.h"
 #include "draw.h"
+#include "hero.h"
 #include "fastfunc.h"
 #include "viewcontext.h"
 #include "mathfunc_inline.h"
@@ -571,7 +572,15 @@ void DefaultDraw(void)
 
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupDefaultDraw);
+void SetupDefaultDraw(void)
+{
+    if (!CutscenePlaying && !Hero.outOfBounds) {
+        RenderFlags = (RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS | RENDER_HUD | RENDER_DEBUG);
+        if (gameMode == GAME_MODE_PAUSE)
+            RenderFlags = (RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS);
+        DefaultDraw();
+    }
+}
 
 extern int CutscenePlaying;
 void DefaultDraw(void);
