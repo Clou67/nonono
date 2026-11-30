@@ -2337,7 +2337,29 @@ void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleGameplayHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ShowPersistentMessage);
+int MB_ShowPersistentMessage(int selector, int messageId)
+{
+    if (ItemSelectorDisabled == selector) {
+        if (messageId)
+            GetHelpLen(msg_string(messageId));
+
+        PersistentMessageTextId = messageId;
+        PersistentMessageState = PERSISTENT_MESSAGE_PENDING;
+        return PERSISTENT_MESSAGE_PENDING;
+    }
+
+    else if (!ItemSelectorDisabled) {
+        if (messageId)
+            GetHelpLen(msg_string(messageId));
+
+        ItemSelectorDisabled = selector;
+        PersistentMessageState = PERSISTENT_MESSAGE_PENDING;
+        PersistentMessageTextId = messageId;
+        return 1;
+    }
+
+    return 0;
+}
 
 int MB_RequestHelpMessage(int selector, int messageId)
 {
