@@ -90,7 +90,17 @@ void HudEntry_SetIcon(HudEntry *entry, unsigned int id)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B088);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SetEntryValueById);
+void Hud_SetEntryValueById(int id, int value)
+{
+    int index;
+    for (index = 0; index < HUD_ENTRY_COUNT && HudEntries[index].id != id; index++)
+        ;
+    if (index < HUD_ENTRY_COUNT) {
+        HudEntries[index].registeredFlags = value;
+        if (!HudEntries[index].locked)
+            HudEntries[index].flags = value;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_ApplyAlignment);
 
