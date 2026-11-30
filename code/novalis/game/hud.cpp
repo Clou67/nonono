@@ -147,7 +147,18 @@ void HudEntry_InitCounter32(HudEntry *entry)
 
 TEXT_PADDING(0, 0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SetEntryMinValueById);
+int Hud_SetEntryMinValueById(int id, int frames)
+{
+    int index;
+    for (index = 0; index < HUD_ENTRY_COUNT && HudEntries[index].id != id; index++)
+        ;
+    if (index < HUD_ENTRY_COUNT && !HudEntries[index].locked) {
+        HudEntry *entry = &HudEntries[index];
+        entry->timer = frames < entry->timer ? entry->timer : frames;
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_UpdateCounter);
 
