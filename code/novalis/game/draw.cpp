@@ -653,7 +653,11 @@ void RegisterPreDraw(DrawMobyCallback draw, MobyInstance *moby)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ExecutePreDraws);
+void ExecutePreDraws(void)
+{
+    for (int callback = 0; callback < PreDrawCnt; callback++)
+        PreDrawCallbacks[callback](PreDrawArgs[callback]);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawLameShadows);
 

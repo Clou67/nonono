@@ -171,4 +171,9 @@ extern void (*PostPreDrawCallbacks[])(void *);
 extern void *PostPreDrawArgs[];
 void ExecutePostPreDraws(void);
 
+extern int PreDrawCnt;
+extern DrawMobyCallback PreDrawCallbacks[];
+extern MobyInstance *PreDrawArgs[];
+void ExecutePreDraws(void);
+
 #endif
