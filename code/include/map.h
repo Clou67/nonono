@@ -70,4 +70,7 @@ void Map_RegisterLevelObject(MobyInstance *moby, int index);
 
 int Map_RegionVisible_d648(int x, int y, float worldX, float worldY, float worldZ);
 
+extern int MapRegionUnlockedDca8 __attribute__((section(".data")));
+int Map_RegionVisible_dca8(int x, int y);
+
 #endif

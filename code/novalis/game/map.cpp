@@ -194,7 +194,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DC98);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DCA0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_dca8);
+int Map_RegionVisible_dca8(int x, int y)
+{
+    if (!MapRegionUnlockedDca8) {
+        Vec4 position;
+        Vec4 center;
+        ClearVec4(&position);
+        ClearVec4(&center);
+        position.x = (float)x;
+        position.y = (float)y;
+        center.x = 161.5f;
+        center.y = 249.0f;
+        return FastVec3DistLen(&position, &center) <= 35.0f;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DD48);
 
