@@ -121,4 +121,7 @@ void music_StartSpeech_Helpgirl(int speech, int flags, int volume);
 
 void music_StartSpeech_Qwark(int speech, int flags, int volume);
 
+void music_StartSpeech_Help(int speech, int flags, int volume);
+extern int HelpSpeechSectors[][MUSIC_HELP_SPEECH_COUNT];
+
 #endif

@@ -88,7 +88,22 @@ void music_StartSpeech_Space(int speech, int flags, int volume)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Help);
+void music_StartSpeech_Help(int speech, int flags, int volume)
+{
+    int byteOffset = speech * (int)sizeof(int) + gameLanguage * (int)sizeof(HelpSpeechSectors[0]);
+    int *sector = (int *)((unsigned char *)HelpSpeechSectors + byteOffset);
+    if (*sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(*sector, 0, 0, 0, sceneHelpMsgFlag0 ? volume : 0, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
 void music_StartSpeech_Bindata(int speech, int flags, int volume)
 {
