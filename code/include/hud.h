@@ -158,4 +158,7 @@ extern char PromptMessageText[];
 void HudEntry_UpdateCounter(HudEntry *entry);
 void Moby849Hud_Update(HudEntry *entry);
 
+void Hud_DrawTextBoxFrame(int x, int y, int width, int height, int alpha);
+void Hud_DrawTextBoxCentered(int x, int y, int color, char *text);
+
 #endif

@@ -5,6 +5,7 @@
 #include "hud.h"
 #include "hero.h"
 #include "libc.h"
+#include "font.h"
 
 int AmmoHudClearDelay = 0;
 
@@ -346,4 +347,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_00251AA8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBoxFrame);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBoxCentered);
+void Hud_DrawTextBoxCentered(int x, int y, int color, char *text)
+{
+    int alpha = color >> 24;
+    if (alpha > 80)
+        alpha = 80;
+    int shadow = color & 0xff000000;
+    int left = FontPrintCenterLarge(x + 1, y + 1, (unsigned long)shadow, text, -1) - 32;
+    Hud_DrawTextBoxFrame(left, y - 8, (x - left) * 2, 32, alpha);
+    FontPrintCenterLarge(x, y, (unsigned long)color, text, -1);
+}
