@@ -555,7 +555,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWeaponR
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlayFiringAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlayBackpackIdle);
+void Hero_PlayBackpackIdle(void)
+{
+    HeroState *hero = &Hero;
+    if (hero->itemAnimActive) {
+        if (hero->heldItemAnimMoby[0])
+            hero->armLayerFade = 1;
+
+        else if (hero->state == 0) {
+            if (hero->moby->animationId == hero->itemHoldAnim) {
+                int animation = Hero_GetIdleAnim(0);
+                Hero_TransAnim(animation, 0, -2.0f);
+            }
+        }
+
+        Hero.itemAnimActive = 0;
+        Hero.weaponUp = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateFiringAnimLayer);
 

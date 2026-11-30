@@ -1062,4 +1062,7 @@ void Hero_UpdateQueuedSounds(void);
 
 void Hero_GunTurnWalk(void);
 
+void Hero_TransAnim(int animation, int frame, float blend);
+void Hero_PlayBackpackIdle(void);
+
 #endif
