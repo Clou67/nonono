@@ -6,7 +6,27 @@
 // Device prefix for music files on the disc; nothing in the overlay reads it.
 char MusicCdromDevice[] = "cdrom0:";
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_Init);
+void music_Init(void)
+{
+    musicGlobals.cdReadMode.trycount = 32;
+    musicGlobals.unk_00 = 0;
+    musicGlobals.cdReadMode.spindlctrl = 0;
+    musicGlobals.cdReadMode.datapattern = 0;
+    musicGlobals.cdReadMode.pad = 0;
+    musicGlobals.play.handle = 0;
+    musicGlobals.play.status = 0;
+    musicGlobals.speech.handle = 0;
+    musicGlobals.speech.status = 0;
+    musicGlobals.trans.handle = 0;
+    musicGlobals.trans.status = 0;
+
+    musicGlobals.queuedSpeech = -1;
+    musicGlobals.requested_track = -1;
+
+    snd_InitVAGStreamingEx(4, 0xF000, 0, 1);
+    while (snd_FlushSoundCommands()) {}
+    music_RegisterBankCB();
+}
 
 void snd_StreamSafeCdCallback(void (*callback)(int reason));
 void music_LoadBankCB(int reason);

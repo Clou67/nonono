@@ -376,4 +376,6 @@ void snd_UnkFunction_0012eb00(void);
 void snd_UnkFunction_0012eaf0(void);
 }
 
+extern "C" int snd_InitVAGStreamingEx(int channels, int bufferSize, int reserved, int mode);
+
 #endif

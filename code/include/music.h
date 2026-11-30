@@ -92,4 +92,6 @@ void music_Stop(void);
 
 void music_Update(void);
 
+void music_Init(void);
+
 #endif
