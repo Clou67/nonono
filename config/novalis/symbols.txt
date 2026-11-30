@@ -2658,3 +2658,5 @@ music_FreshenCB__FUiUx = 0x0027AD88; // type:func size:0x30
 music_StartCB__FUiUx = 0x0027AE78; // type:func size:0x4C
 
 music_StartBodyCB__FUiUx = 0x0027AEC8; // type:func size:0x54
+
+music_PlayTrackCB__FUiUx = 0x0027AF20; // type:func size:0x3C

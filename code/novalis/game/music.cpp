@@ -386,7 +386,20 @@ void music_StartBodyCB(unsigned int result, unsigned long long data)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AF20);
+void music_PlayTrackCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing) {
+        playing->handle = result;
+        if (result) {
+            if (playing->status == MUSIC_PRESEEK_PENDING)
+                playing->status = MUSIC_STATE_TRACK_STARTED;
+        }
+
+        else
+            playing->status = MUSIC_STATE_IDLE;
+    }
+}
 
 static const unsigned int MUSIC_STOP_PENDING = 0xFFFFFFFF;
 enum { MUSIC_STOP_COMPLETE = 7 };
