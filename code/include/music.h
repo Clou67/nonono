@@ -124,4 +124,7 @@ void music_StartSpeech_Qwark(int speech, int flags, int volume);
 void music_StartSpeech_Help(int speech, int flags, int volume);
 extern int HelpSpeechSectors[][MUSIC_HELP_SPEECH_COUNT];
 
+enum { MUSIC_STATE_IDLE = 0, MUSIC_STATE_TRACK_STARTED = 8, MUSIC_STATE_REPLACE_PENDING = 9, MUSIC_CROSSFADE_ARMED = 1, MUSIC_CROSSFADE_RUNNING = 2 };
+void music_FreshenCB(unsigned int result, unsigned long long data);
+
 #endif

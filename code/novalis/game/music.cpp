@@ -305,7 +305,14 @@ void music_LoadBankCB(int reason)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", func_0027AD88);
+void music_FreshenCB(unsigned int result, unsigned long long data)
+{
+    MusicPlaying *playing = (MusicPlaying *)(int)data;
+    if (playing && result) {
+        if (playing->status == MUSIC_PRESEEK_COMPLETE)
+            playing->status = MUSIC_STATE_READY;
+    }
+}
 
 void music_StartSpeech(int track, int flags, int volume);
 
