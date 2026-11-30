@@ -78,4 +78,6 @@ void FastVecAddSelf(Vec4 *unused, Vec4 *vector, Vec4 *add);
 float FastArcSin(float value);
 void FastQuaternionToMtx4Identity(Vec4 *quat, Mtx4 *matrix);
 
+void FastMtx3Transpose(Mtx4 *out, Mtx4 *matrix);
+
 #endif

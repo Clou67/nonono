@@ -1788,7 +1788,18 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformLoc
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformWorldToLocal);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetOrientation);
+void MB_GetOrientation(Vec4 *rotation, Vec4 *position, Vec4 *firstRotation, Vec4 *secondRotation)
+{
+    Mtx4 inverse;
+    Mtx4 target;
+    Mtx4 relative;
+    FastEulerToMtx1(&inverse, firstRotation);
+    FastMtx3Transpose(&inverse, &inverse);
+    FastEulerToMtx1(&target, secondRotation);
+    FastMtxTransform(&relative, &inverse, &target);
+    MB_GetOrientationMtx(&relative, rotation);
+    CopyVec4Inline(rotation + 1, position);
+}
 
 int FastBsphereCheck(Vec4 *sphere, float radius);
 

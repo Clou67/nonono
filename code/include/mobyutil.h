@@ -400,4 +400,7 @@ void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity);
 
 void MB_NormalizeMtx3Columns(Mtx4 *matrix);
 
+void MB_GetOrientation(Vec4 *rotation, Vec4 *position, Vec4 *firstRotation, Vec4 *secondRotation);
+void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *rotation);
+
 #endif
