@@ -201,7 +201,7 @@ CollHotspot = 0x002151D8; // type:func size:0x30
 CollSoundSurface = 0x00215208; // type:func size:0x30
 ResetDebugEnables__Fv = 0x00215238; // type:func size:0x3C
 DebugFontQueue = 0x00215280; // type:func size:0x74
-DebugFontFlush = 0x002152F8; // type:func size:0x74
+DebugFontFlush__Fv = 0x002152F8; // type:func size:0x74
 DebugFontDrawString = 0x00215370; // type:func size:0x270
 DebugFontPrintCenter = 0x002155E0; // type:func size:0x8C
 DebugCamera = 0x002156A0; // type:func size:0x9EC
@@ -2628,3 +2628,11 @@ GoldSuckCannon = 0x0013E529;
 gsDisplaySettings = 0x00151788;
 
 UnlockableItems = 0x0013D4C0;
+
+DebugFontEntries = 0x0016ACC0;
+
+DebugFontText = 0x0016A4C0;
+
+DebugFontTextCursor = 0x0015EFC0;
+
+DebugFontEntryCount = 0x0015EFC4;

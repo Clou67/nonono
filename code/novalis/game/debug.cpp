@@ -2,6 +2,9 @@
 #include "draw.h"
 #include "debug.h"
 
+char *DebugFontTextCursor = DebugFontText;
+int DebugFontEntryCount = 0;
+
 void ResetDebugEnables(void)
 {
     int enabled = 1;
@@ -13,7 +16,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", func_00215278);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontQueue);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontFlush);
+void DebugFontFlush(void)
+{
+    for (int entryIndex = 0; entryIndex < DebugFontEntryCount; entryIndex++) {
+        DebugFontEntry *entry = &DebugFontEntries[entryIndex];
+        DebugFontDrawString(entry->x, entry->y, entry->color, entry->text);
+    }
+
+    DebugFontEntryCount = 0;
+    DebugFontTextCursor = DebugFontText;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontDrawString);
 

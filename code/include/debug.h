@@ -37,4 +37,17 @@ struct DebugSettings {
 
 extern DebugSettings Debug;
 
+struct DebugFontEntry {
+    int x;
+    int y;
+    unsigned int color;
+    char *text;
+};
+extern DebugFontEntry DebugFontEntries[];
+extern int DebugFontEntryCount;
+extern char DebugFontText[];
+extern char *DebugFontTextCursor;
+void DebugFontDrawString(int x, int y, unsigned int color, char *text);
+void DebugFontFlush(void);
+
 #endif

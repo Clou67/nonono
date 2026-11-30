@@ -821,3 +821,5 @@ music_Update__Fv = 0x0027A688;
 ShadowClipEdge__FP16ShadowClipRecord = 0x0029BF88;
 
 ShadowCalcHull__FP16ShadowHullRecord = 0x0029C0D8;
+
+DebugFontDrawString__FiiUiPc = 0x00215370;
