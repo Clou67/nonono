@@ -44,7 +44,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Qwark);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Space);
+void music_StartSpeech_Space(int speech, int flags, int volume)
+{
+    int sector = bootAssets.spaceSpeech[speech - MUSIC_SPACE_SPEECH_BASE].offset;
+    if (sector && !musicGlobals.speech.handle) {
+        musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+        musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+        musicGlobals.speech.track = speech;
+        musicGlobals.speech.flags = flags;
+        musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+        musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+        musicGlobals.speech.volume = volume;
+        musicGlobals.speech.transition = 0;
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech_Help);
 
