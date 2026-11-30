@@ -7838,7 +7838,24 @@ float Hero_RelativeXYLength(Vec4 *vector)
     return 0.0f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RelativeZComponent);
+float Hero_RelativeZComponent(Vec4 *vector)
+{
+    Mtx4 matrix;
+    Vec4 up;
+    switch (Hero.gravityMode) {
+    case 0:
+        return vector->z;
+    case 1:
+    case 2:
+        FastVecZero(&up);
+        up.z = 1.0f;
+        FastEulerToMtx1(&matrix, &Hero.moby->rotation);
+        FastTransformVec4(&up, &up, &matrix);
+        return FastVec3Dot(&up, vector);
+    }
+
+    return 0.0f;
+}
 
 void Hero_ToHeroRelative(Vec4 *out, Vec4 *vector, float height)
 {
