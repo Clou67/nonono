@@ -954,7 +954,18 @@ void MB_NormalizeMtx3Columns(Mtx4 *matrix)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetNormalizedMtxElem);
+float MB_GetNormalizedMtxElem(Vec4 *origin, Mtx4 *rotation, Vec4 *position, int component)
+{
+    float delta[4];
+    float localDelta[4];
+    float inverseRotation[16];
+    float *components = localDelta;
+
+    FastSubVec3((Vec4 *)delta, position, origin);
+    FastMtx3Transpose((Mtx4 *)inverseRotation, rotation);
+    FastTransformVec4((Vec4 *)components, (Vec4 *)delta, (Mtx4 *)inverseRotation);
+    return components[component];
+}
 
 void FastVec3Normalize(Vec4 *out, Vec4 *vector, float magnitude);
 float FastVec3Dot(Vec4 *first, Vec4 *second);
