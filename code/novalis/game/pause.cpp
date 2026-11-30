@@ -722,7 +722,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00299188);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Spawn_Moby1957_HelpdeskLady);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", GameComplete_OnExit);
+int GameComplete_OnExit(GameCompleteWidget *widget)
+{
+    MobyInstance **moby = widget->mobys;
+    for (int remaining = GAME_COMPLETE_MOBY_COUNT - 1; remaining >= 0; remaining--, moby++)
+        *moby = Menu_DeleteMoby(*moby);
+    widget->streamBuffer = Menu_FreeStreamBuffer(widget->streamBuffer);
+    if ((unsigned int)((unsigned short)musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
+        musicGlobals.speech.status = MUSIC_STATE_STOPPING;
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", M1957_Update_GirlwadOnGameComplete);
 

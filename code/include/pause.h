@@ -82,7 +82,9 @@ extern PauseMenuState PauseMenu;
 enum { GAME_COMPLETE_MOBY_COUNT = 24 };
 
 struct GameCompleteWidget {
-    char unk_00[0x44];
+    char unk_00[0x3C];
+    void *streamBuffer;
+    char unk_40[4];
     MobyInstance *mobys[GAME_COMPLETE_MOBY_COUNT];
 };
 
@@ -240,5 +242,9 @@ void MenuHero_MobyUpdateE(MobyInstance *moby);
 int ExitSelectPrompt_Draw(void);
 
 int HelpControls_Draw(ImageWidget *widget);
+
+MobyInstance *Menu_DeleteMoby(MobyInstance *moby);
+void *Menu_FreeStreamBuffer(void *buffer);
+int GameComplete_OnExit(GameCompleteWidget *widget);
 
 #endif
