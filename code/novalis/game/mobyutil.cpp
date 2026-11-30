@@ -2355,7 +2355,21 @@ int MB_RequestHelpMessage(int selector, int messageId)
     return result;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ClearHelpMessage);
+int MB_ClearHelpMessage(int selector)
+{
+    if (ItemSelectorDisabled == selector) {
+        if (PersistentMessageHudHandle == -1)
+            return 0;
+
+        PersistentMessageState = 0;
+        ItemSelectorDisabled = 0;
+        Hud_SetEntryIconById(PersistentMessageHudHandle);
+        PersistentMessageHudHandle = -1;
+        return 1;
+    }
+
+    return 0;
+}
 
 enum { GOLD_WEAPON_GOLD_BOLT_COST = 4 };
 

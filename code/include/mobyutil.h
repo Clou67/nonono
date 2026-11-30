@@ -411,4 +411,7 @@ extern int PersistentMessageState;
 extern int PersistentMessageTextId;
 int MB_ShowPersistentMessage(int selector, int messageId);
 
+extern int PersistentMessageHudHandle;
+int MB_ClearHelpMessage(int selector);
+
 #endif
