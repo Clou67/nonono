@@ -7839,7 +7839,20 @@ void Hero_ToHeroRelative(Vec4 *out, Vec4 *vector, float height)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetRelativeZ);
+void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float height)
+{
+    switch (Hero.gravityMode) {
+    case 0:
+        FastVec3RSqrtScale(out, vector, height);
+        break;
+    case 1:
+    case 2:
+        FastTransformVec4(out, vector, &Hero.gravityMtx);
+        FastVec3RSqrtScale(out, out, height);
+        FastTransformVec4(out, out, &Hero.mtx);
+        break;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetJumpPeak);
 
