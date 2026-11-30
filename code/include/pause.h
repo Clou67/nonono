@@ -77,12 +77,20 @@ struct GoldBoltWidget {
     MobyInstance *moby;
 };
 
+enum { MENU_IMAGE_FORCE_LARGE_STREAM = 0x200 };
+
 struct ImageWidget {
-    char unk_00[0x44];
+    char unk_00[0x34];
+    int flags;
+    int width;
+    int height;
+    char unk_40[4];
     int image;
     void *streamBuffers[2];
     int unk_50;
     int unk_54;
+    char unk_58[4];
+    int unk_5C;
 };
 
 enum { MENU_STREAM_BUFFER_COUNT = 5, MENU_STREAM_LARGE = 1, MENU_STREAM_LOCKED = 4 };
@@ -203,5 +211,7 @@ int MusicWidget_OnExit(MusicWidget *widget);
 extern int MenuStreamLoadState __attribute__((section(".data")));
 extern int MenuStreamLoadTimer;
 int Menu_StopStreamLoad(void);
+
+int ImageWidget_OnEnter(ImageWidget *widget);
 
 #endif

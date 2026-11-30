@@ -488,7 +488,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_Updat
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_OnEnter);
+int ImageWidget_OnEnter(ImageWidget *widget)
+{
+    widget->image = 0;
+    widget->streamBuffers[0] = Menu_AllocStreamBuffer(widget->flags & MENU_IMAGE_FORCE_LARGE_STREAM);
+    widget->streamBuffers[1] = Menu_AllocStreamBuffer(widget->flags & MENU_IMAGE_FORCE_LARGE_STREAM);
+    if (!(widget->flags & MENU_IMAGE_FORCE_LARGE_STREAM)) {
+        if (!widget->streamBuffers[0])
+            widget->streamBuffers[0] = Menu_AllocStreamBuffer(MENU_STREAM_LARGE);
+        if (!widget->streamBuffers[1])
+            widget->streamBuffers[1] = Menu_AllocStreamBuffer(MENU_STREAM_LARGE);
+    }
+    widget->unk_5C = 0;
+    widget->unk_50 = -1;
+    widget->unk_54 = -1;
+    return 0;
+}
 
 void *Menu_FreeStreamBuffer(void *buffer);
 
