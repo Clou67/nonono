@@ -1452,7 +1452,7 @@ sound_KillChannel__Fi = 0x002A1348; // type:func size:0x54
 sound_Play = 0x002A13A0; // type:func size:0x274
 sound_PlayMobySound = 0x002A1618; // type:func size:0xA4
 sound_MobyPlayByClass = 0x002A16C0; // type:func size:0xB0
-sound_LevelPlay = 0x002A1770; // type:func size:0x8C
+sound_LevelPlay__Fiii = 0x002A1770; // type:func size:0x8C
 sound_AmbientPlay = 0x002A1808; // type:func size:0x8C
 sound_FootstepPlay = 0x002A1898; // type:func size:0xC4
 sound_SetVol__Fii = 0x002A1968; // type:func size:0x20
@@ -2662,3 +2662,5 @@ music_StartBodyCB__FUiUx = 0x0027AEC8; // type:func size:0x54
 music_PlayTrackCB__FUiUx = 0x0027AF20; // type:func size:0x3C
 
 music_TimeRemainingCB__FUiUx = 0x0027AFB8; // type:func size:0x6C
+
+LevelSoundCount = 0x0015F574;

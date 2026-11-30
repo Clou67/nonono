@@ -134,4 +134,7 @@ extern SoundUpdateEntry soundupdate_vtbl[];
 
 void sound_UpdateAmbient(void);
 
+extern int LevelSoundCount;
+int sound_Play(SoundDef *sound, int flags, MobyInstance *moby, Vec4 *position, int volume);
+
 #endif
