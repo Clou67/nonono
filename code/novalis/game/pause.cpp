@@ -17,6 +17,7 @@
 #include "music.h"
 #include "mobyutil.h"
 #include "gameglobals.h"
+#include "sound.h"
 #include "hud.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
@@ -686,7 +687,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MessageBox_Draw);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295730);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuCycle30_Update);
+int MenuCycle30_Update(MenuCycle30Widget *widget)
+{
+    if ((padState.hudBitsOn & (PAD_START | PAD_SELECT | PAD_R3)) && !PauseMenu.closeLocked)
+        return 1;
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        MenuPage *previous = PauseMenu.current->back;
+        if (previous)
+            PauseMenu.next = previous;
+        else if (!PauseMenu.closeLocked)
+            return -1;
+    }
+    int old = widget->selected;
+    if (padState.bitsOn & PAD_CROSS)
+        widget->selected = (old + 1) % 30;
+    else if (padState.bitsOn & PAD_CIRCLE)
+        widget->selected = (old + 29) % 30;
+    if (widget->selected != old)
+        sound_PlayMobySound(1, 0x11, widget->moby);
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuCycle12_Update);
 

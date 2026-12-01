@@ -269,4 +269,12 @@ void DrawFlatOverlay(int x, int y, int selected);
 
 int GetMenuFadeColor(int timer, int first, int second);
 
+struct MenuCycle30Widget {
+    char unk00[0x14];
+    MobyInstance *moby;
+    char unk18[0x28];
+    int selected;
+};
+int MenuCycle30_Update(MenuCycle30Widget *widget);
+
 #endif
