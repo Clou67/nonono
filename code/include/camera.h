@@ -241,4 +241,6 @@ int Camera_GetFuncIdx(int type);
 
 float Cam_InterpValues(float start, float target, float gain, float damping, float limit, float *speed);
 
+float Cam_InterpAngles(float start, float target, float gain, float damping, float limit, float *speed);
+
 #endif

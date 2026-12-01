@@ -78,7 +78,26 @@ float Cam_InterpValues(float start, float target, float gain, float damping, flo
     return start + *speed;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Cam_InterpAngles);
+float Cam_InterpAngles(float start, float target, float gain, float damping, float limit, float *speed)
+{
+    float delta = FastSubRots(target, start);
+    *speed += gain * delta - damping * *speed;
+    if (limit != 0.0f) {
+        if (*speed > limit)
+            *speed = limit;
+
+        else if (*speed < -limit)
+            *speed = -limit;
+    }
+
+    if (*speed > FastAbsF(delta))
+        *speed = FastAbsF(delta);
+
+    else if (*speed < -FastAbsF(delta))
+        *speed = -FastAbsF(delta);
+
+    return FastAddRots(start, *speed);
+}
 
 void Camera_DeactivateCurrent(void)
 {
