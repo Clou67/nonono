@@ -851,3 +851,5 @@ Hero_GetBackpackAnim__FiPiT1 = 0x002476D0;
 Camera_BlendCamsPosQuat__FP9UpdateCamP17CamBlenderPosQuat = 0x0020DCF8;
 
 Menu_CreateMoby__Fi = 0x00298E98;
+
+Hud_DrawTexHeaderQuad__Fiiiiii = 0x00250468;

@@ -353,7 +353,15 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_002519B8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_00251AA8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBoxFrame);
+void Hud_DrawTextBoxFrame(int x, int y, int width, int height, int alpha)
+{
+    int middle = HudTex_GetFrame(0x7580, 0);
+    int border = HudTex_GetFrame(0x7580, 1);
+    Hud_DrawTexQuad(border, x, y, 32, height, alpha);
+    Hud_DrawTexQuad(middle, x + 32, y, width - 64, height, alpha);
+    x += width;
+    Hud_DrawTexHeaderQuad(border, x - 32, y, 32, height, alpha);
+}
 
 void Hud_DrawTextBoxCentered(int x, int y, int color, char *text)
 {
