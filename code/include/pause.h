@@ -277,4 +277,12 @@ struct MenuCycle30Widget {
 };
 int MenuCycle30_Update(MenuCycle30Widget *widget);
 
+struct MenuCycle12Widget {
+    char unk00[0x14];
+    MobyInstance *moby;
+    char unk18[0x3C];
+    int selected;
+};
+int MenuCycle12_Update(MenuCycle12Widget *widget);
+
 #endif

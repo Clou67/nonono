@@ -708,7 +708,26 @@ int MenuCycle30_Update(MenuCycle30Widget *widget)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuCycle12_Update);
+int MenuCycle12_Update(MenuCycle12Widget *widget)
+{
+    if ((padState.hudBitsOn & (PAD_START | PAD_SELECT | PAD_R3)) && !PauseMenu.closeLocked)
+        return 1;
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        MenuPage *previous = PauseMenu.current->back;
+        if (previous)
+            PauseMenu.next = previous;
+        else if (!PauseMenu.closeLocked)
+            return -1;
+    }
+    if (padState.bitsOn & (PAD_RIGHT | PAD_CROSS)) {
+        widget->selected = (widget->selected + 1) % 12;
+        sound_PlayMobySound(1, 0x11, widget->moby);
+    } else if (padState.bitsOn & (PAD_LEFT | PAD_CIRCLE)) {
+        widget->selected = (widget->selected + 11) % 12;
+        sound_PlayMobySound(1, 0x11, widget->moby);
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuIconText_Draw);
 
