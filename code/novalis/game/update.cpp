@@ -47,7 +47,25 @@ void PlayHelpMovie(int movie)
     StartMovie(sector, length, 0);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlaySpecialMovie);
+void PlaySpecialMovie(int movie)
+{
+    int sector;
+    int length;
+    if (movie < 0)
+        return;
+
+    if (videoModePal) {
+        sector = bootAssets.palSpecialMovies[movie].offset;
+        length = bootAssets.palSpecialMovies[movie].length;
+    }
+
+    else {
+        sector = bootAssets.specialMovies[movie].offset;
+        length = bootAssets.specialMovies[movie].length;
+    }
+
+    StartMovie(sector, length, gameLanguage);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", StartMovie);
 
