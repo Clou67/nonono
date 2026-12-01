@@ -596,7 +596,18 @@ void Hero_UpdateAnimLayers(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", EquipItem);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Mtx3_AbsDiffSum);
+float Mtx3_AbsDiffSum(Mtx3 *reference, Mtx3 *matrix)
+{
+    float sum = 0.0f;
+    for (int row = 0; row < 3; row++) {
+        float *matrixElement = (float *)(row * sizeof(Vec4) + (int)matrix);
+        float *referenceElement = (float *)(row * sizeof(Vec4) + (int)reference);
+        for (int element = 2; element >= 0; element--)
+            sum += FastAbsF(*referenceElement++ - *matrixElement++);
+    }
+
+    return sum;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PushGadgetMtxHistory);
 
