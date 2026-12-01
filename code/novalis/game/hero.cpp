@@ -8062,7 +8062,19 @@ float Hero_RelativeZAngle(Vec4 *vector)
     return 0.0f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_ConsumeAmmo);
+int hero_ConsumeAmmo(int item, int count)
+{
+    if (item == -1)
+        item = Hero.items[0].itemId;
+    if (!VendorPrices[item].maxAmmo)
+        return 1;
+    int ammo = WeaponAmmo[item];
+    if (ammo < count)
+        return 0;
+    WeaponAmmo[item] = ammo - count;
+    WeaponAmmoConsumed[item] += count;
+    return 1;
+}
 
 int hero_GiveAmmo(int item, int count)
 {

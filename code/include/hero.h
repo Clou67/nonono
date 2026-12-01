@@ -1096,4 +1096,7 @@ void Hero_PlayBackpackIdleAnim(void);
 
 float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *frames, float gravity);
 
+extern int WeaponAmmoConsumed[];
+int hero_ConsumeAmmo(int item, int count);
+
 #endif

@@ -630,7 +630,7 @@ Hero_ToHeroRelative__FP4Vec4T0f = 0x002491B8; // type:func size:0x80
 Hero_SetRelativeZ__FP4Vec4T0f = 0x00249238; // type:func size:0x8C
 Hero_GetJumpPeak__FP4Vec4T0Pif = 0x002492C8; // type:func size:0x100
 Hero_RelativeZAngle__FP4Vec4 = 0x002493C8; // type:func size:0x88
-hero_ConsumeAmmo = 0x00249450; // type:func size:0x84
+hero_ConsumeAmmo__Fii = 0x00249450; // type:func size:0x84
 hero_GiveAmmo__Fii = 0x002494D8; // type:func size:0x58
 Hero_GetWeaponAmmo__Fi = 0x00249530; // type:func size:0x50
 Hero_StartHit__FP4Vec4if = 0x00249580; // type:func size:0x4C
@@ -2673,3 +2673,5 @@ WaterGrid = 0x001CAD00;
 MenuMapMarkerColor = 0x00160270;
 
 MenuFadeFrames = 0x00160274;
+
+WeaponAmmoConsumed = 0x0013DEA0;
