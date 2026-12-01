@@ -1111,4 +1111,6 @@ void Hero_ResetTweakers(void);
 void Hero_KillLoopingSounds(void);
 void Hero_RevertToRatchet(void);
 
+void Hero_UpdateScreenFadeInOut(void);
+
 #endif

@@ -16,6 +16,26 @@
 #include "vuchain.h"
 #include "camera.h"
 
+int R1RepeatTimer __attribute__((section(".sdata"))) = 0;
+float HeroScreenFadeStep __attribute__((section(".sdata"))) = 0.1f;
+int HeroScreenFadeActive __attribute__((section(".sdata"))) = 0;
+int HeroScreenFadePhase __attribute__((section(".sdata"))) = 0;
+int HelpHintTimer __attribute__((section(".sdata"))) = 0;
+int HeroSdata15F68C __attribute__((section(".sdata"))) = 0;
+int HeroSdata15F690[8] __attribute__((section(".sdata"))) = {1, 11, 0, 0, 12, 13, 7, 8};
+int HeroSdata15F6B0 __attribute__((section(".sdata"))) = 10;
+int HeroSdata15F6B4 __attribute__((section(".sdata"))) = -1;
+int HeroSdata15F6B8[6] __attribute__((section(".sdata"))) = {0x10030065, 0x11040065, 0xFFFF, 0, 0, 1};
+int HeroSdata15F6D0[2] __attribute__((section(".sdata"))) = {5, 0};
+
+int HeroSlideAnimFrames[4] __attribute__((section(".sdata"))) = {8, 0, 11, 16};
+
+HeroVelocityKey HeroPackJumpVelocityKeys[1] __attribute__((section(".sdata"))) = {
+    {48.0f, 0.0f, 1000}
+};
+
+
+
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetHero);
 
 void Hero_InitStuff(void)
@@ -144,7 +164,22 @@ void Hero_RotEffects(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateScaleEffect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateScreenFadeInOut);
+void Hero_UpdateScreenFadeInOut(void)
+{
+    if (HeroScreenFadeActive) {
+        if (!HeroScreenFadePhase) {
+            Delt(screenFade, 1.0f, HeroScreenFadeStep);
+            if (screenFade == 1.0f)
+                HeroScreenFadePhase = 1;
+        } else if (HeroScreenFadePhase == 1)
+            HeroScreenFadePhase = 2;
+        else if (HeroScreenFadePhase == 2) {
+            Delt(screenFade, 0.0f, HeroScreenFadeStep);
+            if (screenFade == 0.0f)
+                HeroScreenFadeActive = 0;
+        }
+    }
+}
 
 void Hero_DrawGlows(MobyInstance *moby);
 
@@ -1297,23 +1332,6 @@ extern float transStepScale;
 
 // Small data of the hero code. Only the timers are named so far, the rest belongs to hero functions
 // that are not decompiled yet.
-int R1RepeatTimer __attribute__((section(".sdata"))) = 0;
-float HeroSdata15F67C __attribute__((section(".sdata"))) = 0.1f;
-int HeroSdata15F680[2] __attribute__((section(".sdata"))) = {0, 0};
-int HelpHintTimer __attribute__((section(".sdata"))) = 0;
-int HeroSdata15F68C __attribute__((section(".sdata"))) = 0;
-int HeroSdata15F690[8] __attribute__((section(".sdata"))) = {1, 11, 0, 0, 12, 13, 7, 8};
-int HeroSdata15F6B0 __attribute__((section(".sdata"))) = 10;
-int HeroSdata15F6B4 __attribute__((section(".sdata"))) = -1;
-int HeroSdata15F6B8[6] __attribute__((section(".sdata"))) = {0x10030065, 0x11040065, 0xFFFF, 0, 0, 1};
-int HeroSdata15F6D0[2] __attribute__((section(".sdata"))) = {5, 0};
-
-int HeroSlideAnimFrames[4] __attribute__((section(".sdata"))) = {8, 0, 11, 16};
-
-HeroVelocityKey HeroPackJumpVelocityKeys[1] __attribute__((section(".sdata"))) = {
-    {48.0f, 0.0f, 1000}
-};
-
 // Callees of Hero_DoBehavior.
 void Hero_SpawnWaterRings(int first, int second);
 void Hero_SpawnWaterWake(int first, int second);
