@@ -1102,4 +1102,6 @@ int hero_ConsumeAmmo(int item, int count);
 int Hero_GetBoardAnim(int animation, int *boardAnimation);
 void Hero_TransBoardAnim(int animation, int frame, float blend);
 
+void SetPositionAfterMovie(void);
+
 #endif

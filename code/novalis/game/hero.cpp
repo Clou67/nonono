@@ -8150,7 +8150,18 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateInScene
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapMobyToBonePose);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", SetPositionAfterMovie);
+void SetPositionAfterMovie(void)
+{
+    Vec4 position;
+    FastVec3Scale(&position, &Hero.mtx.v0, -0.75f);
+    FastVec3Add(&position, &position, &Hero.position);
+    position.z += 0.5f;
+    position.z = MB_CollLineDown(&position, 0.5f, 0);
+    if (FastAbsF(Hero.position.z - position.z) > 0.3f)
+        return;
+    Hero_StartHit(&Hero.position, 1, Hero.rotation.z);
+    CopyVec4Inline(&Hero.position, &position);
+}
 
 int Hero_RegisterHealthHud(void)
 {
