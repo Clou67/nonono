@@ -246,4 +246,6 @@ float Cam_InterpAngles(float start, float target, float gain, float damping, flo
 int Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend);
 void Camera_BlendCams(UpdateCam *camera);
 
+void Camera_InitBlenderPolarHero(void);
+
 #endif

@@ -146,7 +146,18 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", UpdateAllCameras
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_Pos2Polar3d);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_InitBlenderPolarHero);
+void Camera_InitBlenderPolarHero(void)
+{
+    Vec4 forward, right, up;
+    CamBlender *blender = &GameCamera.blender;
+    FastVec3Normalize(&forward, &Hero.moby->transform.v0, 1.0f);
+    FastVec3Normalize(&right, &Hero.moby->transform.v1, 1.0f);
+    FastVec3Normalize(&up, &Hero.moby->transform.v2, 1.0f);
+    CopyVec4Inline(&blender->blendData.polarData.fwd, &forward);
+    CopyVec4Inline(&blender->blendData.polarData.up, &up);
+    Camera_Pos2Polar3d((Vec4 *)&blender->blendData.polarData.orgPol, &blender->blendData.polarData.pos, &Hero.position, &forward, &right, &up);
+    CopyVec4Inline(&blender->blendData.polarData.orgQuat, &blender->blendData.polarData.q);
+}
 
 extern Vec4 camPosOffset __attribute__((section(".data")));
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
