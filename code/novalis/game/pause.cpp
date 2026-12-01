@@ -257,7 +257,21 @@ int DrawPauseStrings(MenuScreen *menu) {
     return 2;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", GetMenuFadeColor);
+int GetMenuFadeColor(int timer, int first, int second)
+{
+    if (timer < 0)
+        timer = 0;
+    if (first == -1)
+        first = 0x80FFA888;
+    if (second == -1)
+        second = 0x8020FFFF;
+    float amount;
+    if (timer <= FastScaleRoundInt(MenuFadeFrames))
+        amount = 1.0f - (float)(FastScaleRoundInt(MenuFadeFrames) - timer) / (float)FastScaleRoundInt(MenuFadeFrames);
+    else
+        amount = 1.0f;
+    return FastTweenColor(first, second, amount);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028F1B0);
 

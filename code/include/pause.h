@@ -267,4 +267,6 @@ int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget);
 extern int MenuMapMarkerColor, MenuFadeFrames;
 void DrawFlatOverlay(int x, int y, int selected);
 
+int GetMenuFadeColor(int timer, int first, int second);
+
 #endif
