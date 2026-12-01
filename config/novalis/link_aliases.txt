@@ -843,3 +843,5 @@ DmaInit__Fv = 0x002616E8;
 resetVif1Gif__Fv = 0x001204B8;
 
 SetPalMode__Fv = 0x00219CD0;
+
+StartMovie__Fiii = 0x002AD0C0;

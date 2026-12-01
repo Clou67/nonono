@@ -4,6 +4,8 @@
 #include "music.h"
 #include "draw.h"
 #include "update.h"
+#include "wad.h"
+#include "hero.h"
 
 void update_stub(void)
 {
@@ -25,7 +27,25 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateInLevelMov
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlayInfobotMovie);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlayHelpMovie);
+void PlayHelpMovie(int movie)
+{
+    int sector;
+    int length;
+    if (movie < 0)
+        return;
+
+    if (videoModePal) {
+        sector = bootAssets.palHelpMovies[movie].offset;
+        length = bootAssets.palHelpMovies[movie].length;
+    }
+
+    else {
+        sector = bootAssets.helpMovies[movie].offset;
+        length = bootAssets.helpMovies[movie].length;
+    }
+
+    StartMovie(sector, length, 0);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlaySpecialMovie);
 

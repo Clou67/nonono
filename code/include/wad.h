@@ -42,7 +42,14 @@ struct BootAssets {
     WadEntry palWeaponScenes[14];   // 0x15A0
     WadEntry animationTable; // 0x1610
     WadEntry helpgirlSpeech[62]; // 0x1618
-    char unk_1808[0x2968 - 0x1808];
+    WadEntry infobotMovies[19]; // 0x1808
+    WadEntry palInfobotMovies[19]; // 0x18A0
+    WadEntry specialMovies[12]; // 0x1938
+    WadEntry palSpecialMovies[12]; // 0x1998
+    char unk_19F8[0x30];
+    WadEntry helpMovies[5]; // 0x1A28
+    WadEntry palHelpMovies[5]; // 0x1A50
+    char unk_1A78[0x2968 - 0x1A78];
     WadEntry soundBank;             // 0x2968 IOP sound bank archive
     WadEntry gameplayNtsc;          // 0x2970
     WadEntry gameplayPal;           // 0x2978

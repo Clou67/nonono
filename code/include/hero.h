@@ -1081,4 +1081,6 @@ float Hero_RelativeZComponent(Vec4 *vector);
 float Mtx3_AbsDiffSum(Mtx3 *reference, Mtx3 *matrix);
 void Hero_SetGadgetSwitchTimerB(int itemId);
 
+void HandleHeroDeath(void);
+
 #endif
