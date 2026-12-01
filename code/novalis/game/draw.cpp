@@ -72,7 +72,23 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateFog);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ParseOcclGrid);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", GetOcclGridFromPair);
+unsigned char *GetOcclGridFromPair(int x0, int y0, int z0, int x1, int y1, int z1, float fraction)
+{
+    unsigned char *grid;
+    int x, y, z;
+    if (fraction < 0.5f) {
+        grid = ParseOcclGrid(x0, y0, z0);
+        if (grid)
+            return grid;
+        x=x1; y=y1; z=z1;
+    } else {
+        grid = ParseOcclGrid(x1, y1, z1);
+        if (grid)
+            return grid;
+        x=x0; y=y0; z=z0;
+    }
+    return ParseOcclGrid(x,y,z);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", BuildOcclVisibility);
 

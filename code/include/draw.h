@@ -206,4 +206,7 @@ extern int GSbase;
 void DrawRectOverlay(int top, int bottom, int left, int right, unsigned long color);
 void DrawScreenInsertEffect(ScreenInsertEffect *effect);
 
+unsigned char *ParseOcclGrid(int x, int y, int z);
+unsigned char *GetOcclGridFromPair(int x0, int y0, int z0, int x1, int y1, int z1, float fraction);
+
 #endif
