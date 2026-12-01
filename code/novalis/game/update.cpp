@@ -25,7 +25,29 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateSceneCamer
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateInLevelMovie);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlayInfobotMovie);
+void PlayInfobotMovie(int movie)
+{
+    int sector;
+    int length;
+    if (movie < 0)
+        return;
+
+    if (videoModePal) {
+        sector = bootAssets.palInfobotMovies[movie].offset;
+        length = bootAssets.palInfobotMovies[movie].length;
+    }
+
+    else {
+        sector = bootAssets.infobotMovies[movie].offset;
+        length = bootAssets.infobotMovies[movie].length;
+    }
+
+    if (!Hero.health)
+        HandleHeroDeath();
+
+    else if (!Hero.outOfBounds)
+        StartMovie(sector, length, gameLanguage);
+}
 
 void PlayHelpMovie(int movie)
 {
