@@ -7756,7 +7756,21 @@ void Hero_SyncBoardAnimSpeed(void)
         Hero.animLinkMoby->animIScale = Hero.animSpeed;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SyncBoardAnimFrame);
+void Hero_SyncBoardAnimFrame(void)
+{
+    MobyInstance *moby = Hero.animLinkMoby;
+    if (moby) {
+        moby->animSpeed = Hero.animFrameRate;
+        MobySeq **sequences = moby->pClass->animations;
+        MobySeq **previous = &sequences[moby->updateId];
+        MobySeq **current = &sequences[moby->animationId];
+        moby->animationBlend = Hero.moby->animationBlend;
+        moby->previousAnimationFrame = Hero.moby->animationFrame;
+        moby->animationFrame = Hero.moby->animationFrame;
+        moby->pPreviousAnimationData = (*previous)->frames[moby->previousAnimationFrame];
+        moby->pCurrentAnimationData = (*current)->frames[moby->animationFrame];
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransAnim);
 
