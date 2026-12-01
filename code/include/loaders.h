@@ -284,7 +284,9 @@ struct SceneCameraFrame {
 
 // State of the npc scene (cutscene) being streamed in.
 struct SceneLoadState {
-    char unk_00[0x30];
+    char unk_00[0x10];
+    Vec4 position; // 0x10
+    Vec4 rotation; // 0x20
     int sceneId;                    // 0x30
     int sceneFrame;                 // 0x34 frames since the scene began
     int cameraFrame;                // 0x38
@@ -292,7 +294,7 @@ struct SceneLoadState {
     short numFrames;
     char unk_42[2];
     short mobyCount;
-    char unk_46[2];
+    short request; // 0x46
     short speechFrame;
     char unk_4A[2];
     void *subtitles;

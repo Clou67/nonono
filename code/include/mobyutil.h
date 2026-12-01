@@ -425,4 +425,6 @@ MobyInstance *MB_FindMobyByVarId(int id);
 
 int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
+void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby);
+
 #endif

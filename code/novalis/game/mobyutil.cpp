@@ -2333,7 +2333,15 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DrawGlowFX)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002783A0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetPointAheadOfMoby);
+void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby)
+{
+    SceneLoad.request = 1;
+    CopyVec4Inline(&SceneLoad.position, &moby->pos);
+    SceneLoad.position.x += FastAngleSinF(moby->rotation.z) * distance;
+    SceneLoad.position.y += FastAngleCosF(moby->rotation.z) * distance;
+    FastVecZero(&SceneLoad.rotation);
+    SceneLoad.rotation.z = FastAddRots(moby->rotation.z, 3.14159274101257324f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBonePartFx);
 
