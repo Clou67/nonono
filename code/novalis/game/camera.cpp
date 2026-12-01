@@ -301,7 +301,31 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_BlendCams);
+void Camera_BlendCams(UpdateCam *camera)
+{
+    CamBlender *blender = &GameCamera.blender;
+    int complete;
+    if (!blender->type)
+        complete = Camera_BlendCamsPosQuat(camera, &blender->blendData.posData);
+
+    else
+        complete = Camera_BlendCamsPolQuat(camera, &blender->blendData.polarData);
+
+    if (complete) {
+        if (!CameraPositionFrozen[0]) {
+            CopyVec4Inline(&GameCamera.orientMtx.forward, &camera->mtx.v0);
+            CopyVec4Inline(&GameCamera.orientMtx.right, &camera->mtx.v1);
+            CopyVec4Inline(&GameCamera.orientMtx.up, &camera->mtx.v2);
+            CopyVec4Inline(&GameCamera.position, &camera->pos);
+            blender->type = 0;
+        }
+
+        else
+            blender->type = 0;
+
+        blender->state = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", HandleCameraShake);
 

@@ -847,3 +847,5 @@ SetPalMode__Fv = 0x00219CD0;
 StartMovie__Fiii = 0x002AD0C0;
 
 Hero_GetBackpackAnim__FiPiT1 = 0x002476D0;
+
+Camera_BlendCamsPosQuat__FP9UpdateCamP17CamBlenderPosQuat = 0x0020DCF8;
