@@ -155,6 +155,8 @@ struct MobyAnimationJoints {
     unsigned char *joints[1];
 };
 
+struct MobyHandlers;
+
 struct MobyClass {
     MobyPacket *packets;                // 0x00
     unsigned char packetCount0;        // 0x04
@@ -180,6 +182,7 @@ struct MobyClass {
     union {                             // 0x2C
         unsigned int mipDistance;
         MobyClassCallbacks *callbacks;
+        const MobyHandlers *handlers;
     };
     BSphere bSphere;                    // 0x30
     unsigned int glowRgba;              // 0x40

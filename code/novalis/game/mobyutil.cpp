@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "common.h"
+#include "mobyupdate.h"
 #include "path.h"
 #include "vuchain.h"
 #include "mathfunc_inline.h"
@@ -2622,4 +2623,13 @@ int MB_CountSkillPoints(void)
     return count;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", SetupMobyFunctions);
+void SetupMobyFunctions(int oClass)
+{
+    MobyClass *mobyClass = MobyClasses[MobyClassIndex];
+    int index = 0;
+    while (mobyupdate_vtbl.entries[index].oClass != -1 && mobyupdate_vtbl.entries[index].oClass != oClass)
+        index++;
+    MobyClassUpdate[MobyClassIndex] = mobyupdate_vtbl.entries[index].update;
+    if (mobyClass)
+        MobyClasses[MobyClassIndex]->handlers = mobyupdate_vtbl.entries[index].handlers;
+}
