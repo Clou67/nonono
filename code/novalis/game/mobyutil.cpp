@@ -2277,7 +2277,13 @@ void MB_BobMotion(MobyInstance *moby, float *phase, float *offset, float height,
     moby->pos.z += *offset;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SwingMotion);
+void MB_SwingMotion(MobyInstance *moby, float *phase, float *direction, float amplitude, float phaseStep, float directionStep)
+{
+    moby->rotation.x = amplitude * FastAngleCosF(*phase) * FastAngleCosF(*direction);
+    moby->rotation.y = amplitude * FastAngleCosF(*phase) * FastAngleSinF(*direction);
+    *phase = FastAddRots(*phase, phaseStep);
+    *direction = FastAddRots(*direction, directionStep);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00277B48);
 
