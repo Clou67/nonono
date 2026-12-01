@@ -17,6 +17,7 @@
 #include "music.h"
 #include "mobyutil.h"
 #include "gameglobals.h"
+#include "hud.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
 
@@ -84,6 +85,8 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawHudTables);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdatePauseMenu);
 
+int MenuMapMarkerColor = 0x80100808;
+int MenuFadeFrames = 10;
 int FontShadowX = 2;
 int FontShadowY = 2;
 
@@ -554,7 +557,13 @@ int ExitSelectPrompt_Draw(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawMissionsFrame);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawFlatOverlay);
+void DrawFlatOverlay(int x, int y, int selected)
+{
+    Hud_DrawFlatRectFixed(x - 5, y - 5, x + 5, y + 5, 0x80FFA888UL, 0);
+    Hud_DrawFlatRectFixed(x - 4, y - 4, x + 4, y + 4, MenuMapMarkerColor, 0);
+    if (selected)
+        Hud_DrawTexQuad(HudTex_GetFrame(0xE99E, 1), x - 13, y - 18, 30, 30, 0x80);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_Update);
 

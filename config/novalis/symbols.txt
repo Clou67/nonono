@@ -700,7 +700,7 @@ Hud_DrawTexQuadOffset = 0x0024FD28; // type:func size:0xE4
 HudTex_GetFrame = 0x0024FE10; // type:func size:0xAC
 HudTex_Bind = 0x0024FEC0; // type:func size:0x220
 Hud_DrawTexQuad = 0x002500E0; // type:func size:0x1E8
-Hud_DrawFlatOverlay = 0x002502C8; // type:func size:0x1A0
+Hud_DrawFlatOverlay__Fiii = 0x002502C8; // type:func size:0x1A0
 Hud_DrawTexHeaderQuad = 0x00250468; // type:func size:0x25C
 Hud_DrawEffectTexQuad = 0x002506C8; // type:func size:0x25C
 Hud_DrawTexQuadUV = 0x00250928; // type:func size:0x1D8
@@ -1330,7 +1330,7 @@ MapPage_Draw__Fv = 0x00292D38; // type:func size:0x38
 MapMenu_DrawOptions = 0x00292D70; // type:func size:0x28C
 ExitSelectPrompt_Draw__Fv = 0x00293000; // type:func size:0x90
 DrawMissionsFrame = 0x00293090; // type:func size:0x260
-DrawFlatOverlay = 0x002932F0; // type:func size:0xA4
+DrawFlatOverlay__Fiii = 0x002932F0; // type:func size:0xA4
 ImageWidget_Update = 0x00293398; // type:func size:0x2D8
 ImageWidget_Draw = 0x00293670; // type:func size:0x74
 ImageWidget_OnEnter__FP11ImageWidget = 0x002936E8; // type:func size:0x94
@@ -2669,3 +2669,7 @@ LevelSoundCount = 0x0015F574;
 FootstepLevelOffsets = 0x001BDCA0;
 
 WaterGrid = 0x001CAD00;
+
+MenuMapMarkerColor = 0x00160270;
+
+MenuFadeFrames = 0x00160274;

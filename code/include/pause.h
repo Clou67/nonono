@@ -264,4 +264,7 @@ MobyInstance *Menu_CreateMoby(int oClass);
 struct GoldBoltPreviewVars { GoldBoltWidget *widget; };
 int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget);
 
+extern int MenuMapMarkerColor, MenuFadeFrames;
+void DrawFlatOverlay(int x, int y, int selected);
+
 #endif
