@@ -434,4 +434,15 @@ int MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *po
 void UpdateMobyFrameData(MobyInstance *moby);
 void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame);
 
+struct MobyColorTransition {
+    short timer;
+    short restart;
+    unsigned char red, green, blue;
+    char unk07[5];
+    short duration;
+    short previousDuration;
+};
+void GetColorOfMoby(MobyInstance *moby, int *red, int *green, int *blue);
+void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transition);
+
 #endif

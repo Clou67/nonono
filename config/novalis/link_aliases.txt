@@ -857,3 +857,5 @@ Hud_DrawTexHeaderQuad__Fiiiiii = 0x00250468;
 DrawRectOverlay__FiiiiUl = 0x0021BCE0;
 
 ParseOcclGrid__Fiii = 0x00218E78;
+
+GetColorOfMoby__FP12MobyInstancePiN21 = 0x00265100;

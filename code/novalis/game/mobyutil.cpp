@@ -1280,7 +1280,27 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ClampVecToP
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetOrientationMtx);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_UpdateLightsTransition);
+void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transition)
+{
+    int previous = transition->timer;
+    if (!previous || transition->restart) {
+        transition->timer = FastScaleRoundInt(transition->duration);
+        transition->restart = 0;
+        if (previous) {
+            int duration = FastScaleRoundInt(transition->duration);
+            float oldDuration = FastIntToFloat(FastScaleRoundInt(transition->previousDuration));
+            transition->timer = FastFloatToInt((float)duration * ((float)previous / oldDuration));
+            if (transition->timer <= 0)
+                transition->timer = 1;
+        } else {
+            int red, green, blue;
+            GetColorOfMoby(moby, &red, &green, &blue);
+            transition->red = red;
+            transition->green = green;
+            transition->blue = blue;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ColorDyingMoby);
 
