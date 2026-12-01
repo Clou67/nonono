@@ -1857,7 +1857,22 @@ int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformLocalToWorld);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformWorldToLocal);
+int MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+{
+    if (!MB_GetTrackVars(platform))
+        return 0;
+
+    Mtx4 inverse;
+    Vec4 relative;
+    Mtx4 objectMatrix;
+    FastSubVec3(&relative, position, &platform->pos);
+    FastMtx3Transpose(&inverse, &platform->transform);
+    FastTransformVec4(outPosition, &relative, &inverse);
+    FastEulerToMtx1(&objectMatrix, rotation);
+    FastMtxTransform(&objectMatrix, &inverse, &objectMatrix);
+    MB_GetOrientationMtx(&objectMatrix, outRotation);
+    return 1;
+}
 
 void MB_GetOrientation(Vec4 *rotation, Vec4 *position, Vec4 *firstRotation, Vec4 *secondRotation)
 {
