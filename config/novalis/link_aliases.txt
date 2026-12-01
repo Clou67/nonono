@@ -800,7 +800,7 @@ Hero_SnapToGround__Fv = 0x00233588;
 
 Map_GetIconLabel__FiPc = 0x0025E630;
 
-Hero_GetBackpackAnim__FiPiPf = 0x002476D0;
+
 
 HudEntry_DrawIcon__FP8HudEntry = 0x0024E238;
 

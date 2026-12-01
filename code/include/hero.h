@@ -1020,7 +1020,7 @@ void Hero_ScaleMotion(float scale);
 
 void Hero_CleanupAttachedMobys(void);
 
-int Hero_GetBackpackAnim(int animation, int *outAnimation, float *outSpeed);
+
 void Hero_SyncBackpackAnimSpeed(void);
 
 int Hero_CanSwitchGadget(void);
@@ -1098,5 +1098,8 @@ float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *frames, float gravit
 
 extern int WeaponAmmoConsumed[];
 int hero_ConsumeAmmo(int item, int count);
+
+int Hero_GetBoardAnim(int animation, int *boardAnimation);
+void Hero_TransBoardAnim(int animation, int frame, float blend);
 
 #endif

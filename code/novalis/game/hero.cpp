@@ -7725,9 +7725,9 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBackpackAn
 void Hero_SyncBackpackAnimSpeed(void)
 {
     int animation;
-    float speed;
+    int secondAnimation;
     if (Hero.type == HERO_TYPE_RATCHET && Hero.items[3].state == 2) {
-        if (Hero_GetBackpackAnim(Hero.moby->animationId, &animation, &speed)) {
+        if (Hero_GetBackpackAnim(Hero.moby->animationId, &animation, &secondAnimation)) {
             if (Hero.items[3].moby)
                 Hero.items[3].moby->animIScale = Hero.animSpeed;
             if (Hero.items[3].moby2)
@@ -7744,7 +7744,16 @@ void Hero_ClearBoardMoby(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBoardAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransBoardAnim);
+void Hero_TransBoardAnim(int animation, int frame, float blend)
+{
+    if (Hero.animLinkMoby && Hero.animLinkTable) {
+        int boardAnimation;
+        if (Hero_GetBoardAnim(animation, &boardAnimation))
+            MB_SetAnimation(Hero.animLinkMoby, boardAnimation, frame, (int)blend);
+        else if (Hero.animLinkMoby->animationId)
+            MB_SetAnimation(Hero.animLinkMoby, 0, 0, FastScaleRoundInt(7));
+    }
+}
 
 int Hero_GetBoardAnim(int animation, int *boardAnimation);
 
