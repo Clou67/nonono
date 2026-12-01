@@ -57,7 +57,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_FindCamer
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_0020CE30);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Cam_InterpValues);
+float Cam_InterpValues(float start, float target, float gain, float damping, float limit, float *speed)
+{
+    float delta = target - start;
+    *speed += gain * delta - damping * *speed;
+    if (limit != 0.0f) {
+        if (*speed > limit)
+            *speed = limit;
+
+        else if (*speed < -limit)
+            *speed = -limit;
+    }
+
+    if (*speed > FastAbsF(delta))
+        *speed = FastAbsF(delta);
+
+    else if (*speed < -FastAbsF(delta))
+        *speed = -FastAbsF(delta);
+
+    return start + *speed;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Cam_InterpAngles);
 
