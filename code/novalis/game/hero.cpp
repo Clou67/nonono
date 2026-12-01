@@ -7931,7 +7931,25 @@ void Hero_ToWorldPos(Vec4 *out, Vec4 *position, float height)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ForwardComponent);
+void Hero_ForwardComponent(Vec4 *out, Vec4 *vector)
+{
+    Vec4 normal;
+    switch (Hero.gravityMode) {
+    case 0:
+        CopyVec4Inline(out, vector);
+        out->z = 0.0f;
+        break;
+    case 1:
+        FastVec3Normalize(&normal, &Hero.groundNormal, 1.0f);
+        FastVec3Scale(&normal, &normal, FastVec3Dot(&normal, vector));
+        FastSubVec3(out, vector, &normal);
+        break;
+    case 2:
+        FastVec3Scale(&normal, &Hero.gravityDir, FastVec3Dot(&Hero.gravityDir, vector));
+        FastSubVec3(out, vector, &normal);
+        break;
+    }
+}
 
 float Hero_RelativeXYLength(Vec4 *vector)
 {
