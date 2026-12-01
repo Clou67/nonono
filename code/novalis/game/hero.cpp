@@ -7686,7 +7686,19 @@ void Hero_Transitions(void)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlayBackpackIdleAnim);
+void Hero_PlayBackpackIdleAnim(void)
+{
+    MobyInstance *first = Hero.items[3].moby;
+    MobyInstance *second = Hero.items[3].moby2;
+    if (first && second && first->animationId == 1) {
+        int firstAnimation;
+        int secondAnimation;
+        if (Hero_GetBackpackAnim(0, &firstAnimation, &secondAnimation)) {
+            MB_SetAnimation(first, firstAnimation, 0, FastScaleRoundInt(7));
+            MB_SetAnimation(second, secondAnimation, 0, FastScaleRoundInt(7));
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBackpackAnimTable);
 

@@ -1091,4 +1091,7 @@ void Hero_ToWorldVector(Vec4 *out, Vec4 *position, float distance);
 void Hero_ApplyFriction(float friction);
 void Hero_SyncBoardAnimFrame(void);
 
+int Hero_GetBackpackAnim(int animation, int *first, int *second);
+void Hero_PlayBackpackIdleAnim(void);
+
 #endif
