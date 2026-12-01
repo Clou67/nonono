@@ -7859,7 +7859,27 @@ void Hero_SubGravity(float amount, float *out, float *in)
     Hero_AddGravity(-amount, out, in);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ToWorldVector);
+void Hero_ToWorldVector(Vec4 *out, Vec4 *position, float distance)
+{
+    Mtx4 matrix;
+    Vec4 offset;
+    switch (Hero.gravityMode) {
+    case 0:
+        CopyVec4Inline(out, position);
+        out->x += FastAngleSinF(Hero.moby->rotation.z) * distance;
+        out->y += FastAngleCosF(Hero.moby->rotation.z) * distance;
+        break;
+    case 1:
+    case 2:
+        offset.x = FastAngleSinF(0.0f) * distance;
+        offset.y = FastAngleCosF(0.0f) * distance;
+        offset.z = 0.0f;
+        FastEulerToMtx1(&matrix, &Hero.moby->rotation);
+        FastTransformVec4(&offset, &offset, &matrix);
+        FastVec3Add(out, position, &offset);
+        break;
+    }
+}
 
 void Hero_ToWorldPos(Vec4 *out, Vec4 *position, float height)
 {
