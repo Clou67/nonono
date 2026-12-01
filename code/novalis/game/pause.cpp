@@ -491,7 +491,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002921D0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PlanetInfo_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", GoldBoltWidget_SpawnMoby);
+int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget)
+{
+    MobyInstance *moby = Menu_CreateMoby(OCLASS_GOLD_BOLT);
+    if (moby) {
+        widget->moby = moby;
+        moby->modeBits = 0;
+        moby->pos.x = GameCamera.posX + 8.0f;
+        moby->pos.y = GameCamera.posY + 0.5f;
+        moby->pos.z = GameCamera.posZ - 0.1f;
+        moby->rotation.y = -1.9f;
+        moby->pUpdate = GoldBolt_SpinMobyUpdate;
+        ((GoldBoltPreviewVars *)moby->pVar)->widget = widget;
+    }
+
+    return 0;
+}
 
 MobyInstance *Menu_DeleteMoby(MobyInstance *moby);
 

@@ -260,4 +260,8 @@ void Respawn_IncCounter(void);
 
 int HudTableHandleExit(MenuScreen *screen);
 
+MobyInstance *Menu_CreateMoby(int oClass);
+struct GoldBoltPreviewVars { GoldBoltWidget *widget; };
+int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget);
+
 #endif
