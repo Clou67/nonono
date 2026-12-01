@@ -807,7 +807,18 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetGroundInfo
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapToGround);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrustToMotion);
+void Hero_ThrustToMotion(float scale, float reduction)
+{
+    Vec4 *impulse = &Hero.moveImpulse;
+    MB_SphericalToVector(impulse, Hero.pushLength, Hero.pushAzimuth, Hero.pushElevation);
+    FastVec3Scale(impulse, impulse, scale);
+    float length = FastVec3Length2(impulse);
+    if (length <= reduction)
+        FastVecZero(impulse);
+
+    else
+        FastVec3Normalize(impulse, impulse, length - reduction);
+}
 
 float Hero_SinCosDot(Vec4 *vector)
 {

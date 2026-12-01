@@ -304,7 +304,9 @@ struct HeroState {
     char unk918[0x8];
     Vec4 moveImpulse;
     float pushLength;
-    char unk934[0xC];
+    float pushElevation; // 0x934
+    float pushAzimuth; // 0x938
+    char unk93C[4];
     float fallStateGravity;
     float sticklessDecel;
     float fatalFallRollRate;
@@ -1082,5 +1084,11 @@ float Mtx3_AbsDiffSum(Mtx3 *reference, Mtx3 *matrix);
 void Hero_SetGadgetSwitchTimerB(int itemId);
 
 void HandleHeroDeath(void);
+
+void Hero_ThrustToMotion(float scale, float reduction);
+void Hero_ToWorldPos(Vec4 *out, Vec4 *position, float height);
+void Hero_ToWorldVector(Vec4 *out, Vec4 *position, float distance);
+void Hero_ApplyFriction(float friction);
+void Hero_SyncBoardAnimFrame(void);
 
 #endif
