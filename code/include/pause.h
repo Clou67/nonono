@@ -287,4 +287,6 @@ int MenuCycle12_Update(MenuCycle12Widget *widget);
 
 void SaveGame_Write(char *buffer, int slot);
 
+void *Menu_FreeStreamBuffer(void *buffer);
+
 #endif

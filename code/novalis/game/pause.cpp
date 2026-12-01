@@ -867,7 +867,23 @@ void *Menu_AllocStreamBuffer(int large)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_FreeStreamBuffer);
+void *Menu_FreeStreamBuffer(void *buffer)
+{
+    for (int i = 0; i < MENU_STREAM_BUFFER_COUNT; i++) {
+        if (MenuStreamBuffers[i].data == buffer && (MenuStreamBuffers[i].flags & MENU_STREAM_BUSY)) {
+            if (MenuStreamBuffers[i].flags & MENU_STREAM_LOCKED) {
+                MenuStreamBuffers[i].flags ^= MENU_STREAM_LOCKED;
+                if (PauseMenu.pendingBuffer) {
+                    music_StopLoad();
+                    PauseMenu.pendingBuffer = 0;
+                }
+            }
+            MenuStreamBuffers[i].flags &= ~MENU_STREAM_BUSY;
+            return 0;
+        }
+    }
+    return 0;
+}
 
 int Menu_GetStreamBufferSize(void *data)
 {
