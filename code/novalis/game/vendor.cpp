@@ -10,6 +10,8 @@
 #include "npc.h"
 #include "hero.h"
 #include "loaders.h"
+#include "initlevel.h"
+#include "mobyclasses.h"
 
 // vendor.cpp's small data, in retail order.
 char VendorMobyUpdateLabel[] = "moby update";
@@ -20,7 +22,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", ProjectBoxToScre
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", ProjectBoxToScreenInt);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_ParseMobySeqs);
+void Vendor_ParseMobySeqs(void)
+{
+    void *compressed = (char *)VendorMenu.animationData + 0x80000;
+    int sequence = 0;
+    FlushCache(0);
+    WadDecompress(compressed, VendorMenu.animationData);
+    FlushCache(0);
+    MobyClass *mobyClass = MobyClasses[(unsigned char)MobyClassLookup[OCLASS_VENDOR_GUY]];
+    unsigned int *offset = VendorMenu.animationData;
+    do {
+        if (*offset) {
+            mobyClass->animations[sequence] = (MobySeq *)((char *)VendorMenu.animationData + *offset);
+            ParseMobySeq(mobyClass, sequence);
+        }
+        offset++;
+        sequence++;
+    } while (sequence < 16);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", LoadVendorItems);
 

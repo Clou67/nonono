@@ -22,7 +22,9 @@ struct VendorMenuRow {
 };
 
 struct VendorMenuState {
-    char unk_00[0x20];
+    char unk_00[0x18];
+    unsigned int *animationData; // 0x18
+    char unk_1C[4];
     MobyInstance *menuMobys;
     char unk_24[0x1C];
     int ammoDiscount;
@@ -57,5 +59,7 @@ void Vendor_CopyScrollString(char *text);
 void Vendor_DrawDudeMoby(void);
 
 int Vendor_FormatBolts(char *text, int bolts);
+
+void Vendor_ParseMobySeqs(void);
 
 #endif
