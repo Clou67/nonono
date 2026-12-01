@@ -1155,7 +1155,23 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AlignToGravit
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AlignToGravity);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ApplyFriction);
+void Hero_ApplyFriction(float friction)
+{
+    Vec4 *momentum = &Hero.externalMomentum;
+    float speed = Hero_RelativeXYLength(momentum);
+    if (speed > 0.001f) {
+        Hero_ToHeroRelative(momentum, momentum, 0.0f);
+        float remaining = speed - friction;
+        if (remaining < 0.0f)
+            remaining = 0.0f;
+
+        Hero_SetRelativeZ(momentum, momentum, remaining);
+        FastVec3Add(&Hero.velocity, &Hero.velocity, momentum);
+    }
+
+    else
+        FastVecZero(momentum);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlaySound);
 
