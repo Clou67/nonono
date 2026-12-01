@@ -105,7 +105,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Play);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_PlayMobySound);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_MobyPlayByClass);
+int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass)
+{
+    MobyClass *mobyClass = MobyClasses[(unsigned char)MobyClassLookup[oClass]];
+    if (!mobyClass)
+        return -1;
+
+    if (sound >= mobyClass->soundCount)
+        return -1;
+
+    int handle = sound_Play(&mobyClass->soundDefs[sound], flags, moby, 0, 0x400);
+    if (handle >= 0) {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.pMoby = moby;
+        window->voice.soundId = sound;
+    }
+
+    return handle;
+}
 
 int sound_LevelPlay(int entry, int flags, int owner)
 {
