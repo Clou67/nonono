@@ -2,6 +2,7 @@
 #define FASTFUNC_H
 
 struct Vec4;
+void FastQuatToEuler(Vec4 *out, float angle, int axis);
 struct Vec3;
 struct Mtx4;
 struct Mtx3;
