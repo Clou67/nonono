@@ -285,4 +285,6 @@ struct MenuCycle12Widget {
 };
 int MenuCycle12_Update(MenuCycle12Widget *widget);
 
+void SaveGame_Write(char *buffer, int slot);
+
 #endif

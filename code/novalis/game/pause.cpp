@@ -17,6 +17,7 @@
 #include "music.h"
 #include "mobyutil.h"
 #include "gameglobals.h"
+#include "memcard.h"
 #include "sound.h"
 #include "hud.h"
 
@@ -940,7 +941,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_StashImage);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SaveGame_SaveMapState);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SaveGame_Write);
+void SaveGame_Write(char *buffer, int slot)
+{
+    memcard_ResetGame();
+    sceCdReadClock(&LastSaveTime);
+    sceScfGetLocalTimefromRTC(&LastSaveTime);
+    memcard_MakeWholeSave(buffer);
+    g_memcard.useslot = 0;
+    g_memcard.memcards[0].saveslot = slot;
+    g_memcard.memcards[0].info[slot].level = 0;
+    g_memcard.autosave = 1;
+    g_memcard.addr = buffer;
+    if (g_memcard.nextstage < 0) {
+        g_memcard.nextslot = 0;
+        g_memcard.nextstage = MC_STAGE_WRITE_WHOLE_SAVE;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PrepareChallengeModeSave);
 
