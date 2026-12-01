@@ -120,7 +120,22 @@ int PathFollower_Advance(PathFollower *follower)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Spline_CalcTan);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Spline_Hermite);
+void Spline_Hermite(float fraction, Vec4 *out, Vec4 *start, Vec4 *end, Vec4 *startTangent, Vec4 *endTangent)
+{
+    Vec4 term;
+    float squared = fraction * fraction;
+    float cubed = squared * fraction;
+    float tripleSquared = squared * 3.0f;
+    float doubleCubed = cubed + cubed;
+    float doubleSquared = squared + squared;
+    FastVec3Scale(out, start, doubleCubed - tripleSquared + 1.0f);
+    FastVec3Scale(&term, startTangent, cubed - doubleSquared + fraction);
+    FastVec3Add(out, out, &term);
+    FastVec3Scale(&term, endTangent, cubed - squared);
+    FastVec3Add(out, out, &term);
+    FastVec3Scale(&term, end, tripleSquared - doubleCubed);
+    FastVec3Add(out, out, &term);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Spline_CalcLen);
 
