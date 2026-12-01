@@ -1587,7 +1587,7 @@ walk_ResetLegTwist__FP10w_2legData = 0x002B52A8; // type:func size:0x90
 walk_SolveStepTiming__FP12MobyInstanceP10w_2legData = 0x002B5338; // type:func size:0xA8
 walk_UpdateStateMachine__FfffP12MobyInstanceP10w_2legDataUi = 0x002B53E0; // type:func size:0x2650
 WaterTile_InitAll = 0x002B7A48; // type:func size:0x220
-WaterTile_CalcGridBsphere = 0x002B7C68; // type:func size:0xC0
+WaterTile_CalcGridBsphere__FP4Vec4P15WaterGridBounds = 0x002B7C68; // type:func size:0xC0
 WaterTile_LookupTile = 0x002B7D28; // type:func size:0x1C4
 WaterWave_ScaleTable__Ff = 0x002B7EF0; // type:func size:0x3C
 WaterTile_StepSim = 0x002B7F30; // type:func size:0xAC
@@ -2667,3 +2667,5 @@ LevelSoundCount = 0x0015F574;
 
 
 FootstepLevelOffsets = 0x001BDCA0;
+
+WaterGrid = 0x001CAD00;

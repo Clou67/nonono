@@ -1,9 +1,17 @@
 #include "common.h"
 #include "water.h"
+#include "fastfunc.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_InitAll);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_CalcGridBsphere);
+void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds)
+{
+    bounds->x = FastFloatToInt((position->x + WaterGrid.offsetX) * 1024.0f);
+    bounds->y = FastFloatToInt((position->y + WaterGrid.offsetY) * 1024.0f);
+    bounds->z = FastFloatToInt((position->z - 1.0f) * 1024.0f);
+    bounds->radiusX = FastFloatToInt(WaterGrid.radius * 1024.0f);
+    bounds->radiusY = FastFloatToInt(WaterGrid.radius * 1024.0f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_LookupTile);
 
