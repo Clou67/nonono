@@ -49,7 +49,26 @@ void WaterTile_StepSim(WaterTile *tiles, int count)
     WaterBufPrev = oldCurrent;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_UpdateWaves);
+void WaterTile_UpdateWaves(WaterTile *tiles, int count)
+{
+    if (WaterLerpT >= 1.0f - WaterGrid.simStep) {
+        WaterLerpT = WaterGrid.simStep;
+        WaterTile_StepSim(tiles, count);
+        WaterBufShown = WaterBufPrev;
+    } else {
+        WaterBufShown = 2;
+        if (count > 0) {
+            WaterTile *tile = tiles;
+            int remaining = count;
+            do {
+                if (tile->active)
+                    WaterTileBufLerp(&tile->buffers[WaterBufShown], &tile->buffers[WaterBufPrev], &tile->buffers[WaterBufCurrent], WaterLerpT);
+                tile++;
+            } while (--remaining);
+        }
+    }
+    WaterLerpT += WaterGrid.simStep;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_UpdateUVs);
 

@@ -49,4 +49,6 @@ void WaterTile_StepSim(WaterTile *tiles, int count);
 void WaterTileBufLerp(WaterTileBuffer *out, WaterTileBuffer *previous, WaterTileBuffer *current, float fraction);
 
 
+void WaterTile_UpdateWaves(WaterTile *tiles, int count);
+
 #endif
