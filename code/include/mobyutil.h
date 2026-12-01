@@ -431,4 +431,7 @@ int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *
 
 int MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation);
 
+void UpdateMobyFrameData(MobyInstance *moby);
+void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame);
+
 #endif

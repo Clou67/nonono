@@ -26,7 +26,29 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DropAmmo);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBoltsFromCrate);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetAnimationNoBlend);
+void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame)
+{
+    MobyClass *mobyClass = moby->pClass;
+    MobySeq **sequences = mobyClass->animations;
+    MobySeq **sequence = sequences + animation;
+    int count = (*sequence)->frameCount;
+    moby->updateId = animation;
+    if (frame >= count)
+        frame = count - 1;
+
+    moby->previousAnimationFrame = frame;
+    moby->animationFrame = frame + 1;
+    if (moby->animationFrame > (*sequence)->frameCount - 1)
+        moby->animationFrame = (*sequence)->frameCount - 1;
+
+    moby->animationId = animation;
+    if (moby->animationFrame >= moby->pClass->animations[animation]->frameCount)
+        moby->animationFrame = 0;
+
+    UpdateMobyFrameData(moby);
+    moby->animSpeed = ((MobySeqFrame *)moby->pPreviousAnimationData)->length;
+    moby->animationFlags &= ~2;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetAnimation);
 
