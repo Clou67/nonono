@@ -203,4 +203,7 @@ void resetVif1Gif(void);
 void SetPalMode(void);
 extern int GSbase;
 
+void DrawRectOverlay(int top, int bottom, int left, int right, unsigned long color);
+void DrawScreenInsertEffect(ScreenInsertEffect *effect);
+
 #endif

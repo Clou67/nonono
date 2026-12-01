@@ -853,3 +853,5 @@ Camera_BlendCamsPosQuat__FP9UpdateCamP17CamBlenderPosQuat = 0x0020DCF8;
 Menu_CreateMoby__Fi = 0x00298E98;
 
 Hud_DrawTexHeaderQuad__Fiiiiii = 0x00250468;
+
+DrawRectOverlay__FiiiiUl = 0x0021BCE0;

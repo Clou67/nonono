@@ -712,7 +712,20 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateLetterBox);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenEffect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenInsertEffect);
+void DrawScreenInsertEffect(ScreenInsertEffect *effect)
+{
+    if (effect->alpha)
+        VU1_addGSregister(0x42, effect->alpha & 0xFF000000FFUL);
+
+    if (effect->color & 0xFF000000) {
+        VU1_addGSregister(0x4E, (GSmemZbuf >> 13) | 0x01000000 | (0x8000UL << 17));
+        DrawRectOverlay(0, aaBuff.drawH, 0, aaBuff.drawW, effect->color);
+        VU1_addGSregister(0x4E, (GSmemZbuf >> 13) | 0x01000000);
+    }
+
+    if (effect->alpha)
+        VU1_addGSregister(0x42, (0x8000UL << 24) | 0x44);
+}
 
 void SetScreenClearColorPacket(int red, int green, int blue, int alpha)
 {
