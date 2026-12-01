@@ -1,5 +1,6 @@
 #include "common.h"
 #include "sce.h"
+#include "vuchain.h"
 
 int LoadIopModuleFromEE(void *source, int size)
 {
@@ -33,6 +34,24 @@ int LoadIopModuleFromEE(void *source, int size)
     return loaded;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/initonce", InitMemSlots);
+void InitMemSlots(void)
+{
+    int base = (int)(LevelProgramEnd + 0x3FFF) & 0xFFFFC000;
+    int chainSize = vu1_bufSize;
+    int secondChain = base + chainSize;
+    int hud = secondChain + chainSize;
+    int gadgets = hud + 0x64000;
+    int level = gadgets + 0x30000;
+    MemSlots.base = (void *)base;
+    MemSlots.levelBase = (unsigned char *)level;
+    MemSlots.levelData = (unsigned char *)level;
+    MemSlots.movieBuffer = (unsigned char *)0x07000000;
+    MemSlots.streamBuffer = (unsigned char *)0x07100000;
+    MemSlots.vu1_chain[0] = (unsigned char *)base;
+    MemSlots.vu1_chain[1] = (unsigned char *)secondChain;
+    MemSlots.hudHeap = (unsigned char *)hud;
+    MemSlots.gadgetBuffer = (unsigned char *)gadgets;
+    MemSlots.scratchBuffer = (unsigned char *)0x07200000;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/initonce", InitOnce);

@@ -718,7 +718,7 @@ InitLevel__Fv = 0x00251C30; // type:func size:0x16C
 UnlockPurchasableItems__Fv = 0x00251DA0; // type:func size:0x23C
 AddToUnlockedList__Fi = 0x00251FE0; // type:func size:0x88
 LoadIopModuleFromEE__FPvi = 0x00252070; // type:func size:0xB4
-InitMemSlots = 0x00252128; // type:func size:0x78
+InitMemSlots__Fv = 0x00252128; // type:func size:0x78
 InitOnce = 0x002521A0; // type:func size:0x3CC
 InitSky__Fv = 0x00252570; // type:func size:0x7C
 STUB_RET_2525f0__Fv = 0x002525F0; // type:func size:0x8
@@ -2664,3 +2664,4 @@ music_PlayTrackCB__FUiUx = 0x0027AF20; // type:func size:0x3C
 music_TimeRemainingCB__FUiUx = 0x0027AFB8; // type:func size:0x6C
 
 LevelSoundCount = 0x0015F574;
+
