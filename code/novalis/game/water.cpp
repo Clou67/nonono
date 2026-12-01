@@ -2,6 +2,11 @@
 #include "water.h"
 #include "fastfunc.h"
 
+int WaterBufCurrent __attribute__((section(".sdata"))) = 0;
+int WaterBufPrev = 1;
+int WaterBufShown = 2;
+float WaterLerpT = 1.1f;
+
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_InitAll);
 
 void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds)
@@ -27,7 +32,22 @@ void WaterWave_ScaleTable(float height)
         *sample++ *= scale;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_StepSim);
+void WaterTile_StepSim(WaterTile *tiles, int count)
+{
+    int i = 0;
+    if (count > 0) {
+    do {
+        if (tiles[i].active) {
+            StageTileBuf((WaterTileBuffer *)0x70000000, &tiles[i].buffers[WaterBufCurrent]);
+            WaterTile_StepWave((WaterTileBuffer *)0x70000000, i, WaterBufPrev, tiles);
+        }
+        i++;
+    } while (i < count);
+    }
+    int oldCurrent = WaterBufCurrent;
+    WaterBufCurrent = WaterBufPrev;
+    WaterBufPrev = oldCurrent;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_UpdateWaves);
 

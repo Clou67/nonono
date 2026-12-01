@@ -33,4 +33,20 @@ void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds);
 
 void WaterTile_BuildVertexGrid(Vec4 *position);
 
+struct WaterTileBuffer { float samples[368]; };
+struct WaterTile {
+    char unk00[0x1E];
+    unsigned short active;
+    char unk20[0x30];
+    WaterTileBuffer buffers[3];
+};
+
+extern int WaterBufCurrent, WaterBufPrev, WaterBufShown;
+extern float WaterLerpT;
+void StageTileBuf(WaterTileBuffer *out, WaterTileBuffer *source);
+void WaterTile_StepWave(WaterTileBuffer *scratch, int index, int buffer, WaterTile *tiles);
+void WaterTile_StepSim(WaterTile *tiles, int count);
+void WaterTileBufLerp(WaterTileBuffer *out, WaterTileBuffer *previous, WaterTileBuffer *current, float fraction);
+
+
 #endif

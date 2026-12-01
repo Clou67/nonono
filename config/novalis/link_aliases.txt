@@ -859,3 +859,9 @@ DrawRectOverlay__FiiiiUl = 0x0021BCE0;
 ParseOcclGrid__Fiii = 0x00218E78;
 
 GetColorOfMoby__FP12MobyInstancePiN21 = 0x00265100;
+
+StageTileBuf__FP15WaterTileBufferT0 = 0x00261C10;
+
+WaterTile_StepWave__FP15WaterTileBufferiiP9WaterTile = 0x00262038;
+
+WaterTileBufLerp__FP15WaterTileBufferN20f = 0x00261D78;

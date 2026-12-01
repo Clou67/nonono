@@ -104,6 +104,8 @@ segments:
     - [0x32a4, lit4]
     - [0x32e0, .sdata, game/walk]  # jump distance debug format
     - [0x32f0, lit4]
+    - [0x3318, .sdata, game/water]
+    - [0x3328, lit4]
     - [0x3438, .sdata, movie/movie]  # movie error format, decoder state
     - [0x3458, .sdata, movie/videodec]  # sequence end code, error format
     - [0x3468, lit4]
