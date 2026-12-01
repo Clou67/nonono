@@ -31,4 +31,6 @@ extern WaterGridState WaterGrid;
 
 void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds);
 
+void WaterTile_BuildVertexGrid(Vec4 *position);
+
 #endif

@@ -42,7 +42,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_PutDrop
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_GetHeight);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_BuildVertexGrid);
+void WaterTile_BuildVertexGrid(Vec4 *position)
+{
+    // The VU consumes these packed xyz vertices from PS2 scratchpad RAM.
+    float y = position->y + WaterGrid.offsetY;
+    volatile float *out = (volatile float *)0x70002000;
+    int row = 0;
+    do {
+        int nextRow = row + 1;
+        float x = position->x + WaterGrid.offsetX;
+        float *height = (float *)0x70000010 + nextRow * 24;
+        for (int col = 16; col >= 0; col--) {
+            *out++ = x;
+            *out++ = y;
+            *out++ = *height++ + position->z;
+            x += WaterGrid.stepX;
+        }
+        y += WaterGrid.stepY;
+        row = nextRow;
+    } while (row < 17);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_CullAndDrawCell);
 
