@@ -241,7 +241,18 @@ void Hero_SetTweaker3(float gain, float damp)
     HeroTweaks[3].damp = damp;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ProbeLineHit);
+int Hero_ProbeLineHit(float *distance, float height, float length)
+{
+    Vec4 start, end;
+    Hero_GetPolarOffset(&start, Hero.collRadius - 0.02f, 0.0f, height);
+    Hero_GetPolarOffset(&end, length, 0.0f, height);
+    if (CollLine(&start, &end, 2, 0, 0)) {
+        if (distance)
+            *distance = FastVec3DistLen(&Hero.position, &MemSlots.collisionPoint);
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCrateTargeting);
 

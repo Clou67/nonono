@@ -1104,4 +1104,6 @@ void Hero_TransBoardAnim(int animation, int frame, float blend);
 
 void SetPositionAfterMovie(void);
 
+int Hero_ProbeLineHit(float *distance, float height, float length);
+
 #endif
