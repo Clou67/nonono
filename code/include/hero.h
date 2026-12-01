@@ -1094,4 +1094,6 @@ void Hero_SyncBoardAnimFrame(void);
 int Hero_GetBackpackAnim(int animation, int *first, int *second);
 void Hero_PlayBackpackIdleAnim(void);
 
+float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *frames, float gravity);
+
 #endif

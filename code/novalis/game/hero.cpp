@@ -8020,7 +8020,31 @@ void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float height)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetJumpPeak);
+float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *frames, float gravity)
+{
+    switch (Hero.gravityMode) {
+    case 0: {
+        int peakFrame = FastFloatToInt(velocity->z / gravity);
+        float time = FastIntToFloat(peakFrame);
+        float falling = FastIntToFloat((peakFrame * peakFrame + peakFrame) >> 1);
+        float height = position->z + velocity->z * time - falling * gravity;
+        if (frames)
+            *frames = peakFrame;
+
+        return height;
+    }
+    case 1:
+    case 2: {
+        int peakFrame = FastFloatToInt(Hero_RelativeZComponent(velocity) / gravity);
+        if (frames)
+            *frames = peakFrame;
+
+        return position->z + velocity->z * 0.5f;
+    }
+    }
+
+    return 0.0f;
+}
 
 float Hero_RelativeZAngle(Vec4 *vector)
 {
