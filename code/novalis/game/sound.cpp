@@ -2,6 +2,8 @@
 #include "camera.h"
 #include "fastfunc.h"
 #include "sound.h"
+#include "vuchain.h"
+#include "initlevel.h"
 #include "collision.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_CamOfs);
@@ -137,7 +139,21 @@ int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume)
     return handle;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_FootstepPlay);
+int sound_FootstepPlay(int surface, int foot, int variant, int flags, MobyInstance *moby)
+{
+    int sound = FootstepLevelOffsets[Level] + surface * 4 + foot * 2 + variant + LevelSoundCount;
+    if (sound >= LevelSoundCnt)
+        return -1;
+
+    int handle = sound_Play(&LevelSounds[sound], flags, moby, 0, 0x400);
+    if (handle >= 0) {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.pMoby = moby;
+        window->voice.soundId = sound;
+    }
+
+    return handle;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1960);
 

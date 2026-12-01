@@ -140,4 +140,8 @@ int sound_Play(SoundDef *sound, int flags, MobyInstance *moby, Vec4 *position, i
 extern int LevelSoundCnt;
 int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume);
 
+extern unsigned char FootstepLevelOffsets[];
+int sound_FootstepPlay(int surface, int foot, int variant, int flags, MobyInstance *moby);
+int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass);
+
 #endif
