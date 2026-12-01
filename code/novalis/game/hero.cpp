@@ -680,7 +680,27 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgets
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", SetHeroType);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_RevertToRatchet);
+void Hero_RevertToRatchet(void)
+{
+    Hero_ResetTweakers();
+    Hero.type = HERO_TYPE_RATCHET;
+    if (Hero.hiddenMoby)
+        Hero.hiddenMoby->modeBits &= ~(NO_UPDATE | NO_POST_UPDATE);
+    Hero.hiddenMoby = 0;
+    if (Hero.transformMoby) {
+        DeleteMoby(Hero.transformMoby);
+        Hero.transformMoby = 0;
+    }
+    Hero_KillLoopingSounds();
+    MobyInstance *moby = Hero.ratchetMoby;
+    Hero.moby = moby;
+    CopyVec4Inline(&moby->pos, &Hero.position);
+    moby->collisionDisable = 0;
+    Hero.animFrameRate = 1.0f;
+    Hero_ClearNextAnim();
+    if (Hero.state != HERO_STATE_CUSTOM_UI || (gameMode != GAME_MODE_SCENE && gameMode != GAME_MODE_SPACE))
+        Hero_InitBodyState(HERO_STATE_IDLE, 1);
+}
 
 void FastVec3RSqrtScale(Vec4 *out, Vec4 *direction, float scale);
 

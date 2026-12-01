@@ -332,9 +332,10 @@ struct HeroState {
     float slamDescending;
     char unkA74[0x8];
     int crouchSwingToggle;
-    char unkA80[0x8];
+    char unkA80[4];
+    MobyInstance *hiddenMoby; // 0xA84
     MobyInstance *ratchetMoby;
-    char unkA8C[0x4];
+    MobyInstance *transformMoby; // 0xA8C
     float animSpeed;
     float animFrameRate;
     int animFlags;
@@ -1105,5 +1106,9 @@ void Hero_TransBoardAnim(int animation, int frame, float blend);
 void SetPositionAfterMovie(void);
 
 int Hero_ProbeLineHit(float *distance, float height, float length);
+
+void Hero_ResetTweakers(void);
+void Hero_KillLoopingSounds(void);
+void Hero_RevertToRatchet(void);
 
 #endif

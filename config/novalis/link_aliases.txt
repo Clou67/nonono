@@ -865,3 +865,5 @@ StageTileBuf__FP15WaterTileBufferT0 = 0x00261C10;
 WaterTile_StepWave__FP15WaterTileBufferiiP9WaterTile = 0x00262038;
 
 WaterTileBufLerp__FP15WaterTileBufferN20f = 0x00261D78;
+
+Hero_ResetTweakers__Fv = 0x00227420;
