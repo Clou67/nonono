@@ -630,7 +630,24 @@ void Hero_SetGadgetSwitchTimerA(int itemId)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetGadgetSwitchTimerB);
+void Hero_SetGadgetSwitchTimerB(int itemId)
+{
+    switch (itemId) {
+    case ITEM_SUCK_CANNON:
+    case ITEM_DEVASTATOR:
+    case ITEM_VISIBOMB_GUN:
+    case ITEM_TAUNTER:
+    case ITEM_BLASTER:
+    case ITEM_PYROCITOR:
+    case ITEM_WALLOPER:
+    case ITEM_TESLA_CLAW:
+    case ITEM_HYDRODISPLACER:
+    case ITEM_RYNO:
+    case ITEM_TRESPASSER:
+        Hero.gadgetSwitchTimer = FastScaleRoundInt(70);
+        break;
+    }
+}
 
 int Hero_CanSwitchGadget(void)
 {
@@ -1183,11 +1200,6 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrowWrench);
 
 
 
-extern const unsigned int HeroSetGadgetSwitchTimerBJumpTable[20] __attribute__((section(".rodata"), aligned(16))) = {
-    0x00230750, 0x00230760, 0x00230750, 0x00230760, 0x00230750, 0x00230750, 0x00230750,
-    0x00230750, 0x00230760, 0x00230750, 0x00230750, 0x00230760, 0x00230760, 0x00230750,
-    0x00230750, 0x00230760, 0x00230760, 0x00230750, 0x00000000, 0x00000000
-};
 
 extern WaterTile *WaterTiles;
 extern int WaterTileCnt;

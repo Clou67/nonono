@@ -122,7 +122,7 @@ struct HeroState {
     int idleReturnDelay;
     int jumpBufferLockout;
     short noWaterJump;
-    short unk1DA;
+    short gadgetSwitchTimer; // 0x1DA
     short faceExpressionTimer;
     short noWaterDive;
     short sinkingFloorHold;
