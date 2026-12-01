@@ -1836,7 +1836,24 @@ TrackVars *MB_GetTrackVars(MobyInstance *moby)
     return ((SubVars *)moby->pVar)->trVars;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_TransformBetweenFrames);
+int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+{
+    TrackVars *track = MB_GetTrackVars(platform);
+    if (!track)
+        return 0;
+
+    Mtx4 platformMatrix;
+    Mtx4 objectMatrix;
+    FastEulerToMtx1(&platformMatrix, &track->rot);
+    FastVec3Add(outPosition, position, &track->disp);
+    FastSubVec3(outPosition, outPosition, &platform->pos);
+    FastVecMtx3Mult(outPosition, outPosition, &platformMatrix);
+    FastVec3Add(outPosition, outPosition, &platform->pos);
+    FastEulerToMtx1(&objectMatrix, rotation);
+    FastMtxTransform(&objectMatrix, &platformMatrix, &objectMatrix);
+    MB_GetOrientationMtx(&objectMatrix, outRotation);
+    return 1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformLocalToWorld);
 

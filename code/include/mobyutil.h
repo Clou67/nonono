@@ -427,4 +427,6 @@ int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_I
 
 void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby);
 
+int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation);
+
 #endif
