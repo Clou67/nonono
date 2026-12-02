@@ -54,7 +54,20 @@ void ExecuteCamPostUpdFuncs(void)
     CameraPostUpdateCount = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_FindCameraOfType);
+UpdateCam *Camera_FindCameraOfType(int cameraType)
+{
+    UpdateCam *camera = LevelCameras;
+
+    do {
+        if (camera->type != cameraType)
+            camera++;
+
+        else
+            return camera;
+    } while ((int)camera < (int)(LevelCameras + 48));
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_0020CE30);
 

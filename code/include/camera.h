@@ -256,4 +256,6 @@ int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
 void Camera_switchtoNewCam(UpdateCam *camera);
 int UpdateAllCameras(void);
 
+UpdateCam *Camera_FindCameraOfType(int cameraType);
+
 #endif
