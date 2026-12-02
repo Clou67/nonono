@@ -85,12 +85,12 @@ void VU1_sendChain(void)
     VifChainFlags = 0;
 }
 
-void VU1_syncChain(int sync_flag)
+void VU1_syncChain(int syncFlag)
 {
     int spins = 0;
 
     for (;;) {
-        if (!(VifChainFlags & sync_flag)) {
+        if (!(VifChainFlags & syncFlag)) {
             return;
         }
 
@@ -248,14 +248,14 @@ void VU1_gsRegsFont(void)
     vu1_bufPtr.bytes += 16;
 }
 
-void StashGSMem(void *ram, int gs_start, int size)
+void StashGSMem(void *ram, int gsStart, int size)
 {
     sceGsStoreImage image;
     int offset = 0;
     int remaining = (size + GS_TRANSFER_BLOCK_SIZE - 1) & ~(GS_TRANSFER_BLOCK_SIZE - 1);
 
     while (remaining > 0) {
-        sceGsSetDefStoreImage(&image, (gs_start + offset) >> 8, 1, 0, 0, 0, 64, 64);
+        sceGsSetDefStoreImage(&image, (gsStart + offset) >> 8, 1, 0, 0, 0, 64, 64);
         remaining -= GS_TRANSFER_BLOCK_SIZE;
         FlushCache(0);
         sceGsExecStoreImage(&image, (unsigned char *)ram + offset);
@@ -264,7 +264,7 @@ void StashGSMem(void *ram, int gs_start, int size)
     }
 }
 
-void UploadGSMemLinear(void *ram, int gs_loc, int width, int height)
+void UploadGSMemLinear(void *ram, int gsLoc, int width, int height)
 {
     int offset = 0;
     int remaining = (width + GS_TRANSFER_BLOCK_SIZE - 1) & ~(GS_TRANSFER_BLOCK_SIZE - 1);
@@ -277,7 +277,7 @@ void UploadGSMemLinear(void *ram, int gs_loc, int width, int height)
         vu1_bufPtr.bytes += 16;
 
         remaining -= GS_TRANSFER_BLOCK_SIZE;
-        sceGsSetDefLoadImage((sceGsLoadImage *)vu1_bufPtr.bytes, (gs_loc + offset) >> 8, 1, 0, 0, 0, 64, 64);
+        sceGsSetDefLoadImage((sceGsLoadImage *)vu1_bufPtr.bytes, (gsLoc + offset) >> 8, 1, 0, 0, 0, 64, 64);
         vu1_bufPtr.bytes += sizeof(sceGsLoadImage);
 
         VU1_CHAIN_WORD(0) = DMA_TAG_REF | GS_TRANSFER_BLOCK_QWC;

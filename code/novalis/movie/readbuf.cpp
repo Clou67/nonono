@@ -13,18 +13,18 @@ void readBufDelete(ReadBuf *b)
 
 int readBufBeginPut(ReadBuf *buffer, unsigned char **destination)
 {
-    int free_space = buffer->size - buffer->count;
+    int freeSpace = buffer->size - buffer->count;
 
-    if (free_space != 0)
+    if (freeSpace != 0)
         *destination = buffer->data + buffer->put;
 
-    return free_space;
+    return freeSpace;
 }
 
 void readBufEndPut(ReadBuf *b, int size)
 {
-    int free_space = b->size - b->count;
-    int written = size < free_space ? size : free_space;
+    int freeSpace = b->size - b->count;
+    int written = size < freeSpace ? size : freeSpace;
 
     b->put = (b->put + written) % b->size;
     b->count += written;
@@ -33,8 +33,8 @@ void readBufEndPut(ReadBuf *b, int size)
 int readBufBeginGet(ReadBuf *buffer, unsigned char **source)
 {
     if (buffer->count != 0) {
-        int get_pos = (buffer->put - buffer->count + buffer->size) % buffer->size;
-        *source = buffer->data + get_pos;
+        int getPos = (buffer->put - buffer->count + buffer->size) % buffer->size;
+        *source = buffer->data + getPos;
     }
 
     return buffer->count;

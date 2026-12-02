@@ -539,7 +539,7 @@ void DrawDialogText(void)
 void UpdateModeFreeze(void)
 {
     int step;
-    int video_mode;
+    int videoMode;
     freeze_t *frozen;
 
     sound_Update();
@@ -660,8 +660,8 @@ void UpdateModeFreeze(void)
                 Freeze.updTimers[0] = CONFIRM_CANCEL;
             }
 
-            video_mode = PalModeRequest; // fakematch
-            if (video_mode >= 0) { // fakematch
+            videoMode = PalModeRequest; // fakematch
+            if (videoMode >= 0) { // fakematch
                 break; // fakematch
             } // fakematch
         case CONFIRM_ACCEPT:
@@ -672,8 +672,8 @@ void UpdateModeFreeze(void)
                 Freeze.updTimers[1]--;
             } else {
                 step = Freeze.updTimers[0];
-                video_mode = PalModeRequest; // fakematch
-                if (video_mode < 0) { // fakematch
+                videoMode = PalModeRequest; // fakematch
+                if (videoMode < 0) { // fakematch
                     Freeze.updTimers[0] = step; // fakematch
                 } else if (step == CONFIRM_ACCEPT) {
                     if (Hero.trickHudHandle != HERO_NO_HUD_HANDLE) {

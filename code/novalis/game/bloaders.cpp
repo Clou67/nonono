@@ -11,7 +11,7 @@ extern unsigned long long debugFontPifHeader;
 
 int FastLog2(int value);
 
-void LoadPifAsPSMT8H(PifHeader *pPif, unsigned long long *gsRegs, int tex_loc, int pal_loc)
+void LoadPifAsPSMT8H(PifHeader *pPif, unsigned long long *gsRegs, int texLoc, int palLoc)
 {
     PifParser pp;
     sceGsLoadImage image;
@@ -31,7 +31,7 @@ void LoadPifAsPSMT8H(PifHeader *pPif, unsigned long long *gsRegs, int tex_loc, i
     pp.pTex[0] = (unsigned char *)(pPif + 1) + pp.cSize;
     pp.tSize[0] = pPif->uSize * pPif->vSize;
 
-    sceGsSetDefLoadImage(&image, pal_loc >> 8, 1, (short)pPif->clutFormat, 0, 0, 16, 16);
+    sceGsSetDefLoadImage(&image, palLoc >> 8, 1, (short)pPif->clutFormat, 0, 0, 16, 16);
     FlushCache(0);
     sceGsExecLoadImage(&image, (u_long128 *)pp.pClut);
     sceGsSyncPath(0, 0);
@@ -41,14 +41,14 @@ void LoadPifAsPSMT8H(PifHeader *pPif, unsigned long long *gsRegs, int tex_loc, i
     if (pp.tbw[0] <= 0)
         pp.tbw[0] = 1;
 
-    pp.tPos[0] = tex_loc >> 8;
+    pp.tPos[0] = texLoc >> 8;
 
     sceGsSetDefLoadImage(&image, pp.tPos[0], pp.tbw[0], 0x1B, 0, 0, (short)pPif->uSize, (short)pPif->vSize);
     FlushCache(0);
     sceGsExecLoadImage(&image, (u_long128 *)pp.pTex[0]);
     sceGsSyncPath(0, 0);
 
-    gsRegs[0] = (unsigned long long)pp.tPos[0] | ((unsigned long long)pp.tbw[0] << 14) | ((unsigned long long)27 << 20) | ((unsigned long long)pp.uLog << 26) | ((unsigned long long)pp.vLog << 30) | ((unsigned long long)1 << 34) | ((unsigned long long)(pal_loc >> 8) << 37) | ((unsigned long long)pPif->clutFormat << 51) | ((unsigned long long)1 << 63);
+    gsRegs[0] = (unsigned long long)pp.tPos[0] | ((unsigned long long)pp.tbw[0] << 14) | ((unsigned long long)27 << 20) | ((unsigned long long)pp.uLog << 26) | ((unsigned long long)pp.vLog << 30) | ((unsigned long long)1 << 34) | ((unsigned long long)(palLoc >> 8) << 37) | ((unsigned long long)pPif->clutFormat << 51) | ((unsigned long long)1 << 63);
 
     gsRegs[1] = 1;
     gsRegs[2] = 0;

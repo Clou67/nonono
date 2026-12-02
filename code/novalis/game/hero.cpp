@@ -4432,7 +4432,7 @@ int Hero_InitBodyState(int state, int animMode)
 
     case HERO_STATE_ROCKET_HOVER: {
         HeroState *hero = &Hero;
-        int animation_timing_override = -2;
+        int animationTimingOverride = -2;
 
         hero->stateType = HERO_STATE_TYPE_RUN;
         hero->hoverLatch = 1;
@@ -4445,14 +4445,14 @@ int Hero_InitBodyState(int state, int animMode)
         CopyVec4Inline(&hero->velocity, &hero->resolvedVelocity);
 
         if (animMode)
-            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)animation_timing_override);
+            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)animationTimingOverride);
 
         break;
     }
 
     case HERO_STATE_LAND: {
         HeroState *hero = &Hero;
-        int animation_timing_override = -2;
+        int animationTimingOverride = -2;
 
         hero->stateType = HERO_STATE_TYPE_LAND;
         hero->randTimer.range = 0x68;
@@ -4464,7 +4464,7 @@ int Hero_InitBodyState(int state, int animMode)
         CopyVec4Inline(&hero->velocity, &hero->displacement);
 
         if (animMode)
-            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)animation_timing_override);
+            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)animationTimingOverride);
 
         break;
     }

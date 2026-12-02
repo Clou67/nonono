@@ -189,9 +189,9 @@ void memcard_Update(void)
         switch (g_memcard.substage) {
         case MC_CHECK_CHDIR_DONE:
             if (g_memcard.res == 0) {
-                int *save_index_ptr = &CURRENT_CARD.saveslot;
-                if (*save_index_ptr < 0) {
-                    *save_index_ptr = -1;
+                int *saveIndexPtr = &CURRENT_CARD.saveslot;
+                if (*saveIndexPtr < 0) {
+                    *saveIndexPtr = -1;
                 }
                 g_memcard.sync = 0;
                 g_memcard.substage = 1;

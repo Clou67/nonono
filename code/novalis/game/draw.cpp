@@ -835,63 +835,63 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteF);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteFont);
 
-void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float quad_height, float angle, int texture_width, int texture_height, long texture_tex0, long z_and_fog, int color, unsigned char flip_u, unsigned char flip_v, float pivot_u, float pivot_v)
+void Sprite_DrawRotated(float center_x, float center_y, float quadWidth, float quadHeight, float angle, int texture_width, int textureHeight, long textureTex0, long zAndFog, int color, unsigned char flipU, unsigned char flipV, float pivotU, float pivotV)
 {
-    Vec4          vertical_edge;
-    Vec4          horizontal_edge;
+    Vec4          verticalEdge;
+    Vec4          horizontalEdge;
     Vec4          center;
     Vec4          temporary;
-    Vec4          top_left;
-    Vec4          top_right;
-    Vec4          bottom_left;
-    Vec4          bottom_right;
+    Vec4          topLeft;
+    Vec4          topRight;
+    Vec4          bottomLeft;
+    Vec4          bottomRight;
     DmaTag *tag;
     unsigned long           *packet_words;
-    int            texture_left;
-    int            texture_right;
-    int            texture_top;
-    int            texture_bottom;
-    float            inverse_pivot_u;
-    float            inverse_pivot_v;
+    int            textureLeft;
+    int            textureRight;
+    int            textureTop;
+    int            textureBottom;
+    float            inversePivotU;
+    float            inversePivotV;
 
-    if (flip_u != 0) {
-        texture_left = ((unsigned int)texture_width << 4);
-        texture_right = 0x10;
+    if (flipU != 0) {
+        textureLeft = ((unsigned int)texture_width << 4);
+        textureRight = 0x10;
     } else {
-        texture_right = ((unsigned int)texture_width << 4);
-        texture_left = 0x10;
+        textureRight = ((unsigned int)texture_width << 4);
+        textureLeft = 0x10;
     }
-    if (flip_v != 0) {
-        texture_top = ((unsigned int)texture_height << 20);
-        texture_bottom = 0x100000;
+    if (flipV != 0) {
+        textureTop = ((unsigned int)textureHeight << 20);
+        textureBottom = 0x100000;
     } else {
-        texture_bottom = ((unsigned int)texture_height << 20);
-        texture_top = 0x100000;
+        textureBottom = ((unsigned int)textureHeight << 20);
+        textureTop = 0x100000;
     }
     center.x = center_x;
     center.y = center_y;
-    inverse_pivot_v = 1.0f - pivot_v;
-    vertical_edge.x = quad_height * FastAngleCosF(angle);
-    vertical_edge.y = quad_height * FastAngleSinF(angle);
-    horizontal_edge.x = quad_width * FastAngleSinF(angle);
-    horizontal_edge.y = -quad_width * FastAngleCosF(angle);
-    inverse_pivot_u = 1.0f - pivot_u;
-    FastVec3Scale(&temporary, &vertical_edge, inverse_pivot_v);
-    FastVec3Add(&top_left, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, inverse_pivot_u);
-    FastSubVec3(&top_left, &top_left, &temporary);
-    FastVec3Scale(&temporary, &vertical_edge, inverse_pivot_v);
-    FastVec3Add(&top_right, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, pivot_u);
-    FastVec3Add(&top_right, &top_right, &temporary);
-    FastVec3Scale(&temporary, &vertical_edge, pivot_v);
-    FastSubVec3(&bottom_left, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, inverse_pivot_u);
-    FastSubVec3(&bottom_left, &bottom_left, &temporary);
-    FastVec3Scale(&temporary, &vertical_edge, pivot_v);
-    FastSubVec3(&bottom_right, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, pivot_u);
-    FastVec3Add(&bottom_right, &bottom_right, &temporary);
+    inversePivotV = 1.0f - pivotV;
+    verticalEdge.x = quadHeight * FastAngleCosF(angle);
+    verticalEdge.y = quadHeight * FastAngleSinF(angle);
+    horizontalEdge.x = quadWidth * FastAngleSinF(angle);
+    horizontalEdge.y = -quadWidth * FastAngleCosF(angle);
+    inversePivotU = 1.0f - pivotU;
+    FastVec3Scale(&temporary, &verticalEdge, inversePivotV);
+    FastVec3Add(&topLeft, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, inversePivotU);
+    FastSubVec3(&topLeft, &topLeft, &temporary);
+    FastVec3Scale(&temporary, &verticalEdge, inversePivotV);
+    FastVec3Add(&topRight, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, pivotU);
+    FastVec3Add(&topRight, &topRight, &temporary);
+    FastVec3Scale(&temporary, &verticalEdge, pivotV);
+    FastSubVec3(&bottomLeft, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, inversePivotU);
+    FastSubVec3(&bottomLeft, &bottomLeft, &temporary);
+    FastVec3Scale(&temporary, &verticalEdge, pivotV);
+    FastSubVec3(&bottomRight, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, pivotU);
+    FastVec3Add(&bottomRight, &bottomRight, &temporary);
     vu1_bufPtr.tag->tag = 0x10000007;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
@@ -901,29 +901,29 @@ void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float 
     vu1_bufPtr.tag = tag + 1;
     packet_words[0] = 0xB400000000008001;
     packet_words[1] = 0x53535353106;
-    packet_words[2] = texture_tex0;
+    packet_words[2] = textureTex0;
     packet_words[3] = 0x154;
     packet_words[4] = color;
-    packet_words[5] = texture_left | texture_top;
+    packet_words[5] = textureLeft | textureTop;
     packet_words[6] =
-        (FastFloatToInt(top_left.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(top_left.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
-    packet_words[7] = texture_right | texture_top;
+        (FastFloatToInt(topLeft.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(topLeft.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)zAndFog << 32);
+    packet_words[7] = textureRight | textureTop;
     packet_words[8] =
-        (FastFloatToInt(top_right.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(top_right.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
-    packet_words[9] = texture_left | texture_bottom;
+        (FastFloatToInt(topRight.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(topRight.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)zAndFog << 32);
+    packet_words[9] = textureLeft | textureBottom;
     packet_words[10] =
-        (FastFloatToInt(bottom_left.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(bottom_left.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
-    packet_words[11] = texture_right | texture_bottom;
+        (FastFloatToInt(bottomLeft.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(bottomLeft.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)zAndFog << 32);
+    packet_words[11] = textureRight | textureBottom;
     packet_words[12] =
-        (FastFloatToInt(bottom_right.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(bottom_right.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
+        (FastFloatToInt(bottomRight.x * 16.0f) + Scrn.minX - 8) |
+        ((unsigned long)(FastFloatToInt(bottomRight.y * 16.0f) + Scrn.minY - 8) << 16) |
+        ((unsigned long)zAndFog << 32);
     packet_words[13] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x70);
 }

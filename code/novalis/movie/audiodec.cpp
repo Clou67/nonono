@@ -30,7 +30,7 @@ enum {
     STREAM_HEADER_SIZE = sizeof(SpuStreamHeader) + sizeof(SpuStreamBody)
 };
 
-int audioDecCreate(_AudioDec *decoder, unsigned char *buffer, int buffer_size, unsigned char *staging_buffer)
+int audioDecCreate(_AudioDec *decoder, unsigned char *buffer, int buffer_size, unsigned char *stagingBuffer)
 {
     FastMemSetZero(&decoder->sshd, sizeof(decoder->sshd));
     decoder->data = buffer;
@@ -45,12 +45,12 @@ int audioDecCreate(_AudioDec *decoder, unsigned char *buffer, int buffer_size, u
     decoder->totalBytesSent = 0;
     decoder->iopZero = 0;
     decoder->spuPos = 0;
-    movieAdpcmStagingBuffer = staging_buffer;
+    movieAdpcmStagingBuffer = stagingBuffer;
     decoder->iopBuffSize = ADPCM_BLOCK_SIZE;
-    int movie_handle = snd_InitMovieSound(ADPCM_BLOCK_SIZE, ADPCM_PAGE_SIZE, ADPCM_BLOCK_SIZE, 0, 5, 3);
-    decoder->iopBuff = movie_handle;
+    int movieHandle = snd_InitMovieSound(ADPCM_BLOCK_SIZE, ADPCM_PAGE_SIZE, ADPCM_BLOCK_SIZE, 0, 5, 3);
+    decoder->iopBuff = movieHandle;
 
-    if (movie_handle < 0)
+    if (movieHandle < 0)
         return 0;
 
     return 1;
@@ -104,10 +104,10 @@ void audioDecBeginPut(_AudioDec *decoder, unsigned char **first, int *first_size
     }
 
     else {
-        int free_space = decoder->size - decoder->count;
-        if (decoder->size - decoder->put >= free_space) {
+        int freeSpace = decoder->size - decoder->count;
+        if (decoder->size - decoder->put >= freeSpace) {
             *first = decoder->data + decoder->put;
-            *first_size = free_space;
+            *first_size = freeSpace;
             *second = 0;
             *second_size = 0;
         }
@@ -116,7 +116,7 @@ void audioDecBeginPut(_AudioDec *decoder, unsigned char **first, int *first_size
             *first = decoder->data + decoder->put;
             *first_size = decoder->size - decoder->put;
             *second = decoder->data;
-            *second_size = free_space - (decoder->size - decoder->put);
+            *second_size = freeSpace - (decoder->size - decoder->put);
         }
     }
 }
@@ -125,13 +125,13 @@ void audioDecEndPut(_AudioDec *ad, int size)
 {
     if (ad->state == AUDIO_DEC_HEADER_PENDING) {
         if (ad->type != sceMpegStrDATA) {
-            int header_space = STREAM_HEADER_SIZE - ad->hdrCount;
-            int header_bytes = header_space < size ? header_space : size;
-            ad->hdrCount += header_bytes;
+            int headerSpace = STREAM_HEADER_SIZE - ad->hdrCount;
+            int headerBytes = headerSpace < size ? headerSpace : size;
+            ad->hdrCount += headerBytes;
             if (ad->hdrCount >= STREAM_HEADER_SIZE)
                 ad->state = AUDIO_DEC_PRESET;
 
-            size -= header_bytes;
+            size -= headerBytes;
         }
 
         else {
@@ -199,17 +199,17 @@ void sendADPCM(_AudioDec *ad)
 
     while (available >= ADPCM_BLOCK_SIZE && ad->count >= ad->sshd.ch * ADPCM_BLOCK_SIZE) {
         for (int channel = 0; channel < ad->sshd.ch; channel++) {
-            unsigned char *read_cursor = ad->data + (ad->put - ad->count + ad->size) % ad->size;
-            read_cursor += channel * ad->sshd.interSize;
-            unsigned char *write_cursor = movieAdpcmStagingBuffer;
+            unsigned char *readCursor = ad->data + (ad->put - ad->count + ad->size) % ad->size;
+            readCursor += channel * ad->sshd.interSize;
+            unsigned char *writeCursor = movieAdpcmStagingBuffer;
             int copied = 0;
 
             while (copied < ADPCM_BLOCK_SIZE) {
-                for (int byte_index = 0; byte_index < ad->sshd.interSize; byte_index++) {
-                    *write_cursor++ = *read_cursor++;
+                for (int byteIndex = 0; byteIndex < ad->sshd.interSize; byteIndex++) {
+                    *writeCursor++ = *readCursor++;
                     copied++;
                 }
-                read_cursor += ad->sshd.interSize * (ad->sshd.ch - 1);
+                readCursor += ad->sshd.interSize * (ad->sshd.ch - 1);
             }
 
             if (ad->spuPos + ADPCM_BLOCK_SIZE == ADPCM_PAGE_SIZE)
@@ -217,9 +217,9 @@ void sendADPCM(_AudioDec *ad)
                     ADPCM_LOOP_END | ADPCM_LOOP_REPEAT;
 
             if (ad->spuPos == 0) {
-                unsigned char *staging_buffer = movieAdpcmStagingBuffer;
-                staging_buffer[ADPCM_FLAGS_OFFSET] = ADPCM_LOOP_START | ADPCM_LOOP_REPEAT;
-                staging_buffer[ADPCM_FRAME_SIZE + ADPCM_FLAGS_OFFSET] = ADPCM_LOOP_REPEAT;
+                unsigned char *stagingBuffer = movieAdpcmStagingBuffer;
+                stagingBuffer[ADPCM_FLAGS_OFFSET] = ADPCM_LOOP_START | ADPCM_LOOP_REPEAT;
+                stagingBuffer[ADPCM_FRAME_SIZE + ADPCM_FLAGS_OFFSET] = ADPCM_LOOP_REPEAT;
             }
             sendToSPU(ad, movieAdpcmStagingBuffer, ADPCM_BLOCK_SIZE,
                       channel * ADPCM_PAGE_SIZE + ad->spuPos);

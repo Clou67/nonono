@@ -1515,7 +1515,7 @@ bool MB_isAmmo(MobyInstance *moby)
     return false;
 }
 
-void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float damageRadius, float damageHp, int burstCount, int particlePairCount, int smokeCount, float glowScale, float whiteGlowScale, float minGlowDistance, float scale, int sound, float pointlight_radius, int shakeCamera, int debrisCount, int reductionLevel, unsigned char colorSwap)
+void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float damageRadius, float damageHp, int burstCount, int particlePairCount, int smokeCount, float glowScale, float whiteGlowScale, float minGlowDistance, float scale, int sound, float pointlightRadius, int shakeCamera, int debrisCount, int reductionLevel, unsigned char colorSwap)
 {
     Vec4 baseVelocity;
     Vec4 cameraDelta;
@@ -1682,16 +1682,16 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
     if (pMoby != 0 && sound != -1)
         sound_PlayMobySound(sound, 0, pMoby);
 
-    if (pointlight_radius != 0.0f) {
+    if (pointlightRadius != 0.0f) {
         if (reductionLevel == 0) {
             Vec4 sphere;
             CopyVec4Inline(&sphere, pos);
-            sphere.w = pointlight_radius;
+            sphere.w = pointlightRadius;
             if (FastBsphereCheck(&sphere, 100.0f) != -1) {
-                if (0.0f < pointlight_radius) {
-                    DefaultExplosionFlash.radius_peak = pointlight_radius;
-                    DefaultExplosionFlash.radius_min = pointlight_radius;
-                    DefaultExplosionFlash.radius_start = pointlight_radius;
+                if (0.0f < pointlightRadius) {
+                    DefaultExplosionFlash.radius_peak = pointlightRadius;
+                    DefaultExplosionFlash.radius_min = pointlightRadius;
+                    DefaultExplosionFlash.radius_start = pointlightRadius;
                 }
 
                 else {

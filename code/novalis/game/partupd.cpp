@@ -1352,8 +1352,8 @@ void UpdatePart_016(PartInstance *particle)
     }
 
     {
-        float remaining_lifetime_float = FastIntToFloat(particle->timer);
-        particle->rgba = TweenColor(motion->endRGBA, motion->beginRGBA, remaining_lifetime_float / FastIntToFloat(motion->lifeSpan));
+        float remainingLifetimeFloat = FastIntToFloat(particle->timer);
+        particle->rgba = TweenColor(motion->endRGBA, motion->beginRGBA, remainingLifetimeFloat / FastIntToFloat(motion->lifeSpan));
         alpha = particle->rgba >> 24;
         distanceOrSpawnScale = FastVec3Dist(&particle->pos, &GameCamera.position);
         if (particle->timer < FastScaleRoundInt(6))

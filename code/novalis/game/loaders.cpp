@@ -3122,20 +3122,20 @@ float byteGridMax = 0;
 unsigned char *byteGridData = 0;
 
 // Starts streaming a chunk of the current npc scene from the disc into the scene buffer.
-int PreLoadNpcChunk(int chunk_id)
+int PreLoadNpcChunk(int chunkId)
 {
     unsigned char *buffer = SceneLoad.buffer;
     int sector;
     int length;
 
     if (videoModePal) {
-        length = bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunk_id + 1] - bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunk_id];
-        sector = bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunk_id];
+        length = bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunkId + 1] - bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunkId];
+        sector = bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunkId];
     }
 
     else {
-        length = bootAssets.scenes[SceneLoad.sceneId].chunkSectors[chunk_id + 1] - bootAssets.scenes[SceneLoad.sceneId].chunkSectors[chunk_id];
-        sector = bootAssets.scenes[SceneLoad.sceneId].chunkSectors[chunk_id];
+        length = bootAssets.scenes[SceneLoad.sceneId].chunkSectors[chunkId + 1] - bootAssets.scenes[SceneLoad.sceneId].chunkSectors[chunkId];
+        sector = bootAssets.scenes[SceneLoad.sceneId].chunkSectors[chunkId];
     }
 
     if (length > 0) {
@@ -3275,9 +3275,9 @@ void LoadSpaceScene(int scene, int fadeFrames)
     SetSceneChunks();
 }
 
-void ParseSpaceSceneChunk(int chunk_id)
+void ParseSpaceSceneChunk(int chunkId)
 {
-    SceneLoad.buffer = SceneLoad.chunks[chunk_id];
+    SceneLoad.buffer = SceneLoad.chunks[chunkId];
     ParseNpcChunk();
     SceneLoad.buffer = MemSlots.vu1_chain[1] + vu1_bufSize;
 }

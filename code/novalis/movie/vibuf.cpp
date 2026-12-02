@@ -258,7 +258,7 @@ static inline int ringPosition(int position, int capacity)
     return position % capacity;
 }
 
-int viBufModifyPts(ViBuf *f, TimeStamp *new_ts)
+int viBufModifyPts(ViBuf *f, TimeStamp *newTs)
 {
     int index = (f->wt_ts - f->count_ts + f->n_ts) % f->n_ts;
     int capacity = f->n << VIBUF_BLOCK_SHIFT;
@@ -266,9 +266,9 @@ int viBufModifyPts(ViBuf *f, TimeStamp *new_ts)
     TimeStamp *entry;
 
     if (f->count_ts > 0) {
-        while (keepScanning && (entry = &f->ts[index])->len != 0 && new_ts->len != 0) {
-            if (ringPosition(entry->pos + capacity - new_ts->pos, capacity) < new_ts->len) {
-                int overlap = new_ts->pos + new_ts->len - entry->pos;
+        while (keepScanning && (entry = &f->ts[index])->len != 0 && newTs->len != 0) {
+            if (ringPosition(entry->pos + capacity - newTs->pos, capacity) < newTs->len) {
+                int overlap = newTs->pos + newTs->len - entry->pos;
                 if (entry->len < overlap)
                     overlap = entry->len;
 
