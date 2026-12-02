@@ -649,8 +649,7 @@ float MB_computeLobVelocity(Vec4 *from, Vec4 *to, float speed, float gravity, fl
 int MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int maxPoints, Vec4 *pPoints, int primMask)
 {
     enum HitShape {
-        SHAPE_INLINE_CENTER_SPHERE = 0x0, SHAPE_INLINE_CENTER_SPHERE_ALT = 1, SHAPE_INDEXED_CENTER_SPHERE = 0x2, SHAPE_XY_DISK_WITH_Z_EXTENT = 0x3, SHAPE_ENDPOINT_SEGMENT_WITH_BALL_OFFSET = 0x4
-    };
+        SHAPE_INLINE_CENTER_SPHERE = 0x0, SHAPE_INLINE_CENTER_SPHERE_ALT = 1, SHAPE_INDEXED_CENTER_SPHERE = 0x2, SHAPE_XY_DISK_WITH_Z_EXTENT = 0x3, SHAPE_ENDPOINT_SEGMENT_WITH_BALL_OFFSET = 0x4 };
 
     float pVols[20];
     CollPrim *pCollPtrs[20];
@@ -1066,8 +1065,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_StartKick);
 
 int MB_UpdateKick(MobyInstance *moby, KickVars *motion)
 {
-    enum { MOTION_RISING = 0,
-           MOTION_FALLING = 1, MOTION_GROUNDED = 2 };
+    enum { MOTION_RISING = 0, MOTION_FALLING = 1, MOTION_GROUNDED = 2 };
     Vec4 sweepStart;
     Vec4 heightProbe;
     Vec4 collisionProbe;
@@ -1487,8 +1485,7 @@ int MB_isCrate(MobyInstance *pMoby)
     if (pMoby < MobyInstances || pMoby > MobyInstanceEnd)
         return 0;
 
-    return (unsigned int)(pMoby->oClass - OCLASS_CRATE_FIRST)
-        <= OCLASS_CRATE_LAST - OCLASS_CRATE_FIRST;
+    return (unsigned int)(pMoby->oClass - OCLASS_CRATE_FIRST) <= OCLASS_CRATE_LAST - OCLASS_CRATE_FIRST;
 }
 
 enum {
@@ -1506,10 +1503,7 @@ bool MB_isAmmo(MobyInstance *moby)
 {
     short oClass = moby->oClass;
 
-    if (oClass == OCLASS_BOMB_GLOVE_AMMO || oClass == OCLASS_DEVASTATOR_AMMO ||
-        oClass == OCLASS_VISIBOMB_AMMO || oClass == OCLASS_BLASTER_AMMO ||
-        oClass == OCLASS_PYROCITOR_AMMO || oClass == OCLASS_MINE_GLOVE_AMMO ||
-        oClass == OCLASS_TESLA_CLAW_AMMO || oClass == OCLASS_GLOVE_OF_DOOM_AMMO)
+    if (oClass == OCLASS_BOMB_GLOVE_AMMO || oClass == OCLASS_DEVASTATOR_AMMO || oClass == OCLASS_VISIBOMB_AMMO || oClass == OCLASS_BLASTER_AMMO || oClass == OCLASS_PYROCITOR_AMMO || oClass == OCLASS_MINE_GLOVE_AMMO || oClass == OCLASS_TESLA_CLAW_AMMO || oClass == OCLASS_GLOVE_OF_DOOM_AMMO)
         return true;
 
     return false;

@@ -194,8 +194,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_BlendCams
 int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
 {
     enum {
-        CAMERA_TRANSITION_KIND_STORED_FOCUS_ORBIT = 2
-    };
+        CAMERA_TRANSITION_KIND_STORED_FOCUS_ORBIT = 2 };
     Vec4 orbitAngles;
     Vec4 forwardAxis;
     Vec4 horizontalAxis;
@@ -222,19 +221,13 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     if (orbit->interpFrames <= 0) {
         return 1;
     }
-    step = 1.0f / MB_CosineInterpolate(
-                      1.0f, (float)orbit->reqInterpFrames, (float)orbit->interpFrames * orbit->interpMaxInv);
+    step = 1.0f / MB_CosineInterpolate( 1.0f, (float)orbit->reqInterpFrames, (float)orbit->interpFrames * orbit->interpMaxInv);
     if (GameCamera.blender.type == CAMERA_TRANSITION_KIND_STORED_FOCUS_ORBIT) {
         CopyVec4Inline(&focusPosition, &HeroPosition);
         CopyVec4Inline(&forwardAxis, &orbit->fwd);
         CopyVec4Inline(&verticalAxis, &orbit->up);
         FastVec3Cross(&horizontalAxis, &forwardAxis, &verticalAxis);
-        Camera_Pos2Polar3d(&orbitAngles,
-                              &targetCamera->pos,
-                              &focusPosition,
-                              &forwardAxis,
-                              &horizontalAxis,
-                              &verticalAxis);
+        Camera_Pos2Polar3d(&orbitAngles, &targetCamera->pos, &focusPosition, &forwardAxis, &horizontalAxis, &verticalAxis);
     } else {
         CopyVec4Inline(&focusPosition, &targetCamera->pos);
         heroState = &Hero;
@@ -262,17 +255,13 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     projection = FastVec3Dot(&rotationMatrix.v2, &targetCamera->mtx.v0);
     FastVec3Scale(&axisProjection, &rotationMatrix.v2, projection);
     FastSubVec3(&projectedDifference, &targetCamera->mtx.v0, &axisProjection);
-    alignmentAngle =
-        1.5707964f - FastArcSin(FastVec3Dot(&rotationMatrix.v0, &projectedDifference) /
-                                  FastVec3Length2(&projectedDifference));
+    alignmentAngle = 1.5707964f - FastArcSin(FastVec3Dot(&rotationMatrix.v0, &projectedDifference) / FastVec3Length2(&projectedDifference));
     rollSign = -1.0f;
     if (FastVec3Dot(&projectedDifference, &rotationMatrix.v1) >= 0.0f) {
         rollSign = 1.0f;
     }
     alignmentAngle = alignmentAngle * rollSign;
-    if (FastAbsF(orbitYawDelta) > 1.5707964f &&
-        ((orbitYawDelta >= 0.0f && rollSign < 0.0f) ||
-         (orbitYawDelta < 0.0f && rollSign >= 0.0f))) {
+    if (FastAbsF(orbitYawDelta) > 1.5707964f && ((orbitYawDelta >= 0.0f && rollSign < 0.0f) || (orbitYawDelta < 0.0f && rollSign >= 0.0f))) {
         if (alignmentAngle < 0.0f) {
             alignmentAngle += 6.2831855f;
         } else {
@@ -291,8 +280,7 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     if (FastAbsF(alignmentAngle) < 1e-5f) {
         CopyVec4Inline(&rotationReference, &rotationMatrix.v0);
     } else {
-        MB_AxisAngleToQuat(
-            &rotationQuaternion, &rotationMatrix.v2, alignmentAngle);
+        MB_AxisAngleToQuat( &rotationQuaternion, &rotationMatrix.v2, alignmentAngle);
         MB_QuatMultiply(&rotationReference, &rotationMatrix.v0, &rotationQuaternion);
     }
     alignmentAngle = 1.5707964f - FastArcSin(FastVec3Dot(&rotationReference, &targetCamera->mtx.v0));
@@ -302,8 +290,7 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
         tiltSign = 1.0f;
     }
     alignmentAngle *= tiltSign;
-    MB_RotateQuatAxisAngle(
-        &smoothedAxis0, &smoothedAxis0, &smoothedAxis1, alignmentAngle * step);
+    MB_RotateQuatAxisAngle( &smoothedAxis0, &smoothedAxis0, &smoothedAxis1, alignmentAngle * step);
     FastVec3Normalize(&GameCamera.orientMtx.forward, &smoothedAxis0, 1.0f);
     FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.forward, &ParticleProximityAxis);
     FastVec3Normalize(&GameCamera.orientMtx.right, &GameCamera.orientMtx.right, -1.0f);

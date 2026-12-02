@@ -315,8 +315,7 @@ void Hero_UpdateCheatTweaks(void)
         pitchTargetRadians = Hero.forwardDropDistance * 1.5f * 0.017453292f + 0.19198622f;
         if (0.47123888f < pitchTargetRadians)
             pitchTargetRadians = 0.47123888f;
-        if ((1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f <
-            pitchTargetRadians)
+        if ((1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f < pitchTargetRadians)
             pitchTargetRadians = (1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f;
         HeroTweaks[3].target.y = pitchTargetRadians;
         Hero_SetTweaker1(transStepScaleSq * 0.008f, transStepScaleSq * 0.3f);
@@ -387,8 +386,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
 {
     Vec4 probe, top, low, wall, edge;
     float drop, fwd, probeHeight, reach;
-    float yawToLedge, wallYaw, wallNormalOffset, step, topMargin, maxSlope, one, five, half,
-        inc, limit;
+    float yawToLedge, wallYaw, wallNormalOffset, step, topMargin, maxSlope, one, five, half, inc, limit;
     int found, hit, forwardProbeIndex, wallProbeIndex, material;
 
     if (Hero.onMagnerail == 2)
@@ -417,8 +415,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
         if (CollLine(&top, &low, 4, Hero.moby, 0)) {
             material = CollHotspot();
             if (material != 9 && material != 12) {
-                if (FastArcTan(CollOutput.normal.z, FastVec3Length(&CollOutput.normal.x)) <
-                    maxSlope)
+                if (FastArcTan(CollOutput.normal.z, FastVec3Length(&CollOutput.normal.x)) < maxSlope)
                     found = 1;
             }
         }
@@ -432,8 +429,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
         return 0;
 
     CopyVec4Inline(&top, &CollOutput.ip);
-    yawToLedge =
-        FastArcTan(top.x - ledgeProbeOrigin->x, top.y - ledgeProbeOrigin->y);
+    yawToLedge = FastArcTan(top.x - ledgeProbeOrigin->x, top.y - ledgeProbeOrigin->y);
     if (top.z - Hero.groundHeight < 1.8f)
         return 0;
 
@@ -456,8 +452,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
     if (!hit)
         return 0;
 
-    if (FastDiffRots(*facingYaw, FastAddRots(wallYaw, 3.14159274f)) <
-        1.13446403f) {
+    if (FastDiffRots(*facingYaw, FastAddRots(wallYaw, 3.14159274f)) < 1.13446403f) {
         
         limit = 2.4f;
         inc = 0.07f;
@@ -482,8 +477,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
             edge.z = top.z;
             edge.x += FastAngleSinF(wallYaw) * wallNormalOffset;
             edge.y += FastAngleCosF(wallYaw) * wallNormalOffset;
-            if (0.52359879f < FastDiffRots(
-                                  FastAddRots(wallYaw, 3.14159274f), *facingYaw))
+            if (0.52359879f < FastDiffRots( FastAddRots(wallYaw, 3.14159274f), *facingYaw))
                 return 0;
             return 1;
         } while (wallNormalOffset < limit);
@@ -520,11 +514,7 @@ int Hero_IsWearingBoots(int slot)
 
 int Hero_IsInSpecialMovementState(void)
 {
-    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 ||
-        Hero.state == HERO_STATE_DROWN ||
-        Hero.state == HERO_STATE_ELECTRIC_DEATH_UNDER ||
-        Hero.state == HERO_STATE_GET_HIT_UNDER ||
-        Hero.state == HERO_STATE_GET_HIT_SURF)
+    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.state == HERO_STATE_DROWN || Hero.state == HERO_STATE_ELECTRIC_DEATH_UNDER || Hero.state == HERO_STATE_GET_HIT_UNDER || Hero.state == HERO_STATE_GET_HIT_SURF)
         return 1;
 
     return 0;
@@ -1059,11 +1049,9 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetMagneboots
 
 void Hero_SetBankTwistSway(void)
 {
-    float runStepPoseInput, opposingRunInput, speedWeight, runPoseMagnitude, motionCorrectionScale,
-        relativeDisplacementAngle;
+    float runStepPoseInput, opposingRunInput, speedWeight, runPoseMagnitude, motionCorrectionScale, relativeDisplacementAngle;
     float runPoseWeight, opposingPoseWeight;
-    float scaledPoseInput, rawOpposingPose, rawAmplifiedPose,
-        unclampedPoseMagnitude;
+    float scaledPoseInput, rawOpposingPose, rawAmplifiedPose, unclampedPoseMagnitude;
     float turnInput;
 
     if (Hero.state == HERO_STATE_WALK) {
@@ -1153,14 +1141,10 @@ void Hero_SetBankTwistSway(void)
         HeroTweaks[3].target.x = FastAbsF(scaledPoseInput) * 0.16f;
         if (Hero.state == HERO_STATE_ROCKET_HOVER) {
             if (frameTime * 0.5f < Hero.flatSpeed) {
-                relativeDisplacementAngle = FastSubRots(
-                    FastArcTan(Hero.displacement.x, Hero.displacement.y),
-                    Hero.rotation.z);
+                relativeDisplacementAngle = FastSubRots( FastArcTan(Hero.displacement.x, Hero.displacement.y), Hero.rotation.z);
                 motionCorrectionScale = Hero.flatSpeed * 3.0f;
-                HeroTweaks[0].target.x =
-                    -FastAngleCosF(relativeDisplacementAngle) * motionCorrectionScale;
-                HeroTweaks[0].target.y =
-                    FastAngleSinF(relativeDisplacementAngle) * motionCorrectionScale;
+                HeroTweaks[0].target.x = -FastAngleCosF(relativeDisplacementAngle) * motionCorrectionScale;
+                HeroTweaks[0].target.y = FastAngleSinF(relativeDisplacementAngle) * motionCorrectionScale;
                 if (0.43633232f < HeroTweaks[0].target.x)
                     HeroTweaks[0].target.x = 0.43633232f;
                 else if (HeroTweaks[0].target.x < -0.43633232f)
@@ -1170,15 +1154,13 @@ void Hero_SetBankTwistSway(void)
                 else if (HeroTweaks[0].target.y < -0.43633232f)
                     HeroTweaks[0].target.y = -0.43633232f;
             }
-            HeroTweaks[0].target.y =
-                FastAddRots(HeroTweaks[0].target.y, -0.12217305f);
+            HeroTweaks[0].target.y = FastAddRots(HeroTweaks[0].target.y, -0.12217305f);
         }
         HeroTweaks[13].target.z = -scaledPoseInput * 0.35f;
         HeroTweaks[14].target.z = -scaledPoseInput * 0.3f;
         HeroTweaks[15].target.z = -scaledPoseInput * 0.3f;
         HeroTweaks[16].target.z = -scaledPoseInput * 0.3f;
-    } else if (Hero.stateType == HERO_STATE_TYPE_FALL ||
-               Hero.stateType == HERO_STATE_TYPE_JUMP) {
+    } else if (Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP) {
         Hero_SetTweaker0(0.04f, 0.2f);
         Hero_SetTweaker1(0.04f, 0.2f);
         Hero_SetTweaker2(0.04f, 0.2f);
@@ -1496,8 +1478,7 @@ void Hero_DoBehavior(void)
             if (Hero.invisible != 0) {
                 ClearVec4(&scratch.look.cameraAxis);
                 scratch.look.cameraAxis.x = 1.0f;
-                FastVecMtx3Mult(&Hero.moveDirection, &scratch.look.cameraAxis,
-                                (Mtx4 *)&GameCamera.orientMtx);
+                FastVecMtx3Mult(&Hero.moveDirection, &scratch.look.cameraAxis, (Mtx4 *)&GameCamera.orientMtx);
                 Hero.idealRotZ = GameCamera.rot.z;
                 Hero_Turn(transStepScaleSq, transStepScaleSq * 0.0f, frameTime * 174.53293f, 0);
 
@@ -1506,13 +1487,10 @@ void Hero_DoBehavior(void)
                         if (ActionUsageStats[18].count < 0xFFFF)
                             ActionUsageStats[18].count++;
 
-                        if (FastScaleRoundInt(TotalPlayTime) / 600 >
-                            ActionUsageStats[18].latestTimeBucket)
-                            ActionUsageStats[18].latestTimeBucket =
-                                FastScaleRoundInt(TotalPlayTime) / 600;
+                        if (FastScaleRoundInt(TotalPlayTime) / 600 > ActionUsageStats[18].latestTimeBucket)
+                            ActionUsageStats[18].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
-                        ActionUsageStats[18].levelMask =
-                            ActionUsageStats[18].levelMask | (1 << Level) | 0x80000000;
+                        ActionUsageStats[18].levelMask = ActionUsageStats[18].levelMask | (1 << Level) | 0x80000000;
                         HelpHintTimer = -1;
                         HeroSdata15F68C++;
                     }
@@ -1526,11 +1504,9 @@ void Hero_DoBehavior(void)
         }
 
         if (Hero.state == HERO_STATE_CROUCH || Hero.state == HERO_STATE_ITEM_BUTTON_RELEASE_WAIT) {
-            if (Hero.padMagnitude > 0.2f || Hero.moby->animationId == HERO_ANIM_CROUCH_MOVE_RIGHT ||
-                Hero.moby->animationId == HERO_ANIM_CROUCH_MOVE_LEFT) {
+            if (Hero.padMagnitude > 0.2f || Hero.moby->animationId == HERO_ANIM_CROUCH_MOVE_RIGHT || Hero.moby->animationId == HERO_ANIM_CROUCH_MOVE_LEFT) {
                 if (Hero.state == HERO_STATE_CROUCH)
-                    Hero_Turn(transStepScaleSq * 0.002f, transStepScaleSq * 0.07f,
-                              frameTime * 6.981317f, 0);
+                    Hero_Turn(transStepScaleSq * 0.002f, transStepScaleSq * 0.07f, frameTime * 6.981317f, 0);
 
                 else if (Hero.state == HERO_STATE_ITEM_BUTTON_RELEASE_WAIT)
                     Hero_GunTurnWalk();
@@ -1682,8 +1658,7 @@ void Hero_DoBehavior(void)
             float len;
 
             len = FastVec3Length(&Hero.velocity);
-            FastVecNormalizeScaled(transStepScale * -0.07999998f * len + len, &Hero.velocity,
-                                   &Hero.velocity);
+            FastVecNormalizeScaled(transStepScale * -0.07999998f * len + len, &Hero.velocity, &Hero.velocity);
         }
 
         Hero_SurfBob();
@@ -1734,8 +1709,7 @@ void Hero_DoBehavior(void)
                 Hero_SpawnWaterBubbles(4, 1);
         }
 
-        if (Hero.state == HERO_STATE_IDLEUNDER && Hero.prevState == HERO_STATE_CHARGEUNDER &&
-            Hero.stateTimer < FastScaleRoundInt(0xF))
+        if (Hero.state == HERO_STATE_IDLEUNDER && Hero.prevState == HERO_STATE_CHARGEUNDER && Hero.stateTimer < FastScaleRoundInt(0xF))
             Hero_SpawnWaterBubbles((FastScaleRoundInt(0x14) - Hero.stateTimer) / 3 + 1, 1);
 
         if (Hero.subState == 1) {
@@ -1743,8 +1717,7 @@ void Hero_DoBehavior(void)
                 Hero_SpawnWaterSplash(3, 0x10, 0);
 
                 if (WaterTiles != 0)
-                    WaterTile_PutDrop(WaterTiles, WaterTileCnt, 0, Hero.position.x, Hero.position.y,
-                                      0.4f, -0.3f);
+                    WaterTile_PutDrop(WaterTiles, WaterTileCnt, 0, Hero.position.x, Hero.position.y, 0.4f, -0.3f);
 
                 Hero.splashEffectTimer = FastScaleRoundInt(0x46);
             }
@@ -1755,8 +1728,7 @@ void Hero_DoBehavior(void)
 
         lim = frameTime * 0.6981317f;
         turn = 0.0f;
-        trig =
-            padState.analog[10] < padState.analog[11] ? padState.analog[11] : padState.analog[10];
+        trig = padState.analog[10] < padState.analog[11] ? padState.analog[11] : padState.analog[10];
         bankDamping = transStepScaleSq * 0.2f;
         bankSpring = transStepScaleSq * 0.015f;
         lim = lim + (frameTime * 1.2217305f - lim) * trig;
@@ -1827,12 +1799,10 @@ void Hero_DoBehavior(void)
                         ActionUsageStats[11].count++;
                 }
 
-                if (FastScaleRoundInt(TotalPlayTime) / 600 >
-                    ActionUsageStats[11].latestTimeBucket)
+                if (FastScaleRoundInt(TotalPlayTime) / 600 > ActionUsageStats[11].latestTimeBucket)
                     ActionUsageStats[11].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
-                ActionUsageStats[11].levelMask =
-                    ActionUsageStats[11].levelMask | (1 << Level) | 0x80000000;
+                ActionUsageStats[11].levelMask = ActionUsageStats[11].levelMask | (1 << Level) | 0x80000000;
             }
 
             else
@@ -1912,14 +1882,11 @@ void Hero_DoBehavior(void)
             MB_GetBonePos(Hero.moby, 4, &scratch.particle.bonePos);
             ClearVec4(&scratch.particle.offset);
             scratch.particle.offset.x = 0.4f;
-            FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset,
-                            &Hero.moby->transform);
-            FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos,
-                        &scratch.particle.offset);
+            FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset, &Hero.moby->transform);
+            FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos, &scratch.particle.offset);
             CopyVec4Inline(&scratch.particle.velocity, &Hero.displacement);
             FastVec3Normalize(&scratch.particle.offset, &scratch.particle.offset, frameTime * 1.5f);
-            FastVec3Add(&scratch.particle.velocity, &scratch.particle.velocity,
-                        &scratch.particle.offset);
+            FastVec3Add(&scratch.particle.velocity, &scratch.particle.velocity, &scratch.particle.offset);
             scratch.particle.velocity.z += frameTime * 2.0f;
             SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, 25200.0f, -1.0f);
 
@@ -1927,8 +1894,7 @@ void Hero_DoBehavior(void)
                 Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(4), FastScaleRoundInt(0xB));
 
             else
-                Hero.swimBubbleTimer =
-                    MB_randRange(FastScaleRoundInt(0x28), FastScaleRoundInt(0x5A));
+                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(0x28), FastScaleRoundInt(0x5A));
         }
 
         if (Hero.state == HERO_STATE_CHARGEUNDER) {
@@ -1944,21 +1910,15 @@ void Hero_DoBehavior(void)
                         MB_GetBonePos(itemMoby, partIndex % 2, &scratch.particle.bonePos);
                         ClearVec4(&scratch.particle.offset);
                         scratch.particle.offset.x = -0.15f;
-                        FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset,
-                                        &Hero.moby->transform);
-                        FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos,
-                                    &scratch.particle.offset);
+                        FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset, &Hero.moby->transform);
+                        FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos, &scratch.particle.offset);
                         scratch.particle.bonePos.x += MB_randRangeFloat(0.0f, 0.03f);
                         scratch.particle.bonePos.y += MB_randRangeFloat(0.0f, 0.03f);
                         scratch.particle.bonePos.z += MB_randRangeFloat(0.0f, 0.03f);
                         CopyVec4Inline(&scratch.particle.velocity, &Hero.displacement);
-                        MB_AddVectorSphere(&scratch.particle.velocity, &scratch.particle.velocity,
-                                           frameTime * -0.75f, Hero.rotation.z, Hero.rotation.y);
-                        Hero.packParticleTimer =
-                            FastFloatToInt((frameTime * 7.0f - Hero.storedNeutralSpeed) /
-                                           (frameTime * 7.0f) * FastScaleRoundInt(5));
-                        SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity,
-                                      MB_randRangeFloat(6300.0f, 9450.0f), -1.0f);
+                        MB_AddVectorSphere(&scratch.particle.velocity, &scratch.particle.velocity, frameTime * -0.75f, Hero.rotation.z, Hero.rotation.y);
+                        Hero.packParticleTimer = FastFloatToInt((frameTime * 7.0f - Hero.storedNeutralSpeed) / (frameTime * 7.0f) * FastScaleRoundInt(5));
+                        SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, MB_randRangeFloat(6300.0f, 9450.0f), -1.0f);
                     }
                 }
             }
@@ -1973,17 +1933,14 @@ void Hero_DoBehavior(void)
         swimVelocityPitch = FastAddRots(-Hero.rotation.y, 0.0f);
 
         if (Hero.state == HERO_STATE_CHARGEUNDER)
-            MB_SphericalToVector(&Hero.velocity, Hero.storedNeutralSpeed, Hero.rotation.z,
-                                 swimVelocityPitch);
+            MB_SphericalToVector(&Hero.velocity, Hero.storedNeutralSpeed, Hero.rotation.z, swimVelocityPitch);
 
         else if (Hero.state == HERO_STATE_SWIMUNDER) {
             float swimSpeed;
 
-            swimSpeed = Hero.storedNeutralSpeed * Hero_GetLoopedAnimFrame(HeroSwimSpeedWeights, 0x1E) *
-                5.0f;
+            swimSpeed = Hero.storedNeutralSpeed * Hero_GetLoopedAnimFrame(HeroSwimSpeedWeights, 0x1E) * 5.0f;
 
-            if (Hero.prevState == HERO_STATE_CHARGEUNDER &&
-                Hero.stateTimer < FastScaleRoundInt(0xF)) {
+            if (Hero.prevState == HERO_STATE_CHARGEUNDER && Hero.stateTimer < FastScaleRoundInt(0xF)) {
                 if (swimSpeed < frameTime * 4.5f)
                     swimSpeed = frameTime * 4.5f;
             }
@@ -2008,8 +1965,7 @@ void Hero_DoBehavior(void)
 
         Hero_KneeBumpMotion(0);
         lean = Hero.swimYawSpeed * FastAngleSinF(swimVelocityPitch) * -7.0f;
-        AccelDeltAng(Hero.rotation.x, lean, Hero.swimPitchSpeed, 0.007f, 0.17f,
-                     frameTime * 1.2217305f, 0);
+        AccelDeltAng(Hero.rotation.x, lean, Hero.swimPitchSpeed, 0.007f, 0.17f, frameTime * 1.2217305f, 0);
         Hero_SetTweaker1(0.009f, 0.22f);
         Hero_SetTweaker2(0.04f, 0.2f);
         Hero_SetTweaker3(0.02f, 0.2f);
@@ -2053,8 +2009,7 @@ void Hero_DoBehavior(void)
             float len;
 
             len = FastVec3Length(&Hero.velocity);
-            FastVecNormalizeScaled(transStepScale * -0.07999998f * len + len, &Hero.velocity,
-                                   &Hero.velocity);
+            FastVecNormalizeScaled(transStepScale * -0.07999998f * len + len, &Hero.velocity, &Hero.velocity);
         }
 
         Hero_KneeBumpMotion(0);
@@ -2066,8 +2021,7 @@ void Hero_DoBehavior(void)
             float len;
 
             len = FastVec3Length(&Hero.velocity);
-            FastVecNormalizeScaled(transStepScale * -0.07999998f * len + len, &Hero.velocity,
-                                   &Hero.velocity);
+            FastVecNormalizeScaled(transStepScale * -0.07999998f * len + len, &Hero.velocity, &Hero.velocity);
         }
 
         Hero_KneeBumpMotion(0);
@@ -2086,24 +2040,19 @@ void Hero_DoBehavior(void)
             MB_GetBonePos(Hero.moby, 4, &scratch.particle.bonePos);
             ClearVec4(&scratch.particle.offset);
             scratch.particle.offset.x = 0.4f;
-            FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset,
-                            &Hero.moby->transform);
-            FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos,
-                        &scratch.particle.offset);
+            FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset, &Hero.moby->transform);
+            FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos, &scratch.particle.offset);
             CopyVec4Inline(&scratch.particle.velocity, &Hero.displacement);
             FastVec3Normalize(&scratch.particle.offset, &scratch.particle.offset, frameTime * 1.5f);
-            FastVec3Add(&scratch.particle.velocity, &scratch.particle.velocity,
-                        &scratch.particle.offset);
+            FastVec3Add(&scratch.particle.velocity, &scratch.particle.velocity, &scratch.particle.offset);
             scratch.particle.velocity.z += frameTime * 2.0f;
             SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, 25200.0f, -1.0f);
 
             if (Hero.stateTimer < FastScaleRoundInt(0x28))
-                Hero.swimBubbleTimer =
-                    MB_randRange(FastScaleRoundInt(2), FastScaleRoundInt(5)) + Hero.stateTimer / 5;
+                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(2), FastScaleRoundInt(5)) + Hero.stateTimer / 5;
 
             else if (Hero.stateTimer > FastScaleRoundInt(0x46))
-                Hero.swimBubbleTimer =
-                    MB_randRange(FastScaleRoundInt(0xA), FastScaleRoundInt(0x14));
+                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(0xA), FastScaleRoundInt(0x14));
         }
 
         if (Hero.drownSinkSpeed > 0.0f)
@@ -2156,8 +2105,7 @@ void Hero_DoBehavior(void)
                 Hero.idealSpeed = 0.0f;
 
             Hero_ThrustModeAccel(frameTimeSq * 4.0f, frameTimeSq * 5.0f);
-            swimSpeed = Hero.storedNeutralSpeed * Hero_GetLoopedAnimFrame(HeroSwimSpeedWeights, 0x1E) *
-                5.5f;
+            swimSpeed = Hero.storedNeutralSpeed * Hero_GetLoopedAnimFrame(HeroSwimSpeedWeights, 0x1E) * 5.5f;
             Hero.velocity.x = FastAngleSinF(Hero.rotation.z) * swimSpeed;
             Hero.velocity.y = FastAngleCosF(Hero.rotation.z) * swimSpeed;
             Hero.velocity.z = 0.0f;
@@ -2168,8 +2116,7 @@ void Hero_DoBehavior(void)
             FastVecZero(&Hero.velocity);
         }
 
-        if (Hero.state == HERO_STATE_SWIMSURF && Hero.animChanging == 0 && Hero.animFrame > 0.0f &&
-            Hero.animFrame < 10.0f)
+        if (Hero.state == HERO_STATE_SWIMSURF && Hero.animChanging == 0 && Hero.animFrame > 0.0f && Hero.animFrame < 10.0f)
             Hero_SpawnWaterBubbles(4, 1);
 
         Hero_ApplyFriction(frameTimeSq * 4.2f);
@@ -2245,10 +2192,8 @@ void Hero_DoBehavior(void)
                 scratch.rocketStomp.hitDirection.x = FastAngleSinF(Hero.rotation.z);
                 scratch.rocketStomp.hitDirection.y = FastAngleCosF(Hero.rotation.z);
                 scratch.rocketStomp.hitDirection.z = 0.0f;
-                SetCollDamIn_2(scratch.rocketStomp.hit, Hero.moby, 0x30000, 1.0f,
-                               &scratch.rocketStomp.hitDirection);
-                CollMobySphere(0.8f, &scratch.rocketStomp.hitPos, 0x10, Hero.moby,
-                               &scratch.rocketStomp.hit);
+                SetCollDamIn_2(scratch.rocketStomp.hit, Hero.moby, 0x30000, 1.0f, &scratch.rocketStomp.hitDirection);
+                CollMobySphere(0.8f, &scratch.rocketStomp.hitPos, 0x10, Hero.moby, &scratch.rocketStomp.hit);
             }
         }
 
@@ -2269,8 +2214,7 @@ void Hero_DoBehavior(void)
         float targetVelocityZ;
         float acc;
 
-        if (Hero.animChanging != 0 ||
-            Hero.animFrame < HeroAttackTable[Hero.attackRecord].endFrame)
+        if (Hero.animChanging != 0 || Hero.animFrame < HeroAttackTable[Hero.attackRecord].endFrame)
             Hero.items[0].timer = 2;
 
         Hero.idealSpeed = 0.0f;
@@ -2313,21 +2257,18 @@ void Hero_DoBehavior(void)
         acc = frameTimeSq * 150.0f;
         windowEnd = FastScaleRoundInt(0xE);
 
-        if (Hero.animChanging == 0 && Hero.animFrame > 23.5f && Hero.displacement.z < 0.0f &&
-            Hero.framesNotGrounded != 0) {
+        if (Hero.animChanging == 0 && Hero.animFrame > 23.5f && Hero.displacement.z < 0.0f && Hero.framesNotGrounded != 0) {
             CopyVec4Inline(&scratch.jumpAttack.hitPos, &Hero.position);
             Hero_SubGravity(-0.5f, &scratch.jumpAttack.hitPos, &scratch.jumpAttack.hitPos);
             scratch.jumpAttack.hitDirection.x = FastAngleSinF(Hero.rotation.z) * 2.0f;
             scratch.jumpAttack.hitDirection.y = FastAngleCosF(Hero.rotation.z) * 2.0f;
             scratch.jumpAttack.hitDirection.z = 0.0f;
-            SetCollDamIn_2(scratch.jumpAttack.hit, Hero.moby, 0x10000, 2.0f,
-                           &scratch.jumpAttack.hitDirection);
+            SetCollDamIn_2(scratch.jumpAttack.hit, Hero.moby, 0x10000, 2.0f, &scratch.jumpAttack.hitDirection);
             scratch.jumpAttack.hit.momentum.w = 5627.925f;
             scratch.jumpAttack.hit.damageStrength = 1;
             scratch.jumpAttack.hit.damageIndex = 0x47;
             scratch.jumpAttack.hit.damageClass = 0;
-            CollMobySphere(0.4f, &scratch.jumpAttack.hitPos, 0x10, Hero.moby,
-                           &scratch.jumpAttack.hit);
+            CollMobySphere(0.4f, &scratch.jumpAttack.hitPos, 0x10, Hero.moby, &scratch.jumpAttack.hit);
         }
 
         Hero_AnimFrameInWindow(27.0f);
@@ -2355,8 +2296,7 @@ void Hero_DoBehavior(void)
 
         Hero.idealSpeed = 0.0f;
 
-        if (Hero.animChanging != 0 ||
-            Hero.animFrame < HeroAttackTable[Hero.attackRecord].endFrame)
+        if (Hero.animChanging != 0 || Hero.animFrame < HeroAttackTable[Hero.attackRecord].endFrame)
             Hero.items[0].timer = 2;
 
         skip = 0;
@@ -2390,12 +2330,10 @@ void Hero_DoBehavior(void)
                 Hero.idealRotZ = Hero.attackTargetYaw;
 
                 if (near)
-                    Hero_Turn(transStepScaleSq * 0.05f, transStepScaleSq * 0.2f,
-                              frameTime * 15.009831f, 1);
+                    Hero_Turn(transStepScaleSq * 0.05f, transStepScaleSq * 0.2f, frameTime * 15.009831f, 1);
 
                 else
-                    Hero_Turn(transStepScaleSq * 0.05f, transStepScaleSq * 0.2f,
-                              frameTime * 15.009831f, 0);
+                    Hero_Turn(transStepScaleSq * 0.05f, transStepScaleSq * 0.2f, frameTime * 15.009831f, 0);
             }
 
             else {
@@ -2428,8 +2366,7 @@ void Hero_DoBehavior(void)
     case HERO_STATE_COMBO_ATTACK: {
         HeroAttackRow *attackRow;
 
-        if (Hero.animChanging != 0 ||
-            Hero.animFrame < HeroAttackTable[Hero.attackRecord].hitEndFrame)
+        if (Hero.animChanging != 0 || Hero.animFrame < HeroAttackTable[Hero.attackRecord].hitEndFrame)
             Hero.items[0].timer = 2;
 
         Hero.idealSpeed = 0.0f;
@@ -2509,10 +2446,8 @@ void Hero_DoBehavior(void)
         Delt(Hero.animSpeed, 1.0f, 0.2f);
 
         if (Hero.headingLocked != 0 || Hero.meleeTarget != 0) {
-            if (attackRow->kind == HERO_COMBO_FORWARD_DECELERATION &&
-                FastSubRots(Hero.attackTargetYaw, Hero.rotation.z) > 0.0f)
-                Hero.animSpeed =
-                    1.0f / (FastDiffRots(Hero.attackTargetYaw, Hero.rotation.z) + 1.0f);
+            if (attackRow->kind == HERO_COMBO_FORWARD_DECELERATION && FastSubRots(Hero.attackTargetYaw, Hero.rotation.z) > 0.0f)
+                Hero.animSpeed = 1.0f / (FastDiffRots(Hero.attackTargetYaw, Hero.rotation.z) + 1.0f);
 
             Hero.idealRotZ = Hero.attackTargetYaw;
             Hero_Turn(transStepScaleSq * 0.05f, transStepScaleSq * 0.2f, frameTime * 15.009831f, 0);
@@ -2523,8 +2458,7 @@ void Hero_DoBehavior(void)
 
             canAutoAim = 1;
 
-            if (attackRow->kind == HERO_COMBO_FORWARD_DECELERATION && Hero.animChanging == 0 &&
-                Hero.animFrame > 7.0f)
+            if (attackRow->kind == HERO_COMBO_FORWARD_DECELERATION && Hero.animChanging == 0 && Hero.animFrame > 7.0f)
                 canAutoAim = 0;
 
             if (canAutoAim)
@@ -2617,8 +2551,7 @@ void Hero_DoBehavior(void)
                     scratch.walloper.hitDirection.x = FastAngleSinF(Hero.rotation.z) * 2.0f;
                     scratch.walloper.hitDirection.y = FastAngleCosF(Hero.rotation.z) * 2.0f;
                     scratch.walloper.hitDirection.z = 1.3f;
-                    SetCollDamIn_2(scratch.walloper.hit, Hero.moby, 0x30000, 3.0f,
-                                   &scratch.walloper.hitDirection);
+                    SetCollDamIn_2(scratch.walloper.hit, Hero.moby, 0x30000, 3.0f, &scratch.walloper.hitDirection);
                     scratch.walloper.hit.damageStrength = 3;
                     scratch.walloper.hit.momentum.w = 5627.925f;
                     scratch.walloper.hit.damageClass = 0;
@@ -2628,27 +2561,19 @@ void Hero_DoBehavior(void)
                     scratch.walloper.hitPos.y = FastAngleCosF(yaw) * 0.8f;
                     scratch.walloper.hitPos.z = 0.55f;
                     FastVec3Add(&scratch.walloper.hitPos, &scratch.walloper.hitPos, &Hero.position);
-                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby,
-                                             CollMobySphere(0.8f, &scratch.walloper.hitPos, 0,
-                                                            attackItemMoby,
-                                                            &scratch.walloper.hit));
+                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, attackItemMoby, &scratch.walloper.hit));
                     yaw = FastAddRots(Hero.rotation.z, -0.87266463f);
                     scratch.walloper.hitPos.x = FastAngleSinF(yaw) * 0.8f;
                     scratch.walloper.hitPos.y = FastAngleCosF(yaw) * 0.8f;
                     scratch.walloper.hitPos.z = 0.55f;
                     FastVec3Add(&scratch.walloper.hitPos, &scratch.walloper.hitPos, &Hero.position);
-                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby,
-                                             CollMobySphere(0.8f, &scratch.walloper.hitPos, 0,
-                                                            Hero.moby, &scratch.walloper.hit));
+                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, Hero.moby, &scratch.walloper.hit));
                     yaw = FastAddRots(Hero.rotation.z, 0.87266463f);
                     scratch.walloper.hitPos.x = FastAngleSinF(yaw) * 0.8f;
                     scratch.walloper.hitPos.y = FastAngleCosF(yaw) * 0.8f;
                     scratch.walloper.hitPos.z = 0.55f;
                     FastVec3Add(&scratch.walloper.hitPos, &scratch.walloper.hitPos, &Hero.position);
-                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby,
-                                             CollMobySphere(0.8f, &scratch.walloper.hitPos, 0,
-                                                            attackItemMoby,
-                                                            &scratch.walloper.hit));
+                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, attackItemMoby, &scratch.walloper.hit));
                 }
             }
         }
@@ -2714,8 +2639,7 @@ void Hero_DoBehavior(void)
         if (Hero.flatSpeed < frameTime * 0.3f && Hero.padMagnitude > 0.85f)
             Hero.moveAlongStick = 1;
 
-        if (FastAbsF(Hero.turnDelta) < 0.05235988f || Hero.itemAnimActive != 0 ||
-            Hero.subState == 1)
+        if (FastAbsF(Hero.turnDelta) < 0.05235988f || Hero.itemAnimActive != 0 || Hero.subState == 1)
             Hero.moveAlongStick = 0;
 
         if (Hero.sharpTurn != 0) {
@@ -2739,8 +2663,7 @@ void Hero_DoBehavior(void)
         thrustScale = 1.0f;
 
         if (Hero.subState == 1 && Hero.sharpTurn == 0)
-            Hero_Turn(transStepScaleSq * 0.008f, transStepScaleSq * 0.15f, frameTime * 9.948377f,
-                      0);
+            Hero_Turn(transStepScaleSq * 0.008f, transStepScaleSq * 0.15f, frameTime * 9.948377f, 0);
 
         else {
             float stickMagnitude;
@@ -2768,8 +2691,7 @@ void Hero_DoBehavior(void)
                 float turnScale;
 
                 turnScale = Hero.padMagnitude + 0.35f;
-                Hero_Turn(transStepScaleSq * 0.005f * turnScale, transStepScaleSq * 0.1f,
-                          frameTime * 4.712389f * turnScale, 0);
+                Hero_Turn(transStepScaleSq * 0.005f * turnScale, transStepScaleSq * 0.1f, frameTime * 4.712389f * turnScale, 0);
             }
         }
 
@@ -2827,13 +2749,10 @@ void Hero_DoBehavior(void)
             scratch.slide.bubblePos.y = Hero.position.y + MB_randRangeFloat(-0.25f, 0.25f);
             scratch.slide.bubblePos.z = Hero.position.z + MB_randRangeFloat(-0.1f, 0.4f);
             FastVec3Scale(&scratch.slide.bubbleVelocity, &Hero.displacement, 0.9f);
-            scratch.slide.bubbleVelocity.x +=
-                MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
-            scratch.slide.bubbleVelocity.y +=
-                MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
+            scratch.slide.bubbleVelocity.x += MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
+            scratch.slide.bubbleVelocity.y += MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
             scratch.slide.bubbleVelocity.z += MB_randRangeFloat(frameTime, frameTime * 2.0f);
-            SpawnPart_047(&scratch.slide.bubblePos, &scratch.slide.bubbleVelocity,
-                          MB_randRangeFloat(37800.0f, 75600.0f));
+            SpawnPart_047(&scratch.slide.bubblePos, &scratch.slide.bubbleVelocity, MB_randRangeFloat(37800.0f, 75600.0f));
         }
 
         {
@@ -2851,8 +2770,7 @@ void Hero_DoBehavior(void)
                 Hero.idealRotZ = Hero.rotation.z;
 
             old = Hero.rotation.z;
-            Hero_Turn(platformSpeed * 0.125f * transStepScaleSq, transStepScaleSq * 0.2f,
-                      frameTime * 4.1887903f, 0);
+            Hero_Turn(platformSpeed * 0.125f * transStepScaleSq, transStepScaleSq * 0.2f, frameTime * 4.1887903f, 0);
             yawChange = FastDiffRots(Hero.rotation.z, old);
             FastVecZero(&Hero.velocity);
             Hero_ApplyFriction(frameTimeSq * 5.0f);
@@ -2865,13 +2783,10 @@ void Hero_DoBehavior(void)
                 yawChange = frameTime * 1.3962634f;
 
             lean = yawChange * 9.0f;
-            AccelDeltAng(Hero.rotation.x, lean * 0.5f, Hero.rollSpringVelocity, 0.007f, 0.17f,
-                         frameTime * 1.2217305f, 0);
+            AccelDeltAng(Hero.rotation.x, lean * 0.5f, Hero.rollSpringVelocity, 0.007f, 0.17f, frameTime * 1.2217305f, 0);
 
             if (Hero.stateTimer > FastScaleRoundInt(0x64))
-                AccelDeltAng(Hero.rotation.y, -Hero.railRidePitch, Hero.railRidePitchVelocity,
-                             transStepScaleSq * 0.035f, transStepScaleSq * 0.3f,
-                             frameTime * 1.9198622f, 0);
+                AccelDeltAng(Hero.rotation.y, -Hero.railRidePitch, Hero.railRidePitchVelocity, transStepScaleSq * 0.035f, transStepScaleSq * 0.3f, frameTime * 1.9198622f, 0);
 
             Hero_SetTweaker1(0.009f, 0.22f);
             Hero_SetTweaker2(0.04f, 0.2f);
@@ -2901,23 +2816,18 @@ void Hero_DoBehavior(void)
         CopyVec4Inline(&scratch.ledge.position, &Hero.position);
 
         if (Hero.state == HERO_STATE_LEDGE_TRAVERSE_LEFT) {
-            scratch.ledge.sideStep.x =
-                FastAngleSinF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
-            scratch.ledge.sideStep.y =
-                FastAngleCosF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
+            scratch.ledge.sideStep.x = FastAngleSinF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
+            scratch.ledge.sideStep.y = FastAngleCosF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
             scratch.ledge.sideStep.z = 0.0f;
         }
 
         else {
-            scratch.ledge.sideStep.x =
-                FastAngleSinF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
-            scratch.ledge.sideStep.y =
-                FastAngleCosF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
+            scratch.ledge.sideStep.x = FastAngleSinF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
+            scratch.ledge.sideStep.y = FastAngleCosF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
             scratch.ledge.sideStep.z = 0.0f;
         }
 
-        FastVec3Add(&scratch.ledge.offsetPosition, &scratch.ledge.position,
-                    &scratch.ledge.sideStep);
+        FastVec3Add(&scratch.ledge.offsetPosition, &scratch.ledge.position, &scratch.ledge.sideStep);
         Hero_CheckLedgeGrab();
 
         if (Hero.ledgeFound != 0) {
@@ -2935,20 +2845,15 @@ void Hero_DoBehavior(void)
                     float mid;
                     float spd;
 
-                    mid = FastAddRots(FastSubRots(originalProbeYaw, offsetProbeYaw) * 0.5f,
-                                      originalProbeYaw);
-                    FastVec3Add(&scratch.ledge.midpoint, &scratch.ledge.grabA,
-                                &scratch.ledge.grabB);
+                    mid = FastAddRots(FastSubRots(originalProbeYaw, offsetProbeYaw) * 0.5f, originalProbeYaw);
+                    FastVec3Add(&scratch.ledge.midpoint, &scratch.ledge.grabA, &scratch.ledge.grabB);
                     FastVec3Scale(&scratch.ledge.midpoint, &scratch.ledge.midpoint, 0.5f);
                     Hero.idealRotZ = mid;
-                    Hero_Turn(transStepScaleSq * 0.04f, transStepScaleSq * 0.2f,
-                              frameTime * 6.2831855f, 0);
+                    Hero_Turn(transStepScaleSq * 0.04f, transStepScaleSq * 0.2f, frameTime * 6.2831855f, 0);
                     spd = Hero.flatSpeed;
                     Delt(spd, Hero.idealSpeed * frameTime, frameTimeSq * 5.0f);
                     FastSubVec3(&Hero.velocity, &scratch.ledge.midpoint, &Hero.position);
-                    FastVec3RSqrtScale(&Hero.velocity, &Hero.velocity,
-                                       HeroLedgeShimmySpeeds[FastFloatToInt(Hero.animFrame)] *
-                                           0.5f);
+                    FastVec3RSqrtScale(&Hero.velocity, &Hero.velocity, HeroLedgeShimmySpeeds[FastFloatToInt(Hero.animFrame)] * 0.5f);
                 }
             }
         }
@@ -2983,8 +2888,7 @@ void Hero_DoBehavior(void)
             float len;
 
             len = FastVec3Length(&Hero.velocity);
-            FastVecNormalizeScaled(transStepScale * -0.100000024f * len + len, &Hero.velocity,
-                                   &Hero.velocity);
+            FastVecNormalizeScaled(transStepScale * -0.100000024f * len + len, &Hero.velocity, &Hero.velocity);
         }
 
         Hero_AddGravity(&Hero.velocity, &Hero.velocity, Hero.fallStateGravity);
@@ -3013,8 +2917,7 @@ void Hero_DoBehavior(void)
         Hero_GetIdealThrustFromPad(Hero.padMagnitude * airStickSpeed, 0);
 
         if (Hero.padMagnitude > 0.2f && !(padState.bits & (PAD_L2 | PAD_R2)))
-            Hero_Turn(transStepScaleSq * 0.027f, transStepScaleSq * 0.3f,
-                      frameTime * 5.934119f * Hero.padMagnitude, 0);
+            Hero_Turn(transStepScaleSq * 0.027f, transStepScaleSq * 0.3f, frameTime * 5.934119f * Hero.padMagnitude, 0);
 
         if (padState.bits & (PAD_L2 | PAD_R2)) {
             float keep;
@@ -3041,8 +2944,7 @@ void Hero_DoBehavior(void)
         }
 
         else
-            AccelDelt(Hero.position.z, Hero.groundHeight + 0.17f, Hero.groundSpringVelocity,
-                      transStepScaleSq * 0.02f, transStepScaleSq * 0.35f, frameTime * 2.5f);
+            AccelDelt(Hero.position.z, Hero.groundHeight + 0.17f, Hero.groundSpringVelocity, transStepScaleSq * 0.02f, transStepScaleSq * 0.35f, frameTime * 2.5f);
     } break;
     case HERO_STATE_LAND: {
         float airSpeed;
@@ -3106,8 +3008,7 @@ void Hero_DoBehavior(void)
     case HERO_STATE_CLANK_EDGE_JUMP:
     case HERO_STATE_GIANT_CLANK_JUMP:
     case HERO_STATE_QUICKSAND_JUMP:
-        if (Hero.state == HERO_STATE_LEDGE_JUMP && Hero.hasClank == 0 &&
-            Hero.items[3].itemId == ITEM_THRUSTER_PACK) {
+        if (Hero.state == HERO_STATE_LEDGE_JUMP && Hero.hasClank == 0 && Hero.items[3].itemId == ITEM_THRUSTER_PACK) {
             if (Hero_AnimFrameInWindow(10.0f))
                 Hero_PlaySound(4, 0);
         }
@@ -3127,8 +3028,7 @@ void Hero_DoBehavior(void)
                 Hero_SpawnWaterSplash(3, 0x10, 1);
 
                 if (WaterTiles != 0)
-                    WaterTile_PutDrop(WaterTiles, WaterTileCnt, 0, Hero.position.x, Hero.position.y,
-                                      0.4f, 0.35f);
+                    WaterTile_PutDrop(WaterTiles, WaterTileCnt, 0, Hero.position.x, Hero.position.y, 0.4f, 0.35f);
             }
 
             if (Hero.animFrame >= 4.0f && Hero.animFrame <= 7.0f)
@@ -3145,16 +3045,10 @@ void Hero_DoBehavior(void)
             if (timer == lim)
                 CopyVec4Inline(&Hero.takeoffPos, &Hero.position);
 
-            if (Hero.dustHoverState != 0 ||
-                (timer < lim && Hero.state != HERO_STATE_FLIP_JUMP &&
-                 Hero.state != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP &&
-                 Hero.state != HERO_STATE_STORED_HEADING_JUMP &&
-                 Hero.state != HERO_STATE_WALL_JUMP && Hero.state != HERO_STATE_LEDGE_JUMP &&
-                 Hero.state != HERO_STATE_CLANK_EDGE_JUMP)) {
+            if (Hero.dustHoverState != 0 || (timer < lim && Hero.state != HERO_STATE_FLIP_JUMP && Hero.state != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && Hero.state != HERO_STATE_STORED_HEADING_JUMP && Hero.state != HERO_STATE_WALL_JUMP && Hero.state != HERO_STATE_LEDGE_JUMP && Hero.state != HERO_STATE_CLANK_EDGE_JUMP)) {
                 float keep;
 
-                Hero_Turn(transStepScaleSq * 0.015f, transStepScaleSq * 0.2f,
-                          frameTime * 15.009831f, 0);
+                Hero_Turn(transStepScaleSq * 0.015f, transStepScaleSq * 0.2f, frameTime * 15.009831f, 0);
                 keep = Hero.storedNeutralSpeed;
 
                 if (Hero.dustHoverState > 1)
@@ -3181,15 +3075,12 @@ void Hero_DoBehavior(void)
 
                 Hero_ThrustToMotion(0.5f, frameTime * 2.0f);
 
-                if (Hero.state == HERO_STATE_RUN_JUMP &&
-                    Hero.stateTimer < Hero.takeoffFrame + FastScaleRoundInt(4))
-                    Hero_ToWorldVector(&Hero.velocity, &Hero.velocity,
-                                       frameTimeSq * 16.0f * Hero.stateTimer);
+                if (Hero.state == HERO_STATE_RUN_JUMP && Hero.stateTimer < Hero.takeoffFrame + FastScaleRoundInt(4))
+                    Hero_ToWorldVector(&Hero.velocity, &Hero.velocity, frameTimeSq * 16.0f * Hero.stateTimer);
 
                 if (Hero.state == HERO_STATE_HELI_PACK_FWD_JUMP) {
                     if (Hero.stateTimer < FastScaleRoundInt(0x22))
-                        Hero_ToWorldVector(&Hero.velocity, &Hero.velocity,
-                                           frameTimeSq * 53.0f * Hero.stateTimer);
+                        Hero_ToWorldVector(&Hero.velocity, &Hero.velocity, frameTimeSq * 53.0f * Hero.stateTimer);
                 }
 
                 if (Hero.stateTimer < FastScaleRoundInt(0xA) && Hero.padMagnitude > 0.2f) {
@@ -3199,8 +3090,7 @@ void Hero_DoBehavior(void)
                     scratch.jumpProbe.end.x += FastAngleSinF(Hero.rotation.z) * 0.85f;
                     scratch.jumpProbe.end.y += FastAngleCosF(Hero.rotation.z) * 0.85f;
 
-                    if (CollLine(&scratch.jumpProbe.start, &scratch.jumpProbe.end, 4, Hero.moby,
-                                 0))
+                    if (CollLine(&scratch.jumpProbe.start, &scratch.jumpProbe.end, 4, Hero.moby, 0))
                         Hero.jumpBlockedAhead = 1;
                 }
             }
@@ -3231,9 +3121,7 @@ void Hero_DoBehavior(void)
         if (Hero.position.z < Hero.smoothedGroundZ)
             Hero.smoothedGroundZ = Hero.position.z;
 
-        if (Hero.stateTimer > Hero.takeoffFrame &&
-            Hero_RelativeZComponent(&Hero.velocity) < 0.001f &&
-            (Hero.velocityKeysActive == 0 || Hero.stateTimer > Hero.velocityKeysEndFrame)) {
+        if (Hero.stateTimer > Hero.takeoffFrame && Hero_RelativeZComponent(&Hero.velocity) < 0.001f && (Hero.velocityKeysActive == 0 || Hero.stateTimer > Hero.velocityKeysEndFrame)) {
             Hero.pastJumpApex = 1;
 
             if (Hero.fallGravity != 0.0f)
@@ -3243,16 +3131,14 @@ void Hero_DoBehavior(void)
         if (Hero.type == HERO_TYPE_RATCHET)
             Hero_SetBankTwistSway();
 
-        if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP ||
-            Hero.state == HERO_STATE_ROCKET_JUMP) {
+        if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP || Hero.state == HERO_STATE_ROCKET_JUMP) {
             int late;
 
             late = Hero.stateTimer > FastScaleRoundInt(0xC);
             UpdateMotionBlur(&Hero.trail, late * 2);
         }
 
-        if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP &&
-            Hero.stateTimer > FastScaleRoundInt(8)) {
+        if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && Hero.stateTimer > FastScaleRoundInt(8)) {
             if (Hero.animFrame < 28.0f) {
                 int hitCount;
 
@@ -3266,8 +3152,7 @@ void Hero_DoBehavior(void)
 
                     for (crateIndex = 0; crateIndex < hitCount; crateIndex++) {
                         if (MB_isCrate(HeroSphereQueryResults[crateIndex]))
-                            CollDamageMobyDirect_2(HeroSphereQueryResults[crateIndex], Hero.moby, 0x10000,
-                                                   &Hero.position, &scratch.crateSmash.shove, 1.0f);
+                            CollDamageMobyDirect_2(HeroSphereQueryResults[crateIndex], Hero.moby, 0x10000, &Hero.position, &scratch.crateSmash.shove, 1.0f);
                     }
                 }
             }
@@ -3339,8 +3224,7 @@ void Hero_DoBehavior(void)
 
         else if (Hero.type == HERO_TYPE_RATCHET) {
             if (Hero.subState == 1)
-                Hero_Turn(transStepScaleSq * 0.016f, transStepScaleSq * 0.15f,
-                          frameTime * 9.948377f, 0);
+                Hero_Turn(transStepScaleSq * 0.016f, transStepScaleSq * 0.15f, frameTime * 9.948377f, 0);
 
             else
                 Hero_TurnWalk();
@@ -3441,8 +3325,7 @@ void Hero_DoBehavior(void)
         if (thrustScale < 0.0f)
             thrustScale = 0.0f;
 
-        Hero_Turn(transStepScaleSq * 0.035f * turnScale, transStepScaleSq * 0.1f, frameTime * 2.268928f * turnScale,
-                  0);
+        Hero_Turn(transStepScaleSq * 0.035f * turnScale, transStepScaleSq * 0.1f, frameTime * 2.268928f * turnScale, 0);
         Hero_ThrustModeAccel(frameTimeSq * 7.5f * thrustScale, frameTimeSq * 8.5f);
 
         if (Hero.moveAlongStick != 0 && Hero.onMagnerail == 0)
@@ -3466,11 +3349,7 @@ void Hero_DoBehavior(void)
 
         heroVelocity = &Hero.velocity;
         len = FastVec3Length(heroVelocity);
-        FastVecNormalizeScaled((Hero.framesNotGrounded != 0 ? transStepScale * -0.00999999f
-                                                            : transStepScale * -0.07999998f) *
-                                       len +
-                                   len,
-                               &Hero.velocity, &Hero.velocity);
+        FastVecNormalizeScaled((Hero.framesNotGrounded != 0 ? transStepScale * -0.00999999f : transStepScale * -0.07999998f) * len + len, &Hero.velocity, &Hero.velocity);
         Hero.velocity.z = 0.0f;
 
         if (Hero.framesNotGrounded != 0)
@@ -3525,31 +3404,17 @@ int Hero_InitBodyState(int state, int animMode)
     {
         HeroState *hero = &Hero;
 
-        if (hero->stateType == HERO_STATE_TYPE_DYING &&
-            (state != HERO_STATE_CUSTOM_UI ||
-             animMode != 2))
+        if (hero->stateType == HERO_STATE_TYPE_DYING && (state != HERO_STATE_CUSTOM_UI || animMode != 2))
             return 0;
     }
 
-    if ((gameMode == GAME_MODE_SCENE || gameMode == GAME_MODE_SPACE) &&
-        animMode != 2)
+    if ((gameMode == GAME_MODE_SCENE || gameMode == GAME_MODE_SPACE) && animMode != 2)
         return 0;
 
     {
         HeroState *hero = &Hero;
 
-        if (hero->health == 0 &&
-            (hero->stateType == HERO_STATE_TYPE_FALL || hero->stateType == HERO_STATE_TYPE_HURT) &&
-            state != HERO_STATE_FALL && state != HERO_STATE_DEATH &&
-            state != HERO_STATE_CLANK_DYING &&
-            state != HERO_STATE_HOLOGUISE_DYING &&
-            state != HERO_STATE_GIANT_CLANK_DYING &&
-            state != HERO_STATE_DEATH_FALL &&
-            state != HERO_STATE_DEATHSAND_SINK &&
-            state != HERO_STATE_LAVA_DEATH && state != HERO_STATE_ICEWATER_FREEZE &&
-            state != HERO_STATE_DROWN &&
-            state != HERO_STATE_ELECTRIC_DEATH &&
-            state != HERO_STATE_ELECTRIC_DEATH_UNDER)
+        if (hero->health == 0 && (hero->stateType == HERO_STATE_TYPE_FALL || hero->stateType == HERO_STATE_TYPE_HURT) && state != HERO_STATE_FALL && state != HERO_STATE_DEATH && state != HERO_STATE_CLANK_DYING && state != HERO_STATE_HOLOGUISE_DYING && state != HERO_STATE_GIANT_CLANK_DYING && state != HERO_STATE_DEATH_FALL && state != HERO_STATE_DEATHSAND_SINK && state != HERO_STATE_LAVA_DEATH && state != HERO_STATE_ICEWATER_FREEZE && state != HERO_STATE_DROWN && state != HERO_STATE_ELECTRIC_DEATH && state != HERO_STATE_ELECTRIC_DEATH_UNDER)
             return 0;
     }
 
@@ -3582,9 +3447,7 @@ int Hero_InitBodyState(int state, int animMode)
         if (hero->type == HERO_TYPE_HOLOGUISE) {
             int currentState = hero->state;
 
-            if (!(currentState >= HERO_STATE_HOLOGUISE_STANDING && currentState <= HERO_STATE_HOLOGUISE_WAVE) &&
-                !(currentState >= HERO_STATE_WALK_TO_POS && currentState <= HERO_STATE_IDLE_TO_POS) &&
-                currentState != HERO_STATE_IDLE && currentState != HERO_STATE_LOOK)
+            if (!(currentState >= HERO_STATE_HOLOGUISE_STANDING && currentState <= HERO_STATE_HOLOGUISE_WAVE) && !(currentState >= HERO_STATE_WALK_TO_POS && currentState <= HERO_STATE_IDLE_TO_POS) && currentState != HERO_STATE_IDLE && currentState != HERO_STATE_LOOK)
                 Hero_ResetIfTypeThree();
         }
     }
@@ -3625,8 +3488,7 @@ int Hero_InitBodyState(int state, int animMode)
 
         if (animMode) {
             if (Hero_GetIdleAnim(0) == 0x54)
-                Hero_TransAnim(
-                    Hero_GetIdleAnim(0), 0, (float)FastScaleRoundInt(0x12));
+                Hero_TransAnim( Hero_GetIdleAnim(0), 0, (float)FastScaleRoundInt(0x12));
 
             else
                 Hero_TransAnim(Hero_GetIdleAnim(0), 0, -1.0f);
@@ -3645,8 +3507,7 @@ int Hero_InitBodyState(int state, int animMode)
 
         if (animMode) {
             if (Hero_GetIdleAnim(0) == 0x54)
-                Hero_TransAnim(
-                    Hero_GetIdleAnim(0), 0, (float)FastScaleRoundInt(0x12));
+                Hero_TransAnim( Hero_GetIdleAnim(0), 0, (float)FastScaleRoundInt(0x12));
 
             else
                 Hero_TransAnim(Hero_GetIdleAnim(0), 0, -1.0f);
@@ -3810,13 +3671,7 @@ int Hero_InitBodyState(int state, int animMode)
             Hero_SpawnWaterSplash(3, 0xA, 0);
 
             if (WaterTiles != 0)
-                WaterTile_PutDrop(WaterTiles,
-                            WaterTileCnt,
-                            0,
-                            hero->position.x,
-                            hero->position.y,
-                            0.4f,
-                            0.3f);
+                WaterTile_PutDrop(WaterTiles, WaterTileCnt, 0, hero->position.x, hero->position.y, 0.4f, 0.3f);
         }
 
         else if (hero->displacement.z < frameTime * -0.5f) {
@@ -3825,13 +3680,7 @@ int Hero_InitBodyState(int state, int animMode)
             Hero_SpawnWaterSplash(3, splashCount < 0x28 ? splashCount : 0x28, 1);
 
             if (WaterTiles != 0)
-                WaterTile_PutDrop(WaterTiles,
-                            WaterTileCnt,
-                            0,
-                            hero->position.x,
-                            hero->position.y,
-                            0.5f,
-                            -0.4f);
+                WaterTile_PutDrop(WaterTiles, WaterTileCnt, 0, hero->position.x, hero->position.y, 0.5f, -0.4f);
 
             hero->splashEffectTimer = FastScaleRoundInt(0x4B);
         }
@@ -3921,8 +3770,7 @@ int Hero_InitBodyState(int state, int animMode)
                 {
                     HeroState *hero = &Hero;
 
-                    hero->moby->animationBlend =
-                        HeroAnimBlendCurves[hero->animBlendCurve][(hero->animBlendStep)++];
+                    hero->moby->animationBlend = HeroAnimBlendCurves[hero->animBlendCurve][(hero->animBlendStep)++];
                 }
             }
         }
@@ -3970,8 +3818,7 @@ int Hero_InitBodyState(int state, int animMode)
             {
                 HeroState *hero = &Hero;
 
-                stats[USAGE_DROWN].levelMask =
-                    stats[USAGE_DROWN].levelMask | (1 << Level) | USAGE_STAT_USED;
+                stats[USAGE_DROWN].levelMask = stats[USAGE_DROWN].levelMask | (1 << Level) | USAGE_STAT_USED;
 
                 if (hero->swimCrossTapCount >= 3) {
                     if (stats[USAGE_DROWN_FLAIL].count <= 0xFFFE)
@@ -3986,8 +3833,7 @@ int Hero_InitBodyState(int state, int animMode)
             if (FastScaleRoundInt(TotalPlayTime) / 600 > stats[USAGE_DROWN_FLAIL].latestTimeBucket)
                 stats[USAGE_DROWN_FLAIL].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
-            stats[USAGE_DROWN_FLAIL].levelMask =
-                stats[USAGE_DROWN_FLAIL].levelMask | (1 << Level) | USAGE_STAT_USED;
+            stats[USAGE_DROWN_FLAIL].levelMask = stats[USAGE_DROWN_FLAIL].levelMask | (1 << Level) | USAGE_STAT_USED;
         }
 
         CopyVec4Inline(&Hero.externalMomentum, &Hero.resolvedVelocity);
@@ -4075,8 +3921,7 @@ int Hero_InitBodyState(int state, int animMode)
         hero->stateType = HERO_STATE_TYPE_RUN;
         hero->requestedCamType = 0;
 
-        if (hero->prevStateType != HERO_STATE_TYPE_JUMP &&
-            hero->prev2StateType != HERO_STATE_TYPE_JUMP)
+        if (hero->prevStateType != HERO_STATE_TYPE_JUMP && hero->prev2StateType != HERO_STATE_TYPE_JUMP)
             hero->storedNeutralSpeed = FastVec3Length(&hero->resolvedVelocity.x);
 
         {
@@ -4088,10 +3933,8 @@ int Hero_InitBodyState(int state, int animMode)
             hero->sharpTurn = 0;
             Hero_GetIdealThrustFromPad(1.0f, 0);
 
-            if (1.5707964f <
-                FastDiffRots(hero->rotation.z, hero->idealRotZ)) {
-                if (hero->prevStateType == HERO_STATE_TYPE_HURT || hero->prevState == HERO_STATE_SKID ||
-                    hero->prev2State == HERO_STATE_SKID) {
+            if (1.5707964f < FastDiffRots(hero->rotation.z, hero->idealRotZ)) {
+                if (hero->prevStateType == HERO_STATE_TYPE_HURT || hero->prevState == HERO_STATE_SKID || hero->prev2State == HERO_STATE_SKID) {
                     HeroState *hero = &Hero;
 
                     hero->storedNeutralSpeed = 0.0f;
@@ -4138,16 +3981,14 @@ int Hero_InitBodyState(int state, int animMode)
                 {
                     HeroState *hero = &Hero;
 
-                    if (hero->prev2StateType == HERO_STATE_TYPE_JUMP &&
-                        FastScaleRoundInt(5) < hero->dustHoverState)
+                    if (hero->prev2StateType == HERO_STATE_TYPE_JUMP && FastScaleRoundInt(5) < hero->dustHoverState)
                         blendFrames = FastScaleRoundInt(0xD);
                 }
 
                 if (animMode) {
                     HeroState *hero = &Hero;
 
-                    Hero_TransAnim(hero->subState + 3, HeroSlideAnimFrames[hero->subState],
-                                   (float)blendFrames);
+                    Hero_TransAnim(hero->subState + 3, HeroSlideAnimFrames[hero->subState], (float)blendFrames);
                 }
             }
         }
@@ -4174,8 +4015,7 @@ int Hero_InitBodyState(int state, int animMode)
                 Hero_TransAnim(HERO_ANIM_LOOK_LEFT, 0, (float)FastScaleRoundInt(8));
 
             else if (hero->type == HERO_TYPE_RATCHET)
-                Hero_TransAnim(
-                    hero->subState + 3, HeroSlideAnimFrames[hero->subState], (float)FastScaleRoundInt(8));
+                Hero_TransAnim( hero->subState + 3, HeroSlideAnimFrames[hero->subState], (float)FastScaleRoundInt(8));
         }
 
         break;
@@ -4213,8 +4053,7 @@ int Hero_InitBodyState(int state, int animMode)
 
         if (Hero_GetIdleAnim(0) == 0x54) {
             if (Hero_InitBodyState(HERO_STATE_IDLE, 0))
-                Hero_TransAnim(
-                    Hero_GetIdleAnim(0), 0, (float)FastScaleRoundInt(0x12));
+                Hero_TransAnim( Hero_GetIdleAnim(0), 0, (float)FastScaleRoundInt(0x12));
 
             return 0;
         }
@@ -4402,10 +4241,8 @@ int Hero_InitBodyState(int state, int animMode)
             if (hero->type == HERO_TYPE_RATCHET)
                 hero->fallVoiceSlot = Hero_PlaySound(0x17, 0x20);
 
-            hero->pivotRotXTarget =
-                MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
-            hero->fatalFallTumbleTargetY =
-                MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
+            hero->pivotRotXTarget = MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
+            hero->fatalFallTumbleTargetY = MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
         }
 
         {
@@ -4504,8 +4341,7 @@ int Hero_InitBodyState(int state, int animMode)
 
         hero->stateType = HERO_STATE_TYPE_JUMP;
 
-        if (state >= HERO_STATE_GRIND_JUMP &&
-            state <= HERO_STATE_GRIND_SWITCH_JUMP)
+        if (state >= HERO_STATE_GRIND_JUMP && state <= HERO_STATE_GRIND_SWITCH_JUMP)
             hero->requestedCamType = 3;
 
         else
@@ -4583,8 +4419,7 @@ int Hero_InitBodyState(int state, int animMode)
                     Hero_ToHeroRelative(&hero->velocity, &hero->velocity, 0.0f);
                     hero->velocityKeysActive = 1;
                     hero->velocityKeysStartFrame = FastScaleRoundInt(2);
-                    hero->velocityKeysEndFrame =
-                        FastScaleRoundInt(0x23) + hero->velocityKeysStartFrame;
+                    hero->velocityKeysEndFrame = FastScaleRoundInt(0x23) + hero->velocityKeysStartFrame;
                     hero->keyedMoveTargetFrame = 0.0f;
                     hero->unk3DC = 18.0f;
                     hero->keyedAnimTargetFrame = FastScaleRoundInt(0x28);
@@ -4750,8 +4585,7 @@ int Hero_InitBodyState(int state, int animMode)
                 {
                     HeroState *hero = &Hero;
 
-                    hero->velocityKeysEndFrame =
-                        FastScaleRoundInt(0x24) + hero->velocityKeysStartFrame;
+                    hero->velocityKeysEndFrame = FastScaleRoundInt(0x24) + hero->velocityKeysStartFrame;
                     hero->keyedMoveTargetFrame = 29.0f;
                     hero->unk3DC = 50.0f;
                     hero->keyedAnimTargetFrame = FastScaleRoundInt(0x56);
@@ -4842,8 +4676,7 @@ int Hero_InitBodyState(int state, int animMode)
                     Hero_TransAnim(HERO_ANIM_LONG_JUMP_HELI, 0, (float)FastScaleRoundInt(5));
 
                 else if (currentState == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) {
-                    if (hero->prevStateType == HERO_STATE_TYPE_JUMP ||
-                        (hero->prevState == HERO_STATE_CROUCH && FastScaleRoundInt(7) > hero->stateTimer)) {
+                    if (hero->prevStateType == HERO_STATE_TYPE_JUMP || (hero->prevState == HERO_STATE_CROUCH && FastScaleRoundInt(7) > hero->stateTimer)) {
                         Hero_TransAnim(HERO_ANIM_THRUSTER_PACK_FORWARD, 0, (float)FastScaleRoundInt(8));
                         hero->takeoffFrame += FastScaleRoundInt(3);
                     }
@@ -4930,8 +4763,7 @@ int Hero_InitBodyState(int state, int animMode)
             if (FastScaleRoundInt(TotalPlayTime) / 600 > stats[USAGE_HYPER_STRIKE].latestTimeBucket)
                 stats[USAGE_HYPER_STRIKE].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
-            stats[USAGE_HYPER_STRIKE].levelMask =
-                stats[USAGE_HYPER_STRIKE].levelMask | (1 << Level) | USAGE_STAT_USED;
+            stats[USAGE_HYPER_STRIKE].levelMask = stats[USAGE_HYPER_STRIKE].levelMask | (1 << Level) | USAGE_STAT_USED;
             hero = &Hero;
             hero->requestedCamType = 0x50;
             hero->attackRecord = 4;
@@ -4968,19 +4800,16 @@ int Hero_InitBodyState(int state, int animMode)
             if (FastScaleRoundInt(TotalPlayTime) / 600 > stats[USAGE_WRENCH_THROW].latestTimeBucket)
                 stats[USAGE_WRENCH_THROW].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
-            stats[USAGE_WRENCH_THROW].levelMask =
-                stats[USAGE_WRENCH_THROW].levelMask | (1 << Level) | USAGE_STAT_USED;
+            stats[USAGE_WRENCH_THROW].levelMask = stats[USAGE_WRENCH_THROW].levelMask | (1 << Level) | USAGE_STAT_USED;
             itemUsage = UsageStats;
 
             if (itemUsage[ITEM_COUNT].count <= 0xFFFE)
                 itemUsage[ITEM_COUNT].count = itemUsage[ITEM_COUNT].count + 1;
 
-            if (FastScaleRoundInt(TotalPlayTime) / 600 >
-                itemUsage[ITEM_COUNT].latestTimeBucket)
+            if (FastScaleRoundInt(TotalPlayTime) / 600 > itemUsage[ITEM_COUNT].latestTimeBucket)
                 itemUsage[ITEM_COUNT].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
-            itemUsage[ITEM_COUNT].levelMask =
-                itemUsage[ITEM_COUNT].levelMask | (1 << Level) | USAGE_STAT_USED;
+            itemUsage[ITEM_COUNT].levelMask = itemUsage[ITEM_COUNT].levelMask | (1 << Level) | USAGE_STAT_USED;
             hero = &Hero;
             hero->attackRecord = 3;
             hero->savedItem[0] = 0;
@@ -5031,14 +4860,12 @@ int Hero_InitBodyState(int state, int animMode)
                 stats[ITEM_WRENCH].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
             hero = &Hero;
-            stats[ITEM_WRENCH].levelMask =
-                stats[ITEM_WRENCH].levelMask | (1 << Level) | USAGE_STAT_USED;
+            stats[ITEM_WRENCH].levelMask = stats[ITEM_WRENCH].levelMask | (1 << Level) | USAGE_STAT_USED;
             attack = &HeroAttackTable[hero->attackRecord];
             hero->savedItem[0] = 0;
             comboKind = 0;
 
-            if (hero->prevStateType == HERO_STATE_TYPE_ATTACK && attack->comboEnds == 0 &&
-                hero->animFrame < (float)attack->chainBeforeFrame)
+            if (hero->prevStateType == HERO_STATE_TYPE_ATTACK && attack->comboEnds == 0 && hero->animFrame < (float)attack->chainBeforeFrame)
                 comboKind = (attack->kind + 1) % 3;
 
             {
@@ -5071,9 +4898,7 @@ int Hero_InitBodyState(int state, int animMode)
                     HeroState *hero = &Hero;
 
                     if (hero->headingLocked != 0 && comboKind < 2)
-                        blendFrames += FastFloatToInt(FastDiffRots(
-                                                       hero->attackTargetYaw, hero->rotation.z) *
-                                                   1.5f);
+                        blendFrames += FastFloatToInt(FastDiffRots( hero->attackTargetYaw, hero->rotation.z) * 1.5f);
                 }
 
                 animOffset = animOffset / 2;
@@ -5097,9 +4922,7 @@ int Hero_InitBodyState(int state, int animMode)
 
             if (hero->items[0].itemId == ITEM_BOMB_GLOVE && hero->throwTarget != 0) {
                 hero->headingLocked = 1;
-                hero->attackTargetYaw =
-                    FastArcTan(hero->throwTarget->pos.x - hero->position.x,
-                               hero->throwTarget->pos.y - hero->position.y);
+                hero->attackTargetYaw = FastArcTan(hero->throwTarget->pos.x - hero->position.x, hero->throwTarget->pos.y - hero->position.y);
             }
 
             break;
@@ -5176,8 +4999,7 @@ int Hero_InitBodyState(int state, int animMode)
 
             if (animMode) {
                 Hero_TransAnim(HERO_ANIM_HIT, 3, -3.0f);
-                hero->moby->animationBlend =
-                    HeroAnimBlendCurves[hero->animBlendCurve][(hero->animBlendStep)++];
+                hero->moby->animationBlend = HeroAnimBlendCurves[hero->animBlendCurve][(hero->animBlendStep)++];
             }
         }
 
@@ -5287,8 +5109,7 @@ int Hero_InitBodyState(int state, int animMode)
 
         if (animMode) {
             Hero_TransAnim(HERO_ANIM_LOOK_LEFT, 3, -3.0f);
-            hero->moby->animationBlend =
-                HeroAnimBlendCurves[hero->animBlendCurve][(hero->animBlendStep)++];
+            hero->moby->animationBlend = HeroAnimBlendCurves[hero->animBlendCurve][(hero->animBlendStep)++];
         }
 
         break;
@@ -5336,8 +5157,7 @@ int Hero_InitBodyState(int state, int animMode)
         hero->requestedCamType = 0x51;
         hero->stateType = HERO_STATE_TYPE_IDLE;
 
-        if (Hero_GetAnim(hero->moby->animationId) !=
-            Hero_GetIdleAnim(1))
+        if (Hero_GetAnim(hero->moby->animationId) != Hero_GetIdleAnim(1))
             Hero_TransAnim(Hero_GetIdleAnim(1), 0, (float)FastScaleRoundInt(5));
 
         break;
@@ -5453,8 +5273,7 @@ int Hero_InitBodyState(int state, int animMode)
     {
         HeroState *hero = &Hero;
 
-        if (hero->stateType != HERO_STATE_TYPE_GRIND && hero->items[1].itemId == ITEM_GRINDBOOTS &&
-            hero->savedItem[1] != 0)
+        if (hero->stateType != HERO_STATE_TYPE_GRIND && hero->items[1].itemId == ITEM_GRINDBOOTS && hero->savedItem[1] != 0)
             hero->restoreItem[1] = 1;
     }
 
@@ -5803,20 +5622,12 @@ void Hero_Transitions(void)
     previousAnimation = moby->animationId;
 
     if (Hero_HandleDamage(1) == 0) {
-        if (Hero.health <= 0 && Hero.stateType != HERO_STATE_TYPE_DYING &&
-            (Hero.state == HERO_STATE_IDLE || Hero.state == HERO_STATE_WALK))
+        if (Hero.health <= 0 && Hero.stateType != HERO_STATE_TYPE_DYING && (Hero.state == HERO_STATE_IDLE || Hero.state == HERO_STATE_WALK))
             Hero_InitBodyState(HERO_STATE_DEATH, 1);
 
-        else if (Hero_GadgetTransitions() == 0 && Hero_SwimSurfTransition() == 0 &&
-                 Hero_UnderwaterTransitions() == 0 && Hero_IdleCycleFiringTransition() == 0) {
+        else if (Hero_GadgetTransitions() == 0 && Hero_SwimSurfTransition() == 0 && Hero_UnderwaterTransitions() == 0 && Hero_IdleCycleFiringTransition() == 0) {
             if ((padState.bitsOn & PAD_TRIANGLE) || (padState.hudBitsOn & PAD_TRIANGLE)) {
-                if (Hero.items[0].switchLock != 2 && ItemSelectorDisabled == 0 &&
-                    (Hero.itemUseLocked == 0 || Hero.type == HERO_TYPE_CLANK ||
-                     Hero.allowQuickSelect != 0) &&
-                    (Hero.itemSelectBlocked == 0 ||
-                     Hero.type == HERO_TYPE_CLANK ||
-                     Hero.allowQuickSelect != 0) &&
-                    (Hero.type == HERO_TYPE_RATCHET || Hero.type == HERO_TYPE_HOLOGUISE)) {
+                if (Hero.items[0].switchLock != 2 && ItemSelectorDisabled == 0 && (Hero.itemUseLocked == 0 || Hero.type == HERO_TYPE_CLANK || Hero.allowQuickSelect != 0) && (Hero.itemSelectBlocked == 0 || Hero.type == HERO_TYPE_CLANK || Hero.allowQuickSelect != 0) && (Hero.type == HERO_TYPE_RATCHET || Hero.type == HERO_TYPE_HOLOGUISE)) {
                     int hudHandle;
 
                     if (Hero.quickSwapTapWindow != 0)
@@ -5825,12 +5636,10 @@ void Hero_Transitions(void)
                     else
                         Hero.itemSelectorTimer = FastScaleRoundInt(0xF);
 
-                    RegisterHUDCallback(3, 0, QuickSelectHud_Init, UpdateQuickSelect, Draw_QuickSelectHud, 0,
-                                        0);
+                    RegisterHUDCallback(3, 0, QuickSelectHud_Init, UpdateQuickSelect, Draw_QuickSelectHud, 0, 0);
                     hudHandle = Hero_RegisterHealthHud();
                     Hud_SetEntryMinValueById(hudHandle, FastScaleRoundInt(0xB4));
-                    hudHandle = RegisterHUDCallback(2, 0x754E, Hud_DrawTexQuadUV_Fixed, BoltHud_Update,
-                                                    Draw_BoltCountUI, &HeroBolts, 0x98967F);
+                    hudHandle = RegisterHUDCallback(2, 0x754E, Hud_DrawTexQuadUV_Fixed, BoltHud_Update, Draw_BoltCountUI, &HeroBolts, 0x98967F);
                     Hud_SetEntryMinValueById(hudHandle, FastScaleRoundInt(0xB4));
                 }
             }
@@ -5841,8 +5650,7 @@ void Hero_Transitions(void)
             if (padState.bitsOn & PAD_TRIANGLE)
                 Hero.quickSwapTapTimer = FastScaleRoundInt(0x14);
 
-            if ((Hero.quickSwapTapTimer != 0 || Hero.quickSwapTapWindow != 0) &&
-                (padState.digitalBitsOff & PAD_TRIANGLE)) {
+            if ((Hero.quickSwapTapTimer != 0 || Hero.quickSwapTapWindow != 0) && (padState.digitalBitsOff & PAD_TRIANGLE)) {
                 if (Hero.quickSwapTapWindow == 0)
                     Hero.quickSwapTapWindow = FastScaleRoundInt(0x14);
 
@@ -5854,18 +5662,14 @@ void Hero_Transitions(void)
                     if (currentItemId == ITEM_WRENCH)
                         quickSwapTarget = EquippedItems[0];
 
-                    if (quickSwapTarget != 0 &&
-                        currentItemId != quickSwapItem) {
+                    if (quickSwapTarget != 0 && currentItemId != quickSwapItem) {
                         if (ActionUsageStats[31].count < 0xFFFF)
                             ActionUsageStats[31].count++;
 
-                        if (FastScaleRoundInt(TotalPlayTime) / 600 >
-                            ActionUsageStats[31].latestTimeBucket)
-                            ActionUsageStats[31].latestTimeBucket =
-                                FastScaleRoundInt(TotalPlayTime) / 600;
+                        if (FastScaleRoundInt(TotalPlayTime) / 600 > ActionUsageStats[31].latestTimeBucket)
+                            ActionUsageStats[31].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
 
-                        ActionUsageStats[31].levelMask = ActionUsageStats[31].levelMask |
-                                                          (1 << Level) | 0x80000000;
+                        ActionUsageStats[31].levelMask = ActionUsageStats[31].levelMask | (1 << Level) | 0x80000000;
                         Hero.pendingItem[0] = quickSwapTarget;
                         Hero.quickSwapTapTimer = 0;
                         Hero.quickSwapTapWindow = 0;
@@ -5873,8 +5677,7 @@ void Hero_Transitions(void)
                 }
             }
 
-            if (HeroDeathHeight > Hero.position.z && Hero.groundDist > 2.0f &&
-                Hero.type != HERO_TYPE_GIANT_CLANK && Hero.state != HERO_STATE_DEATH_FALL)
+            if (HeroDeathHeight > Hero.position.z && Hero.groundDist > 2.0f && Hero.type != HERO_TYPE_GIANT_CLANK && Hero.state != HERO_STATE_DEATH_FALL)
                 Hero_InitBodyState(HERO_STATE_DEATH_FALL, 1);
 
             else {
@@ -5902,8 +5705,7 @@ void Hero_Transitions(void)
                         canFidget = 1;
 
                         if (Hero_GetGadgetMoby(0) == ITEM_METAL_DETECTOR) {
-                            if (Hero.moby->animationId !=
-                                Hero_GetIdleAnim(0))
+                            if (Hero.moby->animationId != Hero_GetIdleAnim(0))
                                 Hero_TransAnim(Hero_GetIdleAnim(0), 0, -2.0f);
 
                             canFidget = 0;
@@ -5921,8 +5723,7 @@ void Hero_Transitions(void)
                                 MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(7));
                         }
 
-                        if (0.61086524f < HeroTweaks[3].rot.z ||
-                            HeroTweaks[3].rot.y > 0.43633232f) {
+                        if (0.61086524f < HeroTweaks[3].rot.z || HeroTweaks[3].rot.y > 0.43633232f) {
                             backpackMoby = Hero.items[3].moby;
 
                             if (backpackMoby != 0 && backpackMoby->animationId != 1)
@@ -5934,8 +5735,7 @@ void Hero_Transitions(void)
                                 MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
                         }
 
-                        currentIdleAnimation =
-                            Hero_GetAnim(moby->animationId);
+                        currentIdleAnimation = Hero_GetAnim(moby->animationId);
 
                         if (currentIdleAnimation == Hero_GetIdleAnim(0) && canFidget) {
                             if (Hero_GetSpecialIdle(&fidgetIndex)) {
@@ -5958,8 +5758,7 @@ void Hero_Transitions(void)
                             int keepHoldAnimation = 0;
 
                             if (Hero.itemAnimActive != 0 && Hero.weaponUp != 0) {
-                                if (Hero.moby->animationId == Hero.itemHoldAnim ||
-                                    Hero.heldItemAnimMoby[0] != 0)
+                                if (Hero.moby->animationId == Hero.itemHoldAnim || Hero.heldItemAnimMoby[0] != 0)
                                     keepHoldAnimation = 1;
                             }
 
@@ -5967,9 +5766,7 @@ void Hero_Transitions(void)
                                 Hero.itemAnimActive = 0;
 
                                 if (Hero_GetIdleAnim(0) == 0x54)
-                                    Hero_TransAnim(Hero_GetIdleAnim(0),
-                                                       0,
-                                                       FastScaleRoundInt(0x12));
+                                    Hero_TransAnim(Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x12));
 
                                 else
                                     Hero_TransAnim(Hero_GetIdleAnim(0), 0, -2.0f);
@@ -5978,21 +5775,17 @@ void Hero_Transitions(void)
                     }
 
                     if (FastScaleRoundInt(0xA) < Hero.stateTimer) {
-                        if (Hero.items[3].moby2 != 0 &&
-                            Hero.items[3].moby2->animationId == 1) {
+                        if (Hero.items[3].moby2 != 0 && Hero.items[3].moby2->animationId == 1) {
                             if (FastDecTimer(Hero.slot3AnimTimer)) {
-                                if (0.55850536f > HeroTweaks[3].rot.z &&
-                                    HeroTweaks[3].rot.y < 0.34906584f && Hero.items[3].state == 2) {
-                                    Hero.slot3AnimTimer = MB_randRange(
-                                        FastScaleRoundInt(0x6E), FastScaleRoundInt(0x10E));
+                                if (0.55850536f > HeroTweaks[3].rot.z && HeroTweaks[3].rot.y < 0.34906584f && Hero.items[3].state == 2) {
+                                    Hero.slot3AnimTimer = MB_randRange( FastScaleRoundInt(0x6E), FastScaleRoundInt(0x10E));
                                     Hero_PlayBackpackIdleAnim();
                                 }
                             }
                         }
                     }
 
-                    if (Hero.itemAnimActive != 0 && Hero.animChanging == 0 &&
-                        Hero.weaponUp != 0 && Hero.weaponLowered == 0) {
+                    if (Hero.itemAnimActive != 0 && Hero.animChanging == 0 && Hero.weaponUp != 0 && Hero.weaponLowered == 0) {
                         int gadgetItem = Hero_GetGadgetMoby(0);
 
                         if (gadgetItem != Hero.itemAnimItemId)
@@ -6065,8 +5858,7 @@ void Hero_Transitions(void)
                     }
 
                     if ((padState.bits & (PAD_R2 | PAD_R1)) && Hero.framesGroundedCnt != 0) {
-                        if (Hero.moby->animationId != 0x1A ||
-                            !(Hero.animFrame < 108.0f)) {
+                        if (Hero.moby->animationId != 0x1A || !(Hero.animFrame < 108.0f)) {
                             Hero_InitBodyState(HERO_STATE_CROUCH, 1);
                             break;
                         }
@@ -6076,12 +5868,10 @@ void Hero_Transitions(void)
                         int walkAllowed = 1;
 
                         if (Hero.prevState == HERO_STATE_LOOK || Hero.prevState == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
-                            if (FastScaleRoundInt(0x18) > Hero.stateTimer &&
-                                Hero.onMagnerail == 0) {
+                            if (FastScaleRoundInt(0x18) > Hero.stateTimer && Hero.onMagnerail == 0) {
                                 Hero_GetIdealThrustFromPad(1.0f, 0);
 
-                                if (FastDiffRots(
-                                        Hero.idealRotZ, HeroYawReference[0]) > 1.2217305f)
+                                if (FastDiffRots( Hero.idealRotZ, HeroYawReference[0]) > 1.2217305f)
                                     walkAllowed = 0;
                             }
                         }
@@ -6201,17 +5991,14 @@ void Hero_Transitions(void)
                     if (Hero.state == HERO_STATE_SWIMUNDER) {
                         float stillSpeedLimit = frameTime * 2.0f;
 
-                        if (!(padState.bits & (PAD_CROSS | PAD_SQUARE)) && Hero.animFrame > 9.0f &&
-                            Hero.animFrame < 19.0f && Hero.subState != 1 &&
-                            Hero.padMagnitude < 0.1f && Hero.storedNeutralSpeed < stillSpeedLimit) {
+                        if (!(padState.bits & (PAD_CROSS | PAD_SQUARE)) && Hero.animFrame > 9.0f && Hero.animFrame < 19.0f && Hero.subState != 1 && Hero.padMagnitude < 0.1f && Hero.storedNeutralSpeed < stillSpeedLimit) {
                             Hero_InitBodyState(HERO_STATE_IDLEUNDER, 1);
                             break;
                         }
                     }
 
                     if (UnlockableItems[ITEM_HYDRO_PACK] != 0 && (padState.bits & (PAD_R2 | PAD_R1))) {
-                        if (Hero.state == HERO_STATE_SWIMUNDER &&
-                            FastScaleRoundInt(0x14) < Hero.stateTimer) {
+                        if (Hero.state == HERO_STATE_SWIMUNDER && FastScaleRoundInt(0x14) < Hero.stateTimer) {
                             Hero_InitBodyState(HERO_STATE_CHARGEUNDER, 1);
                             break;
                         }
@@ -6222,9 +6009,7 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if (Hero.state == HERO_STATE_CHARGEUNDER && !(padState.bits & (PAD_CROSS | PAD_SQUARE)) &&
-                        Hero.subState != 1 && Hero.padMagnitude < 0.7f &&
-                        !(padState.bits & (PAD_R2 | PAD_R1)))
+                    if (Hero.state == HERO_STATE_CHARGEUNDER && !(padState.bits & (PAD_CROSS | PAD_SQUARE)) && Hero.subState != 1 && Hero.padMagnitude < 0.7f && !(padState.bits & (PAD_R2 | PAD_R1)))
                         Hero_InitBodyState(HERO_STATE_IDLEUNDER, 1);
 
                     break;
@@ -6235,8 +6020,7 @@ void Hero_Transitions(void)
                             Hero_TransAnim(HERO_ANIM_UNDERWATER_IDLE, 0, FastScaleRoundInt(0xB));
                     }
 
-                    if (0.2f < Hero.padMagnitude || (padState.bits & (PAD_CROSS | PAD_SQUARE)) ||
-                        (UnlockableItems[ITEM_HYDRO_PACK] != 0 && (padState.bits & (PAD_R2 | PAD_R1)))) {
+                    if (0.2f < Hero.padMagnitude || (padState.bits & (PAD_CROSS | PAD_SQUARE)) || (UnlockableItems[ITEM_HYDRO_PACK] != 0 && (padState.bits & (PAD_R2 | PAD_R1)))) {
                         if (UnlockableItems[ITEM_HYDRO_PACK] != 0 && (padState.bits & (PAD_R2 | PAD_R1))) {
                             Hero_InitBodyState(HERO_STATE_CHARGEUNDER, 1);
                             break;
@@ -6260,9 +6044,7 @@ void Hero_Transitions(void)
                     Hero.itemSelectBlocked = 1;
 
                     if (Hero.noWaterDive == 0) {
-                        if (PadRingBitsOn(PAD_SQUARE, FastScaleRoundInt(7), 0) ||
-                            (UnlockableItems[ITEM_HYDRO_PACK] != 0 &&
-                             PadRingBitsOn(PAD_R2 | PAD_R1, FastScaleRoundInt(7), 0))) {
+                        if (PadRingBitsOn(PAD_SQUARE, FastScaleRoundInt(7), 0) || (UnlockableItems[ITEM_HYDRO_PACK] != 0 && PadRingBitsOn(PAD_R2 | PAD_R1, FastScaleRoundInt(7), 0))) {
                             if (UnlockableItems[ITEM_HYDRO_PACK] != 0 && (padState.bits & (PAD_R2 | PAD_R1))) {
                                 Hero_InitBodyState(HERO_STATE_CHARGEUNDER, 1);
                                 break;
@@ -6275,8 +6057,7 @@ void Hero_Transitions(void)
 
                     if (Hero.wading != 0 && Hero.waterDepth < 0.4f) {
                         if (Hero_InitBodyState(HERO_STATE_IDLE, 0))
-                            Hero_TransAnim(
-                                Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x12));
+                            Hero_TransAnim( Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x12));
                     }
 
                     if (0.2f < Hero.padMagnitude) {
@@ -6313,16 +6094,14 @@ void Hero_Transitions(void)
                         Hero.displacement.z = 0.0f;
                     }
 
-                    if (0.1f > Hero.padMagnitude && Hero.storedNeutralSpeed == 0.0f &&
-                        Hero.swimStrokeTimer == 0)
+                    if (0.1f > Hero.padMagnitude && Hero.storedNeutralSpeed == 0.0f && Hero.swimStrokeTimer == 0)
                         Hero_InitBodyState(HERO_STATE_IDLESURF, 1);
 
                     break;
 
                 case HERO_STATE_GET_HIT_UNDER:
                     if (Hero.health <= 0) {
-                        if (Level == LEVEL_QUARTU ||
-                            Level == LEVEL_VELDIN_ORBIT) {
+                        if (Level == LEVEL_QUARTU || Level == LEVEL_VELDIN_ORBIT) {
                             Hero_InitBodyState(HERO_STATE_ELECTRIC_DEATH_UNDER, 1);
                             break;
                         }
@@ -6448,19 +6227,14 @@ void Hero_Transitions(void)
                 case HERO_STATE_JUMP_ATTACK:
                 case HERO_STATE_THROW_ATTACK:
                     if (Hero.state == HERO_STATE_JUMP_ATTACK) {
-                        int slamInterceptFrames =
-                            FastFloatToInt(Hero_PredictLand(
-                                60.0f, frameTimeSq * 130.0f, -1.0f));
+                        int slamInterceptFrames = FastFloatToInt(Hero_PredictLand( 60.0f, frameTimeSq * 130.0f, -1.0f));
                         int slamEndFrame = 0x1A;
 
                         if (Hero.slamDescending == 0.0f)
                             Hero.animSpeed = 0.33f;
 
-                        else if (Hero.slamDescending != 0.0f && Hero.framesNotGrounded != 0 &&
-                                   slamInterceptFrames != 0 &&
-                                   (float)slamEndFrame - Hero.animFrame > 1.0f) {
-                            Hero_GetAnimFrameBlend(
-                                slamEndFrame, slamInterceptFrames, 0.5f, -1.0f);
+                        else if (Hero.slamDescending != 0.0f && Hero.framesNotGrounded != 0 && slamInterceptFrames != 0 && (float)slamEndFrame - Hero.animFrame > 1.0f) {
+                            Hero_GetAnimFrameBlend( slamEndFrame, slamInterceptFrames, 0.5f, -1.0f);
 
                             if (Hero.groundDist < 0.7f && Hero.animSpeed < 0.75f)
                                 Hero.animSpeed = 0.75f;
@@ -6477,9 +6251,7 @@ void Hero_Transitions(void)
                         HeroAttackRow *attackRow = &HeroAttackTable[Hero.attackRecord];
                         int comboWindowFrames = (FastFloatToInt(Hero.animFrame) - attackRow->baseFrame) * 2;
 
-                        if ((float)attackRow->interruptFrame < Hero.animFrame && Hero.animChanging == 0 &&
-                            !(Hero.state == HERO_STATE_THROW_ATTACK &&
-                              Hero.onMagnerail != 0)) {
+                        if ((float)attackRow->interruptFrame < Hero.animFrame && Hero.animChanging == 0 && !(Hero.state == HERO_STATE_THROW_ATTACK && Hero.onMagnerail != 0)) {
                             if (PadRingBitsOn(PAD_CROSS, comboWindowFrames, 0)) {
                                 if (padState.bits & (PAD_R2 | PAD_R1)) {
                                     if (Hero_CrouchJumpTransitions())
@@ -6505,8 +6277,7 @@ void Hero_Transitions(void)
                             break;
                         }
 
-                        if (FastScaleRoundInt(0x64) < Hero.stateTimer &&
-                            Hero.nextAnimationFrame < 0x1A) {
+                        if (FastScaleRoundInt(0x64) < Hero.stateTimer && Hero.nextAnimationFrame < 0x1A) {
                             Hero_SetNextAnimBlend(2);
                             Hero.nextAnimationFrame = 0x1A;
                         }
@@ -6525,8 +6296,7 @@ void Hero_Transitions(void)
                 case HERO_STATE_ICE_SLIDING:
                 case HERO_STATE_WADE:
                 case 126:
-                    if (Hero.runStartBlending != 0 &&
-                        (moby->animationBlend > 0.9f || moby->updateId != 0xFF))
+                    if (Hero.runStartBlending != 0 && (moby->animationBlend > 0.9f || moby->updateId != 0xFF))
                         Hero.runStartBlending = 0;
 
                     if (Hero.onSlipGround != 0 && Hero.framesOffGround == 0) {
@@ -6534,10 +6304,7 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if (!(Hero.framesNotGrounded < FastScaleRoundInt(5)) &&
-                        !(Hero.prevStateType == HERO_STATE_TYPE_WATER_SURFACE &&
-                          Hero.wading != 0) &&
-                        Hero.groundDist > 1.35f) {
+                    if (!(Hero.framesNotGrounded < FastScaleRoundInt(5)) && !(Hero.prevStateType == HERO_STATE_TYPE_WATER_SURFACE && Hero.wading != 0) && Hero.groundDist > 1.35f) {
                         if (Hero_ProbeCollAlongVelocity() == 0) {
                             Hero_InitBodyState(HERO_STATE_FALL, 1);
                             break;
@@ -6551,8 +6318,7 @@ void Hero_Transitions(void)
                             jumpBufferFrames = 1;
 
                         if (PadRingBitsOn(PAD_CROSS, jumpBufferFrames, 0)) {
-                            if (!(Hero.framesNotGrounded > FastScaleRoundInt(4)) ||
-                                Hero.stillFrames != 0) {
+                            if (!(Hero.framesNotGrounded > FastScaleRoundInt(4)) || Hero.stillFrames != 0) {
                                 Hero_GetIdealThrustFromPad(1.0f, 0);
 
                                 if (Hero_JumpCheckHeld(jumpBufferFrames, 1))
@@ -6563,11 +6329,7 @@ void Hero_Transitions(void)
                                     break;
                                 }
 
-                                if (Hero.idealSpeed > HeroJumpSpeeds.minRunSpeed &&
-                                    FastDiffRots(
-                                        Hero.idealRotZ, Hero.rotation.z) < 1.0471976f &&
-                                    HeroJumpSpeeds.stepSpeed * frameTime * 0.85f <
-                                        Hero.flatSpeed) {
+                                if (Hero.idealSpeed > HeroJumpSpeeds.minRunSpeed && FastDiffRots( Hero.idealRotZ, Hero.rotation.z) < 1.0471976f && HeroJumpSpeeds.stepSpeed * frameTime * 0.85f < Hero.flatSpeed) {
                                     Hero_InitBodyState(HERO_STATE_RUN_JUMP, 1);
                                     break;
                                 }
@@ -6581,8 +6343,7 @@ void Hero_Transitions(void)
                     if (Hero.framesNotGrounded != 0)
                         break;
 
-                    if (Hero.onIceGround == 0 || (frameTime * 2.0f > Hero.flatSpeed &&
-                                                    Hero.groundSlope < 0.08726646f)) {
+                    if (Hero.onIceGround == 0 || (frameTime * 2.0f > Hero.flatSpeed && Hero.groundSlope < 0.08726646f)) {
                         if (padState.bits & (PAD_L2 | PAD_L1)) {
                             Hero_InitBodyState(HERO_STATE_LOOK, 1);
                             break;
@@ -6604,9 +6365,7 @@ void Hero_Transitions(void)
                             Hero_InitBodyState(HERO_STATE_WALK, 1);
                     }
 
-                    if (Hero.stateTimer > FastScaleRoundInt(0xF) ||
-                        (Hero.prevStateType != HERO_STATE_TYPE_IDLE &&
-                         Hero.prevStateType != HERO_STATE_TYPE_RUN)) {
+                    if (Hero.stateTimer > FastScaleRoundInt(0xF) || (Hero.prevStateType != HERO_STATE_TYPE_IDLE && Hero.prevStateType != HERO_STATE_TYPE_RUN)) {
                         if ((padState.bitsOn & PAD_STICK_FLICK) && Hero.weaponUp == 0)
                             Hero.sharpTurn = 1;
                     }
@@ -6614,15 +6373,12 @@ void Hero_Transitions(void)
                     if (Hero.state == HERO_STATE_WALK) {
                         if (Hero.padMagnitude < 0.17f) {
                             if (frameTime * 2.7f < Hero.speedXY && Hero.weaponUp == 0) {
-                                if (Hero.speedXY < frameTime * 4.4f ||
-                                    PadRingAng(4) < 0.8f) {
+                                if (Hero.speedXY < frameTime * 4.4f || PadRingAng(4) < 0.8f) {
                                     if (Hero_InitBodyState(HERO_STATE_SKID, 0) == 0)
                                         break;
 
                                     if (Hero_GetIdleAnim(0) == 0x54)
-                                        Hero_TransAnim(Hero_GetIdleAnim(0),
-                                                           0,
-                                                           FastScaleRoundInt(0x12));
+                                        Hero_TransAnim(Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x12));
 
                                     else
                                         Hero_TransAnim(HERO_ANIM_SLIDE, 7, FastScaleRoundInt(9));
@@ -6644,8 +6400,7 @@ void Hero_Transitions(void)
                                 break;
 
                             if (Hero_GetIdleAnim(0) == 0x54)
-                                Hero_TransAnim(
-                                    Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x12));
+                                Hero_TransAnim( Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x12));
 
                             else
                                 Hero_TransAnim(Hero_GetIdleAnim(0), 0, -1.0f);
@@ -6661,9 +6416,7 @@ void Hero_Transitions(void)
                         if (padState.handsOffStick != 0) {
                             if (FastVec3Length(&Hero.velocity) < frameTime * 3.2f) {
                                 if (Hero_InitBodyState(HERO_STATE_IDLE, 0))
-                                    Hero_TransAnim(Hero_GetIdleAnim(0),
-                                                       0,
-                                                       FastScaleRoundInt(0x11));
+                                    Hero_TransAnim(Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x11));
                             }
                         }
 
@@ -6681,15 +6434,13 @@ void Hero_Transitions(void)
                 case HERO_STATE_WALK_TO_POS:
                     if (FastVec3DistLen(&Hero.position, &Hero.targetPose) < 0.2f) {
                         if (frameTime * 2.7f > Hero.speedXY) {
-                            if (FastDiffRots(
-                                    Hero.rotation.z, Hero.targetPose.w) < 0.034906585f) {
+                            if (FastDiffRots( Hero.rotation.z, Hero.targetPose.w) < 0.034906585f) {
                                 Hero_InitBodyState(HERO_STATE_IDLE_TO_POS, 1);
                                 break;
                             }
                         }
 
-                        if (Hero.type != HERO_TYPE_RATCHET &&
-                            frameTime * 2.7f <= Hero.speedXY)
+                        if (Hero.type != HERO_TYPE_RATCHET && frameTime * 2.7f <= Hero.speedXY)
                             Hero_InitBodyState(HERO_STATE_SKID_TO_POS, 1);
 
                         break;
@@ -6723,8 +6474,7 @@ void Hero_Transitions(void)
                     if (Hero.loopSounds[2] != -1) {
                         SoundVoiceWindow *voice = (SoundVoiceWindow *)((char *)&audioState + Hero.loopSounds[2] * sizeof(SoundVoice));
 
-                        if (voice->voice.pMoby == Hero.moby &&
-                            voice->voice.status != 0)
+                        if (voice->voice.pMoby == Hero.moby && voice->voice.status != 0)
                             sound_KillChannel(Hero.loopSounds[2]);
                     }
 
@@ -6733,8 +6483,7 @@ void Hero_Transitions(void)
                     if (Hero_InitBodyState(HERO_STATE_IDLE, 0) == 0)
                         break;
 
-                    Hero_TransAnim(
-                        Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x11));
+                    Hero_TransAnim( Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x11));
                     CopyVec4Inline(&Hero.externalMomentum, &Hero.frameMove);
                     break;
 
@@ -6778,8 +6527,7 @@ void Hero_Transitions(void)
 
                     else if (Hero.animFrame > 10.0f) {
                         if (Hero_InitBodyState(HERO_STATE_IDLE, 0))
-                            Hero_TransAnim(
-                                Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x11));
+                            Hero_TransAnim( Hero_GetIdleAnim(0), 0, FastScaleRoundInt(0x11));
                     }
 
                     if (0.5f < Hero.padMagnitude)
@@ -6793,8 +6541,7 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if (Hero.stateTimer > FastScaleRoundInt(0xB) &&
-                        !(padState.bits & (PAD_R2 | PAD_R1))) {
+                    if (Hero.stateTimer > FastScaleRoundInt(0xB) && !(padState.bits & (PAD_R2 | PAD_R1))) {
                         Hero_InitBodyState(HERO_STATE_IDLE, 0);
                         Hero_TransAnim(Hero_GetIdleAnim(0), 0, -2.0f);
                         break;
@@ -6835,30 +6582,18 @@ void Hero_Transitions(void)
                     break;
 
                 case HERO_STATE_ROCKET_STOMP:
-                    if (Hero.stateTimer < FastScaleRoundInt(0xC) &&
-                        (Hero.prev2State != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP ||
-                         (Hero.prevState != HERO_STATE_LAND && Hero.prevState != HERO_STATE_FALL)) &&
-                        Hero.prevState != HERO_STATE_HELI_JUMP && Hero.prevState != HERO_STATE_HELI_PACK_FWD_JUMP &&
-                        Hero.prevState != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && Hero.prevState != HERO_STATE_WATER_JUMP &&
-                        Hero.prevState != HERO_STATE_TAKING_DAMAGE_LAVA && (padState.bitsOn & PAD_CROSS))
+                    if (Hero.stateTimer < FastScaleRoundInt(0xC) && (Hero.prev2State != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP || (Hero.prevState != HERO_STATE_LAND && Hero.prevState != HERO_STATE_FALL)) && Hero.prevState != HERO_STATE_HELI_JUMP && Hero.prevState != HERO_STATE_HELI_PACK_FWD_JUMP && Hero.prevState != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && Hero.prevState != HERO_STATE_WATER_JUMP && Hero.prevState != HERO_STATE_TAKING_DAMAGE_LAVA && (padState.bitsOn & PAD_CROSS))
                         Hero_InitBodyState(HERO_STATE_THRUSTER_PACK_FORWARD_JUMP, 1);
 
                     {
-                        int interceptFrames =
-                            FastFloatToInt(Hero_PredictLand(
-                                60.0f, Hero.riseFallGravity, -1.0f));
+                        int interceptFrames = FastFloatToInt(Hero_PredictLand( 60.0f, Hero.riseFallGravity, -1.0f));
                         Hero.predictedLandFrames = interceptFrames;
 
-                        if (Hero.pastApex != 0.0f && Hero.framesOffGround != 0 &&
-                            interceptFrames != 0) {
+                        if (Hero.pastApex != 0.0f && Hero.framesOffGround != 0 && interceptFrames != 0) {
                             if (interceptFrames == 2)
                                 FastScaleRoundInt(0xA);
 
-                            Hero_GetAnimFrameBlend(
-                                Hero.riseFallTargetFrame,
-                                Hero.predictedLandFrames,
-                                0.5f,
-                                -1.0f);
+                            Hero_GetAnimFrameBlend( Hero.riseFallTargetFrame, Hero.predictedLandFrames, 0.5f, -1.0f);
                         }
 
                         else
@@ -6890,11 +6625,7 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if ((Hero.padMagnitude > 0.5f &&
-                         PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(9), 0) &&
-                         2.3561945f < FastDiffRots(Hero.idealRotZ,
-                                                                        Hero.rotation.z)) ||
-                        (padState.bitsOn & (PAD_R2 | PAD_R1))) {
+                    if ((Hero.padMagnitude > 0.5f && PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(9), 0) && 2.3561945f < FastDiffRots(Hero.idealRotZ, Hero.rotation.z)) || (padState.bitsOn & (PAD_R2 | PAD_R1))) {
                         Hero_InitBodyState(HERO_STATE_FALL, 1);
                         Hero.noLedge = FastScaleRoundInt(0xA);
                         break;
@@ -6905,37 +6636,25 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if (0.5f < Hero.padMagnitude &&
-                        FastDiffRots(
-                            Hero.idealRotZ,
-                            FastAddRots(Hero.rotation.z, 1.5707964f)) < 0.7853982f) {
+                    if (0.5f < Hero.padMagnitude && FastDiffRots( Hero.idealRotZ, FastAddRots(Hero.rotation.z, 1.5707964f)) < 0.7853982f) {
                         CopyVec4Inline(&shimmyEntryProbe, &Hero.position);
-                        shimmyEntryProbe.x +=
-                            FastAngleSinF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
-                        shimmyEntryProbe.y +=
-                            FastAngleCosF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
+                        shimmyEntryProbe.x += FastAngleSinF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
+                        shimmyEntryProbe.y += FastAngleCosF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
                         shimmyYawPositive = Hero.rotation.z;
 
-                        if (Hero_CheckLedgeAhead(&shimmyEntryProbe,
-                                                  &shimmyYawPositive))
+                        if (Hero_CheckLedgeAhead(&shimmyEntryProbe, &shimmyYawPositive))
                             Hero_InitBodyState(HERO_STATE_LEDGE_TRAVERSE_LEFT, 1);
 
                         break;
                     }
 
-                    if (0.5f < Hero.padMagnitude &&
-                        FastDiffRots(
-                            Hero.idealRotZ,
-                            FastAddRots(Hero.rotation.z, -1.5707964f)) < 0.7853982f) {
+                    if (0.5f < Hero.padMagnitude && FastDiffRots( Hero.idealRotZ, FastAddRots(Hero.rotation.z, -1.5707964f)) < 0.7853982f) {
                         CopyVec4Inline(&shimmyEntryProbe, &Hero.position);
-                        shimmyEntryProbe.x +=
-                            FastAngleSinF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
-                        shimmyEntryProbe.y +=
-                            FastAngleCosF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
+                        shimmyEntryProbe.x += FastAngleSinF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
+                        shimmyEntryProbe.y += FastAngleCosF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
                         shimmyYawNegative = Hero.rotation.z;
 
-                        if (Hero_CheckLedgeAhead(&shimmyEntryProbe,
-                                                  &shimmyYawNegative))
+                        if (Hero_CheckLedgeAhead(&shimmyEntryProbe, &shimmyYawNegative))
                             Hero_InitBodyState(HERO_STATE_LEDGE_TRAVERSE_RIGHT, 1);
                     }
 
@@ -6952,22 +6671,12 @@ void Hero_Transitions(void)
                     if (Hero.state == HERO_STATE_LEDGE_TRAVERSE_RIGHT)
                         shimmyYawOffset = -1.5707964f;
 
-                    ledgeProbePosition.x +=
-                        FastAngleSinF(FastAddRots(Hero.rotation.z, shimmyYawOffset)) *
-                        0.3f;
-                    ledgeProbePosition.y +=
-                        FastAngleCosF(FastAddRots(Hero.rotation.z, shimmyYawOffset)) *
-                        0.3f;
+                    ledgeProbePosition.x += FastAngleSinF(FastAddRots(Hero.rotation.z, shimmyYawOffset)) * 0.3f;
+                    ledgeProbePosition.y += FastAngleCosF(FastAddRots(Hero.rotation.z, shimmyYawOffset)) * 0.3f;
                     shimmyYawContinue = Hero.rotation.z;
                     Hero_GetIdealThrustFromPad(1.0f, 0);
 
-                    if (Hero.padMagnitude < 0.5f ||
-                        0.7853982f <
-                            FastDiffRots(
-                                Hero.idealRotZ,
-                                FastAddRots(Hero.rotation.z, shimmyYawOffset)) ||
-                        Hero_CheckLedgeAhead(&ledgeProbePosition,
-                                              &shimmyYawContinue) == 0) {
+                    if (Hero.padMagnitude < 0.5f || 0.7853982f < FastDiffRots( Hero.idealRotZ, FastAddRots(Hero.rotation.z, shimmyYawOffset)) || Hero_CheckLedgeAhead(&ledgeProbePosition, &shimmyYawContinue) == 0) {
                         if (Hero.animFlags & 2) {
                             Hero_InitBodyState(HERO_STATE_LEDGE_IDLE, 1);
                             break;
@@ -6975,10 +6684,7 @@ void Hero_Transitions(void)
                     }
                 }
 
-                    if (0.5f < Hero.padMagnitude &&
-                        PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(9), 0) &&
-                        2.3561945f < FastDiffRots(Hero.idealRotZ,
-                                                                       Hero.rotation.z)) {
+                    if (0.5f < Hero.padMagnitude && PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(9), 0) && 2.3561945f < FastDiffRots(Hero.idealRotZ, Hero.rotation.z)) {
                         Hero_InitBodyState(HERO_STATE_FALL, 1);
                         Hero.noLedge = FastScaleRoundInt(0x28);
                         break;
@@ -7007,8 +6713,7 @@ void Hero_Transitions(void)
                 case HERO_STATE_FALL:
                 case HERO_STATE_SWING_FALL:
                     if (Hero.subState == 0) {
-                        if (!(FastScaleRoundInt(0x12) > Hero.stateTimer) ||
-                            Hero.groundDist > 1.75f) {
+                        if (!(FastScaleRoundInt(0x12) > Hero.stateTimer) || Hero.groundDist > 1.75f) {
                             Hero_TransAnim(HERO_ANIM_FALL, 0, FastScaleRoundInt(0x10));
                             Hero.subState = 1;
 
@@ -7095,9 +6800,7 @@ void Hero_Transitions(void)
                     if (Hero.health <= 0)
                         break;
 
-                    if ((padState.bits & PAD_CROSS) && UnlockableItems[ITEM_HELI_PACK] != 0 &&
-                        Hero_GetGadgetMoby(3) != ITEM_HYDRO_PACK && Hero.hasClank == 0 &&
-                        Hero.moveLockTimer == 0 && Hero.groundDist > 0.6f) {
+                    if ((padState.bits & PAD_CROSS) && UnlockableItems[ITEM_HELI_PACK] != 0 && Hero_GetGadgetMoby(3) != ITEM_HYDRO_PACK && Hero.hasClank == 0 && Hero.moveLockTimer == 0 && Hero.groundDist > 0.6f) {
                         Hero_InitBodyState(HERO_STATE_LAND, 1);
                         break;
                     }
@@ -7113,10 +6816,8 @@ void Hero_Transitions(void)
                     }
 
                     if (Hero_GetGadgetMoby(3) == ITEM_THRUSTER_PACK && Hero.hasClank == 0) {
-                        if (PadRingCoincidentBitsOn(
-                                0x40, 0xA, FastScaleRoundInt(9), FastScaleRoundInt(8))) {
-                            if ((padState.bits & (PAD_R2 | PAD_R1)) &&
-                                (padState.bitsOn & PAD_CROSS)) {
+                        if (PadRingCoincidentBitsOn( 0x40, 0xA, FastScaleRoundInt(9), FastScaleRoundInt(8))) {
+                            if ((padState.bits & (PAD_R2 | PAD_R1)) && (padState.bitsOn & PAD_CROSS)) {
                                 if (Hero.pastJumpApex == 0 || Hero.groundDist > 1.5f) {
                                     Hero_InitBodyState(HERO_STATE_THRUSTER_PACK_FORWARD_JUMP, 1);
                                     break;
@@ -7131,13 +6832,7 @@ void Hero_Transitions(void)
                     break;
 
                 case HERO_STATE_DEATH_FALL:
-                    if ((Level == LEVEL_KERWAN && 5.0f > Hero.position.z) ||
-                        (Level == LEVEL_NEBULA_G34 && 50.0f > Hero.position.z) ||
-                        (Level == LEVEL_KALEBO_3 &&
-                         (77.0f > Hero.position.z ||
-                          (Hero.stateTimer > 0x14 && Hero.wallHit != 0 &&
-                           Hero.displacement.z >= 0.0f))) ||
-                        Hero.stateTimer > FastScaleRoundInt(0x78)) {
+                    if ((Level == LEVEL_KERWAN && 5.0f > Hero.position.z) || (Level == LEVEL_NEBULA_G34 && 50.0f > Hero.position.z) || (Level == LEVEL_KALEBO_3 && (77.0f > Hero.position.z || (Hero.stateTimer > 0x14 && Hero.wallHit != 0 && Hero.displacement.z >= 0.0f))) || Hero.stateTimer > FastScaleRoundInt(0x78)) {
                         HandleHeroDeath();
                         return;
                     }
@@ -7196,8 +6891,7 @@ void Hero_Transitions(void)
                         if (FastScaleRoundInt(9) > Hero.stateTimer) {
                             int wasAirborne = 0;
 
-                            if (Hero.prevState == HERO_STATE_JUMP || Hero.prevState == HERO_STATE_RUN_JUMP ||
-                                Hero.prevState == HERO_STATE_DOUBLE_JUMP || Hero.prevState == HERO_STATE_WALL_JUMP)
+                            if (Hero.prevState == HERO_STATE_JUMP || Hero.prevState == HERO_STATE_RUN_JUMP || Hero.prevState == HERO_STATE_DOUBLE_JUMP || Hero.prevState == HERO_STATE_WALL_JUMP)
                                 wasAirborne = 1;
 
                             if (wasAirborne)
@@ -7207,9 +6901,7 @@ void Hero_Transitions(void)
                         }
                     }
 
-                    if (Hero.stateTimer > FastScaleRoundInt(0x1E) &&
-                        !(padState.bits & PAD_CROSS) &&
-                        !(padState.hudBits & PAD_CROSS)) {
+                    if (Hero.stateTimer > FastScaleRoundInt(0x1E) && !(padState.bits & PAD_CROSS) && !(padState.hudBits & PAD_CROSS)) {
                         Hero_InitBodyState(HERO_STATE_FALL, 1);
                         break;
                     }
@@ -7219,8 +6911,7 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if (Hero.framesNotGrounded != 0 &&
-                        !(Hero.position.z - Hero.groundHeight < 0.4f))
+                    if (Hero.framesNotGrounded != 0 && !(Hero.position.z - Hero.groundHeight < 0.4f))
                         break;
 
                     if (FastScaleRoundInt(0xA) > Hero.stateTimer)
@@ -7243,9 +6934,7 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if (Hero.idealSpeed > HeroJumpSpeeds.minRunSpeed &&
-                        FastDiffRots(Hero.idealRotZ,
-                                                          Hero.rotation.z) < 1.5707964f) {
+                    if (Hero.idealSpeed > HeroJumpSpeeds.minRunSpeed && FastDiffRots(Hero.idealRotZ, Hero.rotation.z) < 1.5707964f) {
                         if (Hero.onIceGround != 0 || Hero.wading != 0) {
                             Hero_InitBodyState(HERO_STATE_WALK, 1);
                             break;
@@ -7313,10 +7002,8 @@ void Hero_Transitions(void)
                     if (Hero.canChainHighJump != 0) {
                         int jumpHoldFrames = Hero_GetJumpHoldTime();
 
-                        if (jumpHoldFrames > 0 && (Hero.stateTimer < jumpHoldFrames || Hero.dustHoverState != 0) &&
-                            Hero.framesGroundedCnt != 0) {
-                            if (Hero.state != HERO_STATE_FLIP_JUMP ||
-                                PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(7), 0)) {
+                        if (jumpHoldFrames > 0 && (Hero.stateTimer < jumpHoldFrames || Hero.dustHoverState != 0) && Hero.framesGroundedCnt != 0) {
+                            if (Hero.state != HERO_STATE_FLIP_JUMP || PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(7), 0)) {
                                 int holdAllowed = 1;
 
                                 if (Hero.state == HERO_STATE_LEDGE_JUMP || Hero.dustHoverState != 0) {
@@ -7341,43 +7028,23 @@ void Hero_Transitions(void)
                         }
                     }
 
-                    if (Hero_GetGadgetMoby(3) == ITEM_THRUSTER_PACK && Hero.hasClank == 0 &&
-                        Hero.state != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP &&
-                        Hero.state != HERO_STATE_WALL_JUMP && Hero.state != HERO_STATE_WATER_JUMP &&
-                        Hero.state != HERO_STATE_TAKING_DAMAGE_LAVA && Hero.state != HERO_STATE_HELI_JUMP &&
-                        Hero.state != HERO_STATE_HELI_PACK_FWD_JUMP && Hero.state != HERO_STATE_QUICKSAND_JUMP &&
-                        (Hero.state == HERO_STATE_DOUBLE_JUMP || FastScaleRoundInt(9) < Hero.stateTimer) &&
-                        (padState.bits & (PAD_R2 | PAD_R1))) {
+                    if (Hero_GetGadgetMoby(3) == ITEM_THRUSTER_PACK && Hero.hasClank == 0 && Hero.state != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && Hero.state != HERO_STATE_WALL_JUMP && Hero.state != HERO_STATE_WATER_JUMP && Hero.state != HERO_STATE_TAKING_DAMAGE_LAVA && Hero.state != HERO_STATE_HELI_JUMP && Hero.state != HERO_STATE_HELI_PACK_FWD_JUMP && Hero.state != HERO_STATE_QUICKSAND_JUMP && (Hero.state == HERO_STATE_DOUBLE_JUMP || FastScaleRoundInt(9) < Hero.stateTimer) && (padState.bits & (PAD_R2 | PAD_R1))) {
                         if (PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(8), 0)) {
                             Hero_InitBodyState(HERO_STATE_THRUSTER_PACK_FORWARD_JUMP, 1);
                             break;
                         }
                     }
 
-                    if (FastScaleRoundInt(7) > Hero.stateTimer && PadRingBitsOn(PAD_R2 | PAD_R1, 2, 0) &&
-                        Hero.state != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP &&
-                        Hero.state != HERO_STATE_HELI_PACK_FWD_JUMP && Hero.state != HERO_STATE_WATER_JUMP &&
-                        Hero.state != HERO_STATE_TAKING_DAMAGE_LAVA && Hero.state != HERO_STATE_WALL_JUMP &&
-                        Hero.state != HERO_STATE_DOUBLE_JUMP && Hero.state != HERO_STATE_QUICKSAND_JUMP) {
-                        if (Hero_GetGadgetMoby(3) == ITEM_HELI_PACK && UnlockableItems[ITEM_HELI_PACK] != 0 &&
-                            Hero.hasClank == 0 &&
-                            frameTime * 0.9f < Hero.forwardSpeed)
+                    if (FastScaleRoundInt(7) > Hero.stateTimer && PadRingBitsOn(PAD_R2 | PAD_R1, 2, 0) && Hero.state != HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && Hero.state != HERO_STATE_HELI_PACK_FWD_JUMP && Hero.state != HERO_STATE_WATER_JUMP && Hero.state != HERO_STATE_TAKING_DAMAGE_LAVA && Hero.state != HERO_STATE_WALL_JUMP && Hero.state != HERO_STATE_DOUBLE_JUMP && Hero.state != HERO_STATE_QUICKSAND_JUMP) {
+                        if (Hero_GetGadgetMoby(3) == ITEM_HELI_PACK && UnlockableItems[ITEM_HELI_PACK] != 0 && Hero.hasClank == 0 && frameTime * 0.9f < Hero.forwardSpeed)
                             Hero_InitBodyState(HERO_STATE_HELI_PACK_FWD_JUMP, 1);
 
-                        else if (Hero_GetGadgetMoby(3) == ITEM_THRUSTER_PACK && Hero.hasClank == 0 &&
-                                   frameTime * 0.9f < Hero.forwardSpeed &&
-                                   Hero.longJumpLockout == 0) {
+                        else if (Hero_GetGadgetMoby(3) == ITEM_THRUSTER_PACK && Hero.hasClank == 0 && frameTime * 0.9f < Hero.forwardSpeed && Hero.longJumpLockout == 0) {
                             Hero_InitBodyState(HERO_STATE_THRUSTER_PACK_FORWARD_JUMP, 1);
                         }
                     }
 
-                    if (Hero.takeoffFrame + FastScaleRoundInt(8) < Hero.stateTimer &&
-                        (Hero.pastJumpApex == 0 ||
-                         FastScaleRoundInt(0xA) < Hero.framesToLand) &&
-                        Hero.padMagnitude < 0.3f &&
-                        (Hero.state == HERO_STATE_JUMP ||
-                         Hero.state == HERO_STATE_RUN_JUMP || Hero.state == HERO_STATE_ROCKET_JUMP ||
-                         Hero.state == HERO_STATE_HELI_JUMP || Hero.state == HERO_STATE_DOUBLE_JUMP)) {
+                    if (Hero.takeoffFrame + FastScaleRoundInt(8) < Hero.stateTimer && (Hero.pastJumpApex == 0 || FastScaleRoundInt(0xA) < Hero.framesToLand) && Hero.padMagnitude < 0.3f && (Hero.state == HERO_STATE_JUMP || Hero.state == HERO_STATE_RUN_JUMP || Hero.state == HERO_STATE_ROCKET_JUMP || Hero.state == HERO_STATE_HELI_JUMP || Hero.state == HERO_STATE_DOUBLE_JUMP)) {
                         if (PadRingBitsOn(PAD_R2 | PAD_R1, FastScaleRoundInt(9), 0)) {
                             if (Hero_GetGadgetMoby(3) != ITEM_THRUSTER_PACK)
                                 break;
@@ -7397,16 +7064,11 @@ void Hero_Transitions(void)
                         }
                     }
 
-                    else if (Hero.dustHoverState == 0 &&
-                               (Hero.state == HERO_STATE_HELI_PACK_FWD_JUMP ||
-                                Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) &&
-                               Hero.wallProbeDistance < 0.9f && Hero.wallHit != 0) {
+                    else if (Hero.dustHoverState == 0 && (Hero.state == HERO_STATE_HELI_PACK_FWD_JUMP || Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) && Hero.wallProbeDistance < 0.9f && Hero.wallHit != 0) {
                         if (FastVec3Length2(&Hero.velocity) > frameTime * 7.0f) {
                             float displacementLength = FastVec3Length2(&Hero.displacement);
 
-                            if (displacementLength <
-                                    FastVec3Length2(&Hero.velocity) * 0.5f &&
-                                Hero.ledgeFound == 0 && Hero.groundDist < 2.0f) {
+                            if (displacementLength < FastVec3Length2(&Hero.velocity) * 0.5f && Hero.ledgeFound == 0 && Hero.groundDist < 2.0f) {
                                 Hero_InitBodyState(HERO_STATE_JUMP_BOUNCE, 1);
                                 break;
                             }
@@ -7429,11 +7091,7 @@ void Hero_Transitions(void)
                                 float framesToKeyStart = Hero.velocityKeysStartFrame - Hero.stateTimer;
 
                                 if (0.0f < framesToKeyStart)
-                                    Hero_GetAnimFrameBlend(
-                                        Hero.keyedMoveTargetFrame,
-                                        framesToKeyStart,
-                                        Hero.jumpAnimRetimeScale,
-                                        -1.0f);
+                                    Hero_GetAnimFrameBlend( Hero.keyedMoveTargetFrame, framesToKeyStart, Hero.jumpAnimRetimeScale, -1.0f);
 
                                 break;
                             }
@@ -7441,15 +7099,8 @@ void Hero_Transitions(void)
                             if (Hero.state == HERO_STATE_DOUBLE_JUMP)
                                 break;
 
-                            Hero_GetJumpPeak(&Hero.position,
-                                                      &Hero.velocity,
-                                                      &predictedSteps,
-                                                      Hero.jumpGravity);
-                            Hero_GetAnimFrameBlend(
-                                Hero.apexAnimFrame,
-                                predictedSteps,
-                                Hero.jumpAnimRetimeScale,
-                                -1.0f);
+                            Hero_GetJumpPeak(&Hero.position, &Hero.velocity, &predictedSteps, Hero.jumpGravity);
+                            Hero_GetAnimFrameBlend( Hero.apexAnimFrame, predictedSteps, Hero.jumpAnimRetimeScale, -1.0f);
 
                             if (1.5f < Hero.animSpeed)
                                 Hero.animSpeed = 1.5f;
@@ -7457,14 +7108,11 @@ void Hero_Transitions(void)
                             break;
                         }
 
-                        if (Hero.velocityKeysActive != 0 &&
-                            !(Hero.stateTimer < Hero.velocityKeysStartFrame) &&
-                            Hero.stateTimer < Hero.velocityKeysEndFrame) {
+                        if (Hero.velocityKeysActive != 0 && !(Hero.stateTimer < Hero.velocityKeysStartFrame) && Hero.stateTimer < Hero.velocityKeysEndFrame) {
                             float framesToApexAnim = Hero.keyedAnimTargetFrame - Hero.velocityKeysStartFrame;
 
                             if (0.0f < framesToApexAnim)
-                                Hero_GetAnimFrameBlend(
-                                    Hero.apexAnimFrame, framesToApexAnim, Hero.jumpAnimRetimeScale, -1.0f);
+                                Hero_GetAnimFrameBlend( Hero.apexAnimFrame, framesToApexAnim, Hero.jumpAnimRetimeScale, -1.0f);
 
                             break;
                         }
@@ -7485,41 +7133,28 @@ void Hero_Transitions(void)
                             landAnimFrame = FastFloatToInt(Hero.jumpLandAnimFrame) + 2;
 
                             if (Hero.targetAnimFrame - 1.5f > Hero.animFrame)
-                                Hero_TransAnim(
-                                    Hero_GetAnim(moby->animationId),
-                                    landAnimFrame,
-                                    FastScaleRoundInt(7));
+                                Hero_TransAnim( Hero_GetAnim(moby->animationId), landAnimFrame, FastScaleRoundInt(7));
                         }
 
                         if (Hero.dustHoverState != 0)
                             Hero.animSpeed = 1.0f;
 
                         else if (Hero.pastJumpApex != 0) {
-                            if (moby->animationFrame <
-                                FastFloatToInt(Hero.jumpLandAnimFrame)) {
+                            if (moby->animationFrame < FastFloatToInt(Hero.jumpLandAnimFrame)) {
                                 if (Hero.state == HERO_STATE_DOUBLE_JUMP && Hero.animFrame < 37.0f)
                                     Delt(Hero.animSpeed, 1.0f, transStepScaleSq * 0.15f);
 
                                 else {
-                                    int jumpInterceptFrames = FastFloatToInt(
-                                        Hero_PredictLand(
-                                            60.0f, Hero.jumpGravity, -1.0f));
+                                    int jumpInterceptFrames = FastFloatToInt( Hero_PredictLand( 60.0f, Hero.jumpGravity, -1.0f));
                                     Hero.framesToLand = jumpInterceptFrames;
-                                    Hero_GetAnimFrameBlend(
-                                        Hero.targetAnimFrame,
-                                        jumpInterceptFrames,
-                                        Hero.jumpAnimRetimeScale,
-                                        transStepScaleSq * 0.2f);
+                                    Hero_GetAnimFrameBlend( Hero.targetAnimFrame, jumpInterceptFrames, Hero.jumpAnimRetimeScale, transStepScaleSq * 0.2f);
                                 }
 
                                 if (!earlyDoubleJumpAnim) {
                                     int landAnimFrame = FastFloatToInt(Hero.jumpLandAnimFrame) + 2;
 
                                     if (Hero.animSpeed > 1.8f)
-                                        Hero_TransAnim(Hero_GetAnim(
-                                                               moby->animationId),
-                                                           landAnimFrame,
-                                                           Hero.framesToLand + 3);
+                                        Hero_TransAnim(Hero_GetAnim( moby->animationId), landAnimFrame, Hero.framesToLand + 3);
                                 }
 
                                 if (0.2f > Hero.animSpeed)
@@ -7529,25 +7164,17 @@ void Hero_Transitions(void)
                                     Hero.animSpeed = 2.7f;
                             }
 
-                            if (Hero.state == HERO_STATE_RUN_JUMP &&
-                                Hero.targetAnimFrame - Hero.animFrame > 6.0f &&
-                                (Hero_GetAnim(moby->updateId) == 8 ||
-                                 Hero_GetAnim(moby->updateId) == 9) &&
-                                moby->updateId == moby->animationId &&
-                                HeroJumpSpeeds.stepSpeed * frameTime * 0.1f > Hero.idealSpeed &&
-                                frameTime * 2.5f > Hero.flatSpeed) {
+                            if (Hero.state == HERO_STATE_RUN_JUMP && Hero.targetAnimFrame - Hero.animFrame > 6.0f && (Hero_GetAnim(moby->updateId) == 8 || Hero_GetAnim(moby->updateId) == 9) && moby->updateId == moby->animationId && HeroJumpSpeeds.stepSpeed * frameTime * 0.1f > Hero.idealSpeed && frameTime * 2.5f > Hero.flatSpeed) {
                                 float landBlendFrames = (float)FastScaleRoundInt(9) / Hero.animSpeed;
 
                                 if ((float)FastScaleRoundInt(0xA) < landBlendFrames)
                                     landBlendFrames = FastScaleRoundInt(0xA);
 
-                                Hero_TransAnim(
-                                    7, (FastFloatToInt(Hero.animFrame) + 4) / 2, landBlendFrames);
+                                Hero_TransAnim( 7, (FastFloatToInt(Hero.animFrame) + 4) / 2, landBlendFrames);
                                 Hero.state = HERO_STATE_JUMP;
                             }
 
-                            if (FastFloatToInt(Hero.animFrame) ==
-                                FastFloatToInt(Hero.targetAnimFrame))
+                            if (FastFloatToInt(Hero.animFrame) == FastFloatToInt(Hero.targetAnimFrame))
                                 Hero.animSpeed = 0.0f;
                         }
                     }
@@ -7565,12 +7192,7 @@ void Hero_Transitions(void)
                         if (Hero.onSlipGround == 0 && Hero.moveLockTimer == 0) {
                             if (PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(8), 0)) {
                                 if (Hero.framesNotGrounded < FastScaleRoundInt(4)) {
-                                    if (Hero.idealSpeed > HeroJumpSpeeds.minRunSpeed &&
-                                        FastDiffRots(Hero.idealRotZ,
-                                                                          Hero.rotation.z) <
-                                            1.0471976f &&
-                                        HeroJumpSpeeds.stepSpeed * frameTime * 0.85f <
-                                            Hero.flatSpeed) {
+                                    if (Hero.idealSpeed > HeroJumpSpeeds.minRunSpeed && FastDiffRots(Hero.idealRotZ, Hero.rotation.z) < 1.0471976f && HeroJumpSpeeds.stepSpeed * frameTime * 0.85f < Hero.flatSpeed) {
                                         Hero_InitBodyState(HERO_STATE_RUN_JUMP, 1);
                                         break;
                                     }
@@ -7582,18 +7204,14 @@ void Hero_Transitions(void)
                         }
                     }
 
-                    if (Hero.dustHoverState > FastScaleRoundInt(1) &&
-                        Hero.state != HERO_STATE_HELI_PACK_FWD_JUMP)
+                    if (Hero.dustHoverState > FastScaleRoundInt(1) && Hero.state != HERO_STATE_HELI_PACK_FWD_JUMP)
                         Hero_JumpLandTransitions();
 
-                    else if (Hero.pastJumpApex != 0 &&
-                               !(Hero.fallDelayFrames > Hero.stateTimer) &&
-                               Hero.groundDist > Hero.fallStartDistance) {
+                    else if (Hero.pastJumpApex != 0 && !(Hero.fallDelayFrames > Hero.stateTimer) && Hero.groundDist > Hero.fallStartDistance) {
                         Hero_InitBodyState(HERO_STATE_FALL, 1);
                     }
 
-                    if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP &&
-                        FastScaleRoundInt(0x3C) < Hero.stateTimer && Hero.groundDist > 1.5f) {
+                    if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && FastScaleRoundInt(0x3C) < Hero.stateTimer && Hero.groundDist > 1.5f) {
                         Hero_InitBodyState(HERO_STATE_FALL, 1);
                         break;
                     }
@@ -7601,14 +7219,11 @@ void Hero_Transitions(void)
                     {
                         int inJumpState = 0;
 
-                        if (Hero.state == HERO_STATE_JUMP ||
-                            Hero.state == HERO_STATE_RUN_JUMP ||
-                            Hero.state == HERO_STATE_WALL_JUMP)
+                        if (Hero.state == HERO_STATE_JUMP || Hero.state == HERO_STATE_RUN_JUMP || Hero.state == HERO_STATE_WALL_JUMP)
                             inJumpState = 1;
 
                         if (Hero.wallJumpOk != 0 && Hero.dustHoverState == 0 && inJumpState) {
-                            if (Hero.state != HERO_STATE_WALL_JUMP ||
-                                FastScaleRoundInt(0x19) < Hero.stateTimer) {
+                            if (Hero.state != HERO_STATE_WALL_JUMP || FastScaleRoundInt(0x19) < Hero.stateTimer) {
                                 int jumpPressWindow = FastScaleRoundInt(7);
 
                                 if (Hero.state == HERO_STATE_WALL_JUMP)
@@ -7624,10 +7239,8 @@ void Hero_Transitions(void)
                         }
                     }
 
-                    if (Hero.state == HERO_STATE_HELI_PACK_FWD_JUMP ||
-                        Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) {
-                        if (FastScaleRoundInt(0x19) < Hero.stateTimer &&
-                            Hero.onFlaggedGroundMoby != 0)
+                    if (Hero.state == HERO_STATE_HELI_PACK_FWD_JUMP || Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) {
+                        if (FastScaleRoundInt(0x19) < Hero.stateTimer && Hero.onFlaggedGroundMoby != 0)
                             Hero.packGlideDelay = FastScaleRoundInt(0x14);
                     }
 
@@ -7656,31 +7269,15 @@ void Hero_Transitions(void)
                         if (FastScaleRoundInt(0x1E) < jumpPressFrames)
                             jumpPressFrames = FastScaleRoundInt(0x1E);
 
-                        if (Hero.dustHoverState == 0 && Hero.state != HERO_STATE_WATER_JUMP &&
-                            Hero.state != HERO_STATE_LEDGE_JUMP && Hero.state != HERO_STATE_WALL_JUMP &&
-                            Hero.state != HERO_STATE_FLIP_JUMP &&
-                            Hero.state != HERO_STATE_TAKING_DAMAGE_LAVA && Hero.state != HERO_STATE_QUICKSAND_JUMP) {
-                            if (PadRingBitsOn(PAD_CROSS, jumpPressFrames, 0) || Hero.state == HERO_STATE_DOUBLE_JUMP ||
-                                Hero.state == HERO_STATE_HELI_JUMP || Hero.state == HERO_STATE_ROCKET_JUMP) {
-                                if (Hero.state != HERO_STATE_DOUBLE_JUMP && Hero.itemAnimActive == 0 &&
-                                    (Hero.onSlipGround == 0 || !(Hero.groundDist < 0.4f)) &&
-                                    Hero.canDoubleJump != 0 &&
-                                    FastScaleRoundInt(0xE) < Hero.stateTimer &&
-                                    (Hero.pastJumpApex == 0 ||
-                                     (Hero.groundDist > 0.7f &&
-                                      FastAbsF(Hero_RelativeZComponent(&Hero.velocity)) <
-                                          frameTime * 5.8f)))
+                        if (Hero.dustHoverState == 0 && Hero.state != HERO_STATE_WATER_JUMP && Hero.state != HERO_STATE_LEDGE_JUMP && Hero.state != HERO_STATE_WALL_JUMP && Hero.state != HERO_STATE_FLIP_JUMP && Hero.state != HERO_STATE_TAKING_DAMAGE_LAVA && Hero.state != HERO_STATE_QUICKSAND_JUMP) {
+                            if (PadRingBitsOn(PAD_CROSS, jumpPressFrames, 0) || Hero.state == HERO_STATE_DOUBLE_JUMP || Hero.state == HERO_STATE_HELI_JUMP || Hero.state == HERO_STATE_ROCKET_JUMP) {
+                                if (Hero.state != HERO_STATE_DOUBLE_JUMP && Hero.itemAnimActive == 0 && (Hero.onSlipGround == 0 || !(Hero.groundDist < 0.4f)) && Hero.canDoubleJump != 0 && FastScaleRoundInt(0xE) < Hero.stateTimer && (Hero.pastJumpApex == 0 || (Hero.groundDist > 0.7f && FastAbsF(Hero_RelativeZComponent(&Hero.velocity)) < frameTime * 5.8f)))
                                     Hero_InitBodyState(HERO_STATE_DOUBLE_JUMP, 1);
 
-                                else if (UnlockableItems[ITEM_HELI_PACK] != 0 && Hero_GetGadgetMoby(3) != ITEM_HYDRO_PACK &&
-                                           Hero.hasClank == 0 &&
-                                           (padState.bits & PAD_CROSS) &&
-                                           jumpPackDelay < Hero.stateTimer &&
-                                           Hero.packGlideDelay < Hero.stateTimer) {
+                                else if (UnlockableItems[ITEM_HELI_PACK] != 0 && Hero_GetGadgetMoby(3) != ITEM_HYDRO_PACK && Hero.hasClank == 0 && (padState.bits & PAD_CROSS) && jumpPackDelay < Hero.stateTimer && Hero.packGlideDelay < Hero.stateTimer) {
                                     float maxGroundDistance = 0.6f;
 
-                                    if (Hero.state == HERO_STATE_RUN_JUMP ||
-                                        Hero.state == HERO_STATE_JUMP)
+                                    if (Hero.state == HERO_STATE_RUN_JUMP || Hero.state == HERO_STATE_JUMP)
                                         maxGroundDistance = 1.0f;
 
                                     if (Hero.state == HERO_STATE_DOUBLE_JUMP)
@@ -7699,8 +7296,7 @@ void Hero_Transitions(void)
                     break;
 
                 case HERO_STATE_GET_HIT:
-                    if (12.5f < Hero.animFrame && Hero.framesNotGrounded != 0 &&
-                        Hero.groundDist > 1.0f) {
+                    if (12.5f < Hero.animFrame && Hero.framesNotGrounded != 0 && Hero.groundDist > 1.0f) {
                         Hero_InitBodyState(HERO_STATE_FALL, 1);
                         break;
                     }
@@ -7779,8 +7375,7 @@ void Hero_Transitions(void)
                     break;
 
                 case HERO_STATE_HOLOGUISE_WAVE:
-                    if (Hero.stateTimer > FastScaleRoundInt(0x2D) &&
-                        !(padState.bits & PAD_CIRCLE)) {
+                    if (Hero.stateTimer > FastScaleRoundInt(0x2D) && !(padState.bits & PAD_CIRCLE)) {
                         Hero_InitBodyState(HERO_STATE_HOLOGUISE_STANDING, 0);
                         Hero_TransAnim(HERO_ANIM_IDLE, 0, FastScaleRoundInt(0x14));
                     }
@@ -7802,8 +7397,7 @@ void Hero_Transitions(void)
                         break;
                     }
 
-                    if (Hero.padMagnitude > 0.5f && FastScaleRoundInt(0x28) > Hero.stateTimer &&
-                        Hero.moveLockTimer == 0) {
+                    if (Hero.padMagnitude > 0.5f && FastScaleRoundInt(0x28) > Hero.stateTimer && Hero.moveLockTimer == 0) {
                         Hero_InitBodyState(HERO_STATE_HOLOGUISE_WALKING, 1);
                         break;
                     }
@@ -7846,8 +7440,7 @@ void Hero_Transitions(void)
                     break;
 
                 case HERO_STATE_HOLOGUISE_DAMAGE:
-                    if (!(Hero.stateTimer < FastScaleRoundInt(0x20)) && Hero.framesNotGrounded != 0 &&
-                        Hero.groundDist > 1.0f) {
+                    if (!(Hero.stateTimer < FastScaleRoundInt(0x20)) && Hero.framesNotGrounded != 0 && Hero.groundDist > 1.0f) {
                         Hero_InitBodyState(HERO_STATE_HOLOGUISE_FALLING, 1);
                         break;
                     }
@@ -7902,15 +7495,13 @@ void Hero_Transitions(void)
                     break;
 
                 case HERO_STATE_WALLOPER_ATTACK:
-                    if (Hero.items[0].moby != 0 && Hero.animChanging == 0 &&
-                        Hero.animFrame > 20.0f)
+                    if (Hero.items[0].moby != 0 && Hero.animChanging == 0 && Hero.animFrame > 20.0f)
                         Hero_InitBodyState(HERO_STATE_IDLE, 0);
 
                     break;
 
                 case HERO_STATE_THROWING_ITEM:
-                    if (19.0f < Hero.animFrame &&
-                        PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(0xB), 0)) {
+                    if (19.0f < Hero.animFrame && PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(0xB), 0)) {
                         if (padState.bits & (PAD_R2 | PAD_R1)) {
                             Hero_CrouchJumpTransitions();
                             break;
@@ -7932,8 +7523,7 @@ void Hero_Transitions(void)
     if (previousStateType != Hero.stateType)
         Hero_KillLoopingSounds();
 
-    if ((Hero.prevState == HERO_STATE_FIDGET && Hero.state != HERO_STATE_FIDGET_ALT) ||
-        (Hero.prevState == HERO_STATE_FIDGET_ALT && Hero.fidgetPropMoby != 0))
+    if ((Hero.prevState == HERO_STATE_FIDGET && Hero.state != HERO_STATE_FIDGET_ALT) || (Hero.prevState == HERO_STATE_FIDGET_ALT && Hero.fidgetPropMoby != 0))
         Hero_CleanupAttachedMobys();
 
     if (previousSubState != Hero.subState)

@@ -343,8 +343,7 @@ void memcard_Update(void)
             int size;
 
             GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
-            music_LoadFile(
-                chunk, bootAssets.savegame.offset, bootAssets.savegame.length);
+            music_LoadFile( chunk, bootAssets.savegame.offset, bootAssets.savegame.length);
             g_memcard.substage = 4;
             g_memcard.sync = 0;
             break;
@@ -719,8 +718,7 @@ void memcard_Update(void)
             break;
         case MC_LOAD_READ_LEVEL_DONE:
             if (g_memcard.res == g_memcard.size) {
-                CURRENT_CARD.oldsave +=
-                    memcard_RestoreData(mc_levelprepbuff, g_memcard.level, mc_leveldata);
+                CURRENT_CARD.oldsave += memcard_RestoreData(mc_levelprepbuff, g_memcard.level, mc_leveldata);
                 if (++g_memcard.level < 20) {
                     g_memcard.substage = 6;
                 } else {
@@ -832,8 +830,7 @@ void memcard_Update(void)
             }
             break;
         case MC_SAVE_WRITE_GAME:
-            if (sceMcWrite(g_memcard.file, mc_gameprepbuff, memcard_GetDataSize(mc_gamedata)) ==
-                0) {
+            if (sceMcWrite(g_memcard.file, mc_gameprepbuff, memcard_GetDataSize(mc_gamedata)) == 0) {
                 g_memcard.substage = 5;
             }
             break;
@@ -886,8 +883,7 @@ void memcard_Update(void)
             }
             break;
         case MC_SAVE_WRITE_LEVEL:
-            if (sceMcWrite(g_memcard.file, mc_levelprepbuff, memcard_GetDataSize(mc_leveldata)) ==
-                0) {
+            if (sceMcWrite(g_memcard.file, mc_levelprepbuff, memcard_GetDataSize(mc_leveldata)) == 0) {
                 g_memcard.substage = 9;
             }
             break;
@@ -935,8 +931,7 @@ void memcard_Update(void)
         int size;
 
         GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
-        music_LoadFile(
-            chunk, bootAssets.savegame.offset, bootAssets.savegame.length);
+        music_LoadFile( chunk, bootAssets.savegame.offset, bootAssets.savegame.length);
         g_memcard.substage = 18;
         g_memcard.sync = 0;
         break;

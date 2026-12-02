@@ -196,8 +196,7 @@ void VU1_setScissor(int left, int right, int top, int bot)
     VU1_CHAIN_WORD(24) = GIF_REG_AD;
     VU1_CHAIN_WORD(28) = 0;
 
-    VU1_CHAIN_DWORD(32) = (unsigned long)left | ((unsigned long)right << 16)
-                                         | ((unsigned long)top << 32) | ((unsigned long)bot << 48);
+    VU1_CHAIN_DWORD(32) = (unsigned long)left | ((unsigned long)right << 16) | ((unsigned long)top << 32) | ((unsigned long)bot << 48);
     VU1_CHAIN_WORD(40) = GS_REG_SCISSOR_1;
     VU1_CHAIN_WORD(44) = 0;
 

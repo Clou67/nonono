@@ -40,22 +40,18 @@ enum {
 void setD3_CHCR(unsigned int value)
 {
     DIntr();
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
     *(volatile unsigned int *)IPU_INPUT_DMA_CHCR = value;
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
     EIntr();
 }
 
 void setD4_CHCR(unsigned int value)
 {
     DIntr();
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
     *(volatile unsigned int *)IPU_OUTPUT_DMA_CHCR = value;
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
     EIntr();
 }
 
@@ -64,8 +60,7 @@ void scTag2(unsigned long *tag, unsigned int address, unsigned int id, unsigned 
     *tag = ((unsigned long)address << 32) | (((unsigned long)id << 32) >> 4) | (unsigned long)count;
 }
 
-int viBufCreate(ViBuf *buffer, unsigned long long *input, unsigned long long *tags, int sectors,
-                TimeStamp *timestamps, int timestampCount)
+int viBufCreate(ViBuf *buffer, unsigned long long *input, unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
 {
     EeSemaParam parameters;
     buffer->data = (u_long128 *)input;
@@ -170,8 +165,7 @@ int viBufAddDMA(ViBuf *f)
     if (blocks > 0) {
         int last = f->n - 1;
         int previous = (f->dmaStart + f->dmaN + last) % f->n;
-        scTag2((unsigned long *)&f->tag[previous],
-               (unsigned int)f->data + (previous << VIBUF_BLOCK_SHIFT), 3, VIBUF_BLOCK_SIZE / 16);
+        scTag2((unsigned long *)&f->tag[previous], (unsigned int)f->data + (previous << VIBUF_BLOCK_SHIFT), 3, VIBUF_BLOCK_SIZE / 16);
         added = 1;
     }
 
@@ -180,8 +174,7 @@ int viBufAddDMA(ViBuf *f)
         int dmaChannel = 0;
         if (block != blocks - 1)
             dmaChannel = 3;
-        scTag2((unsigned long *)&f->tag[index],
-               (unsigned int)f->data + (index << VIBUF_BLOCK_SHIFT), dmaChannel, VIBUF_BLOCK_SIZE / 16);
+        scTag2((unsigned long *)&f->tag[index], (unsigned int)f->data + (index << VIBUF_BLOCK_SHIFT), dmaChannel, VIBUF_BLOCK_SIZE / 16);
         index = (index + 1) % f->n;
     }
 

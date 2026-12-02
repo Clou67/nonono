@@ -63,8 +63,7 @@ int playMpegMovie(int sector, int size, unsigned char *decoderBuffer, MoviePlaye
 
 int readMpeg(VideoDec *vd, ReadBuf *rb, StrFile *file)
 {
-    const unsigned long skipChord = ((unsigned long)PAD_START << 32)
-                                   | PAD_L1 | PAD_L2 | PAD_R1 | PAD_R2;
+    const unsigned long skipChord = ((unsigned long)PAD_START << 32) | PAD_L1 | PAD_L2 | PAD_R1 | PAD_R2;
     unsigned char *writePtr;
     unsigned char *readPtr;
     int skipped = 0;
@@ -83,9 +82,7 @@ int readMpeg(VideoDec *vd, ReadBuf *rb, StrFile *file)
         if (skipMode != MOVIE_SKIP_DISABLED) {
             int skip;
 
-            if ((skipMode == MOVIE_SKIP_ANY_BUTTON && movieButtonPressed(&padState, -1)) ||
-                ((GoodiesMenuUnlocked != 0 || ChallengeMode != 0 || decodeMode != 0 || Level <= 0) &&
-                 movieButtonPressed(&padState, PAD_START)))
+            if ((skipMode == MOVIE_SKIP_ANY_BUTTON && movieButtonPressed(&padState, -1)) || ((GoodiesMenuUnlocked != 0 || ChallengeMode != 0 || decodeMode != 0 || Level <= 0) && movieButtonPressed(&padState, PAD_START)))
                 skip = 1;
 
             else
@@ -168,19 +165,12 @@ int initAll(int lsn, int size, int language)
     readBufCreate(&moviePlayer->read_buf);
     sceMpegInit();
 
-    videoDecCreate(&moviePlayer->video_dec, DECODER_MEMORY->mpeg_work,
-                   sizeof(DECODER_MEMORY->mpeg_work),
-                   (unsigned long long *)moviePlayer->vi_buf_data,
-                   (unsigned long long *)DECODER_MEMORY->input_tags, MOVIE_INPUT_SECTORS,
-                   moviePlayer->vi_buf_ts, MOVIE_TIMESTAMP_COUNT);
-    audioDecCreate(&moviePlayer->audio_dec, moviePlayer->audio_buf, MOVIE_AUDIO_BUFFER_SIZE,
-                   DECODER_MEMORY->adpcm_staging);
+    videoDecCreate(&moviePlayer->video_dec, DECODER_MEMORY->mpeg_work, sizeof(DECODER_MEMORY->mpeg_work), (unsigned long long *)moviePlayer->vi_buf_data, (unsigned long long *)DECODER_MEMORY->input_tags, MOVIE_INPUT_SECTORS, moviePlayer->vi_buf_ts, MOVIE_TIMESTAMP_COUNT);
+    audioDecCreate(&moviePlayer->audio_dec, moviePlayer->audio_buf, MOVIE_AUDIO_BUFFER_SIZE, DECODER_MEMORY->adpcm_staging);
     videoDecSetStream(&moviePlayer->video_dec, sceMpegStrM2V, 0, videoCallback, &moviePlayer->read_buf);
-    videoDecSetStream(&moviePlayer->video_dec, sceMpegStrADPCM, language,
-                      (MpegStreamCallback)pcmCallback, &moviePlayer->read_buf);
+    videoDecSetStream(&moviePlayer->video_dec, sceMpegStrADPCM, language, (MpegStreamCallback)pcmCallback, &moviePlayer->read_buf);
 
-    voBufCreate(&moviePlayer->vo_buf, (VoData *)UNCACHED_ADDRESS(DECODER_MEMORY->output_frames),
-                DECODER_MEMORY->output_tags, sizeof(DECODER_MEMORY->output_frames) / sizeof(VoData));
+    voBufCreate(&moviePlayer->vo_buf, (VoData *)UNCACHED_ADDRESS(DECODER_MEMORY->output_frames), DECODER_MEMORY->output_tags, sizeof(DECODER_MEMORY->output_frames) / sizeof(VoData));
 
     thread.stack = moviePlayer->decoder_stack;
     thread.entry = videoDecMain;

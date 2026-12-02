@@ -58,11 +58,7 @@ void UpdateMissionDisplay(int level, int flag)
     }
 
     if (Hero.position.z != 0.0f && level == Level && flag) {
-        Map_WorldToMapCoords(Hero.position.x,
-                            Hero.position.y,
-                            &mapX,
-                            &mapY,
-                            MapUseAlternateLayer ? level + 100 : level);
+        Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &mapX, &mapY, MapUseAlternateLayer ? level + 100 : level);
         MapPage.panX[level] = (int)(mapX * 4096.0f) << 16;
         MapPage.panY[level] = (int)(mapY * 4096.0f) << 16;
     } else {
@@ -109,20 +105,11 @@ void UpdateMissionDisplay(int level, int flag)
             } else {
                 if (level == Level) {
                     if (LevelObjectMobys[icon->id] != 0) {
-                        Map_WorldToMapCoords(LevelObjectMobys[icon->id]->pos.x,
-                                            LevelObjectMobys[icon->id]->pos.y,
-                                            &icon->x,
-                                            &icon->y,
-                                            level);
-                        MapPage.icons[iconIndex].angle =
-                            LevelObjectMobys[icon->id]->rotation.z;
+                        Map_WorldToMapCoords(LevelObjectMobys[icon->id]->pos.x, LevelObjectMobys[icon->id]->pos.y, &icon->x, &icon->y, level);
+                        MapPage.icons[iconIndex].angle = LevelObjectMobys[icon->id]->rotation.z;
                     }
                 } else {
-                    Map_WorldToMapCoords(LevelObjectStates[icon->id].x,
-                                        LevelObjectStates[icon->id].y,
-                                        &icon->x,
-                                        &icon->y,
-                                        level);
+                    Map_WorldToMapCoords(LevelObjectStates[icon->id].x, LevelObjectStates[icon->id].y, &icon->x, &icon->y, level);
                     MapPage.icons[iconIndex].angle = LevelObjectStates[icon->id].z;
                 }
             }

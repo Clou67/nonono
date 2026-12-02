@@ -213,8 +213,7 @@ void startLevel(void)
             VU1_addGSregister(0x47, 0x3004B);
             Hud_DrawTexQuad(HudTex_GetFrame(0x755D, 0), 50, 300, 64, 64, 0x80);
             angle = (float)(gsFrame % spinFrames) * -6.2831855f / (float)spinFrames;
-            Hud_DrawRotatedSprite16(1312.0f, 5312.0f, size, size, angle, 64, 64,
-                                    HudTex_Bind(HudTex_GetFrame(0x755D, 1)));
+            Hud_DrawRotatedSprite16(1312.0f, 5312.0f, size, size, angle, 64, 64, HudTex_Bind(HudTex_GetFrame(0x755D, 1)));
             FinalizeVU1FramePacketChain();
         }
         PauseMenu.hideActivityIcon = 0;

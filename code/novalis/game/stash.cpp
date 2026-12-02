@@ -121,8 +121,7 @@ int Stash_Copy(void *destination, unsigned int slot, int offset, int qwords, int
     request[0] = StashBlocks[slot].address + offset * STASH_QWORD_BYTES;
     while (qwords != 0) {
         int chunk = qwords > STASH_MAX_FETCH_QWORDS ? STASH_MAX_FETCH_QWORDS : qwords;
-        sceSifCallRpc(&StashClient, STASH_RPC_FETCH, mode, request, sizeof(request), destination,
-                      chunk * STASH_QWORD_BYTES, 0, 0);
+        sceSifCallRpc(&StashClient, STASH_RPC_FETCH, mode, request, sizeof(request), destination, chunk * STASH_QWORD_BYTES, 0, 0);
         qwords -= chunk;
         destination = (char *)destination + chunk * STASH_QWORD_BYTES;
         request[0] += chunk * STASH_QWORD_BYTES;

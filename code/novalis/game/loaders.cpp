@@ -379,8 +379,7 @@ char *ParseMobyPack(char *pack, LevelCoreHeader *header)
     pack += SHIP_TEXTURE_A_SIZE;
     ShipTexRefs[0] = MobyTextureCount;
     if ((unsigned char)MobyClassLookup[SpaceshipOClasses[bootSpaceTransitionState.shipVariant]] == 0xFF)
-        ParseMoby(packStart + mobyA, (short *)(&ShipTexDefA - MobyTextureCount), (char *)ShipTexRefs,
-                  SpaceshipOClasses[bootSpaceTransitionState.shipVariant]);
+        ParseMoby(packStart + mobyA, (short *)(&ShipTexDefA - MobyTextureCount), (char *)ShipTexRefs, SpaceshipOClasses[bootSpaceTransitionState.shipVariant]);
 
     nextTexIndex = MobyTextureCount + 1;
     ShipTexDefB.clut = header->shipGsRam[3] >> 8;
@@ -391,8 +390,7 @@ char *ParseMobyPack(char *pack, LevelCoreHeader *header)
     pack += SHIP_TEXTURE_B_SIZE;
     ShipTexRefs[0] = MobyTextureCount;
     if ((unsigned char)MobyClassLookup[SpaceshipOClassesB[bootSpaceTransitionState.shipVariant]] == 0xFF)
-        ParseMoby(packStart + mobyB, (short *)(&ShipTexDefB - MobyTextureCount), (char *)ShipTexRefs,
-                  SpaceshipOClassesB[bootSpaceTransitionState.shipVariant]);
+        ParseMoby(packStart + mobyB, (short *)(&ShipTexDefB - MobyTextureCount), (char *)ShipTexRefs, SpaceshipOClassesB[bootSpaceTransitionState.shipVariant]);
 
     SpaceEnvRefresh = 1;
     SpaceEnvWasActive = 1;
@@ -931,14 +929,9 @@ void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oCla
             mipCount = texDef->mipCount;
 
             // The signed/unsigned casts keep the compiler from regrouping the ORs, as in retail.
-            tex0 = (long)((unsigned long)(((long)texWidth << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26))
-                          | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)width << 37))
-                 | ((long)4 << 61);
-            tex1 = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6))
-                 | ((long)mipDistance << 32);
-            miptbp1 = (long)(((unsigned long)mipWidth << 14) | ((unsigned long)mip1 << 20) | ((unsigned long)1 << 34)
-                             | ((unsigned long)mip2 << 40))
-                    | ((long)1 << 54);
+            tex0 = (long)((unsigned long)(((long)texWidth << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26)) | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)width << 37)) | ((long)4 << 61);
+            tex1 = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6)) | ((long)mipDistance << 32);
+            miptbp1 = (long)(((unsigned long)mipWidth << 14) | ((unsigned long)mip1 << 20) | ((unsigned long)1 << 34) | ((unsigned long)mip2 << 40)) | ((long)1 << 54);
             clamp = (unsigned long)clampU | ((unsigned long)clampV << 2) | ((unsigned long)material << 24);
 
             regs->tex0.d = tex0;
@@ -1068,11 +1061,8 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
             mip3 = billboardTex->mip3 + gsBlock;
 
             // The signed/unsigned casts keep the compiler from regrouping the ORs, as in retail.
-            billboard->tex_1[0] = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6))
-                                | ((long)mipDistance << 32);
-            billboard->tex_0[0] = (long)((unsigned long)((long)tex | ((long)widths[0] << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26))
-                                         | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)(clut + gsBlock) << 37))
-                                | ((long)4 << 61);
+            billboard->tex_1[0] = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6)) | ((long)mipDistance << 32);
+            billboard->tex_0[0] = (long)((unsigned long)((long)tex | ((long)widths[0] << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26)) | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)(clut + gsBlock) << 37)) | ((long)4 << 61);
             miptbp1 = (unsigned long)mip1 | ((unsigned long)widths[1] << 14);
             miptbp1 |= (unsigned long)mip2 << 20;
             miptbp1 |= (unsigned long)widths[2] << 34;
@@ -1158,15 +1148,10 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
                 width = texDef->clut + gsBlock;
                 mip1 = texDef->mip1 + gsBlock;
                 mip2 = texDef->mip2 + gsBlock;
-                tex1 = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6))
-                     | ((long)mipDistance << 32);
+                tex1 = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6)) | ((long)mipDistance << 32);
                 clamp = (unsigned long)clampU | ((unsigned long)clampV << 2) | ((unsigned long)material << 24);
-                miptbp1 = (long)(((unsigned long)mipWidth << 14) | ((unsigned long)mip1 << 20) | ((unsigned long)1 << 34)
-                                 | ((unsigned long)mip2 << 40))
-                        | ((long)1 << 54);
-                tex0 = (long)((unsigned long)(((long)texWidth << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26))
-                              | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)width << 37))
-                     | ((long)4 << 61);
+                miptbp1 = (long)(((unsigned long)mipWidth << 14) | ((unsigned long)mip1 << 20) | ((unsigned long)1 << 34) | ((unsigned long)mip2 << 40)) | ((long)1 << 54);
+                tex0 = (long)((unsigned long)(((long)texWidth << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26)) | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)width << 37)) | ((long)4 << 61);
                 regs->tex1.d = tex1;
                 regs->clamp.d = clamp;
                 regs->miptbp1.d = miptbp1;
@@ -2859,16 +2844,13 @@ int InitLevelFromWad(int full, int keep)
         used = WadDecompress((char *)(levelFile[0x14] + (int)levelFile), base);
         DrawSdata15F40C = (int)(base + header->texData);
 
-        VisGifSpecialTemplate[0] = SCE_GS_SET_TEX0((GSmemBase + header->tex128) >> 8, 2, GS_PSMT8, 7, 7, 1, 0,
-                                                   (GSmemBase + header->clut128) >> 8, 0, 0, 0, 4);
+        VisGifSpecialTemplate[0] = SCE_GS_SET_TEX0((GSmemBase + header->tex128) >> 8, 2, GS_PSMT8, 7, 7, 1, 0, (GSmemBase + header->clut128) >> 8, 0, 0, 0, 4);
         VisGifSpecialTemplate[1] = 0x0000FFA0000000E0;
         VisGifSpecialTemplate[2] = 0x0040000400004000;
-        VisGifSpecialTemplateAlt[0] = SCE_GS_SET_TEX0((GSmemBase + header->tex64) >> 8, 1, GS_PSMT8, 6, 6, 1, 0,
-                                                      (GSmemBase + header->clut64) >> 8, 0, 0, 0, 4);
+        VisGifSpecialTemplateAlt[0] = SCE_GS_SET_TEX0((GSmemBase + header->tex64) >> 8, 1, GS_PSMT8, 6, 6, 1, 0, (GSmemBase + header->clut64) >> 8, 0, 0, 0, 4);
         VisGifSpecialTemplateAlt[1] = 0x0000FFA0000000E0;
         VisGifSpecialTemplateAlt[2] = 0x0040000400004000;
-        VisGifSpecialTemplate3[0] = SCE_GS_SET_TEX0((GSmemBase + header->tex128B) >> 8, 2, GS_PSMT8, 7, 7, 1, 0,
-                                                    (GSmemBase + header->clut128B) >> 8, 0, 0, 0, 4);
+        VisGifSpecialTemplate3[0] = SCE_GS_SET_TEX0((GSmemBase + header->tex128B) >> 8, 2, GS_PSMT8, 7, 7, 1, 0, (GSmemBase + header->clut128B) >> 8, 0, 0, 0, 4);
         VisGifSpecialTemplate3[1] = 0x0000FFA0000000E0;
         VisGifSpecialTemplate3[2] = 0x0040000400004000;
 
@@ -2908,8 +2890,7 @@ int InitLevelFromWad(int full, int keep)
         ParseColl(base + header->collision);
 
         for (entryIndex = 0, classEntry = (char *)header + header->mobyClasses; entryIndex < header->mobyClassCnt; entryIndex++, classEntry += 0x20)
-            ParseMoby(*(int *)classEntry ? base + *(int *)classEntry : 0, (short *)((char *)header + header->mobyTexs),
-                      classEntry + 0x10, *(int *)(classEntry + 4));
+            ParseMoby(*(int *)classEntry ? base + *(int *)classEntry : 0, (short *)((char *)header + header->mobyTexs), classEntry + 0x10, *(int *)(classEntry + 4));
 
         PrintMobyMemory((int *)((char *)header + header->mobyClasses), header->mobyClasses);
 
@@ -2937,14 +2918,12 @@ int InitLevelFromWad(int full, int keep)
         }
 
         for (entryIndex = 0, classEntry = (char *)header + header->tieClasses; entryIndex < header->tieClassCnt; entryIndex++, classEntry += 0x20)
-            ParseTieClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->tieTexs), classEntry + 0x10,
-                          *(int *)(classEntry + 4));
+            ParseTieClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->tieTexs), classEntry + 0x10, *(int *)(classEntry + 4));
 
         STUB_RET_255950((char *)header + header->tieClasses, header->tieClassCnt);
 
         for (entryIndex = 0, classEntry = (char *)header + header->shrubClasses; entryIndex < header->shrubClassCnt; entryIndex++, classEntry += 0x30)
-            ParseShrubClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->shrubTexs), classEntry + 0x10,
-                            (BillboardTexDef *)(classEntry + 0x20), *(int *)(classEntry + 4));
+            ParseShrubClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->shrubTexs), classEntry + 0x10, (BillboardTexDef *)(classEntry + 0x20), *(int *)(classEntry + 4));
 
         EffectTextureData = (int)(base + header->fxTexData);
         ParseEffectTexs((int *)((char *)header + header->fxTexs), header->fxTexCnt);

@@ -157,12 +157,10 @@ int DrawPauseStrings(MenuScreen *menu)
             entryIndex = 0;
             selectionIndex = 0;
             do {
-                textWidth = FontLenWithTable(
-                    msg_string(scanEntry[entryIndex].text), -1, glyphs);
+                textWidth = FontLenWithTable( msg_string(scanEntry[entryIndex].text), -1, glyphs);
                 entryIndex++;
                 selectionIndex++;
-                maximumTextWidth =
-                    (maximumTextWidth < textWidth) ? (textWidth) : (maximumTextWidth);
+                maximumTextWidth = (maximumTextWidth < textWidth) ? (textWidth) : (maximumTextWidth);
                 scanEntry = menu->data.list.items;
             } while (menu->data.list.items[selectionIndex].text != 0);
         }
@@ -212,13 +210,7 @@ int DrawPauseStrings(MenuScreen *menu)
                 x = halfWidth - (maximumTextWidth >> 1);
             }
             DisableFontColors();
-            FontPrint(x + FontShadowX,
-                       y + FontShadowY,
-                       0x80000000L,
-                       textId,
-                       -1,
-                       FontSet(fontTextureIndex),
-                       glyphs);
+            FontPrint(x + FontShadowX, y + FontShadowY, 0x80000000L, textId, -1, FontSet(fontTextureIndex), glyphs);
             EnableFontColors();
             if (menu->data.list.flags & 0x80) {
                 DisableFontColors();
@@ -230,23 +222,11 @@ int DrawPauseStrings(MenuScreen *menu)
                 shadowX = x + FontShadowX;
                 shadowY = y + FontShadowY;
                 secondaryText = msg_string(menu->data.list.items[entryIndex].subtext);
-                FontPrint(shadowX,
-                           shadowY,
-                           0x80000000L,
-                           secondaryText,
-                           -1,
-                           FontSet(fontTextureIndex),
-                           glyphs);
+                FontPrint(shadowX, shadowY, 0x80000000L, secondaryText, -1, FontSet(fontTextureIndex), glyphs);
                 if (!(menu->data.list.flags & 0x80)) {
                     EnableFontColors();
                 }
-                FontPrint(x,
-                           y,
-                           color,
-                           msg_string(menu->data.list.items[entryIndex].subtext),
-                           -1,
-                           FontSet(fontTextureIndex),
-                           glyphs);
+                FontPrint(x, y, color, msg_string(menu->data.list.items[entryIndex].subtext), -1, FontSet(fontTextureIndex), glyphs);
                 y += rowHeight;
             }
             if (menu->data.list.flags & 0x80) {
@@ -337,10 +317,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_Updat
 int DrawSkillPointsFrame(MenuScreen *menu)
 {
     enum {
-        MENU_LIST_FONT_TEXTURE_NORMAL = 1,
-        MENU_LIST_FONT_TEXTURE_SMALL = 2,
-        MENU_LIST_FONT_TEXTURE_LARGE = 3
-    };
+        MENU_LIST_FONT_TEXTURE_NORMAL = 1, MENU_LIST_FONT_TEXTURE_SMALL = 2, MENU_LIST_FONT_TEXTURE_LARGE = 3 };
     int fontSize;
     int fontKind;
     int focused;
@@ -388,15 +365,7 @@ int DrawSkillPointsFrame(MenuScreen *menu)
     }
     y = rowHeight - fontSize / 2;
     {
-        FontWindow box = {4,
-                                 menu->height - 4,
-                                 0,
-                                 menu->width - 2,
-                                 0,
-                                 y - menu->data.list.scroll,
-                                 0,
-                                 0,
-                                 fontSize + 2};
+        FontWindow box = {4, menu->height - 4, 0, menu->width - 2, 0, y - menu->data.list.scroll, 0, 0, fontSize + 2};
 
         glyphTexture = FontSet(fontKind);
         for (rowIndex = 0; menu->data.list.items[rowIndex].text != 0; rowIndex++) {
@@ -432,8 +401,7 @@ int DrawSkillPointsFrame(MenuScreen *menu)
                 DrawFlatOverlay(0xF, box.text_y + 9, SkillPointFlags[rowIndex] != 0);
             }
             if (menu->data.list.flags & 0x800) {
-                DrawFlatOverlay(
-                    0xF, box.text_y + 9, gameLanguage == menu->data.list.items[rowIndex].param.value);
+                DrawFlatOverlay( 0xF, box.text_y + 9, gameLanguage == menu->data.list.items[rowIndex].param.value);
             }
             box.text_y += box.max_height;
             if (menu->data.list.items[rowIndex].subtext != 0) {

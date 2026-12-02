@@ -258,8 +258,7 @@ void music_Update(void)
         requestedTrack = musicGlobals.requested_track;
         if (requestedTrack != -1 && musicGlobals.crossfadeState == MUSIC_CROSSFADE_IDLE) {
             if (musicGlobals.play.track != requestedTrack) {
-                if (musicGlobals.requested_transition == -1 ||
-                    music_Transition(requestedTrack, musicGlobals.requested_transition, musicGlobals.play.flags, musicGlobals.play.volume) != 0) {
+                if (musicGlobals.requested_transition == -1 || music_Transition(requestedTrack, musicGlobals.requested_transition, musicGlobals.play.flags, musicGlobals.play.volume) != 0) {
                     musicGlobals.retryTimer = FastScaleRoundInt(7) * 60.0f;
                 }
             } else {
@@ -278,14 +277,11 @@ void music_Update(void)
         }
     }
 
-    if (musicGlobals.play.status != 9 && musicGlobals.play.handle != 0xFFFFFFFF && !(musicGlobals.play.pause & 0x8000) &&
-        !(musicGlobals.play.status & 0x8000) && !(musicGlobals.trans.pause & 0x8000) && !(musicGlobals.trans.status & 0x8000)) {
+    if (musicGlobals.play.status != 9 && musicGlobals.play.handle != 0xFFFFFFFF && !(musicGlobals.play.pause & 0x8000) && !(musicGlobals.play.status & 0x8000) && !(musicGlobals.trans.pause & 0x8000) && !(musicGlobals.trans.status & 0x8000)) {
         switch (musicGlobals.crossfadeState) {
         case MUSIC_CROSSFADE_FADE_OUT_PRIMARY:
-            fadeVolume = musicGlobals.play.volume * (musicGlobals.crossfadeInterval - (musicGlobals.crossfadeRemainingTime - musicGlobals.trans.remain)) /
-                          musicGlobals.crossfadeInterval;
-            if (fadeVolume <= 0 || ((musicGlobals.trans.status != 4 || musicGlobals.trans.transition == 0) && musicGlobals.trans.handle == 0) ||
-                (handle = musicGlobals.play.handle) == 0) {
+            fadeVolume = musicGlobals.play.volume * (musicGlobals.crossfadeInterval - (musicGlobals.crossfadeRemainingTime - musicGlobals.trans.remain)) / musicGlobals.crossfadeInterval;
+            if (fadeVolume <= 0 || ((musicGlobals.trans.status != 4 || musicGlobals.trans.transition == 0) && musicGlobals.trans.handle == 0) || (handle = musicGlobals.play.handle) == 0) {
                 musicGlobals.crossfadeState = MUSIC_CROSSFADE_WAIT_TO_PRESEEK_PRIMARY;
                 musicGlobals.play.status = 5;
             } else if (musicGlobals.play.status != 9) {
@@ -302,8 +298,7 @@ void music_Update(void)
             break;
         case MUSIC_CROSSFADE_WAIT_TO_CONTINUE_PRIMARY:
             if (musicGlobals.play.status == 3) {
-                if (musicGlobals.trans.remain < musicGlobals.crossfadeInterval || musicGlobals.trans.status != 4 ||
-                    (musicGlobals.trans.transition == 0 && musicGlobals.trans.handle == 0)) {
+                if (musicGlobals.trans.remain < musicGlobals.crossfadeInterval || musicGlobals.trans.status != 4 || (musicGlobals.trans.transition == 0 && musicGlobals.trans.handle == 0)) {
                     snd_ContinueVAGStream(musicGlobals.play.handle);
                     musicGlobals.play.status = 8;
                     musicGlobals.crossfadeState = MUSIC_CROSSFADE_WAIT_TO_RESET;

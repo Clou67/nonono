@@ -12,8 +12,7 @@ enum {
     MPEG_CALLBACK_TIMESTAMP = 5
 };
 
-int videoDecCreate(VideoDec *decoder, unsigned char *work, int workSize, unsigned long long *input,
-                   unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
+int videoDecCreate(VideoDec *decoder, unsigned char *work, int workSize, unsigned long long *input, unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
 {
     sceMpegCreate(&decoder->mpeg, work, workSize);
     sceMpegAddCallback(&decoder->mpeg, MPEG_CALLBACK_ERROR, (MpegStreamCallback)mpegError, 0);
@@ -110,10 +109,7 @@ int videoDecFlush(VideoDec *vd)
     if (firstSize + secondSize < (int)sizeof(sequenceEnd))
         return 0;
 
-    int copied = cpy2area((unsigned char *)(((unsigned int)first & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE),
-                          firstSize,
-                          (unsigned char *)(((unsigned int)second & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE),
-                          secondSize, sequenceEnd, sizeof(sequenceEnd), 0, 0);
+    int copied = cpy2area((unsigned char *)(((unsigned int)first & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE), firstSize, (unsigned char *)(((unsigned int)second & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE), secondSize, sequenceEnd, sizeof(sequenceEnd), 0, 0);
     videoDecEndPut(&moviePlayer->video_dec, copied);
     viBufFlush(&vd->vibuf);
 
@@ -175,8 +171,7 @@ int decBs0(VideoDec *vd)
             int width = vd->mpeg.width;
             int height = vd->mpeg.height;
             for (int index = 0; index < moviePlayer->vo_buf.size; index++) {
-                setImageTag(moviePlayer->vo_buf.tag[index].v,
-                            &moviePlayer->vo_buf.data[index], width, height);
+                setImageTag(moviePlayer->vo_buf.tag[index].v, &moviePlayer->vo_buf.data[index], width, height);
             }
         }
         voBufIncCount(&moviePlayer->vo_buf);

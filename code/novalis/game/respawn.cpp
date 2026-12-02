@@ -13,8 +13,7 @@ int FindOrAssignBoltSourceSlot(int level, int uid)
     if (uid >= 0) {
         uid++;
         index = 63;
-        while (index >= 0 && BoltSources[level][index].uid != uid &&
-               BoltSources[level][index].uid != 0) {
+        while (index >= 0 && BoltSources[level][index].uid != uid && BoltSources[level][index].uid != 0) {
             index--;
         }
 
@@ -200,9 +199,7 @@ void SaveCheckpointMobyVar(void *data, int size, MobyInstance *moby, int isMoby,
 {
     short uid = moby->uid;
     short oClass = moby->oClass;
-    int offset = (short)(isMoby == 1
-                       ? (unsigned int)data - (unsigned int)moby
-                       : (unsigned int)data - (unsigned short)(unsigned int)moby->pVar);
+    int offset = (short)(isMoby == 1 ? (unsigned int)data - (unsigned int)moby : (unsigned int)data - (unsigned short)(unsigned int)moby->pVar);
 
     for (int index = 0; index < list->count; index++) {
         MobyVarEntry *entry = &list->entries[index];

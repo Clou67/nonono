@@ -66,9 +66,7 @@ TEXT_PADDING(0x27BD0010, 0);
 
 void audioDecStart(_AudioDec *ad)
 {
-    snd_StartMovieSound(ad->iopBuff,
-                        (ad->iopBuffSize / ADPCM_BLOCK_SIZE) * ADPCM_BLOCK_SIZE,
-                        ad->iopZero, ad->sshd.rate, ad->sshd.ch);
+    snd_StartMovieSound(ad->iopBuff, (ad->iopBuffSize / ADPCM_BLOCK_SIZE) * ADPCM_BLOCK_SIZE, ad->iopZero, ad->sshd.rate, ad->sshd.ch);
     ad->state = AUDIO_DEC_PLAYING;
 }
 
@@ -213,16 +211,14 @@ void sendADPCM(_AudioDec *ad)
             }
 
             if (ad->spuPos + ADPCM_BLOCK_SIZE == ADPCM_PAGE_SIZE)
-                movieAdpcmStagingBuffer[ADPCM_BLOCK_SIZE - ADPCM_FRAME_SIZE + ADPCM_FLAGS_OFFSET] =
-                    ADPCM_LOOP_END | ADPCM_LOOP_REPEAT;
+                movieAdpcmStagingBuffer[ADPCM_BLOCK_SIZE - ADPCM_FRAME_SIZE + ADPCM_FLAGS_OFFSET] = ADPCM_LOOP_END | ADPCM_LOOP_REPEAT;
 
             if (ad->spuPos == 0) {
                 unsigned char *stagingBuffer = movieAdpcmStagingBuffer;
                 stagingBuffer[ADPCM_FLAGS_OFFSET] = ADPCM_LOOP_START | ADPCM_LOOP_REPEAT;
                 stagingBuffer[ADPCM_FRAME_SIZE + ADPCM_FLAGS_OFFSET] = ADPCM_LOOP_REPEAT;
             }
-            sendToSPU(ad, movieAdpcmStagingBuffer, ADPCM_BLOCK_SIZE,
-                      channel * ADPCM_PAGE_SIZE + ad->spuPos);
+            sendToSPU(ad, movieAdpcmStagingBuffer, ADPCM_BLOCK_SIZE, channel * ADPCM_PAGE_SIZE + ad->spuPos);
         }
 
         ad->spuPos = (ad->spuPos + ADPCM_BLOCK_SIZE) % ADPCM_PAGE_SIZE;

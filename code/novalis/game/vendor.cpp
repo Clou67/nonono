@@ -438,8 +438,7 @@ enum {
 void vendor_PreUpdate(void)
 {
     enum {
-        VENDOR_ROW_PURCHASE_REQUEST_ENABLED = 0
-    };
+        VENDOR_ROW_PURCHASE_REQUEST_ENABLED = 0 };
     Vec4 basePosition;
     Vec4 blendPosition;
     float cameraRotation[4][4];
@@ -963,8 +962,7 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
     box.win_bot = (short)y;
     box.win_right = (short)x;
 
-    if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1 &&
-        WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] >= VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo) {
+    if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1 && WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] >= VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo) {
         messageId = HELP_STR_YOURE_MAXED_OUT;
         goto message;
     }

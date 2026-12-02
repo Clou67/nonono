@@ -187,8 +187,7 @@ void UpdateMobyFrameData(MobyInstance *moby)
         moby->pPreviousAnimationData = (void *)&((unsigned char *)debugFontBuffer)[moby->previousAnimationFrame << 11];
     }
 
-    moby->pCurrentAnimationData =
-        moby->pClass->animations[moby->animationId]->frames[moby->animationFrame];
+    moby->pCurrentAnimationData = moby->pClass->animations[moby->animationId]->frames[moby->animationFrame];
 }
 
 void MB_PlayMobyDesiredSound(MobyInstance* pMoby)
@@ -244,8 +243,7 @@ float MB_BlendAnimFrame(MobyInstance *moby)
     if (moby->animationBlend == 0.0f)
         return FastIntToFloat(frame->time) * 0.0625f;
 
-    if (moby->updateId != moby->animationId ||
-        moby->previousAnimationFrame > moby->animationFrame) {
+    if (moby->updateId != moby->animationId || moby->previousAnimationFrame > moby->animationFrame) {
         return FastIntToFloat(frame->time) * 0.0625f + moby->animationBlend;
     } else {
         MobySeqFrame *previous = (MobySeqFrame *)moby->pCurrentAnimationData;
@@ -422,10 +420,8 @@ void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layerPtr)
         moby->pAnimationLayers = (*layerPtr)->next;
     else {
         layer = moby->pAnimationLayers;
-        while(layer->next != 0 && layer->next != *layerPtr)
-            layer = layer->next;
-        if(layer->next == *layerPtr)
-            layer->next = (*layerPtr)->next;
+        while(layer->next != 0 && layer->next != *layerPtr) layer = layer->next;
+        if(layer->next == *layerPtr) layer->next = (*layerPtr)->next;
     }
     FastMemSet(*layerPtr, 0, sizeof(AnimLayer));
     *layerPtr = 0;
@@ -966,9 +962,7 @@ void MB_SetVarsFromEnvSample(MobyInstance *moby)
         return;
     }
 
-    SetMobyLights(moby, moby->colorManipulator = (EnvSamples[bestIdx].colorB << 16)
-                                               + (EnvSamples[bestIdx].colorG << 8)
-                                               +  EnvSamples[bestIdx].colorR, 0, 0, 0);
+    SetMobyLights(moby, moby->colorManipulator = (EnvSamples[bestIdx].colorB << 16) + (EnvSamples[bestIdx].colorG << 8) +  EnvSamples[bestIdx].colorR, 0, 0, 0);
 
     *(int *)&moby->lights = EnvSamples[bestIdx].lights;
 

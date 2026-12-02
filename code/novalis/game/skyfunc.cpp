@@ -171,8 +171,7 @@ void SkyDrawShellTextured(sky_shell *shell)
     g_SkyVuBuffer = 1 - g_SkyVuBuffer;
 
     if (visible[0] == 1)
-        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4,
-                          g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
 
     for (int clusterIndex = 0; clusterIndex < shell->cluster_cnt; clusterIndex++) {
         if (visible[clusterIndex] == 1)
@@ -181,8 +180,7 @@ void SkyDrawShellTextured(sky_shell *shell)
         g_SkyVuBuffer = 1 - g_SkyVuBuffer;
         int nextIndex = clusterIndex + 1;
         if (nextIndex < shell->cluster_cnt && visible[nextIndex] == 1) {
-            SprDmaToSpr_Start(shell->clusters[nextIndex].data, shell->clusters[nextIndex].data_size >> 4,
-                              g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+            SprDmaToSpr_Start(shell->clusters[nextIndex].data, shell->clusters[nextIndex].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
         }
 
         if (visible[clusterIndex] == 1) {
@@ -218,8 +216,7 @@ void SkyDrawShellGouraud(sky_shell *shell)
     g_SkyVuBuffer = 1 - g_SkyVuBuffer;
 
     if (visible[0] == 1)
-        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4,
-                          g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
 
     for (int clusterIndex = 0; clusterIndex < shell->cluster_cnt; clusterIndex++) {
         if (visible[clusterIndex] == 1)
@@ -228,8 +225,7 @@ void SkyDrawShellGouraud(sky_shell *shell)
         g_SkyVuBuffer = 1 - g_SkyVuBuffer;
         int nextIndex = clusterIndex + 1;
         if (nextIndex < shell->cluster_cnt && visible[nextIndex] == 1) {
-            SprDmaToSpr_Start(shell->clusters[nextIndex].data, shell->clusters[nextIndex].data_size >> 4,
-                              g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+            SprDmaToSpr_Start(shell->clusters[nextIndex].data, shell->clusters[nextIndex].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
         }
 
         if (visible[clusterIndex] == 1) {
@@ -243,7 +239,6 @@ void SkyDrawShellGouraud(sky_shell *shell)
         }
     }
 
-    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(0x80)
-                      | GS_TEST_AFAIL_FB_ONLY | GS_TEST_ZTE | GS_TEST_ZTST_ALWAYS);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(0x80) | GS_TEST_AFAIL_FB_ONLY | GS_TEST_ZTE | GS_TEST_ZTST_ALWAYS);
     VU1_addGSregister(GS_REG_ZBUF_1, SCE_GS_SET_ZBUF(GSmemZbuf >> 13, 1, 1));
 }

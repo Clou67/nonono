@@ -702,8 +702,7 @@ void SetupDefaultDrawMovie(int black)
 {
     if (!CutscenePlaying) {
         ClearDrawBufferLarge(black);
-        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS |
-                      RENDER_SCREEN_OVERLAYS;
+        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS;
         DefaultDraw();
     }
 }
@@ -905,25 +904,13 @@ void Sprite_DrawRotated(float centerX, float centerY, float quadWidth, float qua
     packetWords[3] = 0x154;
     packetWords[4] = color;
     packetWords[5] = textureLeft | textureTop;
-    packetWords[6] =
-        (FastFloatToInt(topLeft.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(topLeft.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)zAndFog << 32);
+    packetWords[6] = (FastFloatToInt(topLeft.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(topLeft.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
     packetWords[7] = textureRight | textureTop;
-    packetWords[8] =
-        (FastFloatToInt(topRight.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(topRight.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)zAndFog << 32);
+    packetWords[8] = (FastFloatToInt(topRight.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(topRight.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
     packetWords[9] = textureLeft | textureBottom;
-    packetWords[10] =
-        (FastFloatToInt(bottomLeft.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(bottomLeft.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)zAndFog << 32);
+    packetWords[10] = (FastFloatToInt(bottomLeft.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(bottomLeft.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
     packetWords[11] = textureRight | textureBottom;
-    packetWords[12] =
-        (FastFloatToInt(bottomRight.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(bottomRight.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)zAndFog << 32);
+    packetWords[12] = (FastFloatToInt(bottomRight.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(bottomRight.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
     packetWords[13] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x70);
 }
