@@ -1,6 +1,8 @@
 #ifndef PAUSE_H
 #define PAUSE_H
 
+#include "moby.h"
+
 struct MobyInstance;
 struct FontWindow;
 
@@ -8,7 +10,7 @@ struct MenuScreen;
 struct WadEntry;
 
 struct MenuPage {
-    char unk_00[0x38];
+    int backdropAnimations[14];      // animation of each page backdrop moby
     MenuPage *back;
     char unk_3C[4];
     MenuScreen *focus;
@@ -137,11 +139,16 @@ struct PauseMenuState {
     int state;                      // 0x000
     MenuPage *current;               // 0x004
     MenuPage *next;
-    char unk_00C[0x10];
+    char unk_00C[4];
+    void *graphicsWorkspace;        // 0x010: where the GS memory is stashed while the menu is open
+    char unk_014[4];
+    int savedTextureStart;          // 0x018
     int previewGadget;              // 0x01C: item whose animation the preview hero plays
     char unk_020[0x10];
     int equippedItems[4];           // 0x030
-    char unk_040[0x60];
+    Vec4 savedCameraPosition;       // 0x040
+    Vec4 savedCameraAngles;         // 0x050
+    char unk_060[0x40];
     void *streamBuffers[2];         // 0x0A0
     char unk_0A8[0x14];
     int readOffset;                 // 0x0BC: where the archive sits inside the stream buffer
@@ -150,16 +157,34 @@ struct PauseMenuState {
     unsigned char readBufferIndex;
     unsigned char pendingBuffer;
     int streamedAnimationBase;      // 0x0CC: first animation that comes from the streamed archive
-    char unk_0D0[0x48];
+    int previousState;              // 0x0D0
+    char unk_0D4[0x10];
+    int travelLevel;                // 0x0E4
+    float savedTanHalfFov;          // 0x0E8
+    char unk_0EC[4];
+    MenuPage *pendingPage;          // 0x0F0: page to open instead of the state's default one
+    int pendingState;               // 0x0F4
+    char unk_0F8[4];
+    void *firstBufferEnd;           // 0x0FC
+    void *secondBufferEnd;          // 0x100
+    void *previewWorkspace;         // 0x104
+    void *helpTextBuffer;           // 0x108
+    void *streamBufferBase;         // 0x10C
+    char unk_110[8];
     int modelRefBuffer;             // 0x118: reference buffer of the preview item's model
     int requestedItemClass;         // 0x11C
     int loadedItemClass;            // 0x120: class whose model has finished loading
     int closeLocked;
-    char unk_128[0x14];
+    char unk_128[8];
+    int savedDecodeMode;            // 0x130
+    char unk_134[8];
     int hideActivityIcon;           // 0x13C
     int modelClass;                 // 0x140
     int lastModelRefBuffer;         // 0x144
 };
+
+// The page backdrop mobys of the open pause menu.
+extern MobyInstance *PauseMenuPageMobys[14];
 
 extern PauseMenuState PauseMenu;
 
@@ -349,7 +374,9 @@ struct MapPageState {
     int shownLevel;        // 0x228: level whose map is shown, -1 = none
     char unk22C[0x14];
     int imageVram;         // 0x240: GS address of the map image
-    char unk244[0x34];
+    int clutVram;          // 0x244
+    int textureVram[4];    // 0x248
+    char unk258[0x20];
     void *cacheBuffers[MAP_CACHE_SLOT_COUNT];
     int cacheIds[MAP_CACHE_SLOT_COUNT];
     char unk2A0[4];
@@ -414,6 +441,7 @@ int Menu_StopStreamLoad(void);
 int ImageWidget_OnEnter(ImageWidget *widget);
 
 void ResetMenuCamera(void);
+void Map_OnPauseMenuOpen(void);
 
 int WeaponView_Draw(ItemViewWidget *widget);
 

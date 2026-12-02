@@ -9,6 +9,8 @@
 #include "mobyclasses.h"
 #include "pause.h"
 #include "camera.h"
+#include "lights.h"
+#include "viewcontext.h"
 #include "mathfunc_inline.h"
 #include "draw.h"
 #include "help.h"
@@ -41,7 +43,262 @@ void ResetMenuCamera(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", BeginMenu);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", FrontEnd_UpdateMenu);
+int MenuMapMarkerColor = 0x80100808;
+int MenuFadeFrames = 10;
+int FontShadowX = 2;
+int FontShadowY = 2;
+Vec4 MenuLightDirection = { 0.7155f, 0.5367f, -0.4472f, 0.0f };
+Vec4 MenuLightColor = { 0.9f, 0.9f, 0.6f, -0.25f };
+
+// Pause menu states that open a page of their own.
+enum {
+    PAUSE_STATE_OPEN = 2,
+    PAUSE_STATE_OPEN_MAP = 10,
+    PAUSE_STATE_MAP = 11,
+    PAUSE_STATE_OPEN_TRAVEL_MAP = 14,
+    PAUSE_STATE_TRAVEL_MAP = 15,
+    PAUSE_STATE_SPECIAL_BANK = 18,
+    PAUSE_STATE_OPEN_LOCKED = 33,
+    PAUSE_STATE_LOCKED = 34,
+    PAUSE_STATE_OPEN_KEEP_STATE = 35,
+    PAUSE_STATE_OPEN_ALTERNATE = 45
+};
+
+enum { PAUSE_PAGE_MOBY_COUNT = 14, OCLASS_MENU_PAGE_BACKDROP = 0x472 };
+
+extern MenuPage MenuPageMain;
+extern MenuPage MenuPageMap;
+extern MenuPage MenuPageTravelMap;
+extern MenuPage MenuPageLocked;
+extern MenuPage MenuPageKeepState;
+extern MenuPage MenuPageAlternate;
+extern int decodeMode;
+extern int GSbase;
+extern int GSmemDraw;
+extern int EquippedItems[4];
+// Sectors of the frame buffer stash; declared unsized so it is not small data, as it lives in the core.
+extern int FrameBufferSectors[];
+void UpdateMoby_1138(MobyInstance *moby);
+
+void FrontEnd_UpdateMenu(void)
+{
+    PauseMenuState *menu = &PauseMenu;
+    MenuPage *page;
+    int smallBuffers = 0;
+    int state;
+    int index;
+    int slotIndex;
+    int itemIndex;
+
+    CollOutput.collCount |= 0x80000000;
+    state = menu->state;
+    menu->closeLocked = 0;
+    menu->previousState = 0;
+
+    if (state == PAUSE_STATE_OPEN_MAP) {
+        PauseMenu.state = PAUSE_STATE_MAP;
+        page = &MenuPageMap;
+        menu->current = page;
+        menu->next = page;
+        smallBuffers = 1;
+    }
+
+    else if (state == PAUSE_STATE_OPEN_TRAVEL_MAP) {
+        PauseMenu.state = PAUSE_STATE_TRAVEL_MAP;
+        page = &MenuPageTravelMap;
+        menu->current = page;
+        menu->next = page;
+        smallBuffers = 1;
+    }
+
+    else if (state == PAUSE_STATE_OPEN_LOCKED) {
+        PauseMenu.state = PAUSE_STATE_LOCKED;
+        page = &MenuPageLocked;
+        menu->current = page;
+        menu->next = page;
+        menu->closeLocked = 1;
+    }
+
+    else if (state == PAUSE_STATE_OPEN_KEEP_STATE) {
+        page = &MenuPageKeepState;
+        menu->current = page;
+        menu->next = page;
+    }
+
+    else if (state == PAUSE_STATE_OPEN_ALTERNATE) {
+        page = &MenuPageAlternate;
+        PauseMenu.state = PAUSE_STATE_OPEN;
+        menu->current = page;
+        menu->next = page;
+    }
+
+    else {
+        page = &MenuPageMain;
+        PauseMenu.state = PAUSE_STATE_OPEN;
+        menu->current = page;
+        menu->next = page;
+    }
+
+
+    if (PauseMenu.pendingPage != 0) {
+        int pendingState;
+
+        decodeMode = PauseMenu.savedDecodeMode;
+        PauseMenu.current = PauseMenu.pendingPage;
+        PauseMenu.next = PauseMenu.pendingPage;
+        pendingState = PauseMenu.pendingState;
+        PauseMenu.state = pendingState;
+
+        if (pendingState == PAUSE_STATE_MAP || pendingState == PAUSE_STATE_TRAVEL_MAP) {
+            MapPage.level = PauseMenu.travelLevel;
+            smallBuffers = 1;
+        }
+
+        PauseMenu.pendingPage = 0;
+        PauseMenu.pendingState = 0;
+    }
+
+    {
+        Vec4 *light = &DirectionalLights[14].direction1;
+
+        FastVec3Scale(light, &MenuLightDirection, 1.0f);
+        CopyVec4Inline(light - 1, &MenuLightColor);
+        light += 2;
+        ZeroVec4Inline(light);
+    }
+
+    ZeroVec4Inline(&DirectionalLights[14].color2);
+    CopyVec4Inline(&PauseMenu.savedCameraPosition, &GameCamera.position);
+    CopyVec4Inline(&PauseMenu.savedCameraAngles, &GameCamera.rot);
+    {
+        float fogFarDist = 524288.0f;
+        float fogNearIntensity = 255.0f;
+        float tanHalfFov = 0.63f;
+
+        PauseMenu.savedTanHalfFov = VC.xratio;
+        VC.xratio = tanHalfFov;
+        VC.fogFarDist = fogFarDist;
+        VC.fogNearIntensity = fogNearIntensity;
+        VC.fogFarIntensity = 0;
+        VC.fogNearDist = 0;
+    }
+    UpdateViewContext();
+    ResetMenuCamera();
+    ComposeCameraMatrix();
+    VU1_syncChain(1);
+    sceGsSyncV(0);
+    gsFrame = gsFrame + 1;
+
+    if (smallBuffers) {
+        unsigned char *preview = MemSlots.vu1_chain[0] + 0x30000;
+        unsigned char *graphics = MemSlots.vu1_chain[1] + 0x30000;
+        unsigned char *helpText = preview + 0x3C000;
+        unsigned char *streamBase = graphics + 0xE0000;
+
+        PauseMenu.firstBufferEnd = helpText + 0x11800;
+        vu1_bufSize = 0x30000;
+        PauseMenu.previewWorkspace = preview;
+        PauseMenu.graphicsWorkspace = graphics;
+        PauseMenu.helpTextBuffer = helpText;
+        PauseMenu.streamBufferBase = streamBase;
+        PauseMenu.secondBufferEnd = streamBase;
+        Menu_InitStreamBuffers(0);
+    }
+
+    else {
+        unsigned char *preview = MemSlots.vu1_chain[0] + 0x60000;
+        unsigned char *graphics = MemSlots.vu1_chain[1] + 0x60000;
+        unsigned char *helpText = preview + 0x3C000;
+        unsigned char *streamBase = graphics + 0xE0000;
+        unsigned char *firstEnd = helpText + 0xC1000;
+        unsigned char *secondEnd = streamBase + 0x11800;
+
+        PauseMenu.firstBufferEnd = firstEnd;
+        vu1_bufSize = 0x60000;
+        PauseMenu.previewWorkspace = preview;
+        PauseMenu.graphicsWorkspace = graphics;
+        PauseMenu.helpTextBuffer = helpText;
+        PauseMenu.streamBufferBase = streamBase;
+        PauseMenu.secondBufferEnd = secondEnd;
+        Menu_InitStreamBuffers(1);
+    }
+
+    EngScratchPadSize = 0x2000;
+    VU1_initChain();
+
+    if (PauseMenu.state == PAUSE_STATE_MAP || PauseMenu.state == PAUSE_STATE_TRAVEL_MAP)
+        Map_OnPauseMenuOpen();
+
+    Hud_ClearBank(0);
+
+    if (PauseMenu.state == PAUSE_STATE_MAP || PauseMenu.state == PAUSE_STATE_TRAVEL_MAP || PauseMenu.state == PAUSE_STATE_SPECIAL_BANK)
+        Hud_LoadBankData(1);
+
+    else
+        Hud_LoadBankData(0);
+
+    StashGSMem(PauseMenu.graphicsWorkspace, GSmemDraw, FrameBufferSectors[0] << 11);
+    PauseMenu.savedTextureStart = GSbase;
+
+    if (PauseMenu.state == PAUSE_STATE_MAP || PauseMenu.state == PAUSE_STATE_TRAVEL_MAP) {
+        int clut = PauseMenu.savedTextureStart + 0x40000;
+
+        MapPage.imageVram = PauseMenu.savedTextureStart;
+        MapPage.clutVram = clut;
+        GSbase = clut + 0x400;
+
+        for (slotIndex = 0; slotIndex < 4; slotIndex++) {
+            int vram = GSbase;
+
+            MapPage.textureVram[slotIndex] = vram;
+            GSbase = vram + 0x4000;
+        }
+    }
+
+    else {
+        int *slot;
+        int count;
+
+        MapPage.imageVram = 0;
+        MapPage.clutVram = 0;
+        slot = &MapPage.textureVram[3];
+
+        for (count = 0; count < 4; count++) {
+            *slot = 0;
+            slot--;
+        }
+    }
+
+    Hud_SwapMobyBank(1);
+    PauseMenu.streamedAnimationBase = MobyClasses[0]->sequenceCount;
+    MobyClasses[0]->sequenceCount += 0x1C;
+
+    for (itemIndex = 0; itemIndex < 4; itemIndex++)
+        PauseMenu.equippedItems[itemIndex] = EquippedItems[itemIndex];
+
+    if (PauseMenu.current != 0) {
+        for (index = 0; index < PAUSE_PAGE_MOBY_COUNT; index++) {
+            MobyInstance *moby = Menu_CreateMoby(OCLASS_MENU_PAGE_BACKDROP);
+
+            PauseMenuPageMobys[index] = moby;
+
+            if (moby != 0) {
+                int animation;
+
+                moby->modeBits &= ~NO_UPDATE;
+                PauseMenuPageMobys[index]->pUpdate = UpdateMoby_1138;
+                PauseMenuPageMobys[index]->pos.x = GameCamera.position.x;
+                PauseMenuPageMobys[index]->pos.y = GameCamera.position.y;
+                PauseMenuPageMobys[index]->pos.z = GameCamera.position.z;
+                PauseMenuPageMobys[index]->rotation.x = 0.0f;
+                PauseMenuPageMobys[index]->rotation.y = 0.0f;
+                PauseMenuPageMobys[index]->rotation.z = 0.0f;
+                animation = PauseMenu.current->backdropAnimations[index];
+                MB_SetAnimationNoBlend(PauseMenuPageMobys[index], animation, PauseMenuPageMobys[index]->pClass->animations[animation]->frameCount - 1);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", FrontEnd_InitMenu);
 
@@ -89,10 +346,6 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawHudTables);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdatePauseMenu);
 
-int MenuMapMarkerColor = 0x80100808;
-int MenuFadeFrames = 10;
-int FontShadowX = 2;
-int FontShadowY = 2;
 
 int DrawPauseStrings(MenuScreen *menu)
 {

@@ -110,6 +110,9 @@ enum { HUD_ENTRY_COUNT = 13 };
 extern HudEntry HudEntries[HUD_ENTRY_COUNT];
 
 int HudTex_GetFrame(int texture, int frame);
+void Hud_ClearBank(int bank);
+void Hud_LoadBankData(int bank);
+void Hud_SwapMobyBank(int bank);
 void HudEntry_GetSlideOffset(HudEntry *entry, int *x, int *y, int slide, int vertical);
 void Hud_DrawEffectTexQuad(int frame, int x, int y, int width, int height, int alpha);
 void Hud_DrawTexQuadUV(int frame, int x, int y, int width, int height, int alpha);
