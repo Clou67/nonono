@@ -256,4 +256,6 @@ void Hud_ClearBank(int bank);
 
 void Hud_SetupBank(int bank, void *data);
 
+void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int flags, int alpha);
+
 #endif

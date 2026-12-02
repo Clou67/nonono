@@ -710,7 +710,7 @@ void UpdateQuickSelect(HudEntry *entry)
     }
 }
 
-int Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int scale, int alpha);
+void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int scale, int alpha);
 
 // Draws the quick-select wheel: its backdrop, the slot icons with a pulsing marker on the highlighted one, and the highlighted item's name and ammo.
 int Draw_QuickSelectHud(HudEntry *entry)
@@ -1004,7 +1004,35 @@ void HudStub(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", DrawGameplayHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTexQuadOffset);
+void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int flags, int alpha)
+{
+    if (frame >= 0) {
+        x += entry->offsetX;
+        y += entry->offsetY;
+        HudTexPage *page = &HudState.imagePages[HudState.frameRefs[frame].imageIndex];
+        int fullWidth = 1 << page->widthLog2;
+        int fullHeight = 1 << page->heightLog2;
+        int width = fullWidth;
+        int height = fullHeight;
+        if (flags & 1) {
+            x -= width >> 1;
+            y -= height >> 1;
+        }
+        if (flags & 2) {
+            x += width >> 2;
+            y += height >> 2;
+            width >>= 1;
+            height >>= 1;
+        }
+        if (flags & 4) {
+            x -= fullWidth >> 1;
+            y -= fullHeight >> 1;
+            width <<= 1;
+            height <<= 1;
+        }
+        Hud_DrawTexQuad(frame, x, y, width, height, alpha);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_GetFrame);
 
