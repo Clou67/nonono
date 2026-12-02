@@ -4288,7 +4288,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateMovemen
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateIdleDetect);
 
 int Hero_GetSnapJumpDir(void);
-enum { SNAP_JUMP_NO_HOLD = 2, SNAP_JUMP_STANDARD_HOLD = 3 };
+enum { SNAP_JUMP_SIDE_POS = 0, SNAP_JUMP_SIDE_NEG = 1, SNAP_JUMP_NO_HOLD = 2, SNAP_JUMP_STANDARD_HOLD = 3 };
 
 int Hero_GetJumpHoldTime(void)
 {
@@ -4303,7 +4303,23 @@ int Hero_GetJumpHoldTime(void)
     return frames;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetSnapJumpDir);
+int Hero_GetSnapJumpDir(void)
+{
+    int direction = SNAP_JUMP_NO_HOLD;
+    float stickYaw;
+
+    Hero_GetIdealThrustFromPad(1.0f, 0);
+    stickYaw = FastSubRots(Hero.idealRotZ, Hero.rotation.z);
+
+    if (FastDiffRots(stickYaw, 3.14159274f) < 0.7853982f)
+        direction = SNAP_JUMP_STANDARD_HOLD;
+    else if (FastDiffRots(stickYaw, -1.57079637f) < 0.7853982f)
+        direction = SNAP_JUMP_SIDE_NEG;
+    else if (FastDiffRots(stickYaw, 1.57079637f) < 0.7853982f)
+        direction = SNAP_JUMP_SIDE_POS;
+
+    return direction;
+}
 
 int Hero_InitBodyState(int state, int animMode)
 {
