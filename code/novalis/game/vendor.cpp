@@ -399,73 +399,85 @@ void Vendor_RestoreHero(int cutsceneDone);
 void Vendor_SetScrollText(void);
 void DeleteMoby(MobyInstance *moby);
 
+#define DEBUG_UPDATE_HERO 0x1
+#define DEBUG_UPDATE_MOBYS 0x2
+#define DEBUG_UPDATE_PARTS 0x4
+#define DEBUG_UPDATE_SINGLE_STEP 0x10
+
+enum {
+    VENDOR_STATE_OPENING = 0,
+    VENDOR_STATE_MENU = 1,
+    VENDOR_STATE_CLOSING = 2,
+    VENDOR_STATE_EXIT_CUTSCENE = 3
+};
+
 void vendor_PreUpdate(void)
 {
     enum {
         VENDOR_ROW_PURCHASE_REQUEST_ENABLED = 0
     };
-    Vec4               position_scratch;
-    Vec4               position_contribution_scratch;
-    float                camera_rotation_matrix[4][4];
-    int                vendor_menu_state;
-    int                ok;
-    int                i;
-    int                j;
-    int                k;
-    int                cutscene_animation_frame;
-    float                k1;
-    float                k2;
-    float                k3;
-    float                camera_world_z_rotation;
-    float                one;
-    Manipulator       *row;
-    SceneLoadState    *cs;
-    SceneCameraFrame  *current_camera_key;
-    float               *rot;
-    MobyInstance        *mb;
-    MobyInstance        *cutscene_moby_to_remove;
-    Vec4              *keys;
-    int                cutscene_frame_threshold;
-    unsigned char                 flag;
+    Vec4 basePosition;
+    Vec4 blendPosition;
+    float cameraRotation[4][4];
+    int menuState;
+    int hasExitCutscene;
+    int mobyIndex;
+    int removeIndex;
+    int manipulatorIndex;
+    int sceneAnimFrame;
+    float spinSpeedX;
+    float tiltY;
+    float spinSpeedZ;
+    float cameraWorldZRotation;
+    Manipulator *manipulator;
+    SceneLoadState *scene;
+    SceneCameraFrame *cameraKey;
+    float *cameraKeyRotation;
+    MobyInstance *sceneMoby;
+    MobyInstance *removedMoby;
+    Vec4 *keyPositions;
+    int chunkFrameThreshold;
+    unsigned char cameraKeyFlag;
 
     switch (VendorMenu.state) {
-    case 0:
-    case 2:
-        if (VendorMenu.ammoDiscount == 0 ||
-            VendorMenu.state == 2) {
-            if ((Debug.update & 2) ||
-                ((Debug.update & 0x10) && (padState.bitsOn & 0x200))) {
+    case VENDOR_STATE_OPENING:
+    case VENDOR_STATE_CLOSING:
+        if (VendorMenu.ammoDiscount == 0 || VendorMenu.state == VENDOR_STATE_CLOSING) {
+            if ((Debug.update & DEBUG_UPDATE_MOBYS) || ((Debug.update & DEBUG_UPDATE_SINGLE_STEP) && (padState.bitsOn & PAD_L3)))
                 ResetGameCounters();
-            }
-            if ((Debug.update & 2) ||
-                ((Debug.update & 0x10) && (padState.bitsOn & 0x200))) {
+
+            if ((Debug.update & DEBUG_UPDATE_MOBYS) || ((Debug.update & DEBUG_UPDATE_SINGLE_STEP) && (padState.bitsOn & PAD_L3))) {
                 UpdateMobyChain();
                 sound_UpdateAmbient();
             }
+
             printf_stub2(VendorMobyUpdateLabel, 3);
-            if ((Debug.update & 1) ||
-                ((Debug.update & 0x10) && (padState.bitsOn & 0x200))) {
+
+            if ((Debug.update & DEBUG_UPDATE_HERO) || ((Debug.update & DEBUG_UPDATE_SINGLE_STEP) && (padState.bitsOn & PAD_L3)))
                 HeroUpdate();
-            }
+
             printf_stub2(VendorHeroUpdateLabel, 7);
-            if ((Debug.update & 4) ||
-                ((Debug.update & 0x10) && (padState.bitsOn & 0x200))) {
+
+            if ((Debug.update & DEBUG_UPDATE_PARTS) || ((Debug.update & DEBUG_UPDATE_SINGLE_STEP) && (padState.bitsOn & PAD_L3)))
                 UpdateParts();
-            }
+
             printf_stub2(VendorPartUpdateLabel, 5);
         }
-        vendor_menu_state = VendorMenu.state;
-        if (vendor_menu_state == 0) {
+
+        menuState = VendorMenu.state;
+
+        if (menuState == VENDOR_STATE_OPENING) {
             screenFade -= 0.34f;
-            if (screenFade < 0.0f) {
+
+            if (screenFade < 0.0f)
                 screenFade = 0.0f;
-            }
+
             VendorMenu.frames++;
-            if (VendorMenu.frames >= FastScaleRoundInt(40) ||
-                VendorMenu.ammoDiscount != 0) {
+
+            if (VendorMenu.frames >= FastScaleRoundInt(40) || VendorMenu.ammoDiscount != 0) {
                 screenFade = 0.0f;
                 VendorMenu.captureRequest = 1;
-                VendorMenu.state = 1;
+                VendorMenu.state = VENDOR_STATE_MENU;
                 VendorMenu.frames = 0;
                 MB_SetAnimation(VendorMenu.vendorMoby, 3, 0, 8);
                 VendorMenu.vendorMoby->animIScale = 1.0f;
@@ -473,48 +485,56 @@ void vendor_PreUpdate(void)
                 VendorOpenCountdown = 8;
                 sound_PlayMobySound(4, 0, VendorMenu.vendorMoby);
             }
-        } else if (vendor_menu_state == 2) {
-            ok = 0;
-            if (VendorMenu.ammoDiscount == 0 &&
-                VendorMenu.purchasedItem >= 0) {
-                if (VendorExitCutsceneIds[VendorMenu.purchasedItem] >= 0) {
-                    ok = 1;
-                }
+        }
+
+        else if (menuState == VENDOR_STATE_CLOSING) {
+            hasExitCutscene = 0;
+
+            if (VendorMenu.ammoDiscount == 0 && VendorMenu.purchasedItem >= 0) {
+                if (VendorExitCutsceneIds[VendorMenu.purchasedItem] >= 0)
+                    hasExitCutscene = 1;
             }
+
             VendorMenu.frames++;
-            if (VendorMenu.frames >= FastScaleRoundInt(40) ||
-                VendorMenu.ammoDiscount != 0) {
+
+            if (VendorMenu.frames >= FastScaleRoundInt(40) || VendorMenu.ammoDiscount != 0) {
                 MB_SetAnimation(VendorMenu.vendorMoby, 1, 0, 8);
-                row = VendorManipulators;
-                for (k = 0; k < 4; k++) {
-                    if (row->state == 1) {
-                        DetachManipulator(VendorMenu.vendorMoby, row);
-                    }
-                    row++;
+                manipulator = VendorManipulators;
+
+                for (manipulatorIndex = 0; manipulatorIndex < 4; manipulatorIndex++) {
+                    if (manipulator->state == 1)
+                        DetachManipulator(VendorMenu.vendorMoby, manipulator);
+
+                    manipulator++;
                 }
-                if (ok) {
+
+                if (hasExitCutscene) {
                     Vendor_EndWeaponCutscene();
                 } else {
                     Vendor_RestoreHero(0);
                     sound_PlayMobySound(6, 0, VendorMenu.vendorMoby);
                 }
             }
+
             Hud_ResetAllEntries(1);
         }
-        if (VendorMenu.frames <= FastScaleRoundInt(36)) {
+
+        if (VendorMenu.frames <= FastScaleRoundInt(36))
             RegisterPreDraw(Vendor_DrawMobyHighlight, VendorMenu.vendorMoby);
-        }
+
         if (VendorMenu.ammoDiscount == 0) {
             FUN_00316dd0(&VendorMenu.eye);
             FUN_00316e28(&VendorMenu.look);
         }
+
         UpdatePointLights();
-        if ((Debug.update & 2) ||
-                ((Debug.update & 0x10) && (padState.bitsOn & 0x200))) {
+
+        if ((Debug.update & DEBUG_UPDATE_MOBYS) || ((Debug.update & DEBUG_UPDATE_SINGLE_STEP) && (padState.bitsOn & PAD_L3)))
             UpdateGameCounters();
-        }
+
         break;
-    case 1:
+
+    case VENDOR_STATE_MENU:
         if (VendorDudeVisible == 0 && CdReadActive[0] == 0 && VendorSdata16118C != 0) {
             Vendor_ParseMobySeqs();
             VendorMenu.auxiliaryMoby = VendorMenu.mobyBuffer;
@@ -527,265 +547,225 @@ void vendor_PreUpdate(void)
             VendorSdata16118C = 0;
             Vendor_PlayDudeSpeech(1);
         }
+
         UpdateMobyAnimFrame(VendorMenu.vendorMoby);
         PostUpdateMoby(VendorMenu.vendorMoby);
+
         if (VendorDudeVisible == 1) {
-            FastVecMtx3Mult(&VendorMenu.auxiliaryMoby->pos,
-                                      &VendorDudeOffset,
-                                      (Mtx4 *)&VendorMenu.vendorMoby->transform);
-            FastVec3Add(&VendorMenu.auxiliaryMoby->pos,
-                         &VendorMenu.auxiliaryMoby->pos,
-                         &VendorMenu.vendorMoby->pos);
+            FastVecMtx3Mult(&VendorMenu.auxiliaryMoby->pos, &VendorDudeOffset, (Mtx4 *)&VendorMenu.vendorMoby->transform);
+            FastVec3Add(&VendorMenu.auxiliaryMoby->pos, &VendorMenu.auxiliaryMoby->pos, &VendorMenu.vendorMoby->pos);
             UpdateMobyAnimFrame(VendorMenu.auxiliaryMoby);
             PostUpdateMoby(VendorMenu.auxiliaryMoby);
             Vendor_UpdateDude(VendorMenu.auxiliaryMoby);
         }
-        k1 = -0.05f;
-        k2 = -0.36f;
-        FastVecMtx3Mult(&VendorMenu.menuMobys[0].pos,
-                                  &VendorRotatingDisplayOffset,
-                                  (Mtx4 *)&VendorMenu.vendorMoby->transform);
-        k3 = 0.05f;
-        FastVec3Add(&VendorMenu.menuMobys[0].pos,
-                     &VendorMenu.menuMobys[0].pos,
-                     &VendorMenu.vendorMoby->pos);
-        VendorMenu.menuMobys[0].rotation.x =
-            FastAddRots(VendorMenu.menuMobys[0].rotation.x, FastScaleBySpeed(k1));
-        VendorMenu.menuMobys[0].rotation.y = k2;
-        VendorMenu.menuMobys[0].rotation.z =
-            FastAddRots(VendorMenu.menuMobys[0].rotation.z, FastScaleBySpeed(k3));
+
+        spinSpeedX = -0.05f;
+        tiltY = -0.36f;
+        FastVecMtx3Mult(&VendorMenu.menuMobys[0].pos, &VendorRotatingDisplayOffset, (Mtx4 *)&VendorMenu.vendorMoby->transform);
+        spinSpeedZ = 0.05f;
+        FastVec3Add(&VendorMenu.menuMobys[0].pos, &VendorMenu.menuMobys[0].pos, &VendorMenu.vendorMoby->pos);
+        VendorMenu.menuMobys[0].rotation.x = FastAddRots(VendorMenu.menuMobys[0].rotation.x, FastScaleBySpeed(spinSpeedX));
+        VendorMenu.menuMobys[0].rotation.y = tiltY;
+        VendorMenu.menuMobys[0].rotation.z = FastAddRots(VendorMenu.menuMobys[0].rotation.z, FastScaleBySpeed(spinSpeedZ));
         PostUpdateMoby(&VendorMenu.menuMobys[0]);
-        FastVecMtx3Mult(&VendorMenu.menuMobys[5].pos,
-                                  &VendorMenuRotatingDisplayOffset,
-                                  (Mtx4 *)&VendorMenu.vendorMoby->transform);
-        FastVec3Add(&VendorMenu.menuMobys[5].pos,
-                     &VendorMenu.menuMobys[5].pos,
-                     &VendorMenu.vendorMoby->pos);
-        VendorMenu.menuMobys[5].rotation.x =
-            FastAddRots(VendorMenu.menuMobys[5].rotation.x, FastScaleBySpeed(k1));
-        VendorMenu.menuMobys[5].rotation.y = k2;
-        VendorMenu.menuMobys[5].rotation.z =
-            FastAddRots(VendorMenu.menuMobys[5].rotation.z, FastScaleBySpeed(k3));
+
+        FastVecMtx3Mult(&VendorMenu.menuMobys[5].pos, &VendorMenuRotatingDisplayOffset, (Mtx4 *)&VendorMenu.vendorMoby->transform);
+        FastVec3Add(&VendorMenu.menuMobys[5].pos, &VendorMenu.menuMobys[5].pos, &VendorMenu.vendorMoby->pos);
+        VendorMenu.menuMobys[5].rotation.x = FastAddRots(VendorMenu.menuMobys[5].rotation.x, FastScaleBySpeed(spinSpeedX));
+        VendorMenu.menuMobys[5].rotation.y = tiltY;
+        VendorMenu.menuMobys[5].rotation.z = FastAddRots(VendorMenu.menuMobys[5].rotation.z, FastScaleBySpeed(spinSpeedZ));
         PostUpdateMoby(&VendorMenu.menuMobys[5]);
-        VendorDisplayAngle = FastAddRots(VendorDisplayAngle, FastScaleBySpeed(k3));
+
+        VendorDisplayAngle = FastAddRots(VendorDisplayAngle, FastScaleBySpeed(spinSpeedZ));
         UpdateMobyAnimFrame(&VendorMenu.menuMobys[1]);
-        if (!VendorMenu.menuMobys[1].animationId && (VendorMenu.menuMobys[1].animationFlags & 2)) {
+
+        if (!VendorMenu.menuMobys[1].animationId && (VendorMenu.menuMobys[1].animationFlags & 2))
             MB_SetAnimation(&VendorMenu.menuMobys[1], 1, 0, 8);
-        }
+
         PostUpdateMoby(&VendorMenu.menuMobys[1]);
-        ClearVec4(&position_contribution_scratch);
-        position_contribution_scratch.z = FastAngleCosF(VendorDisplayAngle) / 20.0f;
-        CopyVec4(&position_scratch, &position_contribution_scratch);
-        FastVec3Add(
-            &position_scratch, &VendorItemDisplayOffset, &position_scratch);
-        FastVec3Add(&position_scratch, &position_scratch, &VendorItemParts[VendorMenu.rows[VendorMenu.cursor].item].offset);
-        FastVecMtx3Mult(
-            &VendorMenu.menuMobys[2].pos, &position_scratch, (Mtx4 *)&VendorMenu.vendorMoby->transform);
-        FastVec3Add(&VendorMenu.menuMobys[2].pos,
-                     &VendorMenu.menuMobys[2].pos,
-                     &VendorMenu.vendorMoby->pos);
+
+        ClearVec4(&blendPosition);
+        blendPosition.z = FastAngleCosF(VendorDisplayAngle) / 20.0f;
+        CopyVec4(&basePosition, &blendPosition);
+        FastVec3Add(&basePosition, &VendorItemDisplayOffset, &basePosition);
+        FastVec3Add(&basePosition, &basePosition, &VendorItemParts[VendorMenu.rows[VendorMenu.cursor].item].offset);
+        FastVecMtx3Mult(&VendorMenu.menuMobys[2].pos, &basePosition, (Mtx4 *)&VendorMenu.vendorMoby->transform);
+        FastVec3Add(&VendorMenu.menuMobys[2].pos, &VendorMenu.menuMobys[2].pos, &VendorMenu.vendorMoby->pos);
         VendorMenu.menuMobys[2].rotation.x = VendorItemParts[VendorMenu.rows[VendorMenu.cursor].item].rotX;
         VendorMenu.menuMobys[2].rotation.y = VendorItemParts[VendorMenu.rows[VendorMenu.cursor].item].rotY;
         VendorMenu.menuMobys[2].rotation.z = VendorDisplayAngle;
         PostUpdateMoby(&VendorMenu.menuMobys[2]);
-        ClearVec4(&position_contribution_scratch);
-        position_contribution_scratch.z = FastAngleCosF(VendorDisplayAngle) / 20.0f;
-        CopyVec4(&position_scratch, &position_contribution_scratch);
-        FastVec3Add(
-            &position_scratch, &VendorItemDisplayOffset, &position_scratch);
-        FastVec3Add(&position_scratch,
-                     &position_scratch,
-                     &VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offset);
-        FastVecMtx3Mult(
-            &VendorMenu.menuMobys[3].pos, &position_scratch, (Mtx4 *)&VendorMenu.vendorMoby->transform);
-        FastVec3Add(&VendorMenu.menuMobys[3].pos,
-                     &VendorMenu.menuMobys[3].pos,
-                     &VendorMenu.vendorMoby->pos);
-        VendorMenu.menuMobys[3].rotation.x =
-            VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].rotX;
-        VendorMenu.menuMobys[3].rotation.y =
-            VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].rotY;
+
+        ClearVec4(&blendPosition);
+        blendPosition.z = FastAngleCosF(VendorDisplayAngle) / 20.0f;
+        CopyVec4(&basePosition, &blendPosition);
+        FastVec3Add(&basePosition, &VendorItemDisplayOffset, &basePosition);
+        FastVec3Add(&basePosition, &basePosition, &VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offset);
+        FastVecMtx3Mult(&VendorMenu.menuMobys[3].pos, &basePosition, (Mtx4 *)&VendorMenu.vendorMoby->transform);
+        FastVec3Add(&VendorMenu.menuMobys[3].pos, &VendorMenu.menuMobys[3].pos, &VendorMenu.vendorMoby->pos);
+        VendorMenu.menuMobys[3].rotation.x = VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].rotX;
+        VendorMenu.menuMobys[3].rotation.y = VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].rotY;
         VendorMenu.menuMobys[3].rotation.z = VendorDisplayAngle;
         UpdateMobyAnimFrame(&VendorMenu.menuMobys[3]);
-        if (!VendorMenu.menuMobys[3].animationId && (VendorMenu.menuMobys[3].animationFlags & 2)) {
+
+        if (!VendorMenu.menuMobys[3].animationId && (VendorMenu.menuMobys[3].animationFlags & 2))
             MB_SetAnimation(&VendorMenu.menuMobys[3], 1, 0, 8);
-        }
+
         PostUpdateMoby(&VendorMenu.menuMobys[3]);
-        position_contribution_scratch.x =
-            VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offsetX;
-        position_contribution_scratch.y =
-            VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offsetY;
-        position_contribution_scratch.z =
-            VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offsetZ;
+        blendPosition.x = VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offsetX;
+        blendPosition.y = VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offsetY;
+        blendPosition.z = VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offsetZ;
         FastEulerToMtx((Mtx4 *)&VendorMenu.menuMobys[3].transform, &VendorMenu.menuMobys[3].rotation);
-        FastVecMtx3Mult(&position_contribution_scratch,
-                                  &position_contribution_scratch,
-                                  (Mtx4 *)&VendorMenu.menuMobys[3].transform);
-        FastVec3Add(&VendorMenu.menuMobys[3].pos,
-                     &VendorMenu.menuMobys[3].pos,
-                     &position_contribution_scratch);
+        FastVecMtx3Mult(&blendPosition, &blendPosition, (Mtx4 *)&VendorMenu.menuMobys[3].transform);
+        FastVec3Add(&VendorMenu.menuMobys[3].pos, &VendorMenu.menuMobys[3].pos, &blendPosition);
         VendorMenu.frames++;
-        if (VendorMenu.purchaseState == 0 &&
-            VendorClosePending == 0) {
+
+        if (VendorMenu.purchaseState == 0 && VendorClosePending == 0) {
             if (VendorMenu.rowCount < 8) {
-                if ((padState.hudBitsOn & 0x2000) &&
-                    !(VendorPrevButtons & 0x2000)) {
+                if ((padState.hudBitsOn & PAD_RIGHT) && !(VendorPrevButtons & PAD_RIGHT)) {
                     if (VendorMenu.cursor < VendorMenu.rowCount - 1) {
                         VendorSelectionChanged = 1;
                         Vendor_PlayDudeSpeech(0);
                         VendorMenu.cursor++;
                         sound_PlayMobySound(1, 0, VendorMenu.vendorMoby);
                         Vendor_CopyScrollString(msg_string(VendorSounds[VendorMenu.rows[VendorMenu.cursor].item].message));
-                        if (VendorMenu.itemText != -1) {
+
+                        if (VendorMenu.itemText != -1)
                             Hud_SetEntryValueById(VendorMenu.itemText, 0);
-                        }
+
                         VendorMenu.itemText = -1;
-                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                            VendorMenu.itemText = RegisterHUDCallback(
-                                0x30,
-                                VendorMenu.rows[VendorMenu.cursor].item + 0xEA60,
-                                HudEntry_RoundFixed,
-                                HudEntry_UpdateCounter,
-                                Draw_AmmoCounter,
-                                &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item],
-                                VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
-                        }
+
+                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1)
+                            VendorMenu.itemText = RegisterHUDCallback(0x30, VendorMenu.rows[VendorMenu.cursor].item + 0xEA60, HudEntry_RoundFixed, HudEntry_UpdateCounter, Draw_AmmoCounter, &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item], VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
                     }
                 }
-                if ((padState.hudBitsOn & 0x8000) &&
-                    !(VendorPrevButtons & 0x8000)) {
+
+                if ((padState.hudBitsOn & PAD_LEFT) && !(VendorPrevButtons & PAD_LEFT)) {
                     if (VendorMenu.cursor > 0) {
                         VendorSelectionChanged = 1;
                         Vendor_PlayDudeSpeech(0);
                         VendorMenu.cursor--;
                         sound_PlayMobySound(1, 0, VendorMenu.vendorMoby);
                         Vendor_CopyScrollString(msg_string(VendorSounds[VendorMenu.rows[VendorMenu.cursor].item].message));
-                        if (VendorMenu.itemText != -1) {
+
+                        if (VendorMenu.itemText != -1)
                             Hud_SetEntryValueById(VendorMenu.itemText, 0);
-                        }
+
                         VendorMenu.itemText = -1;
-                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                            VendorMenu.itemText = RegisterHUDCallback(
-                                0x30,
-                                VendorMenu.rows[VendorMenu.cursor].item + 0xEA60,
-                                HudEntry_RoundFixed,
-                                HudEntry_UpdateCounter,
-                                Draw_AmmoCounter,
-                                &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item],
-                                VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
-                        }
+
+                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1)
+                            VendorMenu.itemText = RegisterHUDCallback(0x30, VendorMenu.rows[VendorMenu.cursor].item + 0xEA60, HudEntry_RoundFixed, HudEntry_UpdateCounter, Draw_AmmoCounter, &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item], VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
                     }
                 }
-            } else {
-                if ((padState.hudBitsOn & 0x2000) &&
-                    !(VendorPrevButtons & 0x2000)) {
+            }
+
+            else {
+                if ((padState.hudBitsOn & PAD_RIGHT) && !(VendorPrevButtons & PAD_RIGHT)) {
                     if (VendorMenu.scroll <= 0x38) {
                         VendorSelectionChanged = 1;
                         VendorMenu.scroll += 0x38;
                         sound_PlayMobySound(1, 0, VendorMenu.vendorMoby);
                         Vendor_PlayDudeSpeech(0);
-                        if (VendorMenu.cursor < VendorMenu.rowCount - 1) {
+
+                        if (VendorMenu.cursor < VendorMenu.rowCount - 1)
                             VendorMenu.cursor++;
-                        } else {
+
+                        else
                             VendorMenu.cursor = 0;
-                        }
+
                         Vendor_CopyScrollString(msg_string(VendorSounds[VendorMenu.rows[VendorMenu.cursor].item].message));
-                        if (VendorMenu.itemText != -1) {
+
+                        if (VendorMenu.itemText != -1)
                             Hud_SetEntryValueById(VendorMenu.itemText, 0);
-                        }
+
                         VendorMenu.itemText = -1;
-                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                            VendorMenu.itemText = RegisterHUDCallback(
-                                0x30,
-                                VendorMenu.rows[VendorMenu.cursor].item + 0xEA60,
-                                HudEntry_RoundFixed,
-                                HudEntry_UpdateCounter,
-                                Draw_AmmoCounter,
-                                &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item],
-                                VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
-                        }
+
+                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1)
+                            VendorMenu.itemText = RegisterHUDCallback(0x30, VendorMenu.rows[VendorMenu.cursor].item + 0xEA60, HudEntry_RoundFixed, HudEntry_UpdateCounter, Draw_AmmoCounter, &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item], VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
                     }
                 }
-                if ((padState.hudBitsOn & 0x8000) &&
-                    !(VendorPrevButtons & 0x8000)) {
+
+                if ((padState.hudBitsOn & PAD_LEFT) && !(VendorPrevButtons & PAD_LEFT)) {
                     if (VendorMenu.scroll >= -0x38) {
                         VendorSelectionChanged = 1;
                         VendorMenu.scroll -= 0x38;
                         sound_PlayMobySound(1, 0, VendorMenu.vendorMoby);
                         Vendor_PlayDudeSpeech(0);
-                        if (VendorMenu.cursor > 0) {
+
+                        if (VendorMenu.cursor > 0)
                             VendorMenu.cursor--;
-                        } else {
+
+                        else
                             VendorMenu.cursor = VendorMenu.rowCount - 1;
-                        }
+
                         Vendor_CopyScrollString(msg_string(VendorSounds[VendorMenu.rows[VendorMenu.cursor].item].message));
-                        if (VendorMenu.itemText != -1) {
+
+                        if (VendorMenu.itemText != -1)
                             Hud_SetEntryValueById(VendorMenu.itemText, 0);
-                        }
+
                         VendorMenu.itemText = -1;
-                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                            VendorMenu.itemText = RegisterHUDCallback(
-                                0x30,
-                                VendorMenu.rows[VendorMenu.cursor].item + 0xEA60,
-                                HudEntry_RoundFixed,
-                                HudEntry_UpdateCounter,
-                                Draw_AmmoCounter,
-                                &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item],
-                                VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
-                        }
+
+                        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1)
+                            VendorMenu.itemText = RegisterHUDCallback(0x30, VendorMenu.rows[VendorMenu.cursor].item + 0xEA60, HudEntry_RoundFixed, HudEntry_UpdateCounter, Draw_AmmoCounter, &WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item], VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo);
                     }
                 }
             }
-            if ((padState.hudBitsOn & 0x40) &&
-                !(VendorPrevButtons & 0x40) &&
-                VendorMenu.rows[VendorMenu.cursor].state == VENDOR_ROW_PURCHASE_REQUEST_ENABLED) {
+
+            if ((padState.hudBitsOn & PAD_CROSS) && !(VendorPrevButtons & PAD_CROSS) && VendorMenu.rows[VendorMenu.cursor].state == VENDOR_ROW_PURCHASE_REQUEST_ENABLED) {
                 VendorMenu.purchaseState = 1;
                 sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
             }
-            if ((padState.hudBitsOn & 0x10) && VendorSdata16118C == 0) {
+
+            if ((padState.hudBitsOn & PAD_TRIANGLE) && VendorSdata16118C == 0) {
                 VendorCloseDelay = 8;
                 VendorClosePending = 1;
                 sound_PlayMobySound(5, 0, VendorMenu.vendorMoby);
             }
         }
+
         PurchaseHandler();
         VendorPrevButtons = padState.hudBitsOn;
+
         if (VendorOpenCountdownActive == 1) {
-            if (VendorOpenCountdown == 0) {
+            if (VendorOpenCountdown == 0)
                 VendorOpenCountdownActive = 0;
-            } else {
+
+            else
                 VendorOpenCountdown--;
-            }
         }
+
         if (VendorClosePending == 1) {
             if (--VendorCloseDelay == 0) {
                 CutscenePlaying = 1;
                 VU1_setBufSizeByLevel();
                 MB_SetAnimation(VendorMenu.vendorMoby, 4, 9, 8);
                 VendorMenu.vendorMoby->animIScale = transStepScale * -0.5f;
-                if (VendorMenu.ammoDiscount != 0) {
+
+                if (VendorMenu.ammoDiscount != 0)
                     CopyVec4Inline(&GameCamera.rot, &VendorMenu.look);
-                }
+
                 CopyVec4(&((Vec4 *)&GameCamera.orientMtx)[0], &VendorExitCameraBasis[0]);
                 CopyVec4(&((Vec4 *)&GameCamera.orientMtx)[1], &VendorExitCameraBasis[1]);
                 CopyVec4(&((Vec4 *)&GameCamera.orientMtx)[2], &VendorExitCameraBasis[2]);
-                VendorMenu.state = 2;
+                VendorMenu.state = VENDOR_STATE_CLOSING;
                 VendorMenu.captureState = 0;
                 VendorMenu.frames = 0;
+
                 if (Hero.items[0].moby != 0) {
-                    LoadMobyModel((short)((MobyInstance *)Hero.items[0].moby)->oClass,
-                                                        -1);
-                    ((MobyInstance *)Hero.items[0].moby)->pClass =
-                        MobyClasses[((MobyInstance *)Hero.items[0].moby)->mClass];
+                    LoadMobyModel((short)((MobyInstance *)Hero.items[0].moby)->oClass, -1);
+                    ((MobyInstance *)Hero.items[0].moby)->pClass = MobyClasses[((MobyInstance *)Hero.items[0].moby)->mClass];
                     UpdateMobyFrameData(Hero.items[0].moby);
                 }
             }
-        } else if (VendorSelectionChanged != 0) {
-            Vendor_SpawnPreviewMoby();
         }
+
+        else if (VendorSelectionChanged != 0)
+            Vendor_SpawnPreviewMoby();
+
         Hud_ResetAllEntries(1);
         break;
-    case 3:
+
+    case VENDOR_STATE_EXIT_CUTSCENE:
         ResetGameCounters();
         UpdateMobyChain();
         sound_UpdateAmbient();
@@ -793,96 +773,111 @@ void vendor_PreUpdate(void)
         UpdateParts();
         SceneLoad.cameraFrame++;
         SceneLoad.sceneFrame++;
+
         if (SceneLoad.numFrames - 12 < SceneLoad.sceneFrame) {
             screenFade += 0.1f;
-            if (screenFade > 1.0f) {
+
+            if (screenFade > 1.0f)
                 screenFade = 1.0f;
-            }
-        } else {
-            screenFade -= 0.125f;
-            if (screenFade < 0.0f) {
-                screenFade = 0.0f;
-            }
         }
-        cs = &SceneLoad;
-        if (cs->sceneFrame >= cs->numFrames) {
+
+        else {
+            screenFade -= 0.125f;
+
+            if (screenFade < 0.0f)
+                screenFade = 0.0f;
+        }
+
+        scene = &SceneLoad;
+
+        if (scene->sceneFrame >= scene->numFrames) {
             screenFade = 0.0f;
             VU1_setBufSizeByLevel();
             VC.xratio = 0.63f;
             UpdateViewContext();
-            for (j = 0; j < SceneLoad.mobyCount; j++) {
-                cutscene_moby_to_remove = SceneLoad.mobys[j];
-                if (cutscene_moby_to_remove != 0) {
-                    cutscene_moby_to_remove->pClass->sequenceCount--;
-                    cutscene_moby_to_remove->pClass->animations[cutscene_moby_to_remove->pClass->sequenceCount] =
-                        0;
-                    DeleteMoby(cutscene_moby_to_remove);
+
+            for (removeIndex = 0; removeIndex < SceneLoad.mobyCount; removeIndex++) {
+                removedMoby = SceneLoad.mobys[removeIndex];
+
+                if (removedMoby != 0) {
+                    removedMoby->pClass->sequenceCount--;
+                    removedMoby->pClass->animations[removedMoby->pClass->sequenceCount] = 0;
+                    DeleteMoby(removedMoby);
                 }
             }
-            if (VendorMenu.exitAnchorMoby != 0) {
+
+            if (VendorMenu.exitAnchorMoby != 0)
                 Vendor_SetScrollText();
-            } else {
+
+            else
                 Vendor_RestoreHero(1);
-            }
+
             break;
         }
-        cutscene_frame_threshold = videoModePal ? 0x50 : 0x60;
-        if (cs->cameraFrame >= cutscene_frame_threshold) {
-            cs->chunk++;
-            ParseWeaponSceneChunk(cs->chunk);
+
+        chunkFrameThreshold = videoModePal ? 0x50 : 0x60;
+
+        if (scene->cameraFrame >= chunkFrameThreshold) {
+            scene->chunk++;
+            ParseWeaponSceneChunk(scene->chunk);
         }
-        current_camera_key = &cs->cameraFrames[cs->cameraFrame];
-        rot = &current_camera_key->rotX;
-        flag = *(unsigned char *)&current_camera_key->flags;
-        VC.xratio = rot[3];
+
+        cameraKey = &scene->cameraFrames[scene->cameraFrame];
+        cameraKeyRotation = &cameraKey->rotX;
+        cameraKeyFlag = *(unsigned char *)&cameraKey->flags;
+        VC.xratio = cameraKeyRotation[3];
         UpdateViewContext();
-        CopyVec4Inline(&GameCamera.position, &current_camera_key->position);
+        CopyVec4Inline(&GameCamera.position, &cameraKey->position);
         FastVecMtx3Mult(&GameCamera.position, &GameCamera.position, (Mtx4 *)VendorMenu.basis);
         FastVec3Add(&GameCamera.position, &GameCamera.position, &VendorMenu.cutsceneOffset);
-        camera_world_z_rotation = FastAddRots(rot[2], VendorMenu.basis[3].z);
-        camPolarInit((Mtx4 *)camera_rotation_matrix);
-        camPolarRot0((Mtx4 *)camera_rotation_matrix, (Mtx4 *)camera_rotation_matrix, rot[0]);
-        camPolarRot1((Mtx4 *)camera_rotation_matrix, (Mtx4 *)camera_rotation_matrix, rot[1]);
-        camPolarRot2((Mtx4 *)camera_rotation_matrix, (Mtx4 *)camera_rotation_matrix, camera_world_z_rotation);
-        GameCamera.orientMtx.forward.x = -camera_rotation_matrix[2][0];
-        GameCamera.orientMtx.right.x = -camera_rotation_matrix[0][0];
-        GameCamera.orientMtx.up.x = camera_rotation_matrix[1][0];
-        GameCamera.orientMtx.forward.y = -camera_rotation_matrix[2][1];
-        GameCamera.orientMtx.right.y = -camera_rotation_matrix[0][1];
-        GameCamera.orientMtx.up.y = camera_rotation_matrix[1][1];
-        GameCamera.orientMtx.forward.z = -camera_rotation_matrix[2][2];
-        GameCamera.orientMtx.right.z = -camera_rotation_matrix[0][2];
-        GameCamera.orientMtx.up.z = camera_rotation_matrix[1][2];
-        for (i = 0; i < SceneLoad.mobyCount; i++) {
-            mb = SceneLoad.mobys[i];
-            cutscene_animation_frame = SceneLoad.cameraFrame >> 1;
-            mb->animationFrame = cutscene_animation_frame + 1;
-            mb->previousAnimationFrame = cutscene_animation_frame;
-            UpdateMobyFrameData(mb);
-            mb->animationBlend = FastIntToFloat(SceneLoad.cameraFrame & 1) * 0.5f;
-            if (flag && (SceneLoad.cameraFrame & 1)) {
-                mb->animationBlend = 1.0f;
-            }
-            keys = (Vec4 *)mb->pVar;
-            FastVec3Scale(&position_scratch, &keys[mb->previousAnimationFrame], 1.0f - mb->animationBlend);
-            FastVec3Scale(&position_contribution_scratch, &keys[mb->animationFrame], mb->animationBlend);
-            FastVec3Add(&mb->pos, &position_scratch, &position_contribution_scratch);
-            FastVecMtx3Mult(&mb->pos, &mb->pos, (Mtx4 *)VendorMenu.basis);
-            FastVec3Add(&mb->pos, &mb->pos, &VendorMenu.cutsceneOffset);
-            mb->rotation.z = VendorMenu.basis[3].z;
-            mb->unk71 = 0xFF;
-            PostUpdateMoby(mb);
-            if (mb->shadow) {
-                MB_SetZBoundsFromFloorCeil(mb);
-            }
-            if ((short)mb->oClass == 0) {
-                Hero_UpdateInScene(mb);
-            }
+        cameraWorldZRotation = FastAddRots(cameraKeyRotation[2], VendorMenu.basis[3].z);
+        camPolarInit((Mtx4 *)cameraRotation);
+        camPolarRot0((Mtx4 *)cameraRotation, (Mtx4 *)cameraRotation, cameraKeyRotation[0]);
+        camPolarRot1((Mtx4 *)cameraRotation, (Mtx4 *)cameraRotation, cameraKeyRotation[1]);
+        camPolarRot2((Mtx4 *)cameraRotation, (Mtx4 *)cameraRotation, cameraWorldZRotation);
+        GameCamera.orientMtx.forward.x = -cameraRotation[2][0];
+        GameCamera.orientMtx.right.x = -cameraRotation[0][0];
+        GameCamera.orientMtx.up.x = cameraRotation[1][0];
+        GameCamera.orientMtx.forward.y = -cameraRotation[2][1];
+        GameCamera.orientMtx.right.y = -cameraRotation[0][1];
+        GameCamera.orientMtx.up.y = cameraRotation[1][1];
+        GameCamera.orientMtx.forward.z = -cameraRotation[2][2];
+        GameCamera.orientMtx.right.z = -cameraRotation[0][2];
+        GameCamera.orientMtx.up.z = cameraRotation[1][2];
+
+        for (mobyIndex = 0; mobyIndex < SceneLoad.mobyCount; mobyIndex++) {
+            sceneMoby = SceneLoad.mobys[mobyIndex];
+            sceneAnimFrame = SceneLoad.cameraFrame >> 1;
+            sceneMoby->animationFrame = sceneAnimFrame + 1;
+            sceneMoby->previousAnimationFrame = sceneAnimFrame;
+            UpdateMobyFrameData(sceneMoby);
+            sceneMoby->animationBlend = FastIntToFloat(SceneLoad.cameraFrame & 1) * 0.5f;
+
+            if (cameraKeyFlag && (SceneLoad.cameraFrame & 1))
+                sceneMoby->animationBlend = 1.0f;
+
+            keyPositions = (Vec4 *)sceneMoby->pVar;
+            FastVec3Scale(&basePosition, &keyPositions[sceneMoby->previousAnimationFrame], 1.0f - sceneMoby->animationBlend);
+            FastVec3Scale(&blendPosition, &keyPositions[sceneMoby->animationFrame], sceneMoby->animationBlend);
+            FastVec3Add(&sceneMoby->pos, &basePosition, &blendPosition);
+            FastVecMtx3Mult(&sceneMoby->pos, &sceneMoby->pos, (Mtx4 *)VendorMenu.basis);
+            FastVec3Add(&sceneMoby->pos, &sceneMoby->pos, &VendorMenu.cutsceneOffset);
+            sceneMoby->rotation.z = VendorMenu.basis[3].z;
+            sceneMoby->unk71 = 0xFF;
+            PostUpdateMoby(sceneMoby);
+
+            if (sceneMoby->shadow)
+                MB_SetZBoundsFromFloorCeil(sceneMoby);
+
+            if ((short)sceneMoby->oClass == 0)
+                Hero_UpdateInScene(sceneMoby);
         }
+
         UpdatePointLights();
         UpdateGameCounters();
         break;
     }
+
     sound_Update();
 }
 
