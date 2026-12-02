@@ -429,7 +429,38 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MapToMobyNonR
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateShadow);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetAnimFrameBlend);
+void Hero_GetAnimFrameBlend(float frame, float ratio, float gain, float smoothing)
+{
+    float framesLeft;
+
+    if (Hero.animFrame < frame) {
+        framesLeft = frame - Hero.animFrame;
+    } else {
+        float frameRate = 2.0f;
+
+        if (Hero.animChanging == 0)
+            frameRate = 0.5f / Hero.animFrameRate;
+
+        float seqFrames = frameRate * (float)Hero.moby->pClass->animations[Hero.moby->animationId]->frameCount;
+        framesLeft = frame + (seqFrames - Hero.animFrame);
+    }
+
+    if (ratio > 0.0f) {
+        float rate = Hero.animFrameRate;
+
+        if (Hero.animChanging != 0)
+            rate = ((MobySeqFrame *)Hero.moby->pCurrentAnimationData)->length;
+
+        float speed = (gain * framesLeft) / (ratio * rate);
+
+        if (smoothing == -1.0f) {
+            Hero.animSpeed = speed;
+            return;
+        }
+
+        Delt(Hero.animSpeed, speed, smoothing);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetLoopedAnimFrame);
 
@@ -2207,7 +2238,7 @@ void Hero_ThrustToMotion(float scale, float step);
 void Hero_EdgeStop(float first, float second);
 void Hero_GunTurnWalk(void);
 void Hero_TurnWalk(void);
-float Hero_GetAnimFrameBlend(float a, float b, float c, float d);
+void Hero_GetAnimFrameBlend(float a, float b, float c, float d);
 void Hero_ApplyFriction(float amount);
 void Hero_AddGravity(Vec4 *out, Vec4 *vector, float scale);
 void Hero_SubGravity(float scale, Vec4 *out, Vec4 *vector);
@@ -6455,7 +6486,7 @@ void Hero_GetIdealThrustForWalk(void);
 void Hero_JumpLandTransitions(void);
 void Hero_TransitionToDefault(void);
 float Hero_PredictLand(float a, float b, float c);
-float Hero_GetAnimFrameBlend(float a, float b, float c, float d);
+void Hero_GetAnimFrameBlend(float a, float b, float c, float d);
 int Hero_CrouchJumpTransitions(void);
 void Hero_SetNextAnimBlend(int frames);
 int Hero_ProbeCollAlongVelocity(void);
