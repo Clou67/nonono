@@ -45,11 +45,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D78);
 
 void UpdateMissionDisplay(int level, int flag)
 {
-    char            labelText[128];
-    float             mapX;
-    float             mapY;
+    char labelText[128];
+    float mapX;
+    float mapY;
     MapIcon *icon;
-    int             iconIndex;
+    int iconIndex;
 
     if (level < 19 && LevelVisited[level] != 0) {
         MapPage.icons = MapIconsByLevel[level];

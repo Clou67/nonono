@@ -161,7 +161,7 @@ void space_PlayCutscene(int cutscene)
     Hero_MakeInvisible();
 
     bootSpaceTransitionState.spaceship->modeBits |= DISABLED;
-    for (moby = MobyInstancePermEnd; moby->state != 0xFF; moby++)
+    for (moby = MobyInstancePermEnd; moby->state != MOBY_LIST_END; moby++)
         if (!(moby->state & 0x80) &&
             ((short)moby->oClass == OCLASS_MINE_74 || (short)moby->oClass == OCLASS_DECOY))
             moby->modeBits |= NO_DRAW;
@@ -453,7 +453,7 @@ void UpdateSpace(void)
 
             bootSpaceTransitionState.spaceship->modeBits &= ~1;
 
-            for (objectCursor = MobyInstancePermEnd; objectCursor->state != 0xFF;
+            for (objectCursor = MobyInstancePermEnd; objectCursor->state != MOBY_LIST_END;
                  objectCursor++) {
                 if (!(objectCursor->state & 0x80) &&
                     ((short)objectCursor->oClass == OCLASS_MINE_74 || (short)objectCursor->oClass == OCLASS_DECOY))

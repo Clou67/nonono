@@ -209,14 +209,14 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     Vec4 smoothedAxis1;
     Vec4 rotationReference;
     Vec4 rotationQuaternion;
-    float          step;
-    float          orbitYawDelta;
-    float          orbitPitchDelta;
-    float          alignmentAngle;
-    float          rotationStep;
-    float          rollSign;
-    float          tiltSign;
-    float          projection;
+    float step;
+    float orbitYawDelta;
+    float orbitPitchDelta;
+    float alignmentAngle;
+    float rotationStep;
+    float rollSign;
+    float tiltSign;
+    float projection;
     HeroState *heroState;
 
     if (orbit->interpFrames <= 0) {

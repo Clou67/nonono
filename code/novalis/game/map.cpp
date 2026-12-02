@@ -449,7 +449,7 @@ void DrawMapFrame(void)
                                 spriteWidth = scale * MapVehicleIconWidth;
                                 spriteHeight = scale * MapVehicleIconHeight;
 
-                                if (*(int *)((char *)&LevelObjectStates[0].state + MapPage.icons[iconIndex].id * 16) & 2)
+                                if (LevelObjectStates[MapPage.icons[iconIndex].id].state & 2)
                                     frameIndex++;
                             }
 
@@ -459,7 +459,7 @@ void DrawMapFrame(void)
                                 spriteWidth = scale * MapShipIconWidth;
                                 spriteHeight = scale * MapShipIconHeight;
 
-                                if (*(int *)((char *)&LevelObjectStates[0].state + MapPage.icons[iconIndex].id * 16) & 2)
+                                if (LevelObjectStates[MapPage.icons[iconIndex].id].state & 2)
                                     frameIndex++;
                             }
 

@@ -30,7 +30,7 @@ void UpdateNumSpawnableMobys(void)
         if (moby->state >= 0xfe && moby->lights <= (unsigned long long)(unsigned int)worldUpdateTime || pastEnd) {
             numSpawnableMobys++;
 
-            if (moby->state == 0xff) {
+            if (moby->state == MOBY_LIST_END) {
                 pastEnd = true;
             }
         }
@@ -51,7 +51,7 @@ MobyInstance *CreateMoby(int oClass)
         if (moby->lights > (unsigned int)worldUpdateTime)
             continue;
 
-        if (state == 0xFF)
+        if (state == MOBY_LIST_END)
             moby[1].state = state;
 
         InitMobyInstance(moby, oClass);

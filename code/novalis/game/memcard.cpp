@@ -68,6 +68,11 @@ void memcard_RestoreGame(char *addr)
     }
 }
 
+struct SaveFileHeader {
+    int unk_00[4];
+    int gameDataOffset;
+};
+
 void memcard_ResetGame(void)
 {
     void *saveBuffer;
@@ -76,7 +81,7 @@ void memcard_ResetGame(void)
     GetSaveBuffers(bootAssets.savegame.length << 11, &saveBuffer, &secondBuffer);
     music_Sync(1);
     music_LoadFileSync(saveBuffer, bootAssets.savegame.offset, bootAssets.savegame.length);
-    memcard_RestoreGame((char *)saveBuffer + *(int *)((char *)saveBuffer + 0x10));
+    memcard_RestoreGame((char *)saveBuffer + ((SaveFileHeader *)saveBuffer)->gameDataOffset);
     Level = 0;
 }
 
@@ -335,7 +340,7 @@ void memcard_Update(void)
             break;
         case MC_CREATE_LOAD_FILES: {
             mc_resource *chunk;
-            int      size;
+            int size;
 
             GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
             music_LoadFile(
@@ -378,7 +383,7 @@ void memcard_Update(void)
         case MC_CREATE_WRITE_SLOT:
         case MC_CREATE_WRITE_MAIN: {
             mc_resource *chunk;
-            int      size;
+            int size;
 
             if (g_memcard.res >= 0) {
                 if (g_memcard.file < 0) {
@@ -927,7 +932,7 @@ void memcard_Update(void)
 
     case MC_STAGE_READ_BLANK_SAVE: {
         mc_resource *chunk;
-        int      size;
+        int size;
 
         GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
         music_LoadFile(
@@ -940,7 +945,7 @@ void memcard_Update(void)
     case MC_STAGE_READING_BLANK_SAVE:
         if (CdReadActive[0] == 0) {
             mc_resource *chunk;
-            int      size;
+            int size;
 
             GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
             g_memcard.substage = 19;

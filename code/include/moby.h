@@ -139,6 +139,9 @@ struct MobyGifUsage {
 struct SoundDef;
 
 // The animation pointer table follows the 0x48-byte RaC1 class header.
+// The state that ends the list of live mobys.
+#define MOBY_LIST_END 0xFF
+
 struct MobyInstance;
 typedef int (*MobyClassCallback)(MobyInstance *moby);
 typedef void (*MobyUpdateFunc)(MobyInstance *moby);

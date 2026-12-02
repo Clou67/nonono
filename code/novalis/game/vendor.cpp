@@ -941,13 +941,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", DrawExitButton);
 void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
 {
     FontWindow box;
-    char          text[256];
-    int           cost;
-    int           messageId;
-    int           textX;
-    unsigned short           ammoCost;
-    char         *format;
-    int           total;
+    char text[256];
+    int cost;
+    int messageId;
+    int textX;
+    unsigned short ammoCost;
+    char *format;
+    int total;
 
     DrawFilledRectGS(0, 0, 0x200, 0x80, 0x200, 0x80, 0);
     {
@@ -1009,7 +1009,7 @@ message:
     FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(messageId), -1);
     return;
 purchase:
-    cost = UnlockableItems[35] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+    cost = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
     if (HeroBolts >= cost) {
         FontPrintSmallLeft(6, 6, 0x80F0F0F0L, msg_string(HELP_STR_PURCHASE), -1);
         FontPrintSmallLeft(2, 0x20, 0x80F0F0F0L, msg_string(HELP_STR_YES_2), -1);

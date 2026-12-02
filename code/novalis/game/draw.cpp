@@ -837,22 +837,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteFont);
 
 void Sprite_DrawRotated(float centerX, float centerY, float quadWidth, float quadHeight, float angle, int textureWidth, int textureHeight, long textureTex0, long zAndFog, int color, unsigned char flipU, unsigned char flipV, float pivotU, float pivotV)
 {
-    Vec4          verticalEdge;
-    Vec4          horizontalEdge;
-    Vec4          center;
-    Vec4          temporary;
-    Vec4          topLeft;
-    Vec4          topRight;
-    Vec4          bottomLeft;
-    Vec4          bottomRight;
+    Vec4 verticalEdge;
+    Vec4 horizontalEdge;
+    Vec4 center;
+    Vec4 temporary;
+    Vec4 topLeft;
+    Vec4 topRight;
+    Vec4 bottomLeft;
+    Vec4 bottomRight;
     DmaTag *tag;
-    unsigned long           *packetWords;
-    int            textureLeft;
-    int            textureRight;
-    int            textureTop;
-    int            textureBottom;
-    float            inversePivotU;
-    float            inversePivotV;
+    unsigned long *packetWords;
+    int textureLeft;
+    int textureRight;
+    int textureTop;
+    int textureBottom;
+    float inversePivotU;
+    float inversePivotV;
 
     if (flipU != 0) {
         textureLeft = ((unsigned int)textureWidth << 4);

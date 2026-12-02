@@ -1720,7 +1720,7 @@ char *ResetLevelData(int reload)
         green /= count;
         blue /= count;
         red /= count;
-        *(int *)((char *)ShrubMatrices + index * 0x40 + 0x1C) = (blue << 16) | (green << 8) | red;
+        ShrubMatrices[index].averageColor = (blue << 16) | (green << 8) | red;
     }
 
     if (header->cameras != 0) {
@@ -2363,7 +2363,7 @@ char *ResetLevelData(int reload)
 
         if (Level == LEVEL_GEMLIK && bootSpaceTransitionState.shipVariant == SHIP_VARIANT_GEMLIK) {
             if (SpaceshipPreplaced != 0) {
-                for (moby = MobyInstances; moby->state != 0xFF; moby++) {
+                for (moby = MobyInstances; moby->state != MOBY_LIST_END; moby++) {
                     if ((short)moby->oClass == SpaceshipOClasses[bootSpaceTransitionState.shipVariant]) {
                         SetupSpaceShipVars(moby);
                         MB_SetAnimationNoBlend(moby, 1, 0);
@@ -2444,7 +2444,7 @@ char *ResetLevelData(int reload)
             int missing = 0;
             int occluded = 0;
 
-            for (moby = MobyInstances; moby->state != 0xFF; moby++) {
+            for (moby = MobyInstances; moby->state != MOBY_LIST_END; moby++) {
                 if (moby->occlIndex != OCCL_NONE) {
                     int uid = (short)moby->uid;
                     int entry;
