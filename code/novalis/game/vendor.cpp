@@ -415,7 +415,7 @@ void UpdateGameCounters(void);
 void UpdateMobyChain(void);
 void UpdateParts(void);
 void HeroUpdate(void);
-void Hud_ResetAllEntries(int mode);
+
 void FUN_00316dd0(Vec4 *position);
 void FUN_00316e28(Vec4 *rotation);
 void Vendor_EndWeaponCutscene(void);

@@ -209,7 +209,9 @@ struct HudTexPage {
 
 enum { HUD_HEAP_SIZE = 0x64000 };
 struct HudStateData {
-    char unk_00[0x10];
+    int frame; // 0x00
+    int forceVisible; // 0x04
+    char unk_08[8];
     unsigned char *heapCursor;
     unsigned char *heapEnd;
     HudBankHeader *header;
@@ -257,5 +259,8 @@ void Hud_ClearBank(int bank);
 void Hud_SetupBank(int bank, void *data);
 
 void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int flags, int alpha);
+
+int Hud_ResetAllEntries(int runUpdates);
+void Hud_RegisterGameplayEntries(void);
 
 #endif

@@ -984,7 +984,30 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024F6A0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudIcon_GetAnimFrame);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ResetAllEntries);
+void Hud_RegisterGameplayEntries(void);
+int Hud_ResetAllEntries(int runUpdates)
+{
+    int visible = 0;
+    Hud_RegisterGameplayEntries();
+    for (int slot = 0; slot < HUD_ENTRY_COUNT; slot++) {
+        HudEntry *entry = &HudEntries[slot];
+        if ((entry->flags & 0x10) || HudState.forceVisible) {
+            if (entry->timer < FastScaleRoundInt(10))
+                entry->timer = FastScaleRoundInt(10);
+        }
+        if (entry->timer > 0 && --entry->timer > 0) {
+            visible++;
+            if (entry->slide < 30) entry->slide++;
+        } else {
+            if (entry->slide >= -5) entry->slide--;
+        }
+        if (entry->locked && entry->slide == -6)
+            HudEntry_Restore(entry);
+        if (runUpdates && entry->update)
+            entry->update(entry);
+    }
+    return visible;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_RegisterGameplayEntries);
 
