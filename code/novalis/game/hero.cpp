@@ -6449,7 +6449,22 @@ int Hero_GadgetTransitions(void)
     return Hero.stateTimer < savedStateTimer;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpCheckHeld);
+int Hero_JumpCheckHeld(int frames, int requireFlip)
+{
+    int frame;
+    if (PadRingBitsOn(PAD_CROSS, frames, &frame)) {
+        int hold = Hero_GetJumpHoldTime();
+        if ((padState.bits & (PAD_R1 | PAD_R2)) && hold > 0 && PadRingCoincidentBitsOn(PAD_CROSS, PAD_DPAD | PAD_STICK_FLICK, frames + hold, hold)) {
+            Hero_InitBodyState(HERO_STATE_FLIP_JUMP, 1);
+            return 1;
+        }
+        if (!requireFlip) {
+            Hero_InitBodyState(HERO_STATE_JUMP, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWalkAnim);
 

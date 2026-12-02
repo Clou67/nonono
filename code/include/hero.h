@@ -1144,4 +1144,6 @@ void Hero_RevertToRatchet(void);
 
 void Hero_UpdateScreenFadeInOut(void);
 
+int Hero_JumpCheckHeld(int frames, int requireFlip);
+
 #endif
