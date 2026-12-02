@@ -60,7 +60,7 @@ struct MapMissionLinks {
 };
 
 extern MapIcon *MapIconsByLevel[19];
-extern int MapUseAlternateLayer __attribute__((section(".sdata")));
+extern int MapUseAlternateLayer;
 extern int MapPanReset[];
 extern MapMissionLinks MapLinks;
 void Map_GetIconLabel(int index, char *text);

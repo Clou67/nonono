@@ -58,7 +58,7 @@ void Hud_DrawFlatRect(int left, int top, int right, int bottom, unsigned long rg
 void Hud_DrawFlatRectFixed(int left, int top, int right, int bottom, unsigned long rgba, int mode);
 void Hud_DrawTexQuad(int frame, int x, int y, int width, int height, int alpha);
 void Hud_DrawTexQuadF(int frame, int x, int y, int width, int height, int u, int v, int alpha);
-int HudTex_Bind(int frame);
+unsigned long HudTex_Bind(int frame);
 void Hud_DrawRotatedSprite16(float cx, float cy, float width, float height, float theta, int texW, int texH, unsigned long tex0);
 void Hud_SetEntryValueById(int id, int value);
 void HudStub(void);
@@ -120,6 +120,20 @@ struct HudBankHeader {
     int bankStash[5];         // 0x94: stash slots of the sent banks
 };
 
+// Palette and image page of one HUD frame.
+struct HudFrameRef {
+    short paletteIndex;
+    short imageIndex;
+};
+
+// One palette or image page of the HUD bank.
+struct HudTexPage {
+    unsigned int sourceAddress;
+    unsigned short gsBlockOffset;
+    unsigned char widthLog2;
+    unsigned char heightLog2;
+};
+
 enum { HUD_HEAP_SIZE = 0x64000 };
 struct HudStateData {
     char unk_00[0x10];
@@ -127,9 +141,9 @@ struct HudStateData {
     unsigned char *heapEnd;
     HudBankHeader *header;
     HudIconTableEntry *icons;   // 0x1C
-    void *frameRefs;            // 0x20
-    void *imagePages;           // 0x24
-    void *palettePages;         // 0x28
+    HudFrameRef *frameRefs;     // 0x20
+    HudTexPage *imagePages;     // 0x24
+    HudTexPage *palettePages;   // 0x28
     char unk_2C[0xC];
     int bankSizes[5];           // 0x38: of the level WAD's HUD banks, rounded up to 0x40
 };

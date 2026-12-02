@@ -161,17 +161,32 @@ extern int pauseActionListMode;
 
 enum { MAP_CACHE_SLOT_COUNT = 5 };
 struct MapIcon;
+struct MapHighlightCell {
+    int cell;              // grid cell (y * 16 + x), -1 = none
+    char unk4[0xC];
+};
+
 struct MapPageState {
-    char unk0[0x20];
+    char unk0[8];
+    void *scratch;         // 0x08
+    char unkC[0xC];
+    int z;                 // 0x18: sprite Z for the map quads
+    int markers;           // 0x1C: draw the mission markers over the map
     MapIcon *icons;
     int mapReady;
     int available;
-    char unk2C[0xD8];
+    int highlight;         // 0x2C: draw the highlighted cells
+    MapHighlightCell highlighted[8]; // 0x30
+    char unkB0[4];
+    float zoom[20];        // 0xB4
     int panX[20];
     int panY[20];
     char unk1A4[0x80];
     int level;
-    char unk228[0x50];
+    int shownLevel;        // 0x228: level whose map is shown, -1 = none
+    char unk22C[0x14];
+    int imageVram;         // 0x240: GS address of the map image
+    char unk244[0x34];
     void *cacheBuffers[MAP_CACHE_SLOT_COUNT];
     int cacheIds[MAP_CACHE_SLOT_COUNT];
     char unk2A0[4];

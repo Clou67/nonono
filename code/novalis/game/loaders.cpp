@@ -443,9 +443,9 @@ void LoadHudBanks(void)
     hud->header = header;
     hud->icons = (HudIconTableEntry *)((char *)header + header->icons);
     staging = (char *)slots->vu1_chain[1] + 0x60000;
-    hud->frameRefs = (char *)header + header->frameRefs;
-    hud->palettePages = (char *)header + header->palettePages;
-    hud->imagePages = (char *)header + header->imagePages;
+    hud->frameRefs = (HudFrameRef *)((char *)header + header->frameRefs);
+    hud->palettePages = (HudTexPage *)((char *)header + header->palettePages);
+    hud->imagePages = (HudTexPage *)((char *)header + header->imagePages);
 
     if (header->hasBank0) {
         qwords = ALIGN_64(wad->hudBanks[0].size) >> 4;
