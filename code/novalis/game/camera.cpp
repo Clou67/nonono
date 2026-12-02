@@ -6,6 +6,7 @@
 #include "mathfunc_inline.h"
 #include "vtbl.h"
 #include "camera.h"
+#include "loaders.h"
 #include "debug.h"
 #include "gameglobals.h"
 #include "mobyutil.h"
@@ -149,7 +150,81 @@ void Camera_runSetupToNewCam(UpdateCam *pCam)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_switchtoNewCam);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_ActivationCheckPriority);
+int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current)
+{
+    enum { CAMERA_ACTIVATE_PRIORITY = 0, CAMERA_ACTIVATE_REQUEST = 1, CAMERA_ACTIVATE_REQUEST_ALT = 2, CAMERA_ACTIVATE_VOLUME = 4, CAMERA_ACTIVATE_HERO = 7, CAMERA_TYPE_GRIND = 3 };
+    CameraControlActivation *activation = &candidate->activation;
+
+    if (!candidate->activation.priority)
+        return 0;
+
+    int (*check)(UpdateCam *, UpdateCam *) = cameraupdate_vtbl[candidate->funcIdx].check;
+
+    if (check) {
+        switch (check(candidate, current)) {
+            case -1:
+                return 0;
+            case 1:
+                return 1;
+        }
+    }
+
+    switch (activation->activationType) {
+        case CAMERA_ACTIVATE_REQUEST:
+        case CAMERA_ACTIVATE_REQUEST_ALT:
+            if (!activation->activate)
+                return 0;
+
+        case CAMERA_ACTIVATE_PRIORITY:
+            if (!current)
+                return 1;
+
+            if (current->activation.deactivate)
+                return 1;
+
+            if (activation->priority > current->activation.priority)
+                return 1;
+
+            break;
+
+        case CAMERA_ACTIVATE_VOLUME: {
+            CameraActivationVars *parameters = (CameraActivationVars *)ImportCameras[candidate->importCameraIdx].pVar;
+
+            if (current && !current->activation.deactivate && activation->priority <= current->activation.priority)
+                return 0;
+
+            if (MB_IsPntInCuboid(&HeroPosition, parameters->clipVolume))
+                return 1;
+
+            break;
+        }
+
+        case CAMERA_ACTIVATE_HERO: {
+            HeroState *hero = &Hero;
+            short cameraType = candidate->type;
+
+            if (cameraType != hero->requestedCamType)
+                return 0;
+
+            if (!current->activation.deactivate && activation->priority <= current->activation.priority)
+                return 0;
+
+            if (cameraType != CAMERA_TYPE_GRIND)
+                return 1;
+
+            ImportCamera *definition = &ImportCameras[candidate->importCameraIdx];
+            CameraActivationVars *parameters = (CameraActivationVars *)definition->pVar;
+            int pathIndex = parameters->grindPathIndex;
+
+            if (pathIndex < 0 || (hero->grindPath == (int)GrindPaths[pathIndex].data && hero->railOffFrames == 0))
+                return 1;
+
+            break;
+        }
+    }
+
+    return 0;
+}
 
 void Camera_Exit(UpdateCam *pCam)
 {

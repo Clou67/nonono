@@ -12,7 +12,10 @@ struct AmbientSound;
 
 struct CameraUpdateEntry {
     int id;
-    int (*init)(UpdateCam *camera);
+    union {
+        int (*init)(UpdateCam *camera);
+        int (*check)(UpdateCam *candidate, UpdateCam *current);
+    };
     void (*activate)(UpdateCam *camera);
     void (*update)(UpdateCam *camera);
     void (*exit)(UpdateCam *camera);
