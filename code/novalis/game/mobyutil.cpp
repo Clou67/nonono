@@ -406,7 +406,46 @@ void MB_SetStateByGroup(int group, int value)
 
 TEXT_PADDING(0, 0, 0, 0, 0, 0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetFirstMobyInGroup);
+extern short MobyGroupCurIndex;
+extern MobyInstance *MobyGroupCurMoby;
+extern short *MobyGroupCurEntry;
+extern MobyInstance *MobyGroupStartMoby;
+int MB_GetNextMobyInGroup(MobyInstance **outMoby, MobyInstance *moby, int useCurrent, int wantInactive);
+
+int MB_GetFirstMobyInGroup(MobyInstance **outMoby, int group, int useCurrent, int wantInactive)
+{
+    short *entry;
+    MobyInstance *moby;
+
+    if (group < 0 || MobySdata15FFF4 < group) {
+        *outMoby = NULL;
+        return -1;
+    }
+
+    *outMoby = NULL;
+    MobyGroupCurMoby = NULL;
+    entry = MobyGroupEntries[group];
+    MobyGroupCurEntry = entry;
+    if (!entry)
+        return -1;
+
+    MobyGroupCurIndex = *entry & MOBY_GROUP_INDEX_MASK;
+    moby = MobyInstances + MobyGroupCurIndex;
+    MobyGroupCurMoby = moby;
+    *outMoby = moby;
+
+    if (useCurrent == 0) {
+        if (wantInactive == 0 && (signed char)moby->state >= 0)
+            return 0;
+
+        return MB_GetNextMobyInGroup(outMoby, MobyGroupStartMoby, useCurrent, wantInactive);
+    }
+
+    if (wantInactive == 0 || (signed char)moby->state < 0)
+        return 0;
+
+    return MB_GetNextMobyInGroup(outMoby, MobyGroupCurMoby, useCurrent, wantInactive);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetNextMobyInGroup);
 
