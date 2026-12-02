@@ -466,7 +466,7 @@ int DrawSdata15F2F8 = 0;
 int DrawSdata15F2FC = 0;
 int DrawSdata15F300 = 0;
 int DrawSdata15F304 = 0;
-float DrawSdata15F308 = 0.0f;
+float WorldEffectDepthBias = 0.0f;
 int ScreenColorEffectEnabled = 0;
 ScreenInsertEffect *ScreenColorEffectNow = &ScreenColorEffectDefault;
 int DrawSdata15F314 = 0;
@@ -1127,7 +1127,21 @@ void EndAuxDrawMode(void)
     UpdateViewContext();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawWorldEffectsPass);
+void DrawWorldEffectsPass(void)
+{
+    if (EffectTableCnt) {
+        VU1_addGSregister(8, 5);
+        VU1_addGSregister(0x14, 0x61);
+        VU1_addGSregister(0x47, 0x513F1);
+        VU1_addGSregister(0x4A, 1);
+        FastDrawCulledSet();
+        WorldEffectDepthBias = -0.04f;
+        SetupVU1WorldDraw();
+        FastDrawMesh_VU();
+        WorldEffectDepthBias = 0.0f;
+        VU1_addGSregister(0x4A, 0);
+    }
+}
 
 void InitAlphaPal(void)
 {

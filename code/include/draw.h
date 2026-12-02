@@ -209,4 +209,11 @@ void DrawScreenInsertEffect(ScreenInsertEffect *effect);
 unsigned char *ParseOcclGrid(int x, int y, int z);
 unsigned char *GetOcclGridFromPair(int x0, int y0, int z0, int x1, int y1, int z1, float fraction);
 
+extern int EffectTableCnt;
+extern float WorldEffectDepthBias;
+void FastDrawCulledSet(void);
+void SetupVU1WorldDraw(void);
+void FastDrawMesh_VU(void);
+void DrawWorldEffectsPass(void);
+
 #endif
