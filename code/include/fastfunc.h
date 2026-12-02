@@ -12,6 +12,7 @@ struct BSphere;
 void FastTrap(void);
 int FastScaleRoundInt(int value);
 float FastScaleBySpeed(float value);
+void FastMulVec3(Vec4 *out, Vec4 *first, Vec4 *second);
 int FastAbsI(int value);
 int FastTweenColor(int from, int to, float fraction);
 int FastFloatToInt(float value);

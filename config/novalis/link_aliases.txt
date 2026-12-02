@@ -908,3 +908,7 @@ Vendor_DrawFlickerText__Fiff = 0x002B2CD8;
 Vendor_SetupScreenRender__Fiif = 0x002B3040;
 ProjectBoxToScreenInt__FP4Vec4T0PfN32 = 0x002ADC38;
 DrawSpriteF__FffffiiiiUlUl = 0x0021C018;
+DrawOxygenMeter = 0x0024BC40;
+HudEntry_GetSlideOffset__FP8HudEntryPiT1ii = 0x0024B170;
+Hud_DrawEffectTexQuad__Fiiiiii = 0x002506C8;
+FastMulVec3__FP4Vec4N20 = 0x00221258;

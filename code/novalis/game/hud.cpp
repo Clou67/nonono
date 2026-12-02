@@ -19,9 +19,18 @@ int HudSdata15F6F8[13] __attribute__((section(".sdata"))) = {
 
 int HudSelectorMode = 0;
 
-int HudSdata15F730[20] __attribute__((section(".sdata"))) = {
-    0x00000000, 0x00000000, 0x0017DF40, 0x00000000, 0x0017E020, 0x00000000, 0x2E647568, 0x00707063,
-    0x40C00000, 0x40900000, 0x40400000, 0x00000006, 0x0000002A, 0x000000C0, 0x3F000000, 0x3F666666,
+int HudSdata15F730[8] __attribute__((section(".sdata"))) = {
+    0x00000000, 0x00000000, 0x0017DF40, 0x00000000, 0x0017E020, 0x00000000, 0x2E647568, 0x00707063
+};
+float OxygenBubbleSizeLarge = 6.0f;
+float OxygenBubbleSizeMedium = 4.5f;
+float OxygenBubbleSizeSmall = 3.0f;
+int HudSdata15F75C = 6;
+int OxygenMeterWidth = 42;
+int OxygenMeterHeight = 192;
+float OxygenMeterScaleX = 0.5f;
+float OxygenMeterScaleY = 0.9f;
+int HudSdata15F770[4] __attribute__((section(".sdata"))) = {
     0x00000020, 0x00000000, 0x203A7325, 0x00006425
 };
 
@@ -223,7 +232,186 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B8F8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", OxygenHud_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", DrawOxygenMeter);
+// The oxygen meter's bubbles; they drift inside the meter, and y is also the air level that shows them.
+struct OxygenBubble {
+    float x;
+    float y;
+    float velocityX;
+    float velocityY;
+};
+
+extern OxygenBubble OxygenBubbles[OXYGEN_BUBBLE_COUNT];
+
+int DrawOxygenMeter(HudEntry *entry)
+{
+    int x;
+    int y;
+    int bubble;
+    int wasLit;
+    int lit;
+    int frames;
+    int frame;
+    int bubbleSize;
+    Vec4 bubbleScale;
+    Vec4 base;
+    Vec4 largeStep;
+    Vec4 mediumStep;
+    Vec4 smallStep;
+    Vec4 position;
+    float flashTime;
+    float sixteen;
+    float level;
+    float thirtyTwo;
+
+    {
+        int width = OxygenMeterWidth;
+
+        x = entry->baseX;
+        y = entry->baseY;
+        entry->width = width;
+        entry->height = OxygenMeterHeight;
+    }
+
+    HudEntry_ApplyAlignment(entry, &x, &y);
+    HudEntry_GetSlideOffset(entry, &x, &y, entry->slide, 0);
+
+    {
+        int leftInset = OxygenMeterWidth * 208;
+        int topInset = OxygenMeterHeight * 160;
+        int barWidth = OxygenMeterWidth * 608;
+        int bottom = OxygenMeterHeight * 3744;
+        int left = (x + entry->offsetX) << 4;
+        int top = (y + entry->offsetY) << 4;
+        int right;
+
+        left += leftInset / 64;
+        top += topInset / 256;
+        right = left + barWidth / 64;
+        bottom = top + bottom / 256;
+        Hud_DrawFlatRectFixed(left, top, right, bottom, 0x80684C2F, 1);
+    }
+
+    if (entry->amount * 3 <= OXYGEN_FULL) {
+        frames = FastScaleRoundInt(1);
+        flashTime = FastScaleBySpeed(0.75f);
+        wasLit = (gsFrame - 1) % (int)((float)frames * 60.0f) < (int)(flashTime * 60.0f);
+    }
+
+    else
+        wasLit = 0;
+
+    if (entry->amount * 3 <= OXYGEN_FULL) {
+        frames = FastScaleRoundInt(1);
+        flashTime = FastScaleBySpeed(0.75f);
+        lit = gsFrame % (int)((float)frames * 60.0f) < (int)(flashTime * 60.0f);
+    }
+
+    else
+        lit = 0;
+
+    if (!wasLit && lit == 1)
+        Hero_PlaySound(0xB, 0);
+
+    bubbleSize = 0;
+    frame = HudTex_GetFrame(entry->iconId, lit);
+    sixteen = 16.0f;
+    thirtyTwo = 32.0f;
+    Hud_DrawEffectTexQuad(frame, x + entry->offsetX, y + entry->offsetY, OxygenMeterWidth, OxygenMeterHeight, 0x80);
+
+    {
+        float centerX;
+        float centerY;
+        float halfWidth;
+        float halfHeight;
+
+        halfWidth = OxygenMeterWidth * OxygenMeterScaleX * 0.5f / 17.0f;
+        halfHeight = -(OxygenMeterHeight * OxygenMeterScaleY * 0.5f) / 116.0f;
+        bubbleScale.z = 1.0f;
+        bubbleScale.w = 1.0f;
+        centerX = OxygenMeterWidth * OxygenMeterScaleX * 0.5f + (x + entry->offsetX);
+        centerY = OxygenMeterHeight * OxygenMeterScaleY * 0.5f + (y + entry->offsetY);
+        base.x = (centerX + (1.0f - OxygenMeterScaleX) * 0.5f * OxygenMeterWidth) * sixteen;
+        base.y = (centerY + (1.0f - OxygenMeterScaleY) * 0.5f * OxygenMeterHeight) * sixteen;
+        base.z = 0.0f;
+        base.w = 0.0f;
+        bubbleScale.x = halfWidth * sixteen;
+        bubbleScale.y = halfHeight * sixteen;
+    }
+
+    level = (float)(OXYGEN_FULL - entry->amount) / 10000.0f;
+    level = 116.0f - (level + level) * 116.0f;
+    frame = HudTex_GetFrame(entry->iconId, 2);
+
+    FastVecZero(&largeStep);
+    FastVecZero(&mediumStep);
+    FastVecZero(&smallStep);
+
+    {
+        float large = OxygenBubbleSizeLarge;
+        float medium = OxygenBubbleSizeMedium;
+        float small = OxygenBubbleSizeSmall;
+        float largeOffset = large * sixteen;
+
+        large = medium - large;
+        small = small - medium;
+        largeStep.x = largeOffset;
+        largeStep.y = largeOffset;
+        large = large * sixteen;
+        mediumStep.x = large;
+        mediumStep.y = large;
+        small = small * sixteen;
+        smallStep.x = small;
+        smallStep.y = small;
+    }
+
+    for (bubble = 0; bubble < OXYGEN_BUBBLE_COUNT; bubble++) {
+        if (bubble == 0) {
+            float size;
+
+            FastSubVec3(&base, &base, &largeStep);
+            size = OxygenBubbleSizeLarge;
+            bubbleSize = (int)(size * thirtyTwo);
+            level = level + size;
+        }
+
+        else if (bubble == 10) {
+            float size;
+            float previousSize;
+            float scaledSize;
+
+            FastSubVec3(&base, &base, &mediumStep);
+            size = OxygenBubbleSizeMedium;
+            previousSize = OxygenBubbleSizeLarge;
+            scaledSize = size * thirtyTwo;
+            size = size - previousSize;
+            bubbleSize = (int)scaledSize;
+            level = level + size;
+        }
+
+        else if (bubble == 30) {
+            float size;
+            float previousSize;
+            float scaledSize;
+
+            FastSubVec3(&base, &base, &smallStep);
+            size = OxygenBubbleSizeSmall;
+            previousSize = OxygenBubbleSizeMedium;
+            scaledSize = size * thirtyTwo;
+            size = size - previousSize;
+            bubbleSize = (int)scaledSize;
+            level = level + size;
+        }
+
+        if (level < OxygenBubbles[bubble].y)
+            continue;
+
+        FastMulVec3(&position, (Vec4 *)&OxygenBubbles[bubble], &bubbleScale);
+        FastVec3Add(&position, &position, &base);
+        Hud_DrawTexQuadUV(frame, (int)position.x, (int)position.y, bubbleSize, bubbleSize, 0x80);
+    }
+
+    return entry->width;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudBubbles_Init);
 

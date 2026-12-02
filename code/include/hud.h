@@ -37,7 +37,9 @@ struct HudEntry {
     int iconVariantCount;
     short offsetX;
     short offsetY;
-    char unk4C[0xC];
+    char unk4C[4];
+    int baseX;
+    int baseY;
     int width;
     int height;
     unsigned int alignFlags;
@@ -48,7 +50,10 @@ struct HudEntry {
     unsigned char fadeInFrames;
     unsigned char fadeOutFrames;
     char unk72[2];
-    int selectedSlot;
+    union {
+        int selectedSlot;
+        int amount; // oxygen meter: air left, out of OXYGEN_FULL
+    };
     int selectorState;
     int timer;
     short *counter;
@@ -105,6 +110,19 @@ enum { HUD_ENTRY_COUNT = 13 };
 extern HudEntry HudEntries[HUD_ENTRY_COUNT];
 
 int HudTex_GetFrame(int texture, int frame);
+void HudEntry_GetSlideOffset(HudEntry *entry, int *x, int *y, int slide, int vertical);
+void Hud_DrawEffectTexQuad(int frame, int x, int y, int width, int height, int alpha);
+void Hud_DrawTexQuadUV(int frame, int x, int y, int width, int height, int alpha);
+
+enum { OXYGEN_FULL = 10000, OXYGEN_BUBBLE_COUNT = 100 };
+
+extern float OxygenBubbleSizeLarge;
+extern float OxygenBubbleSizeMedium;
+extern float OxygenBubbleSizeSmall;
+extern int OxygenMeterWidth;
+extern int OxygenMeterHeight;
+extern float OxygenMeterScaleX;
+extern float OxygenMeterScaleY;
 void Hud_DrawFlatRect(int left, int top, int right, int bottom, unsigned long rgba, int mode);
 void Hud_DrawFlatRectFixed(int left, int top, int right, int bottom, unsigned long rgba, int mode);
 void Hud_DrawTexQuad(int frame, int x, int y, int width, int height, int alpha);
