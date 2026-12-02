@@ -44,11 +44,56 @@ struct HudEntry {
     int id;
     int locked;
     int slide; // 0x6C: entry slide offset
-    char unk70[0xC];
+    // Quick-select wheel: frames the wheel has faded in and out, the highlighted slot and the wheel's phase.
+    unsigned char fadeInFrames;
+    unsigned char fadeOutFrames;
+    char unk72[2];
+    int selectedSlot;
+    int selectorState;
     int timer;
     short *counter;
     char unk84[0xC];
 };
+
+// One slot of the quick-select wheel and the slots the d-pad moves to from it.
+struct HudSelectorSlot {
+    int icon;
+    int iconFrame;
+    int leftSlot;
+    int rightSlot;
+    int upSlot;
+    int downSlot;
+    int command;
+};
+
+// UpdateQuickSelect's selectorState: the phase is in the top byte.
+enum {
+    HUD_SELECTOR_PHASE_SHIFT = 24,
+    HUD_SELECTOR_PHASE_IDLE = 0,
+    HUD_SELECTOR_PHASE_ACTIVE = 1,
+    HUD_SELECTOR_STATE_ACTIVE = 0x10000FF
+};
+
+extern int HudSelectorMode;
+extern int HudSelectorFadeLimit;
+extern float HudSelectorAngleOffset;
+extern float HudSelectorEdgeFraction;
+extern int HudSelectorSlotCount;
+extern int HudSelectorSavedFrame;
+extern int HudSelectorSavedState;
+extern int HudSelectorSavedSlot;
+extern HudSelectorSlot **HudSelectorTables;
+// The slots the d-pad starts from when nothing is highlighted yet.
+struct HudSelectorDefaults {
+    int left;
+    int right;
+    int up;
+    int down;
+    int unk10[10];
+};
+
+extern HudSelectorDefaults HudSelectorDefaultSlots;
+extern short HudSelectorDivertTimer;
 
 enum { HUD_ENTRY_COUNT = 13 };
 extern HudEntry HudEntries[HUD_ENTRY_COUNT];

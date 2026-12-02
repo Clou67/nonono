@@ -403,7 +403,9 @@ struct HeroState {
     float glowFade[8];
     short glowCount;
     short glowDrawRegistered;
-    char unk1EB4[0x194];
+    char unk1EB4[0x141];
+    char launchDrones;
+    char unk1FF6[0x52];
     unsigned char metalDetectorSpotIsClose;
     char unk2049[0x37];
     MobyInstance *moby;
@@ -765,6 +767,7 @@ enum UsageAction {
     USAGE_HYPER_STRIKE = 0,
     USAGE_WRENCH_THROW = 1,
     USAGE_DROWN = 12,
+    USAGE_QUICK_SELECT = 20,
     USAGE_DROWN_FLAIL = 29
 };
 
