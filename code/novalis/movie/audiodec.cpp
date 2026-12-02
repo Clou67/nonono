@@ -30,11 +30,11 @@ enum {
     STREAM_HEADER_SIZE = sizeof(SpuStreamHeader) + sizeof(SpuStreamBody)
 };
 
-int audioDecCreate(_AudioDec *decoder, unsigned char *buffer, int buffer_size, unsigned char *stagingBuffer)
+int audioDecCreate(_AudioDec *decoder, unsigned char *buffer, int bufferSize, unsigned char *stagingBuffer)
 {
     FastMemSetZero(&decoder->sshd, sizeof(decoder->sshd));
     decoder->data = buffer;
-    decoder->size = buffer_size;
+    decoder->size = bufferSize;
     decoder->type = sceMpegStrADPCM;
     decoder->state = AUDIO_DEC_HEADER_PENDING;
     decoder->hdrCount = 0;
@@ -85,21 +85,21 @@ void audioDecReset(_AudioDec *ad)
     ad->iopZero = 0;
 }
 
-void audioDecBeginPut(_AudioDec *decoder, unsigned char **first, int *first_size, unsigned char **second, int *second_size)
+void audioDecBeginPut(_AudioDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize)
 {
     if (decoder->state == AUDIO_DEC_HEADER_PENDING) {
         if (decoder->type != sceMpegStrDATA) {
             *first = (unsigned char *)&decoder->sshd + decoder->hdrCount;
-            *first_size = STREAM_HEADER_SIZE - decoder->hdrCount;
+            *firstSize = STREAM_HEADER_SIZE - decoder->hdrCount;
             *second = decoder->data;
-            *second_size = decoder->size;
+            *secondSize = decoder->size;
         }
 
         else {
             *first = decoder->data;
-            *first_size = decoder->size;
+            *firstSize = decoder->size;
             *second = 0;
-            *second_size = 0;
+            *secondSize = 0;
         }
     }
 
@@ -107,16 +107,16 @@ void audioDecBeginPut(_AudioDec *decoder, unsigned char **first, int *first_size
         int freeSpace = decoder->size - decoder->count;
         if (decoder->size - decoder->put >= freeSpace) {
             *first = decoder->data + decoder->put;
-            *first_size = freeSpace;
+            *firstSize = freeSpace;
             *second = 0;
-            *second_size = 0;
+            *secondSize = 0;
         }
 
         else {
             *first = decoder->data + decoder->put;
-            *first_size = decoder->size - decoder->put;
+            *firstSize = decoder->size - decoder->put;
             *second = decoder->data;
-            *second_size = freeSpace - (decoder->size - decoder->put);
+            *secondSize = freeSpace - (decoder->size - decoder->put);
         }
     }
 }
@@ -159,7 +159,7 @@ void audioDecSend(_AudioDec *ad)
 void sendToSPU(_AudioDec *decoder, unsigned char *source, int size, int offset)
 {
     SifDmaTransfer transfer;
-    int dma_id;
+    int dmaId;
 
     FlushCache(0);
     transfer.source = source;
@@ -168,10 +168,10 @@ void sendToSPU(_AudioDec *decoder, unsigned char *source, int size, int offset)
     transfer.attributes = 0;
 
     do {
-        dma_id = sceSifSetDma(&transfer, 1);
-    } while (dma_id == 0);
+        dmaId = sceSifSetDma(&transfer, 1);
+    } while (dmaId == 0);
 
-    while (sceSifDmaStat(dma_id) >= 0) {
+    while (sceSifDmaStat(dmaId) >= 0) {
     }
 
     snd_UpdateMovieADPCM(size, offset);

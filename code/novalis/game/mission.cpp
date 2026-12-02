@@ -45,11 +45,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D78);
 
 void UpdateMissionDisplay(int level, int flag)
 {
-    char            label_text[128];
+    char            labelText[128];
     float             mapX;
     float             mapY;
     MapIcon *icon;
-    int             icon_index;
+    int             iconIndex;
 
     if (level < 19 && LevelVisited[level] != 0) {
         MapPage.icons = MapIconsByLevel[level];
@@ -79,9 +79,9 @@ void UpdateMissionDisplay(int level, int flag)
     }
 
     if (!(MapPage.icons->flags & 4)) {
-        icon_index = 0;
+        iconIndex = 0;
         do {
-            icon = &MapPage.icons[icon_index];
+            icon = &MapPage.icons[iconIndex];
             if (icon->id == -1) {
                 icon->x = 0.234375f;
                 icon->y = 0.30078125f;
@@ -114,7 +114,7 @@ void UpdateMissionDisplay(int level, int flag)
                                             &icon->x,
                                             &icon->y,
                                             level);
-                        MapPage.icons[icon_index].angle =
+                        MapPage.icons[iconIndex].angle =
                             LevelObjectMobys[icon->id]->rotation.z;
                     }
                 } else {
@@ -123,15 +123,15 @@ void UpdateMissionDisplay(int level, int flag)
                                         &icon->x,
                                         &icon->y,
                                         level);
-                    MapPage.icons[icon_index].angle = LevelObjectStates[icon->id].z;
+                    MapPage.icons[iconIndex].angle = LevelObjectStates[icon->id].z;
                 }
             }
-            icon_index++;
-        } while (!(MapPage.icons[icon_index].flags & 4));
+            iconIndex++;
+        } while (!(MapPage.icons[iconIndex].flags & 4));
     }
 
-    for (icon_index = 0; !(MapPage.icons[icon_index].flags & 4); icon_index++) {
-        icon = &MapPage.icons[icon_index];
+    for (iconIndex = 0; !(MapPage.icons[iconIndex].flags & 4); iconIndex++) {
+        icon = &MapPage.icons[iconIndex];
         icon->flags &= ~0x10;
         icon->active = 0;
         if (icon->link == -1) {
@@ -142,26 +142,26 @@ void UpdateMissionDisplay(int level, int flag)
         if ((icon->flags & 0x1000) && (LevelObjectStates[icon->id].state ^ 1) & 1) {
             icon->active = 0;
         }
-        if (MapPage.icons[icon_index].labelTextId != 0) {
+        if (MapPage.icons[iconIndex].labelTextId != 0) {
             int labelHeight_changed = 0;
             short previous_labelHeight;
 
-            MapPage.icons[icon_index].flags |= 0x10;
-            Map_GetIconLabel(icon_index, label_text);
+            MapPage.icons[iconIndex].flags |= 0x10;
+            Map_GetIconLabel(iconIndex, labelText);
             {
-                FontWindow text_window = {
+                FontWindow textWindow = {
                     0, icon->labelHeight, 0, icon->labelWidth, 4, 4, 0, 0, 0xF, 4};
-                FontPrintWindowSmall(&text_window, 0x80FFA888L, label_text, -1);
-                previous_labelHeight = text_window.max_height;
-                icon->labelHeight = text_window.max_height + 8;
+                FontPrintWindowSmall(&textWindow, 0x80FFA888L, labelText, -1);
+                previous_labelHeight = textWindow.max_height;
+                icon->labelHeight = textWindow.max_height + 8;
                 do {
-                    text_window.win_right -= 4;
-                    FontPrintWindowSmall(&text_window, 0x80FFA888L, label_text, -1);
-                    if (text_window.max_height != previous_labelHeight) {
+                    textWindow.win_right -= 4;
+                    FontPrintWindowSmall(&textWindow, 0x80FFA888L, labelText, -1);
+                    if (textWindow.max_height != previous_labelHeight) {
                         labelHeight_changed = 1;
                     }
                 } while (!labelHeight_changed);
-                icon->labelWidth = text_window.win_right + 4;
+                icon->labelWidth = textWindow.win_right + 4;
             }
         }
     }

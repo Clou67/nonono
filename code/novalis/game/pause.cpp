@@ -98,14 +98,14 @@ int DrawPauseStrings(MenuScreen *menu)
     unsigned char        *glyphs;
     int                  fontTextureIndex;
     int                  rowHeight;
-    int                  half_width;
+    int                  halfWidth;
     int                  maximumTextWidth;
     int                  selectionIndex;
     int                  fontHeight;
     int                  entryCount;
     MenuTextItem *entryCountCursor;
     MenuTextItem *scanEntry;
-    int                  entry_index;
+    int                  entryIndex;
     int                  selectedEntry;
     int                  enabled;
     int                  color;
@@ -113,7 +113,7 @@ int DrawPauseStrings(MenuScreen *menu)
     char                *secondaryText;
     int                  x;
     int                  y;
-    int                  text_width;
+    int                  textWidth;
     int                  flags;
     int                  menuWidth;
     MenuTextItem *selectedItem;
@@ -148,21 +148,21 @@ int DrawPauseStrings(MenuScreen *menu)
     } else {
         rowHeight = menu->height / (entryCount + 1);
     }
-    half_width = menu->width >> 1;
+    halfWidth = menu->width >> 1;
     maximumTextWidth = 0;
     y = (rowHeight - (fontHeight / 2)) - 1;
     if (menu->data.list.flags & 0x4000) {
         scanEntry = menu->data.list.items;
         if (scanEntry[0].text != 0) {
-            entry_index = 0;
+            entryIndex = 0;
             selectionIndex = 0;
             do {
-                text_width = FontLenWithTable(
-                    msg_string(scanEntry[entry_index].text), -1, glyphs);
-                entry_index++;
+                textWidth = FontLenWithTable(
+                    msg_string(scanEntry[entryIndex].text), -1, glyphs);
+                entryIndex++;
                 selectionIndex++;
                 maximumTextWidth =
-                    (maximumTextWidth < text_width) ? (text_width) : (maximumTextWidth);
+                    (maximumTextWidth < textWidth) ? (textWidth) : (maximumTextWidth);
                 scanEntry = menu->data.list.items;
             } while (menu->data.list.items[selectionIndex].text != 0);
         }
@@ -177,7 +177,7 @@ int DrawPauseStrings(MenuScreen *menu)
             }
         }
     }
-    entry_index = (selectionIndex = 0);
+    entryIndex = (selectionIndex = 0);
     maximumTextWidth = (menuWidth < maximumTextWidth) ? (menuWidth) : (maximumTextWidth);
     if (menu->data.list.items[0].text != 0) {
         do {
@@ -185,7 +185,7 @@ int DrawPauseStrings(MenuScreen *menu)
             if (focused) {
                 selectedEntry = menu->data.list.selected == selectionIndex;
             }
-            selectedItem = (MenuTextItem *)((unsigned int)(entry_index * sizeof(MenuTextItem)) + (unsigned int)menu->data.list.items);
+            selectedItem = (MenuTextItem *)((unsigned int)(entryIndex * sizeof(MenuTextItem)) + (unsigned int)menu->data.list.items);
             enabled = selectedItem->action != 0;
             if (menu->data.list.flags & 2) {
                 color = 0x80FFA888;
@@ -201,15 +201,15 @@ int DrawPauseStrings(MenuScreen *menu)
             } else {
                 color = 0x80303030;
             }
-            textId = msg_string(menu->data.list.items[entry_index].text);
-            if (menu->data.list.items[entry_index].action == 2) {
+            textId = msg_string(menu->data.list.items[entryIndex].text);
+            if (menu->data.list.items[entryIndex].action == 2) {
                 textId = msg_string(HELP_STR_0x4F54);
             }
-            x = half_width - (FontLenWithTable(textId, -1, glyphs) >> 1);
+            x = halfWidth - (FontLenWithTable(textId, -1, glyphs) >> 1);
             if (menu->data.list.flags & 0x40) {
                 x = 4;
             } else if (menu->data.list.flags & 0x4000) {
-                x = half_width - (maximumTextWidth >> 1);
+                x = halfWidth - (maximumTextWidth >> 1);
             }
             DisableFontColors();
             FontPrint(x + FontShadowX,
@@ -225,11 +225,11 @@ int DrawPauseStrings(MenuScreen *menu)
             }
             FontPrint(x, y, color, textId, -1, FontSet(fontTextureIndex), glyphs);
             y += rowHeight;
-            if (menu->data.list.items[entry_index].subtext != 0) {
+            if (menu->data.list.items[entryIndex].subtext != 0) {
                 DisableFontColors();
                 shadowX = x + FontShadowX;
                 shadowY = y + FontShadowY;
-                secondaryText = msg_string(menu->data.list.items[entry_index].subtext);
+                secondaryText = msg_string(menu->data.list.items[entryIndex].subtext);
                 FontPrint(shadowX,
                            shadowY,
                            0x80000000L,
@@ -243,7 +243,7 @@ int DrawPauseStrings(MenuScreen *menu)
                 FontPrint(x,
                            y,
                            color,
-                           msg_string(menu->data.list.items[entry_index].subtext),
+                           msg_string(menu->data.list.items[entryIndex].subtext),
                            -1,
                            FontSet(fontTextureIndex),
                            glyphs);
@@ -252,9 +252,9 @@ int DrawPauseStrings(MenuScreen *menu)
             if (menu->data.list.flags & 0x80) {
                 EnableFontColors();
             }
-            entry_index++;
+            entryIndex++;
             selectionIndex++;
-        } while (menu->data.list.items[entry_index].text != 0);
+        } while (menu->data.list.items[entryIndex].text != 0);
     }
     FinalizeVU1FramePacketChain();
     return 2;

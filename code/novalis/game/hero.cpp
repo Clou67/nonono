@@ -383,7 +383,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeGra
 
 
 
-int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw)
+int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
 {
     Vec4 probe, top, low, wall, edge;
     float  drop, fwd, probeHeight, reach;
@@ -400,7 +400,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw)
     reach = 1.15f;
     wallYaw = 0.0f;
     found = 0;
-    CopyVec4Inline(&probe, ledge_probe_origin);
+    CopyVec4Inline(&probe, ledgeProbeOrigin);
     step = 0.25f;
     forwardProbeIndex = 0;
     topMargin = 0.15f;
@@ -428,12 +428,12 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw)
     } while (forwardProbeIndex < 4);
     if (!found)
         return 0;
-    if (ledge_probe_origin->z + probeHeight < CollOutput.ip.z)
+    if (ledgeProbeOrigin->z + probeHeight < CollOutput.ip.z)
         return 0;
 
     CopyVec4Inline(&top, &CollOutput.ip);
     yawToLedge =
-        FastArcTan(top.x - ledge_probe_origin->x, top.y - ledge_probe_origin->y);
+        FastArcTan(top.x - ledgeProbeOrigin->x, top.y - ledgeProbeOrigin->y);
     if (top.z - Hero.groundHeight < 1.8f)
         return 0;
 
@@ -442,7 +442,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw)
     one = 1.0f;
     hit = 0;
     for (wallProbeIndex = 0; wallProbeIndex < 5; wallProbeIndex++) {
-        CopyVec4Inline(&low, ledge_probe_origin);
+        CopyVec4Inline(&low, ledgeProbeOrigin);
         CopyVec4Inline(&wall, &top);
         OffsetCircleInline(&wall, yawToLedge, Hero.collRadius);
         wall.z += drop * (one - wallProbeIndex / five);
@@ -456,7 +456,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw)
     if (!hit)
         return 0;
 
-    if (FastDiffRots(*facing_yaw, FastAddRots(wallYaw, 3.14159274f)) <
+    if (FastDiffRots(*facingYaw, FastAddRots(wallYaw, 3.14159274f)) <
         1.13446403f) {
         
         limit = 2.4f;
@@ -483,7 +483,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw)
             edge.x += FastAngleSinF(wallYaw) * wallNormalOffset;
             edge.y += FastAngleCosF(wallYaw) * wallNormalOffset;
             if (0.52359879f < FastDiffRots(
-                                  FastAddRots(wallYaw, 3.14159274f), *facing_yaw))
+                                  FastAddRots(wallYaw, 3.14159274f), *facingYaw))
                 return 0;
             return 1;
         } while (wallNormalOffset < limit);

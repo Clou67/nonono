@@ -201,7 +201,7 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     Vec4 horizontalAxis;
     Vec4 verticalAxis;
     Vec4 focusPosition;
-    Vec4 camera_offset;
+    Vec4 cameraOffset;
     Vec4 projectedDifference;
     Vec4 axisProjection;
     Mtx3 rotationMatrix;
@@ -213,11 +213,11 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     float          orbitYawDelta;
     float          orbitPitchDelta;
     float          alignmentAngle;
-    float          rotation_step;
+    float          rotationStep;
     float          rollSign;
     float          tiltSign;
     float          projection;
-    HeroState *hero_state;
+    HeroState *heroState;
 
     if (orbit->interpFrames <= 0) {
         return 1;
@@ -237,9 +237,9 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
                               &verticalAxis);
     } else {
         CopyVec4Inline(&focusPosition, &targetCamera->pos);
-        hero_state = &Hero;
-        FastVec3Normalize(&forwardAxis, &hero_state->moby->transform.v0, 1.0f);
-        FastVec3Normalize(&verticalAxis, &hero_state->moby->transform.v2, 1.0f);
+        heroState = &Hero;
+        FastVec3Normalize(&forwardAxis, &heroState->moby->transform.v0, 1.0f);
+        FastVec3Normalize(&verticalAxis, &heroState->moby->transform.v2, 1.0f);
         orbitAngles.z = 0.0f;
         orbitAngles.y = 0.0f;
         orbitAngles.x = 3.1415927f;
@@ -249,12 +249,12 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
     orbitPitchDelta = FastSubRots(orbitAngles.y, orbit->orgPol.elevation);
     orbit->orgPol.elevation = FastAddRots(orbit->orgPol.elevation, orbitPitchDelta * step);
     orbit->orgPol.radius = orbit->orgPol.radius + (orbitAngles.z - orbit->orgPol.radius) * step;
-    FastVec3Normalize(&camera_offset, &forwardAxis, orbit->orgPol.radius);
-    MB_RotateQuatAxisAngle(&camera_offset, &camera_offset, &verticalAxis, orbit->orgPol.azimuth);
-    FastVec3Cross(&horizontalAxis, &camera_offset, &verticalAxis);
+    FastVec3Normalize(&cameraOffset, &forwardAxis, orbit->orgPol.radius);
+    MB_RotateQuatAxisAngle(&cameraOffset, &cameraOffset, &verticalAxis, orbit->orgPol.azimuth);
+    FastVec3Cross(&horizontalAxis, &cameraOffset, &verticalAxis);
     FastVec3Normalize(&horizontalAxis, &horizontalAxis, 1.0f);
-    MB_RotateQuatAxisAngle(&camera_offset, &camera_offset, &horizontalAxis, orbit->orgPol.elevation);
-    FastVec3Add(&orbit->pos, &focusPosition, &camera_offset);
+    MB_RotateQuatAxisAngle(&cameraOffset, &cameraOffset, &horizontalAxis, orbit->orgPol.elevation);
+    FastVec3Add(&orbit->pos, &focusPosition, &cameraOffset);
     if (CameraPositionFrozen[0] == 0) {
         CopyVec4Inline(&GameCamera.position, &orbit->pos);
     }
@@ -279,12 +279,12 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
             alignmentAngle -= 6.2831855f;
         }
     }
-    rotation_step = alignmentAngle * step;
-    if (FastAbsF(rotation_step) < 1e-5f) {
+    rotationStep = alignmentAngle * step;
+    if (FastAbsF(rotationStep) < 1e-5f) {
         CopyVec4Inline(&smoothedAxis0, &rotationMatrix.v0);
         CopyVec4Inline(&smoothedAxis1, &rotationMatrix.v1);
     } else {
-        MB_AxisAngleToQuat(&rotationReference, &rotationMatrix.v2, rotation_step);
+        MB_AxisAngleToQuat(&rotationReference, &rotationMatrix.v2, rotationStep);
         MB_QuatMultiply(&smoothedAxis0, &rotationMatrix.v0, &rotationReference);
         MB_QuatMultiply(&smoothedAxis1, &rotationMatrix.v1, &rotationReference);
     }

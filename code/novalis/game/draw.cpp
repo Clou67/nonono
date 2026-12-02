@@ -835,7 +835,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteF);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteFont);
 
-void Sprite_DrawRotated(float center_x, float center_y, float quadWidth, float quadHeight, float angle, int texture_width, int textureHeight, long textureTex0, long zAndFog, int color, unsigned char flipU, unsigned char flipV, float pivotU, float pivotV)
+void Sprite_DrawRotated(float centerX, float centerY, float quadWidth, float quadHeight, float angle, int textureWidth, int textureHeight, long textureTex0, long zAndFog, int color, unsigned char flipU, unsigned char flipV, float pivotU, float pivotV)
 {
     Vec4          verticalEdge;
     Vec4          horizontalEdge;
@@ -846,7 +846,7 @@ void Sprite_DrawRotated(float center_x, float center_y, float quadWidth, float q
     Vec4          bottomLeft;
     Vec4          bottomRight;
     DmaTag *tag;
-    unsigned long           *packet_words;
+    unsigned long           *packetWords;
     int            textureLeft;
     int            textureRight;
     int            textureTop;
@@ -855,10 +855,10 @@ void Sprite_DrawRotated(float center_x, float center_y, float quadWidth, float q
     float            inversePivotV;
 
     if (flipU != 0) {
-        textureLeft = ((unsigned int)texture_width << 4);
+        textureLeft = ((unsigned int)textureWidth << 4);
         textureRight = 0x10;
     } else {
-        textureRight = ((unsigned int)texture_width << 4);
+        textureRight = ((unsigned int)textureWidth << 4);
         textureLeft = 0x10;
     }
     if (flipV != 0) {
@@ -868,8 +868,8 @@ void Sprite_DrawRotated(float center_x, float center_y, float quadWidth, float q
         textureBottom = ((unsigned int)textureHeight << 20);
         textureTop = 0x100000;
     }
-    center.x = center_x;
-    center.y = center_y;
+    center.x = centerX;
+    center.y = centerY;
     inversePivotV = 1.0f - pivotV;
     verticalEdge.x = quadHeight * FastAngleCosF(angle);
     verticalEdge.y = quadHeight * FastAngleSinF(angle);
@@ -897,34 +897,34 @@ void Sprite_DrawRotated(float center_x, float center_y, float quadWidth, float q
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0x50000007;
     tag = vu1_bufPtr.tag;
-    packet_words = (unsigned long *)(tag + 1);
+    packetWords = (unsigned long *)(tag + 1);
     vu1_bufPtr.tag = tag + 1;
-    packet_words[0] = 0xB400000000008001;
-    packet_words[1] = 0x53535353106;
-    packet_words[2] = textureTex0;
-    packet_words[3] = 0x154;
-    packet_words[4] = color;
-    packet_words[5] = textureLeft | textureTop;
-    packet_words[6] =
+    packetWords[0] = 0xB400000000008001;
+    packetWords[1] = 0x53535353106;
+    packetWords[2] = textureTex0;
+    packetWords[3] = 0x154;
+    packetWords[4] = color;
+    packetWords[5] = textureLeft | textureTop;
+    packetWords[6] =
         (FastFloatToInt(topLeft.x * 16.0f) + Scrn.minX - 8) |
         ((unsigned long)(FastFloatToInt(topLeft.y * 16.0f) + Scrn.minY - 8) << 16) |
         ((unsigned long)zAndFog << 32);
-    packet_words[7] = textureRight | textureTop;
-    packet_words[8] =
+    packetWords[7] = textureRight | textureTop;
+    packetWords[8] =
         (FastFloatToInt(topRight.x * 16.0f) + Scrn.minX - 8) |
         ((unsigned long)(FastFloatToInt(topRight.y * 16.0f) + Scrn.minY - 8) << 16) |
         ((unsigned long)zAndFog << 32);
-    packet_words[9] = textureLeft | textureBottom;
-    packet_words[10] =
+    packetWords[9] = textureLeft | textureBottom;
+    packetWords[10] =
         (FastFloatToInt(bottomLeft.x * 16.0f) + Scrn.minX - 8) |
         ((unsigned long)(FastFloatToInt(bottomLeft.y * 16.0f) + Scrn.minY - 8) << 16) |
         ((unsigned long)zAndFog << 32);
-    packet_words[11] = textureRight | textureBottom;
-    packet_words[12] =
+    packetWords[11] = textureRight | textureBottom;
+    packetWords[12] =
         (FastFloatToInt(bottomRight.x * 16.0f) + Scrn.minX - 8) |
         ((unsigned long)(FastFloatToInt(bottomRight.y * 16.0f) + Scrn.minY - 8) << 16) |
         ((unsigned long)zAndFog << 32);
-    packet_words[13] = 0;
+    packetWords[13] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x70);
 }
 
@@ -1093,13 +1093,13 @@ void FontPrintWindowSmall(FontWindow *window, unsigned long rgba, char *s, int l
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021E118);
 
-void SetFontWindow(FontWindow *window, int winTop, int winBot, int winLeft, int winRight, int text_x, int textY, int lineSpacing, int flags)
+void SetFontWindow(FontWindow *window, int winTop, int winBot, int winLeft, int winRight, int textX, int textY, int lineSpacing, int flags)
 {
     window->win_top = winTop;
     window->win_bot = winBot;
     window->win_left = winLeft;
     window->win_right = winRight;
-    window->text_x = text_x;
+    window->text_x = textX;
     window->text_y = textY;
     window->line_spacing = lineSpacing;
     window->flags = flags;

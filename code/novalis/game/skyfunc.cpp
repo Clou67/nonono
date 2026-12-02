@@ -45,8 +45,8 @@ void SkyLevelNone(void)
 {
     FastMtx4Identity(&outMatrix.v0.x);
 
-    for (int shell_index = 0; shell_index < Sky->shell_cnt; shell_index++)
-        SkyDrawShell(shell_index);
+    for (int shellIndex = 0; shellIndex < Sky->shell_cnt; shellIndex++)
+        SkyDrawShell(shellIndex);
 }
 
 void SkyLevel_01(void)
@@ -60,8 +60,8 @@ void SkyLevel_01(void)
     Sky->clear_screen = 0;
     ClearVec4Inline(&rotation);
 
-    for (int shell_index = 0; shell_index < Sky->shell_cnt; shell_index++) {
-        switch (shell_index) {
+    for (int shellIndex = 0; shellIndex < Sky->shell_cnt; shellIndex++) {
+        switch (shellIndex) {
         case 2:
             rotation.z = (worldUpdateTime & (slowRotationPeriod - 1)) * (2.0f * pi / slowRotationPeriod) - pi;
             FastEulerToMtx2(&outMatrix, &rotation);
@@ -82,7 +82,7 @@ void SkyLevel_01(void)
             break;
         }
 
-        SkyDrawShell(shell_index);
+        SkyDrawShell(shellIndex);
     }
 }
 
@@ -100,8 +100,8 @@ void SetupSkyGifPaging(void)
     GSloc = GSbase;
     GifLoadCnt = 0;
 
-    for (int texture_index = 0; texture_index < Sky->tex_cnt; texture_index++)
-        Sky->tex_defs[texture_index].tex0 = 0;
+    for (int textureIndex = 0; textureIndex < Sky->tex_cnt; textureIndex++)
+        Sky->tex_defs[textureIndex].tex0 = 0;
 }
 
 void DoSkyGifPaging(void)

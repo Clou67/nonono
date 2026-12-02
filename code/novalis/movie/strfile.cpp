@@ -1,10 +1,10 @@
 #include "sce.h"
 #include "strfile.h"
 
-int strFileBegin(StrFile *file, int sector, int file_size)
+int strFileBegin(StrFile *file, int sector, int fileSize)
 {
     file->sector = sector;
-    file->size = file_size;
+    file->size = fileSize;
     return 1;
 }
 

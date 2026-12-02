@@ -943,8 +943,8 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
     FontWindow box;
     char          text[256];
     int           cost;
-    int           message_id;
-    int           text_x;
+    int           messageId;
+    int           textX;
     unsigned short           ammoCost;
     char         *format;
     int           total;
@@ -965,7 +965,7 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
 
     if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1 &&
         WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] >= VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo) {
-        message_id = HELP_STR_YOURE_MAXED_OUT;
+        messageId = HELP_STR_YOURE_MAXED_OUT;
         goto message;
     }
     if (VendorMenu.rows[VendorMenu.cursor].isAmmo != 1)
@@ -982,13 +982,13 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
     FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(HELP_STR_HOW_MANY), -1);
     sprintf(text, VendorBoltsFormat, VendorAmmoQuantity);
     if (VendorAmmoQuantity >= 100)
-        text_x = 0x17;
+        textX = 0x17;
     else {
         if (VendorAmmoQuantity < 10)
             goto quantity_small;
-        text_x = 0x1e;
+        textX = 0x1e;
     }
-    FontPrintSmallLeft(text_x, 0x32, 0x80F0F0F0L, text, -1);
+    FontPrintSmallLeft(textX, 0x32, 0x80F0F0F0L, text, -1);
     goto quantity_done;
 quantity_small:
     FontPrintSmallLeft(0x25, 0x32, 0x80F0F0F0L, text, -1);
@@ -1004,9 +1004,9 @@ quantity_done:
     FontPrintSmallRight(0x40, 0x4c, 0x80F0F0F0L, text, -1);
     return;
 no_money:
-    message_id = HELP_STR_YOU_CANT_AFFORD_IT;
+    messageId = HELP_STR_YOU_CANT_AFFORD_IT;
 message:
-    FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(message_id), -1);
+    FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(messageId), -1);
     return;
 purchase:
     cost = UnlockableItems[35] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;

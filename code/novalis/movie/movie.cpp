@@ -189,9 +189,9 @@ int initAll(int lsn, int size, int language)
     thread.gp = &_gp;
     thread.option = 0;
 
-    int thread_id = CreateThread(&thread);
-    movieDecoderThread = thread_id;
-    _StartThread(thread_id, &moviePlayer->video_dec);
+    int threadId = CreateThread(&thread);
+    movieDecoderThread = threadId;
+    _StartThread(threadId, &moviePlayer->video_dec);
 
     if (!strFileBegin(&moviePlayer->str_file, lsn, size)) {
         opened = 0;
