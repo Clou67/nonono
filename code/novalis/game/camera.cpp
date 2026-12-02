@@ -275,7 +275,69 @@ void Camera_CopyLastPolarToQuat(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_InitBlender);
+void Camera_InitBlender(Mtx4 *cameraMatrix)
+{
+    enum { CAMERA_BLEND_START = 1, CAMERA_BLEND_RUNNING = 3, CAMERA_BLEND_CARTESIAN = 0, CAMERA_BLEND_POLAR = 1 };
+    Vec4 forward;
+    Vec4 right;
+    Vec4 up;
+    CamBlender *blender = &GameCamera.blender;
+
+    if (blender->state == CAMERA_BLEND_START) {
+        if (blender->reqType == CAMERA_BLEND_CARTESIAN) {
+            CopyVec4Inline(&blender->blendData.posData.pos, &cameraMatrix->v3);
+            MB_TransformToQuat(&blender->blendData.posData.q, cameraMatrix);
+        }
+
+        else if (blender->reqType == CAMERA_BLEND_WITH_POSITION_OFFSET) {
+            CopyVec4Inline(&blender->blendData.polarData.pos, &cameraMatrix->v3);
+            MB_TransformToQuat(&blender->blendData.polarData.q, cameraMatrix);
+            Camera_InitBlenderPolarHero();
+        }
+
+        else {
+            FastVec3Normalize(&forward, &Hero.moby->transform.v0, 1.0f);
+            FastVec3Normalize(&right, &Hero.moby->transform.v1, 1.0f);
+            FastVec3Normalize(&up, &Hero.moby->transform.v2, 1.0f);
+            Camera_Pos2Polar3d(&blender->blendData.polarData.orgPol, &cameraMatrix->v3, &GameCamera.pCurrentUpdCam->pos, &forward, &right, &up);
+            MB_TransformToQuat(&blender->blendData.polarData.orgQuat, cameraMatrix);
+            CopyVec4Inline(&blender->blendData.polarData.q, &blender->blendData.polarData.orgQuat);
+        }
+    }
+
+    else if (blender->reqType == CAMERA_BLEND_WITH_POSITION_OFFSET) {
+        Camera_CopyLastQuatToPolar();
+        Camera_InitBlenderPolarHero();
+    }
+
+    else if (blender->reqType == CAMERA_BLEND_POLAR) {
+        Camera_CopyLastQuatToPolar();
+        CopyVec4Inline(&blender->blendData.polarData.orgQuat, &blender->blendData.polarData.q);
+    }
+
+    else if (blender->reqType == CAMERA_BLEND_CARTESIAN)
+        Camera_CopyLastPolarToQuat();
+
+    GameCamera.blender.state = CAMERA_BLEND_RUNNING;
+    blender->type = blender->reqType;
+
+    if (blender->type == CAMERA_BLEND_CARTESIAN) {
+        CamBlenderPosQuat *blend = &blender->blendData.posData;
+        blend->posInterpFac = 0.0f;
+        blend->posInterpAdd = blend->reqPosInterpAdd;
+        CopyVec4Inline(&blend->orgPos, &blend->pos);
+        blend->quatInterpFac = 0.0f;
+        blend->quatInterpAdd = blend->reqQuatInterpAdd;
+        CopyVec4Inline(&blend->orgQuat, &blend->q);
+    }
+
+    else {
+        CamBlenderPolarQuat *blend = &blender->blendData.polarData;
+        blend->reqInterpFrames++;
+        blend->interpFrames = FastScaleRoundInt(blend->reqInterpFrames);
+        blend->interpMaxInv = 1.0f / FastIntToFloat(blend->interpFrames);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_BlendCamsPosQuat);
 

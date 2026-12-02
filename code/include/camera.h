@@ -262,4 +262,6 @@ void Camera_resetToFollow(void);
 
 void Camera_Pos2Polar3d(PolarSm *polar, Vec4 *position, Vec4 *origin, Vec4 *forward, Vec4 *right, Vec4 *up);
 
+void Camera_InitBlender(Mtx4 *cameraMatrix);
+
 #endif
