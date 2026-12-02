@@ -186,6 +186,7 @@ extern unsigned int Gif_Tex_Flush[12];
 extern unsigned int vu1GsRegsNormal[12];
 extern unsigned int vu1GsRegsEffects[12];
 extern unsigned int vu1GsRegsFont[44];
+extern unsigned int resetGsRegsFixed[];
 
 void VU1_setBufSizeByLevel(void);
 void VU1_initChain(void);

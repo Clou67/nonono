@@ -386,7 +386,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetPalMode);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetDrawGlobals);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupFogColorGsReg);
+void SetupFogColorGsReg(void)
+{
+    VU1_CHAIN_WORD(0) = DMA_TAG_REF | 0x13;
+    VU1_CHAIN_WORD(4) = (unsigned int)resetGsRegsFixed;
+    VU1_CHAIN_WORD(8) = 0;
+    VU1_CHAIN_WORD(12) = VIF_DIRECT | 0x13;
+
+    vu1_bufPtr.bytes += 16;
+
+    VU1_CHAIN_WORD(0) = DMA_TAG_REF | 11;
+    VU1_CHAIN_WORD(4) = (unsigned int)vu1GsRegsFont;
+    VU1_CHAIN_WORD(8) = 0;
+    VU1_CHAIN_WORD(12) = VIF_DIRECT | 11;
+
+    vu1_bufPtr.bytes += 16;
+
+    VU1_addGSregister(GS_REG_FOGCOL, VC.fogR | ((long)VC.fogG << 8) | ((long)VC.fogB << 16));
+}
 
 void ResetGsRegistersPr(void)
 {
