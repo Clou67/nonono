@@ -53,7 +53,31 @@ void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetAnimation);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetAnimationFrame);
+void MB_SetAnimationFrame(MobyInstance *moby, int animation, int frame, int blend, int flags)
+{
+    if (moby->animationBlend > 0.025f || moby->pAnimationLayers || moby->pManipulators || (flags & 4)) {
+        int slot = AnimCache_Register(moby);
+        if (slot >= 0) {
+            int interpolation = slot;
+            if (flags & 1) interpolation |= 0x100;
+            if (flags & 2) interpolation |= 0x200;
+            InterpolateAnimation(moby, interpolation);
+            CopyVec4Inline(&AnimationCachePositions[slot], &moby->transform.v3);
+            if (moby->updateId != 0xFF)
+                moby->previousAnimationId = moby->updateId;
+            moby->updateId = 0xFF;
+            moby->previousAnimationFrame = slot;
+        }
+    }
+    moby->animationFrame = frame;
+    moby->animationId = animation;
+    UpdateMobyFrameData(moby);
+    moby->animIScale = 1.0f;
+    moby->animSpeed = 1.0f / FastIntToFloat(blend);
+    moby->animationBlend = 0.0f;
+    moby->animationFlags &= ~MOBY_ANIMATION_ENDED;
+    moby->soundDesired = moby->pClass->animations[animation]->sound;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026C900);
 

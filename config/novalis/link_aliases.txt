@@ -941,3 +941,5 @@ Hud_DrawTexQuadOffset__FP8HudEntryiiiii = 0x0024FD28;
 FastDrawCulledSet__Fv = 0x002205E8;
 
 FastDrawMesh_VU__Fv = 0x0021FF9C;
+
+InterpolateAnimation__FP12MobyInstancei = 0x00266AC8;

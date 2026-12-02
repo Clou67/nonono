@@ -447,4 +447,8 @@ struct MobyColorTransition {
 void GetColorOfMoby(MobyInstance *moby, int *red, int *green, int *blue);
 void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transition);
 
+void InterpolateAnimation(MobyInstance *moby, int flags);
+extern Vec4 AnimationCachePositions[16];
+void MB_SetAnimationFrame(MobyInstance *moby, int animation, int frame, int blend, int flags);
+
 #endif
