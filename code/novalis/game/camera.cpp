@@ -756,7 +756,51 @@ void Camera_UpdateUnderWater(void)
 
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_SetCollFlags);
+void Camera_SetCollFlags(void)
+{
+    enum { CAMERA_COLL_DEFAULT = 0x14, CAMERA_COLL_WATER = 0x34, CAMERA_COLL_HOTSPOTS = 0x80, CAMERA_HERO_COLL_DEFAULT = 0xB4, CAMERA_HOTSPOT_LAVA = 0x100, CAMERA_HOTSPOT_DEATHSAND = 0xB00, CAMERA_HOTSPOT_QUICKSAND = 0x300, CAMERA_HOTSPOT_ICEWATER = 0xD00 };
+    CameraStatics *statics = &GameCamera.camStatics;
+
+    CameraCollFlags = CAMERA_COLL_DEFAULT;
+
+    if (Hero.stateType == HERO_STATE_TYPE_SWIM || Hero.stateType == HERO_STATE_TYPE_WATER_SURFACE || Hero.state == HERO_STATE_WADE)
+        CameraCollFlags = CAMERA_COLL_WATER;
+
+    if (Hero.stateType != HERO_STATE_TYPE_SWIM && Hero.waterHeight < GameCamera.position.z)
+        CameraCollFlags = CAMERA_COLL_DEFAULT;
+
+    CameraCollFlagsNoHotspots = CameraCollFlags;
+    CameraCollFlags |= CAMERA_COLL_HOTSPOTS;
+    CameraHeroCollFlags = CAMERA_HERO_COLL_DEFAULT;
+
+    if (Hero.hotSpotLava) {
+        statics->hotspot = CAMERA_HOTSPOT_LAVA;
+        CameraHeroCollFlags = CAMERA_HOTSPOT_LAVA | CAMERA_HERO_COLL_DEFAULT;
+    }
+
+    else if (Hero.hotSpotDeathSand) {
+        statics->hotspot = CAMERA_HOTSPOT_DEATHSAND;
+        CameraHeroCollFlags = CAMERA_HOTSPOT_DEATHSAND | CAMERA_HERO_COLL_DEFAULT;
+    }
+
+    else if (Hero.hotSpotQuickSand) {
+        statics->hotspot = CAMERA_HOTSPOT_QUICKSAND;
+        CameraHeroCollFlags = CAMERA_HOTSPOT_QUICKSAND | CAMERA_HERO_COLL_DEFAULT;
+    }
+
+    else if (Hero.hotSpotIceWater) {
+        statics->hotspot = CAMERA_HOTSPOT_ICEWATER;
+        CameraHeroCollFlags = CAMERA_HOTSPOT_ICEWATER | CAMERA_HERO_COLL_DEFAULT;
+    }
+
+    else if (Hero.hotSpotWater) {
+        statics->hotspot = 0;
+        CameraHeroCollFlags = CAMERA_HERO_COLL_DEFAULT;
+    }
+
+    else
+        CameraHeroCollFlags = statics->hotspot | CAMERA_HERO_COLL_DEFAULT;
+}
 
 void Camera_HandleScreenFade(void)
 {

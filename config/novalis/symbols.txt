@@ -174,7 +174,7 @@ Camera_BlendCams__FP9UpdateCam = 0x0020E4B0; // type:func size:0xB0
 HandleCameraShake__FP12CamOffsetReci = 0x0020E560; // type:func size:0x10C
 Camera_UpdateHeroInfo = 0x0020E670; // type:func size:0x37C
 Camera_UpdateUnderWater__Fv = 0x0020E9F0; // type:func size:0x14C
-Camera_SetCollFlags = 0x0020EB40; // type:func size:0x120
+Camera_SetCollFlags__Fv = 0x0020EB40; // type:func size:0x120
 Camera_HandleScreenFade__Fv = 0x0020EC60; // type:func size:0x48
 UpdateCameras = 0x0020ECA8; // type:func size:0x188
 Camera_GetFuncIdx__Fi = 0x0020EE30; // type:func size:0x4C
@@ -2771,3 +2771,9 @@ LevelCameras = 0x001675D0;
 CameraActivationState = 0x00169D10;
 
 TargetCrosshairs = 0x001694C0;
+
+CameraCollFlags = 0x0015EF5C;
+
+CameraCollFlagsNoHotspots = 0x0015EF60;
+
+CameraHeroCollFlags = 0x0015EF58;

@@ -300,4 +300,10 @@ void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotat
 void DrawCrosshairSprite(TargetCrosshair *crosshair, float x, float y);
 void TargetCrosshairDraw(void);
 
+extern int CameraCollFlags;
+extern int CameraCollFlagsNoHotspots;
+extern int CameraHeroCollFlags;
+
+void Camera_SetCollFlags(void);
+
 #endif
