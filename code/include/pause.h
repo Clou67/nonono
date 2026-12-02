@@ -5,6 +5,7 @@ struct MobyInstance;
 struct FontWindow;
 
 struct MenuScreen;
+struct WadEntry;
 
 struct MenuPage {
     char unk_00[0x38];
@@ -51,6 +52,65 @@ struct WeaponMenuListData {
     WeaponMenuItem *items;
 };
 
+// A grid of cells; each cell can name the resource to stream while it is selected.
+struct MenuGridCell {
+    char unk00[8];
+    short resource;
+};
+
+struct MenuGridData {
+    char unk00[0xC];
+    int selectedCell;
+    int rows;
+    char unk14[4];
+    MenuGridCell *cells;
+};
+
+struct MenuSaveSlotData {
+    char unk00[0x10];
+    int slot;
+};
+
+// Where a menu stream widget takes the index of the resource to show from.
+enum {
+    MENU_STREAM_FIXED = 0x1,
+    MENU_STREAM_SELECTED_LEVEL = 0x2,
+    MENU_STREAM_GRID_CELL = 0x4,
+    MENU_STREAM_GRID_GROUP = 0x8,
+    MENU_STREAM_MUSIC_READ = 0x10,
+    MENU_STREAM_COMPRESSED = 0x20,
+    MENU_STREAM_SAVE_SLOT = 0x100,
+    MENU_STREAM_CYCLE = 0x400,
+    MENU_STREAM_LANGUAGE = 0x1000,
+    MENU_STREAM_SKILL_POINT = 0x2000,
+    MENU_STREAM_LIST_ITEM = 0x4000
+};
+
+// States of a menu stream widget: it reads the first resource, then alternates its two buffers.
+enum {
+    MENU_STREAM_READ_FIRST = 0,
+    MENU_STREAM_WAIT_FIRST = 1,
+    MENU_STREAM_FIRST_READY = 2,
+    MENU_STREAM_WAIT_SECOND = 3,
+    MENU_STREAM_SECOND_READY = 4,
+    MENU_STREAM_WAIT_REPLACEMENT = 5,
+    MENU_STREAM_REPLACEMENT_DONE = 6
+};
+
+// A widget that streams one disc resource per selection into two alternating buffers.
+struct MenuStreamData {
+    WadEntry *entries;
+    int flags;
+    char unk08[8];
+    int *languageBase;
+    int state;
+    void *buffers[2];
+    int loadedEntry[2];
+    int fixedEntry;
+    int elapsedFrames;
+    int readOffset;
+};
+
 struct MenuScreen {
     int (*update)(MenuScreen *);
     int (*draw)(MenuScreen *);
@@ -66,6 +126,9 @@ struct MenuScreen {
     union {
         MenuTextListData list;
         WeaponMenuListData weapons;
+        MenuGridData grid;
+        MenuSaveSlotData save;
+        MenuStreamData stream;
     } data;
 };
 
@@ -99,6 +162,9 @@ struct PauseMenuState {
 };
 
 extern PauseMenuState PauseMenu;
+
+// Level highlighted on the galaxy map and level select.
+extern int SelectedLevel[];
 
 enum {
     PREVIEW_REQUEST_IDLE = 0,

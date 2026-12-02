@@ -21,6 +21,7 @@
 #include "sound.h"
 #include "hud.h"
 #include "initlevel.h"
+#include "wad.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
 
@@ -586,7 +587,249 @@ int ImageWidget_OnExit(ImageWidget *widget)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdateOptionsMenus);
+// Start of each language's resources in a language-dependent menu stream.
+struct MenuLanguageOffsets {
+    int offsets[6];
+};
+
+extern const MenuLanguageOffsets MenuStreamLanguageOffsets;
+const MenuLanguageOffsets MenuStreamLanguageOffsets = { { 0, 0, 12, 36, 48, 24 } };
+
+int UpdateOptionsMenus(MenuScreen *widget)
+{
+    MenuLanguageOffsets languageOffsets;
+    int selectFlags;
+    int resource;
+
+    selectFlags = widget->data.stream.flags;
+    widget->data.stream.elapsedFrames = widget->data.stream.elapsedFrames + 1;
+
+    if (selectFlags & MENU_STREAM_FIXED) {
+        resource = widget->data.stream.fixedEntry;
+
+        if (resource == -1)
+            return 0;
+    }
+
+    else if (selectFlags & MENU_STREAM_SELECTED_LEVEL)
+        resource = SelectedLevel[0];
+
+    else if (selectFlags & MENU_STREAM_GRID_CELL)
+        resource = PauseMenu.current->focus->data.grid.selectedCell;
+
+    else if (selectFlags & MENU_STREAM_SAVE_SLOT) {
+        resource = PauseMenu.current->focus->data.save.slot;
+
+        if (resource < 0)
+            resource = 0;
+
+        if (resource >= 5)
+            resource = 4;
+
+        if (g_memcard.stage < 3 && g_memcard.nextstage < 0) {
+            if (widget->data.stream.state == -1)
+                widget->data.stream.state = 0;
+
+            resource = g_memcard.memcards[0].info[resource].level;
+
+            if (resource == -1)
+                widget->data.stream.state = resource;
+
+            if (g_memcard.memcards[0].type != 2)
+                widget->data.stream.state = -1;
+        }
+
+        else
+            widget->data.stream.state = -1;
+    }
+
+    else if (selectFlags & MENU_STREAM_GRID_GROUP) {
+        MenuScreen *grid = PauseMenu.current->focus;
+
+        resource = grid->data.grid.cells[grid->data.grid.selectedCell].resource;
+
+        if (grid->data.grid.rows == 0)
+            widget->data.stream.state = -1;
+    }
+
+    else if (selectFlags & MENU_STREAM_CYCLE)
+        resource = widget->data.stream.elapsedFrames / FastScaleRoundInt(300) % 19;
+
+    else if (selectFlags & MENU_STREAM_LANGUAGE) {
+        languageOffsets = MenuStreamLanguageOffsets;
+        resource = *widget->data.stream.languageBase + languageOffsets.offsets[gameLanguage];
+    }
+
+    else {
+        MenuScreen *list = PauseMenu.current->focus;
+
+        resource = list->data.list.selected;
+
+        if (resource < 0)
+            resource = 0;
+
+        if (selectFlags & MENU_STREAM_LIST_ITEM) {
+            MenuTextItem *item = list->data.list.items;
+
+            item += resource;
+            resource = (item->action == 2) ? 9 : resource;
+        }
+    }
+
+    if (widget->data.stream.flags & MENU_STREAM_SKILL_POINT)
+        resource = (SkillPointFlags[resource] == 0) ? 30 : resource;
+
+    switch (widget->data.stream.state) {
+    case MENU_STREAM_READ_FIRST: {
+        void *buffer = widget->data.stream.buffers[0];
+
+        if (buffer != 0 && CdReadActive[0] == 0) {
+            if (widget->data.stream.entries[resource].length != 0) {
+                char *readAddress = (char *)buffer;
+                int started;
+
+                if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
+                    int readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
+
+                    widget->data.stream.readOffset = readOffset;
+                    readAddress += readOffset;
+                }
+
+                if (widget->data.stream.flags & MENU_STREAM_MUSIC_READ)
+                    started = music_LoadFile(readAddress, widget->data.stream.entries[resource].offset, widget->data.stream.entries[resource].length);
+
+                else
+                    started = music_LoadFile(readAddress, widget->data.stream.entries[resource].offset, widget->data.stream.entries[resource].length);
+
+                if (started != 0) {
+                    Menu_LockStreamBuffer(widget->data.stream.buffers[0]);
+                    widget->data.stream.loadedEntry[0] = resource;
+                    widget->data.stream.state = widget->data.stream.state + 1;
+                }
+
+                else
+                    widget->data.stream.state = -1;
+            }
+        }
+
+        break;
+    }
+
+    case MENU_STREAM_WAIT_FIRST:
+    case MENU_STREAM_WAIT_SECOND:
+    case MENU_STREAM_WAIT_REPLACEMENT:
+        if (CdReadActive[0] == 0) {
+            if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
+                void **readBuffer = &widget->data.stream.buffers[0];
+                int secondBuffer = widget->data.stream.state == MENU_STREAM_WAIT_SECOND;
+                char *data;
+
+                readBuffer += secondBuffer;
+                Menu_UnlockStreamBuffer(*readBuffer);
+                data = (char *)*readBuffer;
+                WadDecompress(data + widget->data.stream.readOffset, data);
+                widget->data.stream.readOffset = 0;
+            }
+
+            widget->data.stream.state = widget->data.stream.state + 1;
+        }
+
+        break;
+
+    case MENU_STREAM_REPLACEMENT_DONE:
+        widget->data.stream.state = MENU_STREAM_FIRST_READY;
+
+    case MENU_STREAM_FIRST_READY:
+        if (resource != widget->data.stream.loadedEntry[0]) {
+            if (resource == widget->data.stream.loadedEntry[1])
+                widget->data.stream.state = MENU_STREAM_SECOND_READY;
+
+            else {
+                void *buffer = widget->data.stream.buffers[1];
+
+                if (buffer == 0)
+                    widget->data.stream.state = MENU_STREAM_READ_FIRST;
+
+                else if (CdReadActive[0] == 0) {
+                    if (widget->data.stream.entries[resource].length != 0) {
+                        char *readAddress = (char *)buffer;
+                        int started;
+
+                        if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
+                            int readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
+
+                            widget->data.stream.readOffset = readOffset;
+                            readAddress += readOffset;
+                        }
+
+                        if (widget->data.stream.flags & MENU_STREAM_MUSIC_READ)
+                            started = music_LoadFile(readAddress, widget->data.stream.entries[resource].offset, widget->data.stream.entries[resource].length);
+
+                        else
+                            started = music_LoadFile(readAddress, widget->data.stream.entries[resource].offset, widget->data.stream.entries[resource].length);
+
+                        if (started != 0) {
+                            Menu_LockStreamBuffer(widget->data.stream.buffers[1]);
+                            widget->data.stream.loadedEntry[1] = resource;
+                            widget->data.stream.state = widget->data.stream.state + 1;
+                        }
+
+                        else
+                            widget->data.stream.state = -1;
+                    }
+                }
+            }
+        }
+
+        break;
+
+    case MENU_STREAM_SECOND_READY:
+        if (resource != widget->data.stream.loadedEntry[1]) {
+            if (resource == widget->data.stream.loadedEntry[0])
+                widget->data.stream.state = MENU_STREAM_FIRST_READY;
+
+            else {
+                void *buffer = widget->data.stream.buffers[0];
+
+                if (buffer == 0)
+                    widget->data.stream.state = -1;
+
+                else if (CdReadActive[0] == 0) {
+                    if (widget->data.stream.entries[resource].length != 0) {
+                        char *readAddress = (char *)buffer;
+                        int started;
+
+                        if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
+                            int readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
+
+                            widget->data.stream.readOffset = readOffset;
+                            readAddress += readOffset;
+                        }
+
+                        if (widget->data.stream.flags & MENU_STREAM_MUSIC_READ)
+                            started = music_LoadFile(readAddress, widget->data.stream.entries[resource].offset, widget->data.stream.entries[resource].length);
+
+                        else
+                            started = music_LoadFile(readAddress, widget->data.stream.entries[resource].offset, widget->data.stream.entries[resource].length);
+
+                        if (started != 0) {
+                            Menu_LockStreamBuffer(widget->data.stream.buffers[0]);
+                            widget->data.stream.loadedEntry[0] = resource;
+                            widget->data.stream.state = widget->data.stream.state + 1;
+                        }
+
+                        else
+                            widget->data.stream.state = -1;
+                    }
+                }
+            }
+        }
+
+        break;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_DrawWithText);
 

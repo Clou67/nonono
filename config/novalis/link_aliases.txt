@@ -912,3 +912,4 @@ DrawOxygenMeter = 0x0024BC40;
 HudEntry_GetSlideOffset__FP8HudEntryPiT1ii = 0x0024B170;
 Hud_DrawEffectTexQuad__Fiiiiii = 0x002506C8;
 FastMulVec3__FP4Vec4N20 = 0x00221258;
+UpdateOptionsMenus = 0x002937D0;

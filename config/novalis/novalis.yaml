@@ -153,6 +153,8 @@ segments:
     - [0xac258, .rodata, game/music]
     - [0xac280, .rodata, game/npc]  # separators, jump table
     - [0xac2c0, data]
+    - [0xac3d0, .rodata, game/pause]  # menu stream language offsets, UpdateOptionsMenus jump table
+    - [0xac410, data]
     - [0xac4d0, .rodata, game/shrubfunc]  # texture overflow message
     - [0xac4e8, data]
     - [0xac530, .rodata, game/space]  # UpdateSpace jump table
