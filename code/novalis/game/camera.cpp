@@ -945,7 +945,58 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", DrawCrosshairSpr
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_0020FB58);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", DrawTargetCrosshair);
+void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotation, Vec4 *position, int font, int style, float rotationStep)
+{
+    enum { CROSSHAIR_DEFAULT_STYLE = -1, CROSSHAIR_ROTATED_STYLE = 2, CROSSHAIR_ROTATED_FONT = 13, CROSSHAIR_WEAPON_FONT_FIRST = 31, CROSSHAIR_WEAPON_FONT_LAST = 39, CROSSHAIR_MAX_COUNT = 3 };
+
+    if (gameMode == GAME_MODE_SCENE)
+        return;
+
+    if (TargetCrosshairs.count >= CROSSHAIR_MAX_COUNT)
+        return;
+
+    TargetCrosshair *crosshair = &TargetCrosshairs.entries[TargetCrosshairs.count];
+    crosshair->moby = moby;
+    crosshair->color = color;
+    crosshair->scale = scale;
+    crosshair->rotation = rotation;
+    crosshair->font = font;
+
+    if (position) {
+        CopyVec4Inline(&crosshair->position, position);
+        crosshair->hasPosition = 1;
+    }
+
+    else
+        crosshair->hasPosition = 0;
+
+    if (style == CROSSHAIR_DEFAULT_STYLE) {
+        switch (font) {
+            case CROSSHAIR_ROTATED_FONT:
+            case CROSSHAIR_WEAPON_FONT_FIRST:
+            case CROSSHAIR_WEAPON_FONT_FIRST + 1:
+            case CROSSHAIR_WEAPON_FONT_FIRST + 2:
+            case CROSSHAIR_WEAPON_FONT_FIRST + 3:
+            case CROSSHAIR_WEAPON_FONT_FIRST + 4:
+            case CROSSHAIR_WEAPON_FONT_FIRST + 5:
+            case CROSSHAIR_WEAPON_FONT_FIRST + 6:
+            case CROSSHAIR_WEAPON_FONT_FIRST + 7:
+            case CROSSHAIR_WEAPON_FONT_LAST:
+                crosshair->style = CROSSHAIR_ROTATED_STYLE;
+                crosshair->rotationStep = 1.5707963267948966f;
+                crosshair->spriteCount = 0;
+                break;
+        }
+    }
+
+    else {
+        crosshair->style = style;
+        crosshair->rotationStep = rotationStep;
+        crosshair->spriteCount = 4;
+    }
+
+    TargetCrosshairs.count++;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", TargetCrosshairDraw);
 

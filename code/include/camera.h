@@ -275,4 +275,26 @@ struct CameraActivationVars {
 
 void Camera_UpdateUnderWater(void);
 
+struct TargetCrosshair {
+    Vec4 position;
+    float scale;
+    int color;
+    int font;
+    float rotation;
+    MobyInstance *moby;
+    short hasPosition;
+    short spriteCount;
+    float rotationStep;
+    int style;
+};
+
+struct TargetCrosshairQueue {
+    TargetCrosshair entries[4];
+    int count;
+};
+
+extern TargetCrosshairQueue TargetCrosshairs;
+
+void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotation, Vec4 *position, int font, int style, float rotationStep);
+
 #endif

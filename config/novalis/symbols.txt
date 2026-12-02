@@ -185,7 +185,7 @@ Camera_Pos2Polar__FP7PolarSmP4Vec4T1 = 0x0020F230; // type:func size:0x78
 Camera_CollSphereBump = 0x0020F2A8; // type:func size:0x1C8
 Camera_DrawReticule = 0x0020F480; // type:func size:0x3B4
 DrawCrosshairSprite = 0x0020F838; // type:func size:0x31C
-DrawTargetCrosshair = 0x0020FB60; // type:func size:0xDC
+DrawTargetCrosshair__FP12MobyInstanceiffP4Vec4iif = 0x0020FB60; // type:func size:0xDC
 TargetCrosshairDraw = 0x0020FC40; // type:func size:0x16C
 Camera_CollPrimTest = 0x0020FDB0; // type:func size:0x164
 IsPntInCollPrim = 0x0020FF18; // type:func size:0x3A0
@@ -2769,3 +2769,5 @@ AnimationCachePositions = 0x00197180;
 LevelCameras = 0x001675D0;
 
 CameraActivationState = 0x00169D10;
+
+TargetCrosshairs = 0x001694C0;
