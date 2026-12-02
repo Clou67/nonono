@@ -297,4 +297,7 @@ extern TargetCrosshairQueue TargetCrosshairs;
 
 void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotation, Vec4 *position, int font, int style, float rotationStep);
 
+void DrawCrosshairSprite(TargetCrosshair *crosshair, float x, float y);
+void TargetCrosshairDraw(void);
+
 #endif

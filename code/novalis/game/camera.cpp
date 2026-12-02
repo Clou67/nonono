@@ -998,7 +998,39 @@ void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotat
     TargetCrosshairs.count++;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", TargetCrosshairDraw);
+void TargetCrosshairDraw(void)
+{
+    enum { CROSSHAIR_MOBY_STATE_FE = 0xFE, CROSSHAIR_MOBY_STATE_FD = 0xFD };
+    Vec4 center;
+    Vec4 screenPosition;
+
+    if (Hero.state == HERO_STATE_CUT_SCENE)
+        TargetCrosshairs.count = 0;
+
+    if (TargetCrosshairs.count) {
+        center.x = FastIntToFloat(Scrn.halfX);
+        center.y = FastIntToFloat(Scrn.halfY);
+
+        for (int index = 0; index < TargetCrosshairs.count; index++) {
+            TargetCrosshair *crosshair = &TargetCrosshairs.entries[index];
+
+            if (crosshair->moby && crosshair->moby->state != CROSSHAIR_MOBY_STATE_FE && crosshair->moby->state != CROSSHAIR_MOBY_STATE_FD) {
+                if (crosshair->hasPosition) {
+                    ScreenPosFromWorldSpace(&screenPosition.x, &crosshair->position.x);
+                    screenPosition.x = (screenPosition.x - FastIntToFloat(Scrn.minX)) * 0.0625f;
+                    screenPosition.y = (screenPosition.y - FastIntToFloat(Scrn.minY)) * 0.0625f;
+                }
+
+                else
+                    CopyVec4Inline(&screenPosition, &center);
+
+                DrawCrosshairSprite(crosshair, screenPosition.x, screenPosition.y);
+            }
+        }
+
+        TargetCrosshairs.count = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_CollPrimTest);
 
