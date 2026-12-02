@@ -6,6 +6,7 @@
 #include "mobyutil.h"
 #include "fastfunc.h"
 #include "hero.h"
+#include "initlevel.h"
 #include "gameglobals.h"
 #include "water.h"
 #include "pad.h"
@@ -24,7 +25,9 @@ int HeroScreenFadeActive __attribute__((section(".sdata"))) = 0;
 int HeroScreenFadePhase __attribute__((section(".sdata"))) = 0;
 int HelpHintTimer __attribute__((section(".sdata"))) = 0;
 int HeroSdata15F68C __attribute__((section(".sdata"))) = 0;
-int HeroSdata15F690[8] __attribute__((section(".sdata"))) = {1, 11, 0, 0, 12, 13, 7, 8};
+int HeroSdata15F690[4] __attribute__((section(".sdata"))) = {1, 11, 0, 0};
+int HeroGadgetLayerSlots[2] = {12, 13};
+int HeroSdata15F6A8[2] __attribute__((section(".sdata"))) = {7, 8};
 int HeroSdata15F6B0 __attribute__((section(".sdata"))) = 10;
 int HeroSdata15F6B4 __attribute__((section(".sdata"))) = -1;
 int HeroSdata15F6B8[6] __attribute__((section(".sdata"))) = {0x10030065, 0x11040065, 0xFFFF, 0, 0, 1};
@@ -596,7 +599,246 @@ int Hero_GetOverlayAnimId(int overlay)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateOverlayAnimLayer);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetAnimLayers);
+AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int slot);
+void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
+
+// Joint frame buffers of the gadget arm layers: two frames of 0x400 bytes per layer.
+extern unsigned char HeroGadgetLayerFrames[0x1000];
+
+// Blends the arm animation layers that follow the held gadget in and out, and keeps their frames in step with the hero's.
+void Hero_UpdateGadgetAnimLayers(void)
+{
+    int layerIndex;
+
+    for (layerIndex = 0; layerIndex < 2; layerIndex++) {
+        HeroState *hero = &Hero;
+        AnimLayer *layer;
+        int sequenceChanged;
+        struct {
+            short value;
+        } changing;
+        int aiming;
+        int index;
+        int frame;
+        float aimPitch;
+        AnimLayer *current = Hero.gadgetAnimLayers[layerIndex];
+
+        if (current != 0 && current->fadingOut != 0) {
+            if (Delt(current->weight, 0.0f, transStepScale * 0.1f) == 0.0f)
+                MB_FreeAnimLayer(hero->moby, &Hero.gadgetAnimLayers[layerIndex]);
+        }
+
+        else {
+            int animationCount = hero->heldItemAnimations;
+            int wanted = 0;
+
+            if (animationCount != 0 && (layerIndex == 0 || animationCount == 2))
+                wanted = 1;
+
+            {
+                HeroState *owner = &Hero;
+
+                if (owner->handItemHidden != 0) {
+                    AnimLayer *cancelled;
+
+                    wanted = 0;
+                    cancelled = Hero.gadgetAnimLayers[layerIndex];
+
+                    if (cancelled != 0)
+                        cancelled->fadingOut = 1;
+                }
+            }
+
+            if (wanted) {
+                HeroState *owner = &Hero;
+
+                if (Hero.gadgetAnimLayers[layerIndex] == 0) {
+                    AnimLayer *allocated = MB_AllocAnimLayer(owner->moby, HeroGadgetLayerSlots[layerIndex]);
+
+                    Hero.gadgetAnimLayers[layerIndex] = allocated;
+                    allocated->weight = 0.0f;
+                    Hero.gadgetAnimLayers[layerIndex]->animClass = MobyClasses[(unsigned char)MobyClassLookup[layerIndex + 1]];
+                }
+            }
+
+            else {
+                HeroState *owner = &Hero;
+                AnimLayer *fading = Hero.gadgetAnimLayers[layerIndex];
+
+                if (fading == 0)
+                    continue;
+
+                if (Delt(fading->weight, 0.0f, transStepScale * 0.1f) == 0.0f)
+                    MB_FreeAnimLayer(owner->moby, &Hero.gadgetAnimLayers[layerIndex]);
+            }
+        }
+
+        {
+            HeroState *owner = &Hero;
+            MobyInstance *heroMoby;
+
+            layer = Hero.gadgetAnimLayers[layerIndex];
+
+            if (layer == 0)
+                continue;
+
+            heroMoby = owner->moby;
+            sequenceChanged = heroMoby->updateId != heroMoby->animationId;
+
+            if (owner->heldItemAnimMoby[0] != 0 && owner->armLayerFade == 0)
+                Delt(layer->weight, 0.0f, transStepScale * 0.1f);
+
+            else if (layer->fadingOut == 0)
+                Delt(layer->weight, 1.0f, transStepScale * 0.1f);
+        }
+
+        changing.value = 0;
+
+        if (sequenceChanged) {
+            HeroState *owner = &Hero;
+
+            if (owner->animChanging != 0) {
+                int target = Hero_GetAnim(layer->curSeq);
+
+                if (target != Hero_GetAnim(owner->moby->animationId))
+                    changing.value = layer->prevSeq != layer->curSeq;
+            }
+        }
+
+        layer->sequenceChanging = changing.value;
+        aiming = Hero_GetGadgetAnimBlend(hero->moby->animationId, &aimPitch);
+
+        if (aiming != 0 || layer->aimBlending != 0) {
+            if (aimPitch != 0.0f) {
+                float stepScale = transStepScaleSq;
+                HeroTweaker *tweaks = HeroTweaks;
+
+                tweaks[9].target.y = aimPitch;
+                tweaks[8].target.y = aimPitch;
+                tweaks[9].gain = stepScale * 0.05f;
+                tweaks[9].damp = stepScale * 0.3f;
+                tweaks[8].gain = stepScale * 0.05f;
+                tweaks[8].damp = stepScale * 0.3f;
+            }
+
+            if (aiming != 0 && (layer->aimBlending == 0 || layer->curSeq != 0)) {
+                if (layer->prevSeq == layer->curSeq || 0.5f < layer->blend) {
+                    layer->prevSeq = layer->curSeq;
+                    layer->prevFrame = layer->curFrame;
+                }
+
+                layer->blend = 0.0f;
+                layer->curSeq = 0;
+                layer->curFrame = 0;
+                layer->speed = 1.0f;
+                layer->frameScale = 1.0f / (float)FastScaleRoundInt(15);
+                layer->aimBlending = 1;
+                layer->aimBlendStarted = 0;
+            }
+
+            if (aiming == 0) {
+                if (layer->aimBlendStarted == 0) {
+                    MobyInstance *heroMoby = hero->moby;
+
+                    layer->curSeq = Hero_DefaultByteIfFF(heroMoby, heroMoby->animationId);
+                    layer->curFrame = 0;
+                    layer->aimBlendStarted = 1;
+                    layer->blend = 0.0f;
+                    layer->speed = 0.0f;
+                }
+
+                else {
+                    float blend = layer->blend + transStepScale * 0.1f;
+
+                    layer->blend = blend;
+
+                    if (1.0f < blend)
+                        layer->blend = 1.0f;
+
+                    if (layer->blend == 1.0f)
+                        layer->aimBlending = 0;
+                }
+            }
+
+            else
+                layer->speed = 1.0f;
+
+            for (frame = 0; frame < 2; frame++) {
+                unsigned char *sequences = &layer->prevSeq;
+                unsigned char *fromBuffer = &layer->prevFromBuffer;
+
+                if (sequences[frame] < 0x17) {
+                    fromBuffer[frame] = 1;
+                    (&layer->prevFrameData)[frame] = HeroGadgetLayerFrames + (layerIndex * 0x800 + frame * 0x400);
+                }
+
+                else
+                    fromBuffer[frame] = 0;
+            }
+
+            MB_UpdateAnimLayer(hero->moby, layer);
+        }
+
+        else {
+            if (layer->sequenceChanging == 0) {
+                HeroState *owner = &Hero;
+
+                for (index = 0; index < 2; index++) {
+                    if (!sequenceChanged || index == 1) {
+                        MobyInstance *heroMoby = owner->moby;
+                        unsigned char *sequences = &layer->prevSeq;
+
+                        // The moby is offset by the index first, so index 0 reads updateId and 1 animationId.
+                        sequences[index] = Hero_DefaultByteIfFF(heroMoby, ((MobyInstance *)((unsigned char *)heroMoby + index))->updateId);
+                    }
+                }
+            }
+
+            if (layer->sequenceChanging != 0) {
+                float blend = layer->blend + transStepScale * 0.15f;
+
+                layer->blend = blend;
+
+                if (1.0f <= blend) {
+                    layer->prevSeq = layer->curSeq;
+                    layer->prevFrame = layer->curFrame;
+                    layer->sequenceChanging = 0;
+                }
+            }
+
+            else {
+                if (!sequenceChanged)
+                    layer->prevFrame = hero->moby->previousAnimationFrame;
+
+                // Both arms are the same; the test on a layer that is never null keeps retail's registers.
+                if (layer) {
+                    layer->curFrame = hero->moby->animationFrame;
+                    layer->blend = hero->moby->animationBlend;
+                }
+
+                else {
+                    layer->curFrame = hero->moby->animationFrame;
+                    layer->blend = hero->moby->animationBlend;
+                }
+            }
+
+            for (frame = 0; frame < 2; frame++) {
+                unsigned char *sequences = &layer->prevSeq;
+                unsigned char *fromBuffer = &layer->prevFromBuffer;
+
+                if (sequences[frame] < 0x17) {
+                    fromBuffer[frame] = 1;
+                    (&layer->prevFrameData)[frame] = HeroGadgetLayerFrames + (layerIndex * 0x800 + frame * 0x400);
+                }
+
+                else
+                    fromBuffer[frame] = 0;
+            }
+
+            MB_UpdateAnimLayer(hero->moby, layer);
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWeaponReadyAnim);
 

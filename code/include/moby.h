@@ -371,7 +371,10 @@ struct AnimLayer {
     float blend;             /* 0x24   */
     float speed;             /* 0x28 */
     float frameScale;        /* 0x2c */
-    unsigned char _pad30[8];
+    short sequenceChanging;  /* 0x30: blending from prevSeq to curSeq */
+    unsigned char aimBlending;          /* 0x32 */
+    unsigned char aimBlendStarted;      /* 0x33 */
+    int fadingOut;           /* 0x34 */
     void *prevFrameData;     /* 0x38 */
     void *curFrameData;      /* 0x3c */
 };

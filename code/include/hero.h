@@ -356,7 +356,7 @@ struct HeroState {
     int queuedFrameRequest;
     char unkABC[4];
     Mtx4 jointMatrices[9];
-    char unkD00[8];
+    AnimLayer *gadgetAnimLayers[2]; // 0xD00: arm layers that follow the held gadget
     MobyInstance *heldItemAnimMoby[2];
     char unkD10[0x4];
     int armLayerFade;
