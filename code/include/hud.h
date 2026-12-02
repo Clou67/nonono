@@ -180,7 +180,8 @@ struct HudBankHeader {
     int frameRefs;            // 0x08
     int palettePages;         // 0x0C
     int imagePages;           // 0x10
-    char unk_14[0x40];
+    int paletteEnds[8]; // 0x14: cumulative palette page counts per bank
+    int imageEnds[8]; // 0x34: cumulative image page counts per bank
     int hasBank0;             // 0x54: banks 0, 2, 3 and 4 are sent to the IOP stash
     int bank1Size;            // 0x58: bank 1 lives in the HUD heap
     int hasBank2;             // 0x5C
@@ -250,5 +251,7 @@ void Hud_DrawTextBoxCentered(int x, int y, int color, char *text);
 
 void Hud_DrawTexHeaderQuad(int frame, int x, int y, int width, int height, int alpha);
 void Hud_DrawTextBoxFrame(int x, int y, int width, int height, int alpha);
+
+void Hud_ClearBank(int bank);
 
 #endif

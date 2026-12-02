@@ -71,7 +71,27 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_LoadBankData);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SetupBank);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ClearBank);
+void Hud_ClearBank(int bank)
+{
+    int base = (int)HudState.header->bankData[bank];
+    if (!bank) {
+        for (int page = 0; page < HudState.header->imageEnds[0]; page++)
+            HudState.imagePages[page].gsBlockOffset = 0;
+    }
+    int first = bank ? HudState.header->paletteEnds[bank - 1] : 0;
+    int last = HudState.header->paletteEnds[bank];
+    for (int page = first; page < last; page++) {
+        HudState.palettePages[page].sourceAddress -= base;
+        HudState.palettePages[page].sourceAddress |= 0x80000000;
+    }
+    first = bank ? HudState.header->imageEnds[bank - 1] : 0;
+    last = HudState.header->imageEnds[bank];
+    for (int page = first; page < last; page++) {
+        HudState.imagePages[page].sourceAddress -= base;
+        HudState.imagePages[page].sourceAddress |= 0x80000000;
+    }
+    HudState.header->bankData[bank] = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_UploadBankIcons);
 
