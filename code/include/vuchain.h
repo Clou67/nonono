@@ -63,6 +63,7 @@ extern int Level;
 #define LEVEL_QUARTU 0xF
 #define LEVEL_KALEBO_3 0x10
 #define LEVEL_VELDIN_ORBIT 0x11
+#define LEVEL_VELDIN_2 0x12
 
 #define LEVEL_COUNT 19
 

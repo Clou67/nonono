@@ -794,7 +794,7 @@ Hero_MoveWithPlatform__FP12MobyInstanceP4Vec4T1 = 0x00249618;
 
 Hero_ResolveCollisionWithHistory__Fv = 0x00233D08;
 
-Hero_GetGroundInfo__Fv = 0x00232DC0;
+Hero_GetGroundInfo = 0x00232DC0;
 
 Hero_SnapToGround__Fv = 0x00233588;
 
@@ -933,3 +933,6 @@ FrontEnd_InitMenu__Fv = 0x0028C6C8;
 mode_creditsInit__Fv = 0x002AD558;
 Menu_UnlockLevelWidget__Fv = 0x00298F80;
 Hero_UpdateGadgetGlows = 0x002297B0;
+Hero_GetGroundRay__FP4Vec4T0iff = 0x00232CC0;
+CollWaterHeight__FP4Vec4T0 = 0x0026ED38;
+CollSoundSurface__Fv = 0x00215208;

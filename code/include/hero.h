@@ -88,7 +88,8 @@ struct HeroState {
     Vec4 position;
     // z is the yaw.
     Vec4 rotation;
-    char unkA0[0x20];
+    char unkA0[0x10];
+    Vec4 gravityPoint;           // 0xB0: the point gravity pulls toward in HERO_GRAVITY_TO_POINT
     // The point enemies aim at.
     Vec4 aimPos;
     Vec4 cgPos;
@@ -161,17 +162,22 @@ struct HeroState {
     int forwardDropDetected;
     char unk264[0xC];
     Vec4 groundNormal;
-    char unk280[0x10];
+    Vec4 waterNormal;
     Vec4 gravityDir;
     Vec4 groundPoint;
-    char unk2B0[0x28];
+    Vec4 lastGroundPoint;        // 0x2B0: ground point of the last grounded frame
+    // Side probes, left then right: height of the ground there above groundHeight and its slope.
+    float sideDrop[2];
+    float sidePitch[2];
+    float sideRoll[2];
     float groundHeight;
     float groundDist;
     float groundSlope;
-    char unk2E4[0x8];
+    float groundPitch;
+    float groundRoll;
     float groundAngZ;
     float waterHeight;
-    char unk2F4[0x4];
+    float sinkHeight;            // 0x2F4: surface height of sinking ground
     int inWaterFrames;
     MobyInstance *standingOnMoby;
     int framesGroundedCnt;
@@ -339,7 +345,7 @@ struct HeroState {
     float slamDescending;
     char unkA74[0x8];
     int crouchSwingToggle;
-    char unkA80[4];
+    MobyInstance *lastLandedMoby; // 0xA80
     MobyInstance *hiddenMoby; // 0xA84
     MobyInstance *ratchetMoby;
     MobyInstance *transformMoby; // 0xA8C
@@ -793,7 +799,7 @@ enum HeroComboKind {
 };
 
 // HeroState::gravityMode; the other modes tilt the hero's gravity.
-enum HeroGravityMode { HERO_GRAVITY_WORLD_DOWN = 0 };
+enum HeroGravityMode { HERO_GRAVITY_WORLD_DOWN = 0, HERO_GRAVITY_GROUND_NORMAL = 1, HERO_GRAVITY_TO_POINT = 2 };
 
 // One row of HeroAttackTable, indexed by HeroState::attackRecord.
 struct HeroAttackRow {

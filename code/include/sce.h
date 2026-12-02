@@ -284,6 +284,7 @@ struct EeSemaParam {
 };
 
 extern "C" {
+void sceVu0Normalize(float *out, float *in);
 int CreateSema(EeSemaParam *parameters);
 int DeleteSema(int semaphore);
 int SignalSema(int semaphore);

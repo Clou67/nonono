@@ -424,6 +424,8 @@ struct MobyVarId {
 MobyInstance *MB_FindMobyByVarId(int id);
 
 int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
+float CollWaterHeight(Vec4 *point, Vec4 *normal);
+int CollSoundSurface(void);
 
 void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby);
 

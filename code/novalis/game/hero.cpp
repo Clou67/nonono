@@ -1527,9 +1527,219 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_WallSloopMoti
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KneeBumpMotion);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateExternalThrust);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetGroundRay);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetGroundInfo);
+void Hero_GetGroundRay(Vec4 *start, Vec4 *end, int alongGravity, float startOffset, float length);
+
+// Kinds of ground under the hero (CollHotspot).
+enum { GROUND_TYPE_WATER = 0, GROUND_TYPE_SINK = 11, GROUND_TYPE_SINK_TRIGGER = 13 };
+
+// Probes the ground under the hero: its point, normal, slope and type, the water surface, gravity's direction and the tilt of the ground under and beside the hero.
+void Hero_GetGroundInfo(void)
+{
+    Vec4 rayEnd;
+    Vec4 rayStart;
+    Vec4 angles;
+    Vec4 sideStart;
+    Vec4 sideEnd;
+    Vec4 sideAngles;
+    Vec4 sideNormal;
+    float drop;
+    int soundClass;
+    int side;
+    float sideAngle;
+    TargetVars *target;
+    int alongGravity;
+    float startOffset;
+
+    Hero.groundNormal.z = 1.0f;
+    Hero.framesNotGrounded++;
+    Hero.framesOffGround++;
+    Hero.groundNormal.x = 0.0f;
+    Hero.groundNormal.y = 0.0f;
+    Hero.groundSlope = 0.0f;
+    Hero.groundHeight = 0.0f;
+    FastVecZero(&Hero.groundPoint);
+    Hero.onFlaggedGroundMoby = 0;
+    Hero.groundDist = 32.0f;
+    Hero.standingOnMoby = 0;
+
+    if (Hero.inWaterFrames != 0)
+        Hero.inWaterFrames++;
+
+    alongGravity = 0;
+
+    if (Hero.gravityMode)
+        alongGravity = 1;
+
+    startOffset = Hero.collRadius * 2.2f;
+
+    if (Hero.stateType == HERO_STATE_TYPE_FALL)
+        startOffset = Hero.collRadius * 2.9f;
+
+    Hero_GetGroundRay(&rayStart, &rayEnd, alongGravity, startOffset, -48.0f);
+
+    if (CollLine(&rayStart, &rayEnd, 2, Hero.moby, 0) == 0)
+        goto grounded;
+
+    soundClass = CollSoundSurface();
+
+    if (soundClass == -1)
+        soundClass = 3;
+
+    Hero.groundSoundClass = soundClass;
+    Hero.groundType = CollHotspot();
+
+    if (Hero.groundType == GROUND_TYPE_WATER) {
+        Hero.waterHeight = CollWaterHeight(&CollOutput.ip, &Hero.waterNormal);
+
+        if (Hero.position.z < Hero.waterHeight && Hero.inWaterFrames <= 0)
+            Hero.inWaterFrames = 1;
+
+        if (CollLine(&rayStart, &rayEnd, 0x24, Hero.moby, 0) == 0)
+            goto gravity;
+
+        soundClass = CollSoundSurface();
+
+        if (Level == LEVEL_NOVALIS || Level == LEVEL_VELDIN_2)
+            soundClass = 3;
+
+        Hero.groundSoundClass = soundClass;
+    }
+
+    if (Hero.groundType == GROUND_TYPE_SINK_TRIGGER) {
+        Hero.waterHeight = CollOutput.ip.z;
+        rayStart.z = CollOutput.ip.z - 0.01f;
+
+        if (CollLine(&rayStart, &rayEnd, 4, Hero.moby, 0) == 0)
+            goto gravity;
+    }
+
+    if (Hero.groundType == GROUND_TYPE_SINK) {
+        Hero.sinkHeight = CollOutput.ip.z;
+        goto gravity;
+    }
+
+    if (CollOutput.pMoby != 0) {
+        if (MB_isCrate(CollOutput.pMoby))
+            Hero.onFlaggedGroundMoby = 1;
+
+        target = MB_GetTargetVars(CollOutput.pMoby);
+
+        if (target != 0 && (target->flags & 8))
+            Hero.onFlaggedGroundMoby = 1;
+    }
+
+    if (CollOutput.poly > 0) {
+        CopyVec4Inline(&Hero.groundPoint, &CollOutput.ip);
+        Hero.groundHeight = CollOutput.ip.z;
+        Hero.groundDist = FastVec3Dist(&Hero.position, &Hero.groundPoint);
+        Hero.standingOnMoby = CollOutput.pMoby;
+        sceVu0Normalize(&Hero.groundNormal.x, &CollOutput.normal.x);
+        Hero.groundSlope = Hero_RelativeZAngle(&CollOutput.normal);
+        Hero.groundAngZ = FastArcTan(CollOutput.normal.x, CollOutput.normal.y);
+        FastSubVec3(&angles, &Hero.groundPoint, &Hero.position);
+
+        if (0.0f < FastVec3Dot(&angles, &Hero.groundNormal))
+            Hero.groundDist = -Hero.groundDist;
+
+        if (Hero.groundDist < 0.02f) {
+            Hero.framesOffGround = 0;
+
+            if (Hero.groundSlope <= 0.87266463f || Hero.gravityMode == HERO_GRAVITY_GROUND_NORMAL || Hero.stateType == 0x16) {
+                Hero.framesNotGrounded = 0;
+                Hero.lastLandedMoby = CollOutput.pMoby;
+            }
+        }
+    }
+
+grounded:
+    if (Hero.framesNotGrounded != 0)
+        Hero.framesGroundedCnt = 0;
+
+    else {
+        Hero.framesGroundedCnt++;
+        CopyVec4Inline(&Hero.lastGroundPoint, &Hero.groundPoint);
+    }
+
+    if (Hero.position.z > Hero.waterHeight)
+        Hero.inWaterFrames = 0;
+
+gravity:
+    FastVecZero(&Hero.gravityDir);
+
+    switch (Hero.gravityMode) {
+    case HERO_GRAVITY_WORLD_DOWN:
+        Hero.gravityDir.z = -1.0f;
+        break;
+
+    case HERO_GRAVITY_GROUND_NORMAL:
+        CopyVec4Inline(&Hero.gravityDir, &Hero.groundNormal);
+        FastVec3Scale(&Hero.gravityDir, &Hero.gravityDir, -1.0f);
+        break;
+
+    case HERO_GRAVITY_TO_POINT:
+        FastSubVec3(&Hero.gravityDir, &Hero.gravityPoint, &Hero.position);
+        FastVec3Normalize(&Hero.gravityDir, &Hero.gravityDir, 1.0f);
+        break;
+    }
+
+    Hero.groundPitch = 0.0f;
+    Hero.groundRoll = 0.0f;
+    Hero.sideRoll[0] = 0.0f;
+    Hero.sideRoll[1] = 0.0f;
+    Hero.sidePitch[0] = 0.0f;
+    Hero.sidePitch[1] = 0.0f;
+    Hero.sideDrop[0] = 0.0f;
+    Hero.sideDrop[1] = 0.0f;
+
+    if (Hero.stateType == HERO_STATE_TYPE_GRIND || Hero.stateType == 0x15 || Hero.stateType == HERO_STATE_TYPE_ATTACK || Hero.stateType == HERO_STATE_TYPE_JUMP || Hero.stateType == HERO_STATE_TYPE_LAND || Hero.stateType == HERO_STATE_TYPE_LEDGE)
+        return;
+
+    if (!(Hero.groundDist < 0.25f))
+        return;
+
+    Hero_AlignToVec(&Hero.groundNormal, &angles);
+
+    if (-0.78539819f < angles.y && angles.y < 0.78539819f)
+        Hero.groundPitch = angles.y;
+
+    if (-0.78539819f < angles.x && angles.x < 0.78539819f)
+        Hero.groundRoll = angles.x;
+
+    for (side = 0; side < 2; side++) {
+        sideAngle = 1.5707964f;
+
+        if (side == 1)
+            sideAngle = -sideAngle;
+
+        Hero_GetPolarOffset(&sideStart, 0.2f, sideAngle, 0.45f);
+        Hero_GetPolarOffset(&sideEnd, 0.2f, sideAngle, -0.45f);
+
+        if (CollLine(&sideStart, &rayEnd, 0x22, Hero.moby, 0)) {
+            drop = CollOutput.ip.z - Hero.groundHeight;
+            Hero.sideDrop[side] = drop;
+
+            if (0.4f < FastAbsF(drop))
+                Hero.sideDrop[side] = 0.0f;
+
+            sceVu0Normalize(&sideNormal.x, &CollOutput.normal.x);
+            Hero_AlignToVec(&sideNormal, &sideAngles);
+
+            if (-0.78539819f < sideAngles.y && sideAngles.y < 0.78539819f)
+                Hero.sidePitch[side] = sideAngles.y;
+
+            if (-0.78539819f < sideAngles.x && sideAngles.x < 0.78539819f)
+                Hero.sideRoll[side] = sideAngles.x;
+        }
+
+        else {
+            Hero.sideDrop[side] = 0.0f;
+            Hero.sidePitch[side] = Hero.groundPitch;
+            Hero.sideRoll[side] = Hero.groundRoll;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapToGround);
 
