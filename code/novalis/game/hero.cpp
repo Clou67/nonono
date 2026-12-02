@@ -209,7 +209,217 @@ void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade)
     Hero.glowCount++;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetGlows);
+// Gadgets whose held moby glows.
+enum {
+    ITEM_GLOW_PULSE_RED_GREEN = 13,
+    ITEM_GLOW_CHARGE = 16,
+    ITEM_GLOW_PULSE_GRAY = 17,
+    ITEM_GLOW_RED_BLUE = 19,
+    ITEM_GLOW_PULSE_BRIGHT_GRAY = 20
+};
+
+// Pulses the colour of the hero and of the held gadget, and adds the gadget's glow sprites.
+void Hero_UpdateGadgetGlows(void)
+{
+    union {
+        Vec4 vector;
+        u_long128 bits;
+    } glowPos;
+    MobyInstance *itemMoby;
+    int i;
+    int channel;
+    int green;
+
+    if (Hero.items[2].itemId == 5) {
+        MobyInstance *sourceMoby = Hero.items[2].moby;
+
+        if (sourceMoby != 0 && ((sourceMoby->modeBits ^ DISABLED) & DISABLED)) {
+            for (i = 0; i < 2; i++) {
+                MB_GetBonePos(sourceMoby, i, &glowPos.vector);
+                Hero_SetGadgetColor(&glowPos.vector, 0x301EAA1E, 0.057f, 0.15f);
+            }
+        }
+    }
+
+    Hero.bodyGlowPhase = FastAddRots(Hero.bodyGlowPhase, frameTime * 2.26892805f);
+    Hero.moby->glowRgba = FastTweenColor(0x806E8C6E, 0x805A3232, FastAngleCosF(Hero.bodyGlowPhase) * 0.5f + 0.5f);
+    itemMoby = Hero.items[0].moby;
+
+    if (itemMoby != 0 && ((itemMoby->modeBits ^ DISABLED) & DISABLED)) {
+        switch (Hero.items[0].itemId) {
+        case ITEM_GLOW_PULSE_GRAY: {
+            int target;
+            int red;
+            int blue;
+            int color;
+            float redFloat;
+            float phase = FastAddRots(Hero.items[0].glowPhase, frameTime * 4.36332321f);
+
+            target = 0x28C8C8C8;
+            Hero.items[0].glowPhase = phase;
+
+            if (0.0f < phase && phase < 2.26892805f)
+                target = 0x280A0A0A;
+
+            itemMoby->glowRgba = FastTweenColor(itemMoby->glowRgba, target, 0.07f);
+            glowPos.bits = 0;
+            glowPos.vector.x = 0.0173452497f;
+            glowPos.vector.y = -0.0391772911f;
+            glowPos.vector.z = 0.0962345004f;
+            FastVecMtx3Mult(&glowPos.vector, &glowPos.vector, &itemMoby->transform);
+            FastVec3Add(&glowPos.vector, &glowPos.vector, &itemMoby->pos);
+            channel = ((unsigned char *)&itemMoby->glowRgba)[0];
+            green = ((unsigned char *)&itemMoby->glowRgba)[1];
+            redFloat = (float)channel;
+            channel = ((unsigned char *)&itemMoby->glowRgba)[2];
+            red = FastFloatToInt(redFloat * 0.2f);
+            blue = FastFloatToInt((float)channel * 0.2f);
+            color = ((green << 5) / 200) << 24;
+            color |= blue << 16;
+            green <<= 8;
+            color |= green;
+            color |= red;
+            Hero_SetGadgetColor(&glowPos.vector, color, 0.15f, 0.1f);
+            break;
+        }
+
+        case ITEM_GLOW_CHARGE:
+            if (FastScaleRoundInt(50) < Hero.items[0].readyFrames) {
+                float rate;
+                float phase;
+                int red;
+                int blue;
+                int alpha;
+                int color;
+                int target;
+                int blueBits;
+                int greenBits;
+
+                rate = frameTime * 3.14159274f;
+
+                if (Hero.itemAnimActive != 0)
+                    rate = frameTime * 4.71238899f;
+
+                phase = FastAddRots(Hero.items[0].glowPhase, rate);
+                Hero.items[0].glowPhase = phase;
+                red = FastFloatToInt(FastAngleCosF(phase) * 20.0f) + 30;
+                green = FastFloatToInt(FastAngleCosF(phase) * 90.0f) + 150;
+                blue = FastFloatToInt(FastAngleCosF(phase) * 20.0f) + 30;
+
+                if (Hero.itemAnimActive != 0) {
+                    int savedRed = red;
+
+                    red = green;
+                    green = savedRed;
+                }
+
+                blueBits = blue << 16;
+                target = blueBits | 0x20000000;
+                greenBits = green << 8;
+                target |= greenBits;
+                target |= red;
+                itemMoby->glowRgba = FastTweenColor(itemMoby->glowRgba, target, 0.13f);
+                alpha = Hero.items[0].readyFrames - FastScaleRoundInt(50);
+
+                if (alpha > 32)
+                    alpha = 32;
+
+                color = (alpha << 24) | blueBits | greenBits | red;
+                MB_GetBonePos(itemMoby, 1, &glowPos.vector);
+                Hero_SetGadgetColor(&glowPos.vector, color, 0.15f, 0.04f);
+            }
+            break;
+
+        case ITEM_GLOW_RED_BLUE: {
+            float rate;
+            float phase;
+            int red;
+            int green;
+            int blue;
+            int color;
+
+            rate = frameTime * 2.26892805f;
+
+            if (Hero.itemAnimActive != 0)
+                rate = frameTime * 7.33038282f;
+
+            phase = FastAddRots(Hero.items[0].glowPhase, rate);
+            Hero.items[0].glowPhase = phase;
+
+            if (Hero.itemAnimActive != 0) {
+                red = FastFloatToInt(FastAngleCosF(phase) * 30.0f) + 50;
+                green = FastFloatToInt(FastAngleCosF(phase) * 30.0f) + 50;
+                blue = FastFloatToInt(FastAngleCosF(phase) * 90.0f) + 170;
+            }
+
+            else {
+                red = FastFloatToInt(FastAngleCosF(phase) * 70.0f) + 100;
+                green = FastFloatToInt(FastAngleCosF(phase) * 40.0f) + 70;
+                blue = FastFloatToInt(FastAngleCosF(phase) * 40.0f) + 70;
+            }
+
+            color = blue << 16;
+            color |= 0x80000000;
+            color |= green << 8;
+            color |= red;
+            itemMoby->glowRgba = FastTweenColor(itemMoby->glowRgba, color, 0.15f);
+            break;
+        }
+
+        case ITEM_GLOW_PULSE_BRIGHT_GRAY: {
+            int target;
+            int red;
+            int blue;
+            int color;
+            float redFloat;
+            float phase = FastAddRots(Hero.items[0].glowPhase, frameTime * 4.36332321f);
+
+            target = 0xDCDCDC;
+            Hero.items[0].glowPhase = phase;
+
+            if (0.0f < phase && phase < 2.44346094f)
+                target = 0xA0A0A;
+
+            itemMoby->glowRgba = FastTweenColor(itemMoby->glowRgba, target, 0.07f);
+            glowPos.bits = 0;
+            glowPos.vector.x = 0.0171042103f;
+            glowPos.vector.y = -0.0939194188f;
+            glowPos.vector.z = 0.140954122f;
+            FastVecMtx3Mult(&glowPos.vector, &glowPos.vector, &itemMoby->transform);
+            FastVec3Add(&glowPos.vector, &glowPos.vector, &itemMoby->pos);
+            channel = ((unsigned char *)&itemMoby->glowRgba)[0];
+            green = ((unsigned char *)&itemMoby->glowRgba)[1];
+            redFloat = (float)channel;
+            channel = ((unsigned char *)&itemMoby->glowRgba)[2];
+            red = FastFloatToInt(redFloat * 0.2f);
+            blue = FastFloatToInt((float)channel * 0.2f);
+            color = ((green << 5) / 200) << 24;
+            color |= blue << 16;
+            green <<= 8;
+            color |= green;
+            color |= red;
+            Hero_SetGadgetColor(&glowPos.vector, color, 0.17f, 0.1f);
+            break;
+        }
+
+        case ITEM_GLOW_PULSE_RED_GREEN: {
+            int target;
+            float phase = FastAddRots(Hero.items[0].glowPhase, frameTime * 4.71238899f);
+
+            target = 0x2814D214;
+            Hero.items[0].glowPhase = phase;
+
+            if (0.0f < phase && phase < 2.09439516f)
+                target = 0x281414D2;
+
+            itemMoby->glowRgba = FastTweenColor(itemMoby->glowRgba, target, transStepScale * 0.05f);
+            MB_GetBonePos(itemMoby, 0, &glowPos.vector);
+            Hero_SetGadgetColor(&glowPos.vector, itemMoby->glowRgba, 0.1f, 0.03f);
+            break;
+        }
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MapToMoby);
 
@@ -530,11 +740,6 @@ int Hero_DefaultByteIfFF(MobyInstance *moby, int animation)
 
     return animation;
 }
-
-extern const unsigned int HeroUpdateGadgetGlowsJumpTable[8] __attribute__((section(".rodata"), aligned(16))) = {
-    0x00229E30, 0x00229EF4, 0x00229EF4, 0x00229A48, 0x00229904, 0x00229EF4, 0x00229B98,
-    0x00229CB8
-};
 
 extern const HeroJointSelection HeroJoint9Selection __attribute__((section(".rodata"), aligned(16))) = {
     {0, 1, 2, 3, 4, 5, 6, 29, 30}

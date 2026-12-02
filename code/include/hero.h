@@ -391,7 +391,9 @@ struct HeroState {
     unsigned char shipFlags;
     char unk1610[0x4];
     MobyInstance *fidgetPropMoby;
-    char unk1618[0x18];
+    char unk1618[0x10];
+    float bodyGlowPhase;         // 0x1628: phase of the hero moby's colour pulse
+    char unk162C[4];
     int giantClankHealth;
     char unk1634[0xC];
     Vec4 targetPose;

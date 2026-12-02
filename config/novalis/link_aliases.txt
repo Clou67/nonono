@@ -932,3 +932,4 @@ StartLeaveLevelCutscene__Fi = 0x002A2848;
 FrontEnd_InitMenu__Fv = 0x0028C6C8;
 mode_creditsInit__Fv = 0x002AD558;
 Menu_UnlockLevelWidget__Fv = 0x00298F80;
+Hero_UpdateGadgetGlows = 0x002297B0;
