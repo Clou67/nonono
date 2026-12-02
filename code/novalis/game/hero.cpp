@@ -6245,7 +6245,18 @@ void Hero_TransitionToDefault(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_IdleCycleFiringTransition);
+int Hero_IdleCycleFiringTransition(void)
+{
+    if ((Hero.state == HERO_STATE_WALK || Hero.state == HERO_STATE_SKID || Hero.state == HERO_STATE_IDLE) && Hero.itemAnimActive) {
+        if (Hero.weaponReadyTimer < FastScaleRoundInt(6) && Hero.padMagnitude < 0.7f && !Hero.heldItemAnimations) {
+            Hero_PlayBackpackIdle();
+            Hero.armLayerFade = 2;
+            Hero_InitBodyState(HERO_STATE_THROWING_ITEM, 1);
+            return 1;
+        }
+    }
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UnderwaterTransitions);
 

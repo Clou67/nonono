@@ -122,7 +122,7 @@ struct HeroState {
     short allowQuickSelect;
     int wallJumpOk;
     int longJumpLockout;
-    char unk1BC[0x4];
+    int weaponReadyTimer; // 0x1BC
     int postHitInvinc;
     int moveLockTimer;
     char unk1C8[0x4];
@@ -1145,5 +1145,7 @@ void Hero_RevertToRatchet(void);
 void Hero_UpdateScreenFadeInOut(void);
 
 int Hero_JumpCheckHeld(int frames, int requireFlip);
+
+int Hero_IdleCycleFiringTransition(void);
 
 #endif
