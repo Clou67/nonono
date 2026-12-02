@@ -216,7 +216,126 @@ void music_UnpauseDelay(int time)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_UpdateStream);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_Update);
+void music_StartTrack(int track, int flags, int volume);
+void music_StartTrackBody(int track, int flags, int volume);
+int music_Transition(int track, int transitionTrack, int flags, int volume);
+void music_UpdateStream(MusicPlaying *stream);
+void music_StartSpeech(int track, int flags, int volume);
+void music_PreseekTrack(int track, int flags, int volume);
+void music_StopCB(unsigned int result, unsigned long long data);
+int snd_StreamSafeCdSync(int wait);
+void snd_ContinueVAGStream(unsigned int handle);
+
+enum {
+    MUSIC_CROSSFADE_IDLE = 0,
+    MUSIC_CROSSFADE_FADE_OUT_PRIMARY = 2,
+    MUSIC_CROSSFADE_WAIT_TO_PRESEEK_PRIMARY = 3,
+    MUSIC_CROSSFADE_WAIT_TO_CONTINUE_PRIMARY = 4,
+    MUSIC_CROSSFADE_WAIT_TO_RESET = 5,
+    MUSIC_READ_PENDING_RETRY = 2
+};
+
+void music_Update(void)
+{
+    signed char requested_track;
+    int fade_volume;
+    int handle;
+    short pending_state;
+
+    if (musicGlobals.updatesSuspended != 0)
+        return;
+
+    if (!(musicGlobals.play.pause & 0x8000) && !(musicGlobals.play.status & 0x8000)) {
+        if (musicGlobals.play.handle == 0 && (musicGlobals.play.flags & 1) && musicGlobals.requested_track == -1) {
+            music_StartTrack(musicGlobals.play.track, (short)musicGlobals.play.flags, musicGlobals.play.volume);
+        } else if (musicGlobals.play.status != 9 && musicGlobals.play.handle != 0) {
+            if (musicGlobals.play.handle != 0xFFFFFFFF && musicGlobals.play.status == 8)
+                music_StartTrackBody(musicGlobals.play.track, musicGlobals.play.flags, musicGlobals.play.volume);
+        }
+    }
+
+    if (FastDecTimer(musicGlobals.retryTimer) != 0) {
+        requested_track = musicGlobals.requested_track;
+        if (requested_track != -1 && musicGlobals.crossfadeState == MUSIC_CROSSFADE_IDLE) {
+            if (musicGlobals.play.track != requested_track) {
+                if (musicGlobals.requested_transition == -1 ||
+                    music_Transition(requested_track, musicGlobals.requested_transition, musicGlobals.play.flags, musicGlobals.play.volume) != 0) {
+                    musicGlobals.retryTimer = FastScaleRoundInt(7) * 60.0f;
+                }
+            } else {
+                musicGlobals.requested_track = -1;
+            }
+        }
+    }
+
+    if (musicGlobals.queuedSpeech >= 0) {
+        if (musicGlobals.speech.handle != 0) {
+            if ((unsigned short)musicGlobals.speech.status - 6 >= 2U)
+                musicGlobals.speech.status = 5;
+        } else {
+            music_StartSpeech(musicGlobals.queuedSpeech, 0, 0x400);
+            musicGlobals.queuedSpeech = -1;
+        }
+    }
+
+    if (musicGlobals.play.status != 9 && musicGlobals.play.handle != 0xFFFFFFFF && !(musicGlobals.play.pause & 0x8000) &&
+        !(musicGlobals.play.status & 0x8000) && !(musicGlobals.trans.pause & 0x8000) && !(musicGlobals.trans.status & 0x8000)) {
+        switch (musicGlobals.crossfadeState) {
+        case MUSIC_CROSSFADE_FADE_OUT_PRIMARY:
+            fade_volume = musicGlobals.play.volume * (musicGlobals.crossfadeInterval - (musicGlobals.crossfadeRemainingTime - musicGlobals.trans.remain)) /
+                          musicGlobals.crossfadeInterval;
+            if (fade_volume <= 0 || ((musicGlobals.trans.status != 4 || musicGlobals.trans.transition == 0) && musicGlobals.trans.handle == 0) ||
+                (handle = musicGlobals.play.handle) == 0) {
+                musicGlobals.crossfadeState = MUSIC_CROSSFADE_WAIT_TO_PRESEEK_PRIMARY;
+                musicGlobals.play.status = 5;
+            } else if (musicGlobals.play.status != 9) {
+                *(unsigned int *)&musicGlobals.play.handle = 0xFFFFFFFF;
+                snd_SetSoundParams_CB(handle, 5, fade_volume, 0, 0, 0, music_StopCB, (unsigned long long)&musicGlobals.play.handle);
+            }
+            break;
+        case MUSIC_CROSSFADE_WAIT_TO_PRESEEK_PRIMARY:
+            if (musicGlobals.play.status == 0 && (musicGlobals.trans.transition != 0 || musicGlobals.trans.handle == 0)) {
+                music_PreseekTrack(musicGlobals.requested_track, musicGlobals.play.flags, musicGlobals.play.volume);
+                musicGlobals.requested_track = -1;
+                musicGlobals.crossfadeState = MUSIC_CROSSFADE_WAIT_TO_CONTINUE_PRIMARY;
+            }
+            break;
+        case MUSIC_CROSSFADE_WAIT_TO_CONTINUE_PRIMARY:
+            if (musicGlobals.play.status == 3) {
+                if (musicGlobals.trans.remain < musicGlobals.crossfadeInterval || musicGlobals.trans.status != 4 ||
+                    (musicGlobals.trans.transition == 0 && musicGlobals.trans.handle == 0)) {
+                    snd_ContinueVAGStream(musicGlobals.play.handle);
+                    musicGlobals.play.status = 8;
+                    musicGlobals.crossfadeState = MUSIC_CROSSFADE_WAIT_TO_RESET;
+                }
+            }
+            break;
+        case MUSIC_CROSSFADE_WAIT_TO_RESET:
+            if (musicGlobals.trans.status != 4 || musicGlobals.trans.transition == 0)
+                musicGlobals.crossfadeState = MUSIC_CROSSFADE_IDLE;
+            break;
+        }
+    }
+
+    music_UpdateStream(&musicGlobals.play);
+    music_UpdateStream(&musicGlobals.trans);
+    music_UpdateStream(&musicGlobals.speech);
+
+    if (musicGlobals.cancel_read != 0) {
+        if (snd_StreamSafeCdSync(1) == 0) {
+            musicGlobals.read_state = 0;
+            musicGlobals.cancel_read = 0;
+        }
+    } else {
+        pending_state = musicGlobals.read_state;
+        if (pending_state == MUSIC_READ_PENDING_RETRY) {
+            musicGlobals.read_state = 0;
+            music_LoadFile(musicGlobals.readDestination, musicGlobals.readSector, musicGlobals.readSectorCount);
+            if (musicGlobals.read_state == 0)
+                musicGlobals.read_state = pending_state;
+        }
+    }
+}
 
 int snd_StreamSafeCdBreak(void);
 

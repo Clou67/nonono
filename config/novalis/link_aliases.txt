@@ -867,3 +867,6 @@ WaterTile_StepWave__FP15WaterTileBufferiiP9WaterTile = 0x00262038;
 WaterTileBufLerp__FP15WaterTileBufferN20f = 0x00261D78;
 
 Hero_ResetTweakers__Fv = 0x00227420;
+music_StartTrackBody__Fiii = 0x0027A080;
+music_Transition__Fiiii = 0x0027A168;
+music_UpdateStream__FP12MusicPlaying = 0x0027A4A0;
