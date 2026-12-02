@@ -267,7 +267,9 @@ void Camera_InitBlender(Mtx4 *cameraMatrix);
 struct CameraActivationVars {
     char unk_00[0xC];
     int clipVolume;
-    char unk_10[0x14];
+    char unk_10[0xD];
+    unsigned char blendKind;
+    char unk_1E[6];
     int grindPathIndex;
 };
 

@@ -148,7 +148,113 @@ void Camera_runSetupToNewCam(UpdateCam *pCam)
         callback(pCam);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_switchtoNewCam);
+void Camera_switchtoNewCam(UpdateCam *camera)
+{
+    enum { CAMERA_CUT = 4, CAMERA_BLEND = 2, CAMERA_HANDOFF = 3, CAMERA_HANDOFF_BLEND = 5, BLEND_EASED = 1, BLEND_ORBIT = 5, BLEND_HANDOFF = 3, BLEND_HANDOFF_EASED = 6, BLEND_POLAR_OFFSET = 2, BLENDER_START = 1, BLENDER_RESTART = 2 };
+    int blendKind = 0;
+    CameraActivationVars *parameters = (CameraActivationVars *)ImportCameras[camera->importCameraIdx].pVar;
+    UpdateCam *previous = GameCamera.pCurrentUpdCam;
+    int previousTransition = previous->activation.deactivate;
+
+    if (parameters)
+        blendKind = parameters->blendKind;
+
+    if (previousTransition == CAMERA_CUT)
+        camera->active = 1;
+
+    else if (previousTransition == CAMERA_BLEND || blendKind == BLEND_EASED || blendKind == BLEND_ORBIT) {
+        if (blendKind == BLEND_EASED) {
+            float blendSpeed = camera->activation.blendSpeed;
+            GameCamera.blender.reqType = 0;
+
+            if (blendSpeed > 0.0f) {
+                GameCamera.blender.blendData.posData.reqPosInterpAdd = blendSpeed;
+                GameCamera.blender.blendData.posData.reqQuatInterpAdd = blendSpeed;
+            }
+
+            else {
+                GameCamera.blender.blendData.posData.reqPosInterpAdd = 0.018f;
+                GameCamera.blender.blendData.posData.reqQuatInterpAdd = 0.018f;
+            }
+        }
+
+        else if (blendKind == BLEND_ORBIT) {
+            float blendFrames = camera->activation.blendSpeed;
+            GameCamera.blender.reqType = BLEND_POLAR_OFFSET;
+
+            if (blendFrames > 0.0f)
+                GameCamera.blender.blendData.polarData.reqInterpFrames = FastFloatToInt(blendFrames);
+
+            else
+                GameCamera.blender.blendData.polarData.reqInterpFrames = 40;
+        }
+
+        if (!GameCamera.blender.state)
+            GameCamera.blender.state = BLENDER_START;
+
+        else
+            GameCamera.blender.state = BLENDER_RESTART;
+    }
+
+    else if (previousTransition == CAMERA_HANDOFF || previousTransition == CAMERA_HANDOFF_BLEND || blendKind == BLEND_HANDOFF || blendKind == BLEND_HANDOFF_EASED) {
+        CopyVec4Inline(&camera->pos, &previous->pos);
+        CopyVec4Inline(&camera->mtx.v0, &previous->mtx.v0);
+        CopyVec4Inline(&camera->mtx.v1, &previous->mtx.v1);
+        CopyVec4Inline(&camera->mtx.v2, &previous->mtx.v2);
+        camera->activation.activate = 2;
+
+        if (previous->activation.deactivate == CAMERA_HANDOFF_BLEND || blendKind == BLEND_HANDOFF_EASED) {
+            float blendSpeed = camera->activation.blendSpeed;
+            GameCamera.blender.reqType = 0;
+
+            if (blendSpeed > 0.0f) {
+                GameCamera.blender.blendData.posData.reqPosInterpAdd = blendSpeed;
+                GameCamera.blender.blendData.posData.reqQuatInterpAdd = blendSpeed;
+            }
+
+            else {
+                GameCamera.blender.blendData.posData.reqPosInterpAdd = 0.018f;
+                GameCamera.blender.blendData.posData.reqQuatInterpAdd = 0.018f;
+
+                if (Level == LEVEL_NOVALIS) {
+                    GameCamera.blender.blendData.posData.reqPosInterpAdd = 0.01f;
+                    GameCamera.blender.blendData.posData.reqQuatInterpAdd = 0.01f;
+                }
+            }
+
+            if (!GameCamera.blender.state)
+                GameCamera.blender.state = BLENDER_START;
+
+            else
+                GameCamera.blender.state = BLENDER_RESTART;
+        }
+    }
+
+    else
+        camera->active = 1;
+
+    Vec4 *position = &camera->pos;
+    previous->activation.deactivate = 0;
+    previous->activation.activate = 0;
+    previous->active = 0;
+    GameCamera.pLastUpdCam = previous;
+    FastMemCopy16(&CameraControls.unk_280, &CameraControls.current, sizeof(CameraControlBlock));
+    GameCamera.pLastUpdCam->control = &CameraControls.unk_280;
+    GameCamera.pCurrentUpdCam = camera;
+    camera->control = &CameraControls.current;
+    GameCamera.camTimer = 0;
+
+    Camera_runSetupToNewCam(camera);
+    BackupCurrentCam();
+
+    if (!CameraPositionFrozen[0])
+        CopyVec4Inline(&GameCamera.position, &camera->pos);
+
+    Vec3 *lastPosition = &camera->lPos;
+    lastPosition->x = camera->pos.x;
+    lastPosition->y = position->y;
+    lastPosition->z = position->z;
+}
 
 int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current)
 {
