@@ -538,7 +538,40 @@ float MB_CollLineWrapper(Vec4 *position)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E6B8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", PointInsideComplexPoly);
+int PointInsideComplexPoly(Vec4 *point, Vec4 *polygon, int vertexCount)
+{
+    int inside = 0;
+    int nextIndex = 0;
+    int remaining = vertexCount;
+    Vec4 *current = polygon;
+    float pointY = point->y;
+
+    if (vertexCount > 0) {
+        do {
+            float currentY = current->y;
+            int candidate = nextIndex + 1;
+
+            nextIndex = (candidate == vertexCount) ? 0 : candidate;
+
+            Vec4 *next = polygon + nextIndex;
+            int crossesUp = (currentY < pointY) && (pointY <= next->y);
+            int crossesDown = (next->y < pointY) && (pointY <= currentY);
+
+            if (crossesUp || crossesDown) {
+                float currentX = current->x;
+                float slope = (pointY - currentY) / (next->y - currentY);
+                float crossX = currentX + slope * (next->x - currentX);
+
+                if (crossX < point->x)
+                    inside = inside == 0;
+            }
+
+            remaining -= 1;
+            current++;
+        } while (remaining != 0);
+    }
+    return inside;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E790);
 
