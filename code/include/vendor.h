@@ -24,14 +24,20 @@ struct VendorMenuRow {
 struct VendorMenuState {
     char unk_00[0x18];
     unsigned int *animationData; // 0x18
-    char unk_1C[4];
+    MobyInstance *vendorMoby;     // 0x1C
     MobyInstance *menuMobys;
     char unk_24[0x1C];
     int ammoDiscount;
-    char unk_44[0x14];
+    char unk_44[4];
+    int purchasedItem;            // 0x48
+    char unk_4C[4];
+    int itemText;                 // 0x50: HUD entry of the item counter, -1 = none
+    char unk_54[4];
     int cursor;
-    char unk_5C[0x74];
+    int purchaseState;            // 0x5C
+    char unk_60[0x70];
     VendorMenuRow rows[16];
+    int rowCount;                 // 0x210
 };
 
 extern VendorMenuState VendorMenu;

@@ -28,6 +28,7 @@ options:
   o_as_suffix: True
 
   find_file_boundaries: False
+  ld_bss_is_noload: False
   disasm_unknown: True
   named_regs_for_c_funcs: False
 
@@ -112,10 +113,15 @@ segments:
 
   # .bss is NOBITS in the section table but the single PT_LOAD covers it with zeros.
   - name: bss
-    type: data
+    type: code
     pair_segment: text
     start: 0x4380
     vram: 0x00162280
+    subalign: 4
+    subsegments:
+    - [0x4380, data]
+    - [0x438c, .sbss, game/vendor]  # purchase confirm and ammo-adjust flags
+    - [0x4394, data]
 
   # Matched files' string literals (.rodata) are carved out at their original address.
   - name: data
