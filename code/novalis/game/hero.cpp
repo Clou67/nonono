@@ -7,6 +7,7 @@
 #include "fastfunc.h"
 #include "hero.h"
 #include "initlevel.h"
+#include "part.h"
 #include "gameglobals.h"
 #include "water.h"
 #include "pad.h"
@@ -8637,7 +8638,31 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetThrustRela
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetSpecialPadState);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AddGravity);
+void Hero_AddGravity(Vec4 *out, Vec4 *vector, float scale)
+{
+    Vec4 gravity;
+
+    switch (Hero.gravityMode) {
+    case 0:
+        out->z = vector->z - scale;
+        return;
+
+    case 1:
+        FastVec3Normalize(&gravity, &Hero.groundNormal, -scale);
+        FastVec3Add(out, vector, &gravity);
+        break;
+
+    case 2:
+        if (Hero.state == HERO_STATE_BOARD && Hero.framesNotGrounded == 0) {
+            FastVec3Normalize(&gravity, &Hero.groundNormal, -scale);
+        } else {
+            FastVec3Normalize(&gravity, &ParticleProximityAxis, scale);
+        }
+
+        FastVec3Add(out, vector, &gravity);
+        break;
+    }
+}
 
 void FastVecZero(Vec4 *vector);
 void FastTransformVec4(Vec4 *out, Vec4 *in, Mtx4 *matrix);
