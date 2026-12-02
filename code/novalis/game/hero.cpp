@@ -30,7 +30,9 @@ int HeroGadgetLayerSlots[2] = {12, 13};
 int HeroSdata15F6A8[2] __attribute__((section(".sdata"))) = {7, 8};
 int HeroSdata15F6B0 __attribute__((section(".sdata"))) = 10;
 int HeroSdata15F6B4 __attribute__((section(".sdata"))) = -1;
-int HeroSdata15F6B8[6] __attribute__((section(".sdata"))) = {0x10030065, 0x11040065, 0xFFFF, 0, 0, 1};
+HeroBackpackAnim HeroSdata15F6B8[6] __attribute__((section(".sdata"))) = {
+    {101, 3, 16}, {101, 4, 17}, {-1, 0, 0}, {0, 0, 0}, {0, 0, 0}, {1, 0, 0}
+};
 int HeroSdata15F6D0[2] __attribute__((section(".sdata"))) = {5, 0};
 
 int HeroSlideAnimFrames[4] __attribute__((section(".sdata"))) = {8, 0, 11, 16};
@@ -8424,7 +8426,43 @@ void Hero_PlayBackpackIdleAnim(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBackpackAnimTable);
+int Hero_GetBackpackAnimTable(int key, int *outAnimation)
+{
+    HeroBackpackAnim *anim;
+    HeroBackpackAnim *cursor;
+
+    if (Hero_GetGadgetMoby(3) == ITEM_HELI_PACK)
+        anim = HeroBackpackAnimsHeli;
+
+    else if (Hero_GetGadgetMoby(3) == ITEM_THRUSTER_PACK)
+        anim = HeroBackpackAnimsThruster;
+
+    else {
+        int hydro = Hero_GetGadgetMoby(3) ^ ITEM_HYDRO_PACK;
+
+        anim = HeroSdata15F6B8;
+        if (hydro != 0)
+            anim = 0;
+    }
+
+    if (anim == 0 || anim->animation == -1)
+        goto notFound;
+
+    cursor = anim;
+    do {
+        if (key == cursor->key) {
+            *outAnimation = anim->animation;
+            return 1;
+        }
+
+        cursor++;
+        anim++;
+    } while (cursor->animation != -1);
+
+notFound:
+    *outAnimation = 0;
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransBackpackAnim);
 

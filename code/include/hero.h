@@ -829,6 +829,13 @@ struct HeroIdleFidget {
     char pad64[0xC];
 };
 
+// One row of a backpack animation table, the table ends at a row whose animation is -1.
+struct HeroBackpackAnim {
+    short animation;
+    unsigned char key;
+    unsigned char unk3;
+};
+
 // Speed thresholds the grounded jump transitions compare against.
 struct HeroJumpSpeedTweaks {
     char pad00[0x8];
@@ -840,6 +847,8 @@ struct HeroJumpSpeedTweaks {
 
 extern HeroAttackRow HeroAttackTable[];
 extern HeroIdleFidget HeroIdleFidgets[5];
+extern HeroBackpackAnim HeroBackpackAnimsHeli[];
+extern HeroBackpackAnim HeroBackpackAnimsThruster[];
 extern float HeroAnimBlendCurves[][25];
 extern unsigned char HeroRunJumpAnims[];
 extern HeroVelocityKey HeroTrailJumpKeys[];
