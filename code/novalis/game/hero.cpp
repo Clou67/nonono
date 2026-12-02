@@ -5515,16 +5515,16 @@ struct HeldGadgetVars {
 
 int Hero_GadgetTransitions(void)
 {
-    int wrench_button_history_age;
-    int item_animation_button_history_age;
-    int item_state_button_history_age;
-    int saved_state_timer;
+    int wrenchButtonHistoryAge;
+    int itemAnimationButtonHistoryAge;
+    int itemStateButtonHistoryAge;
+    int savedStateTimer;
     unsigned int buttons;
     int frames;
     int window;
     MobyInstance *moby;
     HeroAttackRow *row;
-    HeldGadgetVars *equipped_gadget_vars;
+    HeldGadgetVars *equippedGadgetVars;
 
     if (Hero.itemUseLocked != 0 && (Hero.items[0].itemId != 8 || Hero.onMagnerail != 1))
         return 0;
@@ -5534,13 +5534,13 @@ int Hero_GadgetTransitions(void)
         return 0;
     if (Hero.items[0].state != 2)
         return 0;
-    saved_state_timer = Hero.stateTimer;
+    savedStateTimer = Hero.stateTimer;
     buttons = Hero.items[0].buttonMask;
 
     switch (Hero.items[0].itemId) {
     case 8:
         if ((unsigned int)Hero.stateType < 2 || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.dustHoverState != 0)) {
-            if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), &wrench_button_history_age) != 0) {
+            if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), &wrenchButtonHistoryAge) != 0) {
                 moby = Hero.items[0].moby;
 
                 if (moby != 0 && Hero_isMobyWrench(moby) != 0 && moby->state == 0) {
@@ -5620,15 +5620,15 @@ int Hero_GadgetTransitions(void)
     case 0xf:
         if (Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.stateType == HERO_STATE_TYPE_RUN || Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP || Hero.stateType == HERO_STATE_TYPE_LAND || Hero.stateType == HERO_STATE_TYPE_GRIND || Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
             if (Hero.items[0].moby != 0) {
-                equipped_gadget_vars = (HeldGadgetVars *)Hero.items[0].moby->pVar;
+                equippedGadgetVars = (HeldGadgetVars *)Hero.items[0].moby->pVar;
 
                 if ((((padState.bits & buttons) != 0 && FastScaleRoundInt(5) < Hero.items[0].readyFrames) || (padState.bitsOn & buttons) != 0) && Hero_GetWeaponAmmo(-1) != 0) {
                     if (Hero.itemAnimActive == 0)
                         Hero_PlayFiringAnim();
                 }
 
-                else if ((padState.bits & buttons) != 0 && Hero_GetWeaponAmmo(-1) == 0 && sound_IsHandlePlaying(Hero.items[0].moby, equipped_gadget_vars->voice) == 0)
-                    equipped_gadget_vars->voice = sound_PlayMobySound(0, 0, Hero.items[0].moby);
+                else if ((padState.bits & buttons) != 0 && Hero_GetWeaponAmmo(-1) == 0 && sound_IsHandlePlaying(Hero.items[0].moby, equippedGadgetVars->voice) == 0)
+                    equippedGadgetVars->voice = sound_PlayMobySound(0, 0, Hero.items[0].moby);
             }
         }
 
@@ -5646,7 +5646,7 @@ int Hero_GadgetTransitions(void)
 
                 if (hold < window)
                     window = hold;
-                if (PadRingBitsOn(buttons, window, &item_animation_button_history_age) != 0 || ((padState.bits & 0x20) != 0 && FastScaleRoundInt(8) < hold && hold < FastScaleRoundInt(0x11))) {
+                if (PadRingBitsOn(buttons, window, &itemAnimationButtonHistoryAge) != 0 || ((padState.bits & 0x20) != 0 && FastScaleRoundInt(8) < hold && hold < FastScaleRoundInt(0x11))) {
                     if (Hero_GetWeaponAmmo(-1) != 0) {
                         if (Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.state == HERO_STATE_SKID || (Hero.stateType == HERO_STATE_TYPE_RUN && Hero.padMagnitude < 0.7f))
                             Hero_InitBodyState(HERO_STATE_THROWING_ITEM, 1);
@@ -5667,7 +5667,7 @@ int Hero_GadgetTransitions(void)
             if (Hero.state != HERO_STATE_LOOK) {
                 int limit = FastScaleRoundInt(10);
                 int hold = Hero.items[0].readyFrames;
-                if (PadRingBitsOn(buttons, hold < limit ? hold : limit, &item_state_button_history_age) != 0 && Hero.items[0].moby != 0) {
+                if (PadRingBitsOn(buttons, hold < limit ? hold : limit, &itemStateButtonHistoryAge) != 0 && Hero.items[0].moby != 0) {
                     Hero_InitBodyState(HERO_STATE_WALLOPER_ATTACK, 1);
 
                     if (Hero.items[0].moby != 0)
@@ -5683,7 +5683,7 @@ int Hero_GadgetTransitions(void)
         break;
     }
 
-    if (Hero.stateTimer == saved_state_timer) {
+    if (Hero.stateTimer == savedStateTimer) {
         if (Hero_GetGadgetMoby(3) == 3 && Hero.state != HERO_STATE_ROCKET_HOVER && (Hero.onMagnerail == 0 || UnlockableItems[0x1C] == 0) && Hero.hasClank == 0) {
             FastDecTimer(HeroR1DoubleTapTimer);
 
@@ -5697,7 +5697,7 @@ int Hero_GadgetTransitions(void)
             Hero.hoverLatch = 0;
     }
 
-    return Hero.stateTimer < saved_state_timer;
+    return Hero.stateTimer < savedStateTimer;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpCheckHeld);

@@ -161,33 +161,33 @@ void DrawMapFrame(void)
     union {
         unsigned char bytes[0x80];
         float floats[2];
-    } label_buffer;
-    FontWindow text_window;
-    int map_left, map_top, map_right, map_bottom;
+    } labelBuffer;
+    FontWindow textWindow;
+    int mapLeft, mapTop, mapRight, mapBottom;
     DmaTag *tag;
-    unsigned long *packet_words;
-    unsigned long background_tex0;
-    unsigned long map_tex0;
-    int palette_block;
-    int mirror_sign;
-    int tile_size;
-    int left_tile_count, top_tile_count, right_tile_count, bottom_tile_count;
-    int background_left, background_top, background_right, background_bottom;
-    int background_u, background_v;
-    int map_width, map_height;
-    int icon_index;
-    int cell, cell_y, cell_x;
-    MapIconBounds *icon_bounds;
+    unsigned long *packetWords;
+    unsigned long backgroundTex0;
+    unsigned long mapTex0;
+    int paletteBlock;
+    int mirrorSign;
+    int tileSize;
+    int leftTileCount, topTileCount, rightTileCount, bottomTileCount;
+    int backgroundLeft, backgroundTop, backgroundRight, backgroundBottom;
+    int backgroundU, backgroundV;
+    int mapWidth, mapHeight;
+    int iconIndex;
+    int cell, cellY, cellX;
+    MapIconBounds *iconBounds;
     float zoom;
-    float icon_scale;
+    float iconScale;
     float scale;
-    int pan_x, map_extent, pan_y;
-    int icon_texture_id, frame_index, texture_width;
-    float angle, sprite_width, sprite_height, center_x, center_y;
-    short label_width;
-    int label_height, label_offset_x, label_offset_y;
-    int label_x, label_y;
-    int tile_limit;
+    int panX, mapExtent, panY;
+    int iconTextureId, frameIndex, texture_width;
+    float angle, spriteWidth, spriteHeight, center_x, center_y;
+    short labelWidth;
+    int labelHeight, labelOffsetX, labelOffsetY;
+    int labelX, labelY;
+    int tileLimit;
 
     if (MapPage.mapReady == 0) {
         char *text = MapNotAvailableText;
@@ -201,30 +201,30 @@ void DrawMapFrame(void)
     if (MapPage.shownLevel < 0)
         return;
 
-    map_left = 0x1000;
+    mapLeft = 0x1000;
     FlipAndExploreTimersVU1(0);
-    map_top = 0x800;
-    mirror_sign = MapMirrored ? -1 : 1;
+    mapTop = 0x800;
+    mirrorSign = MapMirrored ? -1 : 1;
     zoom = MapPage.zoom[MapPage.shownLevel];
-    pan_y = zoom * (float)(MapPage.panY[MapPage.shownLevel] >> 15);
-    map_extent = zoom * 8192.0f;
-    pan_x = zoom * (float)(MapPage.panX[MapPage.shownLevel] >> 15);
-    tile_size = zoom * 512.0f;
-    tile_limit = tile_size + 0x2000;
-    map_left -= pan_x * mirror_sign;
-    map_top -= pan_y;
-    map_right = map_left + map_extent * mirror_sign;
-    map_bottom = map_top + map_extent;
-    left_tile_count = (map_left + tile_size - 1) / tile_size;
-    top_tile_count = (map_top + tile_size - 1) / tile_size;
-    right_tile_count = (tile_limit - map_right - 1) / tile_size;
-    bottom_tile_count = (tile_limit - map_bottom - 1) / tile_size;
-    background_left = map_left - tile_size * left_tile_count;
-    background_top = map_top - tile_size * top_tile_count;
-    background_right = map_right + tile_size * right_tile_count;
-    background_bottom = map_bottom + tile_size * bottom_tile_count;
-    background_u = ((left_tile_count + right_tile_count) << 9) + 0x2000;
-    background_v = ((top_tile_count + bottom_tile_count) << 9) + 0x2000;
+    panY = zoom * (float)(MapPage.panY[MapPage.shownLevel] >> 15);
+    mapExtent = zoom * 8192.0f;
+    panX = zoom * (float)(MapPage.panX[MapPage.shownLevel] >> 15);
+    tileSize = zoom * 512.0f;
+    tileLimit = tileSize + 0x2000;
+    mapLeft -= panX * mirrorSign;
+    mapTop -= panY;
+    mapRight = mapLeft + mapExtent * mirrorSign;
+    mapBottom = mapTop + mapExtent;
+    leftTileCount = (mapLeft + tileSize - 1) / tileSize;
+    topTileCount = (mapTop + tileSize - 1) / tileSize;
+    rightTileCount = (tileLimit - mapRight - 1) / tileSize;
+    bottomTileCount = (tileLimit - mapBottom - 1) / tileSize;
+    backgroundLeft = mapLeft - tileSize * leftTileCount;
+    backgroundTop = mapTop - tileSize * topTileCount;
+    backgroundRight = mapRight + tileSize * rightTileCount;
+    backgroundBottom = mapBottom + tileSize * bottomTileCount;
+    backgroundU = ((leftTileCount + rightTileCount) << 9) + 0x2000;
+    backgroundV = ((topTileCount + bottomTileCount) << 9) + 0x2000;
 
     VU1_addGSregister(8, 0);
     VU1_addGSregister(0x47, 0);
@@ -233,330 +233,330 @@ void DrawMapFrame(void)
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0x50000005;
     vu1_bufPtr.tag++;
-    background_tex0 = HudTex_Bind(HudTex_GetFrame(0xE999, MapPage.shownLevel));
-    packet_words = (unsigned long *)vu1_bufPtr.tag;
-    packet_words[0] = 0x7400000000008001;
-    packet_words[1] = 0x5353106;
-    packet_words[2] = background_tex0;
-    packet_words[3] = 0x156;
-    packet_words[4] = 0x80808080;
-    packet_words[5] = 0;
-    packet_words[6] = ((background_left + Scrn.minX) - 8) | ((unsigned long)((background_top + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
-    packet_words[7] = background_u | ((unsigned long)background_v << 16);
-    packet_words[8] = ((background_right + Scrn.minX) - 8) | ((unsigned long)((background_bottom + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
-    packet_words[9] = 0;
+    backgroundTex0 = HudTex_Bind(HudTex_GetFrame(0xE999, MapPage.shownLevel));
+    packetWords = (unsigned long *)vu1_bufPtr.tag;
+    packetWords[0] = 0x7400000000008001;
+    packetWords[1] = 0x5353106;
+    packetWords[2] = backgroundTex0;
+    packetWords[3] = 0x156;
+    packetWords[4] = 0x80808080;
+    packetWords[5] = 0;
+    packetWords[6] = ((backgroundLeft + Scrn.minX) - 8) | ((unsigned long)((backgroundTop + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[7] = backgroundU | ((unsigned long)backgroundV << 16);
+    packetWords[8] = ((backgroundRight + Scrn.minX) - 8) | ((unsigned long)((backgroundBottom + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[9] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x50);
     VU1_addGSregister(8, 5);
     VU1_addGSregister(0x47, 0x60B);
 
-    palette_block = (background_tex0 >> 37) & 0x3FFF;
+    paletteBlock = (backgroundTex0 >> 37) & 0x3FFF;
     vu1_bufPtr.tag->tag = 0x10000005;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0x50000005;
-    map_tex0 = (unsigned long)((MapPage.imageVram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) | ((unsigned long)9 << 30) | ((unsigned long)1 << 34) | ((unsigned long)palette_block << 37) | ((long)0x8000000000000000ULL);
+    mapTex0 = (unsigned long)((MapPage.imageVram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) | ((unsigned long)9 << 30) | ((unsigned long)1 << 34) | ((unsigned long)paletteBlock << 37) | ((long)0x8000000000000000ULL);
     tag = vu1_bufPtr.tag;
     vu1_bufPtr.tag = tag + 1;
-    packet_words = (unsigned long *)(tag + 1);
-    packet_words[0] = 0x7400000000008001;
-    packet_words[1] = 0x5353106;
-    packet_words[2] = map_tex0;
-    packet_words[3] = 0x156;
-    packet_words[4] = 0x80808080;
-    packet_words[5] = 0;
-    packet_words[6] = ((map_left + Scrn.minX) - 8) | ((unsigned long)((map_top + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
-    packet_words[7] = 0x20002000;
-    packet_words[8] = ((map_right + Scrn.minX) - 8) | ((unsigned long)((map_bottom + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
-    packet_words[9] = 0;
+    packetWords = (unsigned long *)(tag + 1);
+    packetWords[0] = 0x7400000000008001;
+    packetWords[1] = 0x5353106;
+    packetWords[2] = mapTex0;
+    packetWords[3] = 0x156;
+    packetWords[4] = 0x80808080;
+    packetWords[5] = 0;
+    packetWords[6] = ((mapLeft + Scrn.minX) - 8) | ((unsigned long)((mapTop + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[7] = 0x20002000;
+    packetWords[8] = ((mapRight + Scrn.minX) - 8) | ((unsigned long)((mapBottom + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[9] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x50);
     VU1_addGSregister(0x47, 0x360B);
 
     if (MapPage.highlight != 0 && MapPage.scratch != 0) {
-        map_width = map_right - map_left;
-        map_height = map_bottom - map_top;
+        mapWidth = mapRight - mapLeft;
+        mapHeight = mapBottom - mapTop;
 
-        for (icon_index = 0; icon_index < 8; icon_index++) {
-            cell = MapPage.highlighted[icon_index].cell;
+        for (iconIndex = 0; iconIndex < 8; iconIndex++) {
+            cell = MapPage.highlighted[iconIndex].cell;
 
             if (cell >= 0) {
-                cell_x = cell % 16;
-                cell_y = cell / 16;
-                Hud_DrawFlatRectFixed(map_left + cell_x * map_width / 16, map_top + cell_y * map_height / 16, map_left + (cell_x + 1) * map_width / 16, map_top + (cell_y + 1) * map_height / 16, 0x20000000, 1);
+                cellX = cell % 16;
+                cellY = cell / 16;
+                Hud_DrawFlatRectFixed(mapLeft + cellX * mapWidth / 16, mapTop + cellY * mapHeight / 16, mapLeft + (cellX + 1) * mapWidth / 16, mapTop + (cellY + 1) * mapHeight / 16, 0x20000000, 1);
             }
         }
     }
 
     if (MapPage.icons != 0) {
-        icon_bounds = (MapIconBounds *)0x70000000;
-        icon_scale = (MapPage.zoom[MapPage.shownLevel] * 2.0f + 5.0f) / 13.0f;
+        iconBounds = (MapIconBounds *)0x70000000;
+        iconScale = (MapPage.zoom[MapPage.shownLevel] * 2.0f + 5.0f) / 13.0f;
 
         if (!(MapPage.icons[0].flags & 4)) {
-            int icon_index;
-            float icon_size_multiplier;
-            int image_index;
-            float icon_center_x, icon_center_y;
-            HudTexPage *texture_info;
+            int iconIndex;
+            float iconSizeMultiplier;
+            int imageIndex;
+            float iconCenterX, iconCenterY;
+            HudTexPage *textureInfo;
             float scale;
-            int texture_id;
+            int textureId;
 
-            icon_index = 0;
+            iconIndex = 0;
 
             do {
-                if (MapPage.icons[icon_index].active != 0 && (texture_id = MapPage.icons[icon_index].textureId) != 0 && (MapPage.icons[icon_index].flags & 1) == 0) {
-                    icon_size_multiplier = 1.0f;
+                if (MapPage.icons[iconIndex].active != 0 && (textureId = MapPage.icons[iconIndex].textureId) != 0 && (MapPage.icons[iconIndex].flags & 1) == 0) {
+                    iconSizeMultiplier = 1.0f;
 
-                    if (MapPage.icons[icon_index].flags & 0x80)
-                        icon_size_multiplier = 1.5f;
-                    image_index = HudTex_GetFrame(texture_id, MapPage.icons[icon_index].frameIndex);
-                    icon_center_x = (float)map_left + MapPage.icons[icon_index].x * (float)(map_right - map_left);
-                    icon_center_y = (float)map_top + MapPage.icons[icon_index].y * (float)(map_bottom - map_top);
-                    texture_info = &HudState.imagePages[HudState.frameRefs[image_index].imageIndex];
+                    if (MapPage.icons[iconIndex].flags & 0x80)
+                        iconSizeMultiplier = 1.5f;
+                    imageIndex = HudTex_GetFrame(textureId, MapPage.icons[iconIndex].frameIndex);
+                    iconCenterX = (float)mapLeft + MapPage.icons[iconIndex].x * (float)(mapRight - mapLeft);
+                    iconCenterY = (float)mapTop + MapPage.icons[iconIndex].y * (float)(mapBottom - mapTop);
+                    textureInfo = &HudState.imagePages[HudState.frameRefs[imageIndex].imageIndex];
 
-                    if (MapPage.icons[icon_index].flags & 0x200)
+                    if (MapPage.icons[iconIndex].flags & 0x200)
                         scale = MapPage.zoom[MapPage.shownLevel];
 
                     else
-                        scale = icon_scale;
-                    icon_bounds[icon_index].x0 = icon_center_x - icon_size_multiplier * scale * (float)(1 << (texture_info->widthLog2 + 3));
-                    icon_bounds[icon_index].x1 = (float)icon_bounds[icon_index].x0 + icon_size_multiplier * scale * (float)(1 << (texture_info->widthLog2 + 4));
-                    icon_bounds[icon_index].y0 = icon_center_y - icon_size_multiplier * scale * (float)(1 << (texture_info->heightLog2 + 3));
-                    icon_bounds[icon_index].y1 = (float)icon_bounds[icon_index].y0 + icon_size_multiplier * scale * (float)(1 << (texture_info->heightLog2 + 4));
+                        scale = iconScale;
+                    iconBounds[iconIndex].x0 = iconCenterX - iconSizeMultiplier * scale * (float)(1 << (textureInfo->widthLog2 + 3));
+                    iconBounds[iconIndex].x1 = (float)iconBounds[iconIndex].x0 + iconSizeMultiplier * scale * (float)(1 << (textureInfo->widthLog2 + 4));
+                    iconBounds[iconIndex].y0 = iconCenterY - iconSizeMultiplier * scale * (float)(1 << (textureInfo->heightLog2 + 3));
+                    iconBounds[iconIndex].y1 = (float)iconBounds[iconIndex].y0 + iconSizeMultiplier * scale * (float)(1 << (textureInfo->heightLog2 + 4));
                 }
 
-                icon_index++;
-            } while (!(MapPage.icons[icon_index].flags & 4));
+                iconIndex++;
+            } while (!(MapPage.icons[iconIndex].flags & 4));
         }
 
         {
-            int icon_index, other_icon_index;
-            int overlap_left, overlap_right, overlap_top, overlap_bottom;
-            int first_dx, first_dy, second_dx, second_dy;
+            int iconIndex, otherIconIndex;
+            int overlapLeft, overlapRight, overlapTop, overlapBottom;
+            int firstDx, firstDy, secondDx, secondDy;
             MapIcon *icon;
-            int inner_offset;
-            int inner_icon_offset;
-            int inner_stride;
-            int outer_stride;
+            int innerOffset;
+            int innerIconOffset;
+            int innerStride;
+            int outerStride;
 
             /* The flag-4 entry terminates the list. Separate overlapping icon
                bounds before either icon is drawn, using half of the smallest
                positive edge distance for each pair. */
-            icon_index = 0;
+            iconIndex = 0;
 
             if (!(MapPage.icons[1].flags & 4)) {
                 /* Fakematch: the strides in variables keep retail's address arithmetic. */
-                outer_stride = sizeof(MapIcon);
-                inner_stride = sizeof(MapIcon);
+                outerStride = sizeof(MapIcon);
+                innerStride = sizeof(MapIcon);
 
                 do {
-                    if (MAP_ICON_AT(icon_index * outer_stride)->active == 0 || MAP_ICON_AT(icon_index * outer_stride)->textureId == 0 || (MAP_ICON_AT(icon_index * outer_stride)->flags & 3))
-                        goto next_outer_icon;
-                    other_icon_index = icon_index + 1;
+                    if (MAP_ICON_AT(iconIndex * outerStride)->active == 0 || MAP_ICON_AT(iconIndex * outerStride)->textureId == 0 || (MAP_ICON_AT(iconIndex * outerStride)->flags & 3))
+                        goto nextOuterIcon;
+                    otherIconIndex = iconIndex + 1;
 
-                    if (!(MAP_ICON_AT(other_icon_index * outer_stride)->flags & 4)) {
-                        inner_offset = other_icon_index * inner_stride;
-                        inner_icon_offset = inner_offset;
+                    if (!(MAP_ICON_AT(otherIconIndex * outerStride)->flags & 4)) {
+                        innerOffset = otherIconIndex * innerStride;
+                        innerIconOffset = innerOffset;
 
                         do {
-                            overlap_left = icon_bounds[other_icon_index].x1 - icon_bounds[icon_index].x0;
+                            overlapLeft = iconBounds[otherIconIndex].x1 - iconBounds[iconIndex].x0;
 
-                            if (overlap_left <= 0)
-                                goto next_inner_icon;
-                            overlap_right = icon_bounds[icon_index].x1 - icon_bounds[other_icon_index].x0;
+                            if (overlapLeft <= 0)
+                                goto nextInnerIcon;
+                            overlapRight = iconBounds[iconIndex].x1 - iconBounds[otherIconIndex].x0;
 
-                            if (overlap_right <= 0)
-                                goto next_inner_icon;
-                            overlap_top = icon_bounds[other_icon_index].y1 - icon_bounds[icon_index].y0;
+                            if (overlapRight <= 0)
+                                goto nextInnerIcon;
+                            overlapTop = iconBounds[otherIconIndex].y1 - iconBounds[iconIndex].y0;
 
-                            if (overlap_top <= 0)
-                                goto next_inner_icon;
-                            overlap_bottom = icon_bounds[icon_index].y1 - icon_bounds[other_icon_index].y0;
+                            if (overlapTop <= 0)
+                                goto nextInnerIcon;
+                            overlapBottom = iconBounds[iconIndex].y1 - iconBounds[otherIconIndex].y0;
 
-                            if (overlap_bottom <= 0)
-                                goto next_inner_icon;
-                            icon = MAP_ICON_AT(inner_icon_offset);
+                            if (overlapBottom <= 0)
+                                goto nextInnerIcon;
+                            icon = MAP_ICON_AT(innerIconOffset);
 
                             if (icon->active == 0 || icon->textureId == 0 || (icon->flags & 3))
-                                goto next_inner_icon;
-                            first_dx = 0;
-                            first_dy = 0;
-                            second_dx = 0;
-                            second_dy = 0;
+                                goto nextInnerIcon;
+                            firstDx = 0;
+                            firstDy = 0;
+                            secondDx = 0;
+                            secondDy = 0;
 
-                            if (overlap_left <= overlap_right && overlap_left <= overlap_top && overlap_left <= overlap_bottom) {
-                                first_dx = overlap_left >> 1;
-                                second_dx = first_dx - overlap_left;
+                            if (overlapLeft <= overlapRight && overlapLeft <= overlapTop && overlapLeft <= overlapBottom) {
+                                firstDx = overlapLeft >> 1;
+                                secondDx = firstDx - overlapLeft;
                             }
 
-                            else if (overlap_right <= overlap_top && overlap_right <= overlap_bottom) {
-                                second_dx = overlap_right >> 1;
-                                first_dx = second_dx - overlap_right;
+                            else if (overlapRight <= overlapTop && overlapRight <= overlapBottom) {
+                                secondDx = overlapRight >> 1;
+                                firstDx = secondDx - overlapRight;
                             }
 
-                            else if (overlap_top <= overlap_bottom) {
-                                first_dy = overlap_top >> 1;
-                                second_dy = first_dy - overlap_top;
+                            else if (overlapTop <= overlapBottom) {
+                                firstDy = overlapTop >> 1;
+                                secondDy = firstDy - overlapTop;
                             }
 
                             else {
-                                second_dy = overlap_bottom >> 1;
-                                first_dy = second_dy - overlap_bottom;
+                                secondDy = overlapBottom >> 1;
+                                firstDy = secondDy - overlapBottom;
                             }
 
-                            icon_bounds[icon_index].x0 += first_dx;
-                            icon_bounds[icon_index].x1 += first_dx;
-                            icon_bounds[icon_index].y0 += first_dy;
-                            icon_bounds[icon_index].y1 += first_dy;
-                            icon_bounds[other_icon_index].x0 += second_dx;
-                            icon_bounds[other_icon_index].x1 += second_dx;
-                            icon_bounds[other_icon_index].y0 += second_dy;
-                            icon_bounds[other_icon_index].y1 += second_dy;
-                        next_inner_icon:
-                            other_icon_index++;
-                            inner_offset += inner_stride;
-                            inner_icon_offset += sizeof(MapIcon);
-                        } while (!(MAP_ICON_AT(inner_offset)->flags & 4));
+                            iconBounds[iconIndex].x0 += firstDx;
+                            iconBounds[iconIndex].x1 += firstDx;
+                            iconBounds[iconIndex].y0 += firstDy;
+                            iconBounds[iconIndex].y1 += firstDy;
+                            iconBounds[otherIconIndex].x0 += secondDx;
+                            iconBounds[otherIconIndex].x1 += secondDx;
+                            iconBounds[otherIconIndex].y0 += secondDy;
+                            iconBounds[otherIconIndex].y1 += secondDy;
+                        nextInnerIcon:
+                            otherIconIndex++;
+                            innerOffset += innerStride;
+                            innerIconOffset += sizeof(MapIcon);
+                        } while (!(MAP_ICON_AT(innerOffset)->flags & 4));
                     }
-                next_outer_icon:
-                    icon_index++;
-                } while (!(MAP_ICON_AT(icon_index * outer_stride)[1].flags & 4));
+                nextOuterIcon:
+                    iconIndex++;
+                } while (!(MAP_ICON_AT(iconIndex * outerStride)[1].flags & 4));
             }
         }
 
         {
-            int icon_index;
+            int iconIndex;
 
-            icon_index = 0;
+            iconIndex = 0;
 
             if (!(MapPage.icons[0].flags & 4)) {
                 do {
-                    if (MapPage.icons[icon_index].active != 0 && (MapPage.icons[icon_index].flags & 1) == 0 && ((icon_texture_id = MapPage.icons[icon_index].textureId), (frame_index = MapPage.icons[icon_index].frameIndex), icon_texture_id != 0)) {
-                        if (MapPage.icons[icon_index].flags & 0x40)
-                            Hud_DrawFlatRectFixed(icon_bounds[icon_index].x0 - 0x20, icon_bounds[icon_index].y0 - 0x20, icon_bounds[icon_index].x1 + 0x20, icon_bounds[icon_index].y1 + 0x20, 0x80000000, 1);
-                        if (MapPage.icons[icon_index].flags & 0x200)
+                    if (MapPage.icons[iconIndex].active != 0 && (MapPage.icons[iconIndex].flags & 1) == 0 && ((iconTextureId = MapPage.icons[iconIndex].textureId), (frameIndex = MapPage.icons[iconIndex].frameIndex), iconTextureId != 0)) {
+                        if (MapPage.icons[iconIndex].flags & 0x40)
+                            Hud_DrawFlatRectFixed(iconBounds[iconIndex].x0 - 0x20, iconBounds[iconIndex].y0 - 0x20, iconBounds[iconIndex].x1 + 0x20, iconBounds[iconIndex].y1 + 0x20, 0x80000000, 1);
+                        if (MapPage.icons[iconIndex].flags & 0x200)
                             scale = MapPage.zoom[MapPage.shownLevel];
 
                         else
-                            scale = icon_scale;
-                        if (MapPage.icons[icon_index].flags & 0x100) {
-                            angle = MapPage.icons[icon_index].angle;
+                            scale = iconScale;
+                        if (MapPage.icons[iconIndex].flags & 0x100) {
+                            angle = MapPage.icons[iconIndex].angle;
                             texture_width = 0x20;
-                            sprite_height = scale * 256.0f;
-                            sprite_width = sprite_height;
+                            spriteHeight = scale * 256.0f;
+                            spriteWidth = spriteHeight;
 
-                            if (MapPage.icons[icon_index].flags & 0x400) {
+                            if (MapPage.icons[iconIndex].flags & 0x400) {
                                 angle = FastAddRots(angle, 1.5707964f);
                                 texture_width = 0x40;
-                                sprite_width = scale * MapVehicleIconWidth;
-                                sprite_height = scale * MapVehicleIconHeight;
+                                spriteWidth = scale * MapVehicleIconWidth;
+                                spriteHeight = scale * MapVehicleIconHeight;
 
-                                if (*(int *)((char *)&LevelObjectStates[0].state + MapPage.icons[icon_index].id * 16) & 2)
-                                    frame_index++;
+                                if (*(int *)((char *)&LevelObjectStates[0].state + MapPage.icons[iconIndex].id * 16) & 2)
+                                    frameIndex++;
                             }
 
-                            if (MapPage.icons[icon_index].flags & 0x800) {
+                            if (MapPage.icons[iconIndex].flags & 0x800) {
                                 angle = FastAddRots(angle, 1.5707964f);
                                 texture_width = 0x40;
-                                sprite_width = scale * MapShipIconWidth;
-                                sprite_height = scale * MapShipIconHeight;
+                                spriteWidth = scale * MapShipIconWidth;
+                                spriteHeight = scale * MapShipIconHeight;
 
-                                if (*(int *)((char *)&LevelObjectStates[0].state + MapPage.icons[icon_index].id * 16) & 2)
-                                    frame_index++;
+                                if (*(int *)((char *)&LevelObjectStates[0].state + MapPage.icons[iconIndex].id * 16) & 2)
+                                    frameIndex++;
                             }
 
-                            if (MapPage.icons[icon_index].flags & 0x1000) {
+                            if (MapPage.icons[iconIndex].flags & 0x1000) {
                                 angle = FastAddRots(angle, 1.5707964f);
-                                sprite_width = scale * MapWideIconWidth;
-                                sprite_height = scale * MapWideIconHeight;
+                                spriteWidth = scale * MapWideIconWidth;
+                                spriteHeight = scale * MapWideIconHeight;
                             }
 
-                            center_x = (float)(icon_bounds[icon_index].x0 + icon_bounds[icon_index].x1) * 0.5f;
-                            center_y = (float)(icon_bounds[icon_index].y0 + icon_bounds[icon_index].y1) * 0.5f;
-                            Hud_DrawRotatedSprite16(center_x, center_y, sprite_width, sprite_height, angle, texture_width, 0x20, HudTex_Bind(HudTex_GetFrame(icon_texture_id, frame_index)));
+                            center_x = (float)(iconBounds[iconIndex].x0 + iconBounds[iconIndex].x1) * 0.5f;
+                            center_y = (float)(iconBounds[iconIndex].y0 + iconBounds[iconIndex].y1) * 0.5f;
+                            Hud_DrawRotatedSprite16(center_x, center_y, spriteWidth, spriteHeight, angle, texture_width, 0x20, HudTex_Bind(HudTex_GetFrame(iconTextureId, frameIndex)));
                         }
 
                         else
-                            Hud_DrawTexQuadUV(HudTex_GetFrame(icon_texture_id, frame_index), icon_bounds[icon_index].x0, icon_bounds[icon_index].y0, icon_bounds[icon_index].x1 - icon_bounds[icon_index].x0, icon_bounds[icon_index].y1 - icon_bounds[icon_index].y0, 0x80);
-                        if (MapPage.icons[icon_index].flags & 0x10) {
-                            label_width = MapPage.icons[icon_index].labelWidth;
-                            label_offset_x = MapPage.icons[icon_index].labelOffsetX;
-                            label_height = (short)MapPage.icons[icon_index].labelHeight;
-                            label_offset_y = MapPage.icons[icon_index].labelOffsetY;
+                            Hud_DrawTexQuadUV(HudTex_GetFrame(iconTextureId, frameIndex), iconBounds[iconIndex].x0, iconBounds[iconIndex].y0, iconBounds[iconIndex].x1 - iconBounds[iconIndex].x0, iconBounds[iconIndex].y1 - iconBounds[iconIndex].y0, 0x80);
+                        if (MapPage.icons[iconIndex].flags & 0x10) {
+                            labelWidth = MapPage.icons[iconIndex].labelWidth;
+                            labelOffsetX = MapPage.icons[iconIndex].labelOffsetX;
+                            labelHeight = (short)MapPage.icons[iconIndex].labelHeight;
+                            labelOffsetY = MapPage.icons[iconIndex].labelOffsetY;
 
-                            if (label_offset_x == 0)
-                                label_x = ((icon_bounds[icon_index].x0 + icon_bounds[icon_index].x1) >> 5) - label_width / 2;
-
-                            else {
-                                if (label_offset_x > 0)
-                                    label_x = (icon_bounds[icon_index].x1 >> 4) - label_width / 2 + label_offset_x;
-
-                                else
-                                    label_x = (icon_bounds[icon_index].x0 >> 4) - label_width / 2 + label_offset_x;
-                            }
-
-                            if (label_offset_y == 0)
-                                label_y = ((icon_bounds[icon_index].y0 + icon_bounds[icon_index].y1) >> 5) - label_height / 2;
+                            if (labelOffsetX == 0)
+                                labelX = ((iconBounds[iconIndex].x0 + iconBounds[iconIndex].x1) >> 5) - labelWidth / 2;
 
                             else {
-                                if (label_offset_y > 0)
-                                    label_y = (icon_bounds[icon_index].y1 >> 4) - label_height / 2 + label_offset_y;
+                                if (labelOffsetX > 0)
+                                    labelX = (iconBounds[iconIndex].x1 >> 4) - labelWidth / 2 + labelOffsetX;
 
                                 else
-                                    label_y = (icon_bounds[icon_index].y0 >> 4) - label_height / 2 + label_offset_y;
+                                    labelX = (iconBounds[iconIndex].x0 >> 4) - labelWidth / 2 + labelOffsetX;
                             }
 
-                            DrawTextShadow(label_y, label_y + label_height, label_x, label_x + label_width, 0x40);
-                            Map_GetIconLabel(icon_index, (char *)&label_buffer);
-                            memset(&text_window, 0, sizeof(text_window));
-                            text_window.win_bot = label_y + label_height;
-                            text_window.win_right = label_x + label_width;
-                            text_window.text_x = label_x + label_width / 2;
-                            text_window.text_y = label_y + 4;
-                            text_window.line_spacing = 0xF;
-                            text_window.flags = 1;
-                            text_window.win_top = label_y;
-                            text_window.win_left = label_x;
-                            FontPrintWindowSmall(&text_window, 0x80FFA888, (char *)&label_buffer, -1);
+                            if (labelOffsetY == 0)
+                                labelY = ((iconBounds[iconIndex].y0 + iconBounds[iconIndex].y1) >> 5) - labelHeight / 2;
+
+                            else {
+                                if (labelOffsetY > 0)
+                                    labelY = (iconBounds[iconIndex].y1 >> 4) - labelHeight / 2 + labelOffsetY;
+
+                                else
+                                    labelY = (iconBounds[iconIndex].y0 >> 4) - labelHeight / 2 + labelOffsetY;
+                            }
+
+                            DrawTextShadow(labelY, labelY + labelHeight, labelX, labelX + labelWidth, 0x40);
+                            Map_GetIconLabel(iconIndex, (char *)&labelBuffer);
+                            memset(&textWindow, 0, sizeof(textWindow));
+                            textWindow.win_bot = labelY + labelHeight;
+                            textWindow.win_right = labelX + labelWidth;
+                            textWindow.text_x = labelX + labelWidth / 2;
+                            textWindow.text_y = labelY + 4;
+                            textWindow.line_spacing = 0xF;
+                            textWindow.flags = 1;
+                            textWindow.win_top = labelY;
+                            textWindow.win_left = labelX;
+                            FontPrintWindowSmall(&textWindow, 0x80FFA888, (char *)&labelBuffer, -1);
                         }
                     }
 
-                    icon_index++;
-                } while (!(MapPage.icons[icon_index].flags & 4));
+                    iconIndex++;
+                } while (!(MapPage.icons[iconIndex].flags & 4));
             }
         }
     }
 
     {
-        MapPageState *map_state = &MapPage;
+        MapPageState *mapState = &MapPage;
 
-        if (Level == map_state->shownLevel) {
-            int image_index;
+        if (Level == mapState->shownLevel) {
+            int imageIndex;
             float scale;
             float angle;
             int flip;
 
-            image_index = HudTex_GetFrame(0xE99A, 5);
-            scale = ((map_state->zoom[map_state->shownLevel] * 4.0f + 10.0f) * 0.75f) / 13.0f;
+            imageIndex = HudTex_GetFrame(0xE99A, 5);
+            scale = ((mapState->zoom[mapState->shownLevel] * 4.0f + 10.0f) * 0.75f) / 13.0f;
             angle = Hero.rotation.z;
             flip = Hero.stateType == HERO_STATE_TYPE_GRIND;
 
             if (flip)
                 angle = FastAddRots(angle, 1.5707964f);
             if (MapUseAlternateLayer != 0) {
-                Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &label_buffer.floats[0], &label_buffer.floats[1], Level + 100);
+                Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &labelBuffer.floats[0], &labelBuffer.floats[1], Level + 100);
                 angle = FastAddRots(angle, 1.5707964f);
             }
 
             else
-                Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &label_buffer.floats[0], &label_buffer.floats[1], Level);
-            label_buffer.floats[0] = (float)map_left + label_buffer.floats[0] * (float)(map_right - map_left);
-            label_buffer.floats[1] = (float)map_top + label_buffer.floats[1] * (float)(map_bottom - map_top);
+                Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &labelBuffer.floats[0], &labelBuffer.floats[1], Level);
+            labelBuffer.floats[0] = (float)mapLeft + labelBuffer.floats[0] * (float)(mapRight - mapLeft);
+            labelBuffer.floats[1] = (float)mapTop + labelBuffer.floats[1] * (float)(mapBottom - mapTop);
 
             if (MapMirrored != 0)
                 angle = FastSubRots(-FastAddRots(angle, 1.5707964f), 1.5707964f);
             {
-                float sprite_size = scale * 256.0f;
+                float spriteSize = scale * 256.0f;
 
-                Hud_DrawRotatedSprite16(label_buffer.floats[0], label_buffer.floats[1], sprite_size, sprite_size, angle, 0x40, 0x40, HudTex_Bind(image_index));
+                Hud_DrawRotatedSprite16(labelBuffer.floats[0], labelBuffer.floats[1], spriteSize, spriteSize, angle, 0x40, 0x40, HudTex_Bind(imageIndex));
             }
         }
     }
@@ -565,7 +565,7 @@ void DrawMapFrame(void)
 
     if (MapPage.markers != 0) {
         FlipAndExploreTimersVU1(0);
-        Map_DrawIcon(map_left, map_top, map_right, map_bottom);
+        Map_DrawIcon(mapLeft, mapTop, mapRight, mapBottom);
         FinalizeVU1FramePacketChain();
     }
 }

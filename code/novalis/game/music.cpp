@@ -238,9 +238,9 @@ enum {
 void music_Update(void)
 {
     signed char requested_track;
-    int fade_volume;
+    int fadeVolume;
     int handle;
-    short pending_state;
+    short pendingState;
 
     if (musicGlobals.updatesSuspended != 0)
         return;
@@ -282,15 +282,15 @@ void music_Update(void)
         !(musicGlobals.play.status & 0x8000) && !(musicGlobals.trans.pause & 0x8000) && !(musicGlobals.trans.status & 0x8000)) {
         switch (musicGlobals.crossfadeState) {
         case MUSIC_CROSSFADE_FADE_OUT_PRIMARY:
-            fade_volume = musicGlobals.play.volume * (musicGlobals.crossfadeInterval - (musicGlobals.crossfadeRemainingTime - musicGlobals.trans.remain)) /
+            fadeVolume = musicGlobals.play.volume * (musicGlobals.crossfadeInterval - (musicGlobals.crossfadeRemainingTime - musicGlobals.trans.remain)) /
                           musicGlobals.crossfadeInterval;
-            if (fade_volume <= 0 || ((musicGlobals.trans.status != 4 || musicGlobals.trans.transition == 0) && musicGlobals.trans.handle == 0) ||
+            if (fadeVolume <= 0 || ((musicGlobals.trans.status != 4 || musicGlobals.trans.transition == 0) && musicGlobals.trans.handle == 0) ||
                 (handle = musicGlobals.play.handle) == 0) {
                 musicGlobals.crossfadeState = MUSIC_CROSSFADE_WAIT_TO_PRESEEK_PRIMARY;
                 musicGlobals.play.status = 5;
             } else if (musicGlobals.play.status != 9) {
                 *(unsigned int *)&musicGlobals.play.handle = 0xFFFFFFFF;
-                snd_SetSoundParams_CB(handle, 5, fade_volume, 0, 0, 0, music_StopCB, (unsigned long long)&musicGlobals.play.handle);
+                snd_SetSoundParams_CB(handle, 5, fadeVolume, 0, 0, 0, music_StopCB, (unsigned long long)&musicGlobals.play.handle);
             }
             break;
         case MUSIC_CROSSFADE_WAIT_TO_PRESEEK_PRIMARY:
@@ -327,12 +327,12 @@ void music_Update(void)
             musicGlobals.cancel_read = 0;
         }
     } else {
-        pending_state = musicGlobals.read_state;
-        if (pending_state == MUSIC_READ_PENDING_RETRY) {
+        pendingState = musicGlobals.read_state;
+        if (pendingState == MUSIC_READ_PENDING_RETRY) {
             musicGlobals.read_state = 0;
             music_LoadFile(musicGlobals.readDestination, musicGlobals.readSector, musicGlobals.readSectorCount);
             if (musicGlobals.read_state == 0)
-                musicGlobals.read_state = pending_state;
+                musicGlobals.read_state = pendingState;
         }
     }
 }

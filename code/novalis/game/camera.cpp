@@ -432,8 +432,8 @@ void Camera_DrawReticule(void)
 {
     float scr[4];
     float ctr[4];
-    float screen_center_delta[4];
-    float sprite_center_offset[4];
+    float screenCenterDelta[4];
+    float spriteCenterOffset[4];
     float at[4];
     float dist;
     float fade;
@@ -441,10 +441,10 @@ void Camera_DrawReticule(void)
     float fy;
     float half;
     int i;
-    int texture_size;
+    int textureSize;
     long tex;
     int rgba;
-    int quad_size;
+    int quadSize;
     int x;
     int y;
 
@@ -461,28 +461,28 @@ void Camera_DrawReticule(void)
     ScreenPosFromWorldSpace(scr, LensFlareState.moby->pos);
     scr[0] = (scr[0] - FastIntToFloat(Scrn.minX)) * 0.0625f;
     scr[1] = (scr[1] - FastIntToFloat(Scrn.minY)) * 0.0625f;
-    screen_center_delta[0] = ctr[0] - scr[0];
-    screen_center_delta[1] = ctr[1] - scr[1];
+    screenCenterDelta[0] = ctr[0] - scr[0];
+    screenCenterDelta[1] = ctr[1] - scr[1];
     for (i = 0; i < 16; i++) {
         tex = FontSet(LensFlareState.tex[i] + 6);
-        texture_size = (i != 0) ? 0x20 : 0x40;
-        sprite_center_offset[0] = screen_center_delta[0] * LensFlareState.dist[i];
-        sprite_center_offset[1] = screen_center_delta[1] * LensFlareState.dist[i];
-        at[0] = ctr[0] + sprite_center_offset[0];
-        at[1] = ctr[1] + sprite_center_offset[1];
+        textureSize = (i != 0) ? 0x20 : 0x40;
+        spriteCenterOffset[0] = screenCenterDelta[0] * LensFlareState.dist[i];
+        spriteCenterOffset[1] = screenCenterDelta[1] * LensFlareState.dist[i];
+        at[0] = ctr[0] + spriteCenterOffset[0];
+        at[1] = ctr[1] + spriteCenterOffset[1];
         fade = dist - 5.0f;
         if (fade > 1.0f) {
             fade = 1.0f;
         } else if (fade < 0.0f) {
             fade = 0.0f;
         }
-        fx = FastAbsF(screen_center_delta[0]) / ctr[0] * -5.0f + 5.5f;
+        fx = FastAbsF(screenCenterDelta[0]) / ctr[0] * -5.0f + 5.5f;
         if (fx > 1.0f) {
             fx = 1.0f;
         } else if (fx < 0.0f) {
             fx = 0.0f;
         }
-        fy = FastAbsF(screen_center_delta[1]) / ctr[1] * -5.0f + 5.5f;
+        fy = FastAbsF(screenCenterDelta[1]) / ctr[1] * -5.0f + 5.5f;
         if (fy > 1.0f) {
             fy = 1.0f;
         } else if (fy < 0.0f) {
@@ -490,11 +490,11 @@ void Camera_DrawReticule(void)
         }
         fade = fade * (fx * fy);
         rgba = (FastFloatToInt(fade * LensFlareState.alpha[i]) << 24) | (LensFlareState.color[i] & 0xFFFFFF);
-        quad_size = FastFloatToInt(texture_size * LensFlareState.scale[i]);
-        half = quad_size >> 1;
+        quadSize = FastFloatToInt(textureSize * LensFlareState.scale[i]);
+        half = quadSize >> 1;
         x = FastFloatToInt(at[0] - half);
         y = FastFloatToInt(at[1] - half);
-        DrawSprite(x, y, quad_size, quad_size, 0, 0, texture_size, texture_size, rgba, tex);
+        DrawSprite(x, y, quadSize, quadSize, 0, 0, textureSize, textureSize, rgba, tex);
     }
     LensFlareState.intensity = 0.0f;
 }
