@@ -406,46 +406,7 @@ void MB_SetStateByGroup(int group, int value)
 
 TEXT_PADDING(0, 0, 0, 0, 0, 0);
 
-extern short MobyGroupCurIndex;
-extern MobyInstance *MobyGroupCurMoby;
-extern short *MobyGroupCurEntry;
-extern MobyInstance *MobyGroupStartMoby;
-int MB_GetNextMobyInGroup(MobyInstance **outMoby, MobyInstance *moby, int useCurrent, int wantInactive);
-
-int MB_GetFirstMobyInGroup(MobyInstance **outMoby, int group, int useCurrent, int wantInactive)
-{
-    short *entry;
-    MobyInstance *moby;
-
-    if (group < 0 || MobySdata15FFF4 < group) {
-        *outMoby = NULL;
-        return -1;
-    }
-
-    *outMoby = NULL;
-    MobyGroupCurMoby = NULL;
-    entry = MobyGroupEntries[group];
-    MobyGroupCurEntry = entry;
-    if (!entry)
-        return -1;
-
-    MobyGroupCurIndex = *entry & MOBY_GROUP_INDEX_MASK;
-    moby = MobyInstances + MobyGroupCurIndex;
-    MobyGroupCurMoby = moby;
-    *outMoby = moby;
-
-    if (useCurrent == 0) {
-        if (wantInactive == 0 && (signed char)moby->state >= 0)
-            return 0;
-
-        return MB_GetNextMobyInGroup(outMoby, MobyGroupStartMoby, useCurrent, wantInactive);
-    }
-
-    if (wantInactive == 0 || (signed char)moby->state < 0)
-        return 0;
-
-    return MB_GetNextMobyInGroup(outMoby, MobyGroupCurMoby, useCurrent, wantInactive);
-}
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetFirstMobyInGroup);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetNextMobyInGroup);
 
@@ -538,40 +499,7 @@ float MB_CollLineWrapper(Vec4 *position)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E6B8);
 
-int PointInsideComplexPoly(Vec4 *point, Vec4 *polygon, int vertexCount)
-{
-    int inside = 0;
-    int nextIndex = 0;
-    int remaining = vertexCount;
-    Vec4 *current = polygon;
-    float pointY = point->y;
-
-    if (vertexCount > 0) {
-        do {
-            float currentY = current->y;
-            int candidate = nextIndex + 1;
-
-            nextIndex = (candidate == vertexCount) ? 0 : candidate;
-
-            Vec4 *next = polygon + nextIndex;
-            int crossesUp = (currentY < pointY) && (pointY <= next->y);
-            int crossesDown = (next->y < pointY) && (pointY <= currentY);
-
-            if (crossesUp || crossesDown) {
-                float currentX = current->x;
-                float slope = (pointY - currentY) / (next->y - currentY);
-                float crossX = currentX + slope * (next->x - currentX);
-
-                if (crossX < point->x)
-                    inside = inside == 0;
-            }
-
-            remaining -= 1;
-            current++;
-        } while (remaining != 0);
-    }
-    return inside;
-}
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", PointInsideComplexPoly);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E790);
 
