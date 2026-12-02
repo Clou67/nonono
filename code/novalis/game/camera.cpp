@@ -419,7 +419,40 @@ int Camera_GetFuncIdx(int type)
     return index;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_resetToFollow);
+void Camera_resetToFollow(void)
+{
+    enum { CAMERA_FOLLOW = 0 };
+
+    if (GameCamera.pCurrentUpdCam) {
+        GameCamera.pCurrentUpdCam->active = 0;
+        GameCamera.pCurrentUpdCam->activation.activate = 0;
+        GameCamera.pCurrentUpdCam->activation.deactivate = 0;
+    }
+
+    GameCamera.pCurrentUpdCam = Camera_FindCameraOfType(CAMERA_FOLLOW);
+    GameCamera.pCurrentUpdCam->active = 1;
+    GameCamera.pCurrentUpdCam->control = &CameraControls.current;
+    GameCamera.blender.state = 0;
+
+    Camera_UpdateHeroInfo();
+    Camera_runSetupToNewCam(GameCamera.pCurrentUpdCam);
+    BackupCurrentCam();
+
+    UpdateCam *camera = GameCamera.pCurrentUpdCam;
+    Vec4 *position = &GameCamera.position;
+
+    CopyVec4Inline(position, &camera->pos);
+    Vec3 *lastPosition = &camera->lPos;
+
+    lastPosition->x = position->x;
+    lastPosition->y = position->y;
+    lastPosition->z = position->z;
+    Vec3 *heroPosition = &GameCamera.camStatics.heroNoJump;
+
+    heroPosition->x = HeroPosition.x;
+    heroPosition->y = HeroPosition.y;
+    heroPosition->z = HeroPosition.z;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", InitCameras);
 

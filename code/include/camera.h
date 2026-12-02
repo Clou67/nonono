@@ -258,4 +258,7 @@ int UpdateAllCameras(void);
 
 UpdateCam *Camera_FindCameraOfType(int cameraType);
 
+void Camera_UpdateHeroInfo(void);
+void Camera_resetToFollow(void);
+
 #endif
