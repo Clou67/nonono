@@ -16,6 +16,7 @@
 #include "framebuf.h"
 #include "draw.h"
 #include "vendor.h"
+#include "gsregs.h"
 #include "font.h"
 #include "help.h"
 #include "helpstrings.h"
@@ -911,7 +912,7 @@ void DrawMobyListProc(MobyInstance *moby, int count);
 extern int VendorDudeVisible;
 enum { VENDOR_PREVIEW_WIDTH = 512, VENDOR_PREVIEW_HEIGHT = 128 };
 
-void Vendor_DrawDudeMoby(void)
+void Vendor_DrawDudeMoby(MobyInstance *vendorMoby)
 {
     DrawFilledRectGS(0, 0, VENDOR_PREVIEW_WIDTH, VENDOR_PREVIEW_HEIGHT, VENDOR_PREVIEW_WIDTH, VENDOR_PREVIEW_HEIGHT, 0);
     if (VendorDudeVisible == 1)
@@ -1048,9 +1049,140 @@ void Vendor_ResetHUDPass(void)
     UpdateViewContext();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_HudUpdate);
+void Vendor_HudUpdate(MobyInstance *vendorMoby)
+{
+    Vec4 axisX;
+    Vec4 axisY;
+    Vec4 origin;
+    Vec4 joints[3];
+    int jointIds[3];
+    Vec4 offset;
+    Vec4 corners[4];
+    // Unused; it keeps the locals below at retail's stack offsets.
+    Vec4 unused[5];
+    Vec4 boxMin;
+    Vec4 boxMax;
+    float outerWidth;
+    float outerHeight;
+    float outerX;
+    float outerY;
+    float innerWidth;
+    float innerHeight;
+    float innerX;
+    float innerY;
+    float length;
+    float scale;
+    float shrink;
+    int panel;
+    int openCountdownActive;
+    unsigned long auxTex0;
+    int *jointIdList = jointIds;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", func_002B368C);
+    for (panel = 0; panel < VENDOR_PANEL_COUNT; panel++) {
+        jointIds[0] = panel * 4;
+        jointIds[1] = panel * 4 + 1;
+        jointIds[2] = panel * 4 + 2;
+
+        // A load and store that reload drops; it moves the vendorMoby argument copy after the joint id stores.
+        openCountdownActive = VendorOpenCountdownActive;
+        VendorOpenCountdownActive = openCountdownActive;
+
+        GetMobyJointsWorldPos(vendorMoby, 3, jointIdList, joints);
+        CopyVec4Inline(&origin, &joints[0]);
+        FastSubVec3(&axisX, &joints[1], &joints[0]);
+        FastSubVec3(&axisY, &joints[2], &joints[0]);
+
+        length = FastVec3Length2(&axisX);
+        FastVec3Normalize(&offset, &axisX, VendorPanelInsets[panel].offsetX);
+        FastVec3Add(&origin, &origin, &offset);
+        FastVec3Normalize(&axisX, &axisX, length - 2.0f * VendorPanelInsets[panel].marginX);
+
+        length = FastVec3Length2(&axisY);
+        FastVec3Normalize(&offset, &axisY, VendorPanelInsets[panel].offsetY);
+        FastVec3Add(&origin, &origin, &offset);
+        FastVec3Normalize(&axisY, &axisY, length - 2.0f * VendorPanelInsets[panel].marginY);
+
+        FastVec3Add(&offset, &origin, &axisX);
+        FastVec3Add(&offset, &offset, &axisY);
+        ProjectBoxToScreenInt(&origin, &offset, &outerWidth, &outerHeight, &outerX, &outerY);
+
+        if (VendorClosePending != 0 || VendorOpenCountdownActive != 0) {
+            scale = 1.0f;
+
+            if (VendorOpenCountdownActive != 0)
+                scale = FastIntToFloat(8 - VendorOpenCountdown) * 0.125f;
+
+            if (VendorClosePending != 0)
+                scale = FastIntToFloat(VendorCloseDelay) * 0.125f;
+
+            length = FastVec3Length2(&axisX);
+            shrink = 1.0f - scale;
+            FastVec3Normalize(&offset, &axisX, length * shrink * 0.5f);
+            FastVec3Normalize(&axisX, &axisX, length * scale);
+            FastVec3Add(&origin, &origin, &offset);
+
+            length = FastVec3Length2(&axisY);
+            FastVec3Normalize(&offset, &axisY, length * shrink * 0.5f);
+            FastVec3Normalize(&axisY, &axisY, length * scale);
+            FastVec3Add(&origin, &origin, &offset);
+        }
+
+        CopyVec4Inline(&corners[0], &origin);
+        FastVec3Add(&corners[1], &origin, &axisX);
+        FastVec3Add(&corners[2], &origin, &axisY);
+        FastVec3Add(&corners[3], &corners[2], &axisX);
+        CopyVec4(&boxMin, &corners[0]);
+        CopyVec4(&boxMax, &corners[3]);
+        ProjectBoxToScreenInt(&boxMin, &boxMax, &innerWidth, &innerHeight, &innerX, &innerY);
+
+        Vendor_SetupScreenRender(9, 7, 1.0f);
+        DrawLineList(0x200, 0x200);
+        VU1_addGSregister(GS_REG_ALPHA_1, 0x8000000064);
+
+        switch (panel) {
+        case 0:
+            Vendor_UpdateScrollText(vendorMoby);
+            break;
+
+        case 1:
+            DrawWeaponStrings(vendorMoby);
+            break;
+
+        case 2:
+            Vendor_DrawDudeMoby(vendorMoby);
+            break;
+
+        case 3:
+            DrawBuyButton(vendorMoby, (int)innerWidth, (int)innerHeight);
+            break;
+
+        case 4:
+            DrawExitButton(vendorMoby);
+            break;
+
+        case 5:
+            DrawVendorHintFrame(vendorMoby);
+            break;
+        }
+
+        Vendor_DrawFlickerText(panel, innerWidth, innerHeight);
+        Vendor_ResetHUDPass();
+        DrawLineList(0x200, 0x200);
+        VU1_addGSregister(GS_REG_ALPHA_1, 0x8000000064);
+        VU1_addGSregister(GS_REG_CLAMP_1, 5);
+        VU1_texFlush();
+        auxTex0 = AuxBufferTex0;
+
+        if (videoModePal != 0)
+            DrawSpriteF(innerX, innerY, innerWidth, innerHeight, 0, 0, (int)(outerWidth - 1.0f), FastFloatToInt(outerHeight * 0.92857146f - 1.0f), 0x80808080, auxTex0);
+
+        else
+            DrawSpriteF(innerX, innerY, innerWidth, innerHeight, 0, 0, (int)(outerWidth - 1.0f), (int)(outerHeight - 1.0f), 0x80808080, auxTex0);
+
+        VU1_addGSregister(GS_REG_CLAMP_1, 0);
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_DrawMobyHighlight);
 

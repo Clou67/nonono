@@ -78,7 +78,27 @@ void Vendor_ResetHUDPass(void);
 
 void Vendor_CopyScrollString(char *text);
 
-void Vendor_DrawDudeMoby(void);
+void Vendor_DrawDudeMoby(MobyInstance *vendorMoby);
+void Vendor_UpdateScrollText(MobyInstance *vendorMoby);
+void DrawWeaponStrings(MobyInstance *vendorMoby);
+void DrawBuyButton(MobyInstance *vendorMoby, int x, int y);
+void DrawExitButton(MobyInstance *vendorMoby);
+void DrawVendorHintFrame(MobyInstance *vendorMoby);
+void Vendor_DrawFlickerText(int panel, float x, float y);
+void Vendor_SetupScreenRender(int width, int height, float scale);
+void ProjectBoxToScreenInt(Vec4 *min, Vec4 *max, float *width, float *height, float *x, float *y);
+void DrawSpriteF(float x, float y, float width, float height, int u0, int v0, int u1, int v1, unsigned long rgba, unsigned long tex0);
+
+// Where each screen of the vendor sits inside the quad between its three joints.
+struct VendorPanelInset {
+    float offsetX;
+    float offsetY;
+    float marginX;
+    float marginY;
+};
+
+enum { VENDOR_PANEL_COUNT = 6 };
+extern VendorPanelInset VendorPanelInsets[VENDOR_PANEL_COUNT];
 
 int Vendor_FormatBolts(char *text, int bolts);
 
