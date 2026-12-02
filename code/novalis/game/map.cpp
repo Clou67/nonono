@@ -182,8 +182,8 @@ void DrawMapFrame(void)
     float iconScale;
     float scale;
     int panX, mapExtent, panY;
-    int iconTextureId, frameIndex, texture_width;
-    float angle, spriteWidth, spriteHeight, center_x, center_y;
+    int iconTextureId, frameIndex, textureWidth;
+    float angle, spriteWidth, spriteHeight, centerX, centerY;
     short labelWidth;
     int labelHeight, labelOffsetX, labelOffsetY;
     int labelX, labelY;
@@ -439,13 +439,13 @@ void DrawMapFrame(void)
                             scale = iconScale;
                         if (MapPage.icons[iconIndex].flags & 0x100) {
                             angle = MapPage.icons[iconIndex].angle;
-                            texture_width = 0x20;
+                            textureWidth = 0x20;
                             spriteHeight = scale * 256.0f;
                             spriteWidth = spriteHeight;
 
                             if (MapPage.icons[iconIndex].flags & 0x400) {
                                 angle = FastAddRots(angle, 1.5707964f);
-                                texture_width = 0x40;
+                                textureWidth = 0x40;
                                 spriteWidth = scale * MapVehicleIconWidth;
                                 spriteHeight = scale * MapVehicleIconHeight;
 
@@ -455,7 +455,7 @@ void DrawMapFrame(void)
 
                             if (MapPage.icons[iconIndex].flags & 0x800) {
                                 angle = FastAddRots(angle, 1.5707964f);
-                                texture_width = 0x40;
+                                textureWidth = 0x40;
                                 spriteWidth = scale * MapShipIconWidth;
                                 spriteHeight = scale * MapShipIconHeight;
 
@@ -469,9 +469,9 @@ void DrawMapFrame(void)
                                 spriteHeight = scale * MapWideIconHeight;
                             }
 
-                            center_x = (float)(iconBounds[iconIndex].x0 + iconBounds[iconIndex].x1) * 0.5f;
-                            center_y = (float)(iconBounds[iconIndex].y0 + iconBounds[iconIndex].y1) * 0.5f;
-                            Hud_DrawRotatedSprite16(center_x, center_y, spriteWidth, spriteHeight, angle, texture_width, 0x20, HudTex_Bind(HudTex_GetFrame(iconTextureId, frameIndex)));
+                            centerX = (float)(iconBounds[iconIndex].x0 + iconBounds[iconIndex].x1) * 0.5f;
+                            centerY = (float)(iconBounds[iconIndex].y0 + iconBounds[iconIndex].y1) * 0.5f;
+                            Hud_DrawRotatedSprite16(centerX, centerY, spriteWidth, spriteHeight, angle, textureWidth, 0x20, HudTex_Bind(HudTex_GetFrame(iconTextureId, frameIndex)));
                         }
 
                         else
