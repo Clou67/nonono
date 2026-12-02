@@ -248,4 +248,6 @@ void Camera_BlendCams(UpdateCam *camera);
 
 void Camera_InitBlenderPolarHero(void);
 
+void HandleCameraShake(CamOffsetRec *shake, int forward);
+
 #endif

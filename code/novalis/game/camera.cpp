@@ -327,7 +327,27 @@ void Camera_BlendCams(UpdateCam *camera)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", HandleCameraShake);
+void HandleCameraShake(CamOffsetRec *shake, int forward)
+{
+    Vec4 offset;
+    if (GameCamera.pCurrentUpdCam && GameCamera.pCurrentUpdCam->type == 6) {
+        shake->time = 0;
+        shake->div = 0;
+    } else if (shake->time) {
+    if (shake->div < shake->time) shake->div = shake->time;
+    FastDecTimer(shake->time);
+    float factor = FastIntToFloat(shake->time) / FastIntToFloat(shake->div);
+    float phase = FastIntToFloat(shake->time);
+    shake->adjust = shake->strength * FastAngleSinF(FastWrapRot(phase + phase)) * factor * factor;
+    if (!forward)
+        FastVec3Normalize(&offset, &GameCamera.orientMtx.up, shake->adjust);
+    else
+        FastVec3Normalize(&offset, &GameCamera.orientMtx.forward, shake->adjust);
+    FastVec3Add(&GameCamera.position, &GameCamera.position, &offset);
+    } else {
+        shake->div = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_UpdateHeroInfo);
 
