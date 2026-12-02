@@ -5544,7 +5544,7 @@ int Hero_GadgetTransitions(void)
                 moby = Hero.items[0].moby;
 
                 if (moby != 0 && Hero_isMobyWrench(moby) != 0 && moby->state == 0) {
-                    if ((padState.bits & 0xa) != 0 || ((Hero.state == HERO_STATE_LOOK || Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) && FastScaleRoundInt(0x14) < Hero.stateTimer)) {
+                    if ((padState.bits & (PAD_R2 | PAD_R1)) != 0 || ((Hero.state == HERO_STATE_LOOK || Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) && FastScaleRoundInt(0x14) < Hero.stateTimer)) {
                         if ((Hero.state == HERO_STATE_LOOK || Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) && FastScaleRoundInt(0x14) < Hero.stateTimer)
                             Hero_ThrowWrench();
 
@@ -5578,7 +5578,7 @@ int Hero_GadgetTransitions(void)
         else if (Hero.stateType == HERO_STATE_TYPE_ATTACK) {
             row = &HeroAttackTable[Hero.attackRecord];
 
-            if (Hero.state == HERO_STATE_THROW_ATTACK && FastScaleRoundInt(0x1e) < Hero.stateTimer && Hero.animChanging == 0 && (float)row->followUpFrame <= Hero.animFrame && (padState.bits & 0xa) != 0 && PadRingBitsOn(buttons, FastScaleRoundInt(0xf), 0) != 0)
+            if (Hero.state == HERO_STATE_THROW_ATTACK && FastScaleRoundInt(0x1e) < Hero.stateTimer && Hero.animChanging == 0 && (float)row->followUpFrame <= Hero.animFrame && (padState.bits & (PAD_R2 | PAD_R1)) != 0 && PadRingBitsOn(buttons, FastScaleRoundInt(0xf), 0) != 0)
                 Hero_InitBodyState(HERO_STATE_THROW_ATTACK, 1);
 
             else if (Hero.animChanging == 0 && (float)row->followUpFrame <= Hero.animFrame) {
@@ -5589,7 +5589,7 @@ int Hero_GadgetTransitions(void)
                 if (FastScaleRoundInt(0xf) < frames)
                     frames = FastScaleRoundInt(0xf);
                 if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, frames, 0) != 0) {
-                    if ((padState.bits & 0xa) != 0)
+                    if ((padState.bits & (PAD_R2 | PAD_R1)) != 0)
                         Hero_InitBodyState(HERO_STATE_THROW_ATTACK, 1);
 
                     else if (Hero.onMagnerail == 1)
@@ -5646,7 +5646,7 @@ int Hero_GadgetTransitions(void)
 
                 if (hold < window)
                     window = hold;
-                if (PadRingBitsOn(buttons, window, &itemAnimationButtonHistoryAge) != 0 || ((padState.bits & 0x20) != 0 && FastScaleRoundInt(8) < hold && hold < FastScaleRoundInt(0x11))) {
+                if (PadRingBitsOn(buttons, window, &itemAnimationButtonHistoryAge) != 0 || ((padState.bits & PAD_CIRCLE) != 0 && FastScaleRoundInt(8) < hold && hold < FastScaleRoundInt(0x11))) {
                     if (Hero_GetWeaponAmmo(-1) != 0) {
                         if (Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.state == HERO_STATE_SKID || (Hero.stateType == HERO_STATE_TYPE_RUN && Hero.padMagnitude < 0.7f))
                             Hero_InitBodyState(HERO_STATE_THROWING_ITEM, 1);
@@ -5687,9 +5687,9 @@ int Hero_GadgetTransitions(void)
         if (Hero_GetGadgetMoby(3) == 3 && Hero.state != HERO_STATE_ROCKET_HOVER && (Hero.onMagnerail == 0 || UnlockableItems[0x1C] == 0) && Hero.hasClank == 0) {
             FastDecTimer(HeroR1DoubleTapTimer);
 
-            if (HeroR1DoubleTapTimer != 0 && ((unsigned int)Hero.stateType < 2 || Hero.stateType == HERO_STATE_TYPE_CROUCH || ((Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP) && Hero.framesGroundedCnt != 0)) && (padState.bits & 8) != 0 && (padState.bitsOn & 8) != 0)
+            if (HeroR1DoubleTapTimer != 0 && ((unsigned int)Hero.stateType < 2 || Hero.stateType == HERO_STATE_TYPE_CROUCH || ((Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP) && Hero.framesGroundedCnt != 0)) && (padState.bits & PAD_R1) != 0 && (padState.bitsOn & PAD_R1) != 0)
                 Hero_InitBodyState(HERO_STATE_ROCKET_HOVER, 1);
-            if ((padState.bitsOn & 8) != 0 && Hero.state != HERO_STATE_ROCKET_HOVER)
+            if ((padState.bitsOn & PAD_R1) != 0 && Hero.state != HERO_STATE_ROCKET_HOVER)
                 HeroR1DoubleTapTimer = FastScaleRoundInt(0x1e);
         }
 
