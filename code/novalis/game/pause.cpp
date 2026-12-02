@@ -202,7 +202,7 @@ int DrawPauseStrings(MenuScreen *menu) {
             }
             text_id = msg_string(menu->data.list.items[entry_index].text);
             if (menu->data.list.items[entry_index].action == 2) {
-                text_id = msg_string(0x4F54);
+                text_id = msg_string(HELP_STR_0x4F54);
             }
             x = half_width - (FontLenWithTable(text_id, -1, glyphs) >> 1);
             if (menu->data.list.flags & 0x40) {

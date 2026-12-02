@@ -18,6 +18,7 @@
 #include "vendor.h"
 #include "font.h"
 #include "help.h"
+#include "helpstrings.h"
 #include "hud.h"
 #include "npc.h"
 #include "hero.h"
@@ -283,12 +284,12 @@ void PurchaseHandler(void)
                         Vendor_PlayDudeSpeech(3);
                         HeroBolts = HeroBolts - purchaseCost;
                         LoadVendorItems(VendorMenu.ammoDiscount != 0);
-                        Vendor_CopyScrollString(msg_string(0x4F5F));
+                        Vendor_CopyScrollString(msg_string(HELP_STR_THANK_YOU));
                         sound_PlayMobySound(7, 0, VendorMenu.vendorMoby);
                     }
 
                     else {
-                        Vendor_CopyScrollString(msg_string(0x4F60));
+                        Vendor_CopyScrollString(msg_string(HELP_STR_YOU_CANT_AFFORD_THAT));
                         sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
                     }
                 }
@@ -331,12 +332,12 @@ void PurchaseHandler(void)
                         Vendor_SpawnPreviewMoby();
                     }
 
-                    Vendor_CopyScrollString(msg_string(0x4F5F));
+                    Vendor_CopyScrollString(msg_string(HELP_STR_THANK_YOU));
                     sound_PlayMobySound(7, 0, VendorMenu.vendorMoby);
                 }
 
                 else {
-                    Vendor_CopyScrollString(msg_string(0x4F60));
+                    Vendor_CopyScrollString(msg_string(HELP_STR_YOU_CANT_AFFORD_THAT));
                     sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
                 }
             }
@@ -963,7 +964,7 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y) {
 
     if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1 &&
         WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] >= VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo) {
-        message_id = 0x5236;
+        message_id = HELP_STR_YOURE_MAXED_OUT;
         goto message;
     }
     if (VendorMenu.rows[VendorMenu.cursor].isAmmo != 1)
@@ -977,7 +978,7 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y) {
     DrawMobyListProc((MobyInstance *)((char *)VendorMenu.menuMobys + 0x500), 1);
     box.text_y = 6;
     box.flags = 1;
-    FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(0x5237), -1);
+    FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(HELP_STR_HOW_MANY), -1);
     sprintf(text, VendorBoltsFormat, VendorAmmoQuantity);
     if (VendorAmmoQuantity >= 100)
         text_x = 0x17;
@@ -1002,18 +1003,18 @@ quantity_done:
     FontPrintSmallRight(0x40, 0x4c, 0x80F0F0F0L, text, -1);
     return;
 no_money:
-    message_id = 0x5238;
+    message_id = HELP_STR_YOU_CANT_AFFORD_IT;
 message:
     FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(message_id), -1);
     return;
 purchase:
     cost = UnlockableItems[35] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
     if (HeroBolts >= cost) {
-        FontPrintSmallLeft(6, 6, 0x80F0F0F0L, msg_string(0x5239), -1);
-        FontPrintSmallLeft(2, 0x20, 0x80F0F0F0L, msg_string(0x524E), -1);
-        FontPrintSmallLeft(2, 0x3e, 0x80F0F0F0L, msg_string(0x524B), -1);
+        FontPrintSmallLeft(6, 6, 0x80F0F0F0L, msg_string(HELP_STR_PURCHASE), -1);
+        FontPrintSmallLeft(2, 0x20, 0x80F0F0F0L, msg_string(HELP_STR_YES_2), -1);
+        FontPrintSmallLeft(2, 0x3e, 0x80F0F0F0L, msg_string(HELP_STR_NO), -1);
     } else {
-        FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(0x5238), -1);
+        FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(HELP_STR_YOU_CANT_AFFORD_IT), -1);
     }
 }
 // Bolt counts, with and without a thousands separator; also used by the item info and weapon strings.
