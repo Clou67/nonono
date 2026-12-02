@@ -322,7 +322,7 @@ void Hero_UpdateCheatTweaks(void) {
         HeroTweaks[1].target.y = HeroTweaks[3].target.y * 0.7f;
         return;
     }
-    if (Hero.state != 0)
+    if (Hero.state != HERO_STATE_IDLE)
         return;
     hero_animation_sequence_index = Hero.moby->animationId;
     if ((unsigned char)hero_animation_sequence_index >= 3 && (unsigned char)hero_animation_sequence_index != 0x3A)
@@ -617,7 +617,7 @@ void Hero_PlayBackpackIdle(void)
         if (hero->heldItemAnimMoby[0])
             hero->armLayerFade = 1;
 
-        else if (hero->state == 0) {
+        else if (hero->state == HERO_STATE_IDLE) {
             if (hero->moby->animationId == hero->itemHoldAnim) {
                 int animation = Hero_GetIdleAnim(0);
                 Hero_TransAnim(animation, 0, -2.0f);
@@ -5539,47 +5539,47 @@ int Hero_GadgetTransitions(void)
 
     switch (Hero.items[0].itemId) {
     case 8:
-        if ((unsigned int)Hero.stateType < 2 || (Hero.stateType == 4 && Hero.dustHoverState != 0)) {
+        if ((unsigned int)Hero.stateType < 2 || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.dustHoverState != 0)) {
             if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), &wrench_button_history_age) != 0) {
                 moby = Hero.items[0].moby;
 
                 if (moby != 0 && Hero_isMobyWrench(moby) != 0 && moby->state == 0) {
-                    if ((padState.bits & 0xa) != 0 || ((Hero.state == 1 || Hero.state == 0x1e) && FastScaleRoundInt(0x14) < Hero.stateTimer)) {
-                        if ((Hero.state == 1 || Hero.state == 0x1e) && FastScaleRoundInt(0x14) < Hero.stateTimer)
+                    if ((padState.bits & 0xa) != 0 || ((Hero.state == HERO_STATE_LOOK || Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) && FastScaleRoundInt(0x14) < Hero.stateTimer)) {
+                        if ((Hero.state == HERO_STATE_LOOK || Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) && FastScaleRoundInt(0x14) < Hero.stateTimer)
                             Hero_ThrowWrench();
 
                         else
-                            Hero_InitBodyState(0x15, 1);
+                            Hero_InitBodyState(HERO_STATE_THROW_ATTACK, 1);
                     }
 
                     else if (Hero.onMagnerail == 1)
-                        Hero_InitBodyState(0x70, 1);
+                        Hero_InitBodyState(HERO_STATE_MAGNE_ATTACK, 1);
 
                     else
-                        Hero_InitBodyState(0x13, 1);
+                        Hero_InitBodyState(HERO_STATE_COMBO_ATTACK, 1);
                 }
             }
         }
 
-        else if ((Hero.state == 7 || Hero.state == 9 || Hero.state == 8 || Hero.state == 6 || (Hero.state == 0xe && Hero.animFrame > 32.0f) || (Hero.state == 0xb && (Hero.jumpStickDirection != 3 && Hero.animFrame > 18.0f) || (Hero.state == 0xb && Hero.jumpStickDirection == 3 && Hero.animFrame > 20.0f)) || Hero.state == 0x2d || Hero.state == 0x11) && FastScaleRoundInt(10) < Hero.stateTimer) {
+        else if ((Hero.state == HERO_STATE_JUMP || Hero.state == HERO_STATE_RUN_JUMP || Hero.state == HERO_STATE_LAND || Hero.state == HERO_STATE_FALL || (Hero.state == HERO_STATE_DOUBLE_JUMP && Hero.animFrame > 32.0f) || (Hero.state == HERO_STATE_FLIP_JUMP && (Hero.jumpStickDirection != 3 && Hero.animFrame > 18.0f) || (Hero.state == HERO_STATE_FLIP_JUMP && Hero.jumpStickDirection == 3 && Hero.animFrame > 20.0f)) || Hero.state == HERO_STATE_SWING_FALL || Hero.state == HERO_STATE_WALL_JUMP) && FastScaleRoundInt(10) < Hero.stateTimer) {
             window = FastScaleRoundInt(10);
 
-            if (Hero.state == 0xb || Hero.state == 0xe)
+            if (Hero.state == HERO_STATE_FLIP_JUMP || Hero.state == HERO_STATE_DOUBLE_JUMP)
                 window = FastScaleRoundInt(0x12);
             if (PadRingBitsOn(buttons, window, 0) != 0) {
-                if ((Hero.pastJumpApex == 0 ? Hero.groundDist > 0.1f : Hero.groundDist > 0.57f) || (Hero.state == 8 && Hero.groundDist > 0.57f))
-                    Hero_InitBodyState(0x14, 1);
+                if ((Hero.pastJumpApex == 0 ? Hero.groundDist > 0.1f : Hero.groundDist > 0.57f) || (Hero.state == HERO_STATE_LAND && Hero.groundDist > 0.57f))
+                    Hero_InitBodyState(HERO_STATE_JUMP_ATTACK, 1);
 
                 else if (Hero.onSlipGround == 0)
-                    Hero_InitBodyState(0x13, 1);
+                    Hero_InitBodyState(HERO_STATE_COMBO_ATTACK, 1);
             }
         }
 
-        else if (Hero.stateType == 6) {
+        else if (Hero.stateType == HERO_STATE_TYPE_ATTACK) {
             row = &HeroAttackTable[Hero.attackRecord];
 
-            if (Hero.state == 0x15 && FastScaleRoundInt(0x1e) < Hero.stateTimer && Hero.animChanging == 0 && (float)row->followUpFrame <= Hero.animFrame && (padState.bits & 0xa) != 0 && PadRingBitsOn(buttons, FastScaleRoundInt(0xf), 0) != 0)
-                Hero_InitBodyState(0x15, 1);
+            if (Hero.state == HERO_STATE_THROW_ATTACK && FastScaleRoundInt(0x1e) < Hero.stateTimer && Hero.animChanging == 0 && (float)row->followUpFrame <= Hero.animFrame && (padState.bits & 0xa) != 0 && PadRingBitsOn(buttons, FastScaleRoundInt(0xf), 0) != 0)
+                Hero_InitBodyState(HERO_STATE_THROW_ATTACK, 1);
 
             else if (Hero.animChanging == 0 && (float)row->followUpFrame <= Hero.animFrame) {
                 frames = (FastFloatToInt(Hero.animFrame) - row->baseFrame) * 2;
@@ -5590,13 +5590,13 @@ int Hero_GadgetTransitions(void)
                     frames = FastScaleRoundInt(0xf);
                 if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, frames, 0) != 0) {
                     if ((padState.bits & 0xa) != 0)
-                        Hero_InitBodyState(0x15, 1);
+                        Hero_InitBodyState(HERO_STATE_THROW_ATTACK, 1);
 
                     else if (Hero.onMagnerail == 1)
-                        Hero_InitBodyState(0x70, 1);
+                        Hero_InitBodyState(HERO_STATE_MAGNE_ATTACK, 1);
 
                     else
-                        Hero_InitBodyState(0x13, 1);
+                        Hero_InitBodyState(HERO_STATE_COMBO_ATTACK, 1);
                 }
             }
         }
@@ -5611,14 +5611,14 @@ int Hero_GadgetTransitions(void)
 
         break;
     case 0x20:
-        if ((unsigned int)Hero.stateType < 3 || Hero.stateType == 4 || Hero.stateType == 5) {
+        if ((unsigned int)Hero.stateType < 3 || Hero.stateType == HERO_STATE_TYPE_JUMP || Hero.stateType == HERO_STATE_TYPE_LAND) {
             if (PadRingBitsOn(buttons, FastScaleRoundInt(8), 0) != 0)
                 Spawn_Moby11_Vendor(0);
         }
 
         break;
     case 0xf:
-        if (Hero.stateType == 0 || Hero.stateType == 1 || Hero.stateType == 0xc || Hero.stateType == 2 || Hero.stateType == 4 || Hero.stateType == 5 || Hero.stateType == 0xf || Hero.state == 0x1e) {
+        if (Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.stateType == HERO_STATE_TYPE_RUN || Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP || Hero.stateType == HERO_STATE_TYPE_LAND || Hero.stateType == HERO_STATE_TYPE_GRIND || Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
             if (Hero.items[0].moby != 0) {
                 equipped_gadget_vars = (HeldGadgetVars *)Hero.items[0].moby->pVar;
 
@@ -5638,7 +5638,7 @@ int Hero_GadgetTransitions(void)
     case 0x14:
     case 0x18:
     case 0x19:
-        if ((Hero.stateType == 0 && Hero.state != 0x1e) || Hero.stateType == 1 || Hero.stateType == 0xc || Hero.stateType == 5 || Hero.stateType == 0xf || (Hero.stateType == 4 && Hero.canUseItemInJump != 0) || (Hero.state == 0x23 && Hero.animFrame > 25.0f)) {
+        if ((Hero.stateType == HERO_STATE_TYPE_IDLE && Hero.state != HERO_STATE_WEAPON_FIRST_PERSON_VIEW) || Hero.stateType == HERO_STATE_TYPE_RUN || Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_LAND || Hero.stateType == HERO_STATE_TYPE_GRIND || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.canUseItemInJump != 0) || (Hero.state == HERO_STATE_THROWING_ITEM && Hero.animFrame > 25.0f)) {
             if (Hero.itemAnimActive == 0) {
                 int hold;
                 window = FastScaleRoundInt(7);
@@ -5648,8 +5648,8 @@ int Hero_GadgetTransitions(void)
                     window = hold;
                 if (PadRingBitsOn(buttons, window, &item_animation_button_history_age) != 0 || ((padState.bits & 0x20) != 0 && FastScaleRoundInt(8) < hold && hold < FastScaleRoundInt(0x11))) {
                     if (Hero_GetWeaponAmmo(-1) != 0) {
-                        if (Hero.stateType == 0xc || Hero.stateType == 0 || Hero.state == 3 || (Hero.stateType == 1 && Hero.padMagnitude < 0.7f))
-                            Hero_InitBodyState(0x23, 1);
+                        if (Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.state == HERO_STATE_SKID || (Hero.stateType == HERO_STATE_TYPE_RUN && Hero.padMagnitude < 0.7f))
+                            Hero_InitBodyState(HERO_STATE_THROWING_ITEM, 1);
 
                         else
                             Hero_PlayFiringAnim();
@@ -5663,12 +5663,12 @@ int Hero_GadgetTransitions(void)
 
         break;
     case 0x12:
-        if (Hero.stateType == 0 || Hero.stateType == 1 || (Hero.stateType == 4 && Hero.dustHoverState != 0)) {
-            if (Hero.state != 1) {
+        if (Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.stateType == HERO_STATE_TYPE_RUN || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.dustHoverState != 0)) {
+            if (Hero.state != HERO_STATE_LOOK) {
                 int limit = FastScaleRoundInt(10);
                 int hold = Hero.items[0].readyFrames;
                 if (PadRingBitsOn(buttons, hold < limit ? hold : limit, &item_state_button_history_age) != 0 && Hero.items[0].moby != 0) {
-                    Hero_InitBodyState(0x20, 1);
+                    Hero_InitBodyState(HERO_STATE_WALLOPER_ATTACK, 1);
 
                     if (Hero.items[0].moby != 0)
                         sound_PlayMobySound(0, 0, Hero.items[0].moby);
@@ -5684,16 +5684,16 @@ int Hero_GadgetTransitions(void)
     }
 
     if (Hero.stateTimer == saved_state_timer) {
-        if (Hero_GetGadgetMoby(3) == 3 && Hero.state != 0x81 && (Hero.onMagnerail == 0 || UnlockableItems[0x1C] == 0) && Hero.hasClank == 0) {
+        if (Hero_GetGadgetMoby(3) == 3 && Hero.state != HERO_STATE_ROCKET_HOVER && (Hero.onMagnerail == 0 || UnlockableItems[0x1C] == 0) && Hero.hasClank == 0) {
             FastDecTimer(HeroR1DoubleTapTimer);
 
-            if (HeroR1DoubleTapTimer != 0 && ((unsigned int)Hero.stateType < 2 || Hero.stateType == 0xc || ((Hero.stateType == 2 || Hero.stateType == 4) && Hero.framesGroundedCnt != 0)) && (padState.bits & 8) != 0 && (padState.bitsOn & 8) != 0)
-                Hero_InitBodyState(0x81, 1);
-            if ((padState.bitsOn & 8) != 0 && Hero.state != 0x81)
+            if (HeroR1DoubleTapTimer != 0 && ((unsigned int)Hero.stateType < 2 || Hero.stateType == HERO_STATE_TYPE_CROUCH || ((Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP) && Hero.framesGroundedCnt != 0)) && (padState.bits & 8) != 0 && (padState.bitsOn & 8) != 0)
+                Hero_InitBodyState(HERO_STATE_ROCKET_HOVER, 1);
+            if ((padState.bitsOn & 8) != 0 && Hero.state != HERO_STATE_ROCKET_HOVER)
                 HeroR1DoubleTapTimer = FastScaleRoundInt(0x1e);
         }
 
-        else if (Hero.state != 0x13 && Hero.state != 0x81 && Hero.state != 0x15 && Hero.state != 0x16)
+        else if (Hero.state != HERO_STATE_COMBO_ATTACK && Hero.state != HERO_STATE_ROCKET_HOVER && Hero.state != HERO_STATE_THROW_ATTACK && Hero.state != HERO_STATE_GET_HIT)
             Hero.hoverLatch = 0;
     }
 

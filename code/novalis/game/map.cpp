@@ -537,7 +537,7 @@ void DrawMapFrame(void)
             image_index = HudTex_GetFrame(0xE99A, 5);
             scale = ((map_state->zoom[map_state->shownLevel] * 4.0f + 10.0f) * 0.75f) / 13.0f;
             angle = Hero.rotation.z;
-            flip = Hero.stateType == 15;
+            flip = Hero.stateType == HERO_STATE_TYPE_GRIND;
 
             if (flip)
                 angle = FastAddRots(angle, 1.5707964f);
