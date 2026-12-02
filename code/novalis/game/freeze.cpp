@@ -25,17 +25,6 @@
 // Sound group that is paused while the game is frozen.
 #define FREEZE_SOUND_GROUP 0x1D
 
-// Message ids of the texts the prompts show.
-#define MSG_PROMPT_0_TITLE HELP_STR_QUIT_RACE
-#define MSG_PROMPT_0_YES HELP_STR_QUIT_2
-#define MSG_PROMPT_0_NO HELP_STR_CONTINUE
-#define MSG_PROMPT_OK HELP_STR_CONTINUE_2
-#define MSG_PROMPT_1_TITLE HELP_STR_QUIT
-#define MSG_PROMPT_1_BODY HELP_STR_EXIT
-
-// Message that is logged as seen when the save-failed prompt appears.
-#define HELP_MSG_SAVE_FAILED HELP_STR_WHEN_THE_GAME_SHOWS_0x4E2B
-
 // Frames of the delayed-continue freeze before the prompt fades and before it can be left.
 #define FREEZE_DELAYED_FADE_FRAMES 0x5A
 #define FREEZE_DELAYED_CONTINUE_FRAMES 0x78
@@ -105,9 +94,9 @@ void mode_freezeInit(int dialog, int restorePage)
 
     switch (dialog) {
     case FREEZE_DIALOG_CONFIRM:
-        Freeze.query = msg_string(MSG_PROMPT_0_TITLE);
-        Freeze.ans1 = msg_string(MSG_PROMPT_0_YES);
-        Freeze.ans2 = msg_string(MSG_PROMPT_0_NO);
+        Freeze.query = msg_string(HELP_STR_QUIT_RACE);
+        Freeze.ans1 = msg_string(HELP_STR_QUIT_2);
+        Freeze.ans2 = msg_string(HELP_STR_CONTINUE);
         Freeze.countdown = 0;
         Freeze.updTimers[0] = 0;
         Freeze.updTimers[1] = 0;
@@ -115,19 +104,19 @@ void mode_freezeInit(int dialog, int restorePage)
         Freeze.updTimers[3] = 0;
         break;
     case 2:
-        Freeze.query = msg_string(MSG_PROMPT_OK);
+        Freeze.query = msg_string(HELP_STR_CONTINUE_2);
         Freeze.ans1 = 0;
         Freeze.countdown = 0;
         break;
     case 1:
     case 4:
-        Freeze.query = msg_string(MSG_PROMPT_1_TITLE);
-        Freeze.ans1 = msg_string(MSG_PROMPT_1_BODY);
-        Freeze.ans2 = msg_string(MSG_PROMPT_OK);
+        Freeze.query = msg_string(HELP_STR_QUIT);
+        Freeze.ans1 = msg_string(HELP_STR_EXIT);
+        Freeze.ans2 = msg_string(HELP_STR_CONTINUE_2);
         Freeze.countdown = 0;
         break;
     case FREEZE_DIALOG_LOG_HELP:
-        Help_AddToLog(HELP_MSG_SAVE_FAILED);
+        Help_AddToLog(HELP_STR_WHEN_THE_GAME_SHOWS_0x4E2B);
         Freeze.countdown = FastScaleRoundInt(PROMPT_TIMER_FRAMES);
         Freeze.updTimers[1] = 0;
         Freeze.updTimers[2] = FastScaleRoundInt(PROMPT_TIMER_FRAMES);
