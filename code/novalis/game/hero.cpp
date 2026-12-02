@@ -1555,7 +1555,26 @@ void Hero_ThrustModeAccel(float acceleration, float deceleration)
         Delt(Hero.storedNeutralSpeed, Hero.idealSpeed, deceleration);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrustToMotionFwd);
+void Hero_ThrustToMotionFwd(float angle)
+{
+    Vec4 velocity;
+    float direction = Hero.rotation.z;
+    if (angle <= 3.1415927410125732f) direction = angle;
+    float speed = Hero.storedNeutralSpeed;
+    if (Hero.gravityMode) {
+        Mtx4 rotation;
+        Vec4 forward;
+        forward.x = FastAngleSinF(0.0f) * speed;
+        forward.y = FastAngleCosF(0.0f) * speed;
+        forward.z = 0.0f;
+        FastEulerToMtx1(&rotation, &Hero.moby->rotation);
+        FastTransformVec4(&forward, &forward, &rotation);
+        CopyVec4Inline(&velocity, &forward);
+    } else {
+        MB_SphericalToVector(&velocity, speed, direction, Hero.groundPitch);
+    }
+    CopyVec4Inline(&Hero.velocity, &velocity);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_WallSloopMotion);
 

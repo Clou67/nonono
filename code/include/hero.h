@@ -1148,4 +1148,6 @@ int Hero_JumpCheckHeld(int frames, int requireFlip);
 
 int Hero_IdleCycleFiringTransition(void);
 
+void Hero_ThrustToMotionFwd(float angle);
+
 #endif
