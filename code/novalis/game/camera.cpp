@@ -6,6 +6,7 @@
 #include "mathfunc_inline.h"
 #include "vtbl.h"
 #include "camera.h"
+#include "mobyutil.h"
 #include "hero.h"
 #include "part.h"
 
@@ -186,7 +187,53 @@ int UpdateAllCameras(void)
     return -1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_Pos2Polar3d);
+void Camera_Pos2Polar3d(PolarSm *polar, Vec4 *position, Vec4 *origin, Vec4 *forward, Vec4 *right, Vec4 *up)
+{
+    const float halfPi = 1.5707963267948966f;
+    Vec4 delta;
+    Vec4 verticalDelta;
+    Vec4 planarDelta;
+    Vec4 direction;
+    Vec4 rotatedForward;
+
+    FastSubVec3(&delta, position, origin);
+    float height = FastVec3Dot(&delta, up);
+    FastVec3Normalize(&verticalDelta, up, height);
+    FastSubVec3(&planarDelta, &delta, &verticalDelta);
+
+    float forwardDistance = FastVec3Dot(forward, &planarDelta);
+    float planarDistance = FastVec3Length2(&planarDelta);
+
+    if (planarDistance == 0.0f)
+        planarDistance = 0.0001f;
+
+    float azimuth = halfPi - FastArcSin(forwardDistance / planarDistance);
+    FastVec3Normalize(&direction, &planarDelta, 1.0f);
+
+    if (FastVec3Dot(right, &direction) < 0.0f)
+        azimuth = -azimuth;
+
+    polar->azimuth = azimuth;
+    MB_RotateQuatAxisAngle(&rotatedForward, forward, up, azimuth);
+
+    float rotatedDistance = FastVec3Dot(&rotatedForward, &delta);
+    float distance = FastVec3Length2(&delta);
+
+    if (distance == 0.0f)
+        distance = 0.0001f;
+
+    float elevation = halfPi - FastArcSin(rotatedDistance / distance);
+    FastVec3Normalize(&direction, &delta, 1.0f);
+
+    float signedElevation = -elevation;
+
+    if (FastVec3Dot(up, &direction) < 0.0f)
+        signedElevation = elevation;
+
+    polar->elevation = signedElevation;
+
+    polar->radius = FastVec3Length2(&delta);
+}
 
 void Camera_InitBlenderPolarHero(void)
 {
@@ -197,7 +244,7 @@ void Camera_InitBlenderPolarHero(void)
     FastVec3Normalize(&up, &Hero.moby->transform.v2, 1.0f);
     CopyVec4Inline(&blender->blendData.polarData.fwd, &forward);
     CopyVec4Inline(&blender->blendData.polarData.up, &up);
-    Camera_Pos2Polar3d((Vec4 *)&blender->blendData.polarData.orgPol, &blender->blendData.polarData.pos, &Hero.position, &forward, &right, &up);
+    Camera_Pos2Polar3d(&blender->blendData.polarData.orgPol, &blender->blendData.polarData.pos, &Hero.position, &forward, &right, &up);
     CopyVec4Inline(&blender->blendData.polarData.orgQuat, &blender->blendData.polarData.q);
 }
 
@@ -268,7 +315,7 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
         CopyVec4Inline(&forwardAxis, &orbit->fwd);
         CopyVec4Inline(&verticalAxis, &orbit->up);
         FastVec3Cross(&horizontalAxis, &forwardAxis, &verticalAxis);
-        Camera_Pos2Polar3d(&orbitAngles, &targetCamera->pos, &focusPosition, &forwardAxis, &horizontalAxis, &verticalAxis);
+        Camera_Pos2Polar3d((PolarSm *)&orbitAngles, &targetCamera->pos, &focusPosition, &forwardAxis, &horizontalAxis, &verticalAxis);
     } else {
         CopyVec4Inline(&focusPosition, &targetCamera->pos);
         heroState = &Hero;

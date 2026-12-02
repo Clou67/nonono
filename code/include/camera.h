@@ -231,7 +231,6 @@ void UpdateCameras(void);
 
 extern int CameraPositionFrozen[1] __attribute__((section(".data")));
 int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit);
-void Camera_Pos2Polar3d(Vec4 *out, Vec4 *pos, Vec4 *focus, Vec4 *forward, Vec4 *horizontal, Vec4 *up);
 
 extern int CameraPostUpdateCount;
 extern void (*CameraPostUpdateCallbacks[])(void);
@@ -260,5 +259,7 @@ UpdateCam *Camera_FindCameraOfType(int cameraType);
 
 void Camera_UpdateHeroInfo(void);
 void Camera_resetToFollow(void);
+
+void Camera_Pos2Polar3d(PolarSm *polar, Vec4 *position, Vec4 *origin, Vec4 *forward, Vec4 *right, Vec4 *up);
 
 #endif
