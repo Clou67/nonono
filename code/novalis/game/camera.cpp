@@ -143,7 +143,35 @@ void Camera_Exit(UpdateCam *pCam)
         callback(pCam);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", UpdateAllCameras);
+extern UpdateCam LevelCameras[48];
+extern int CameraActivationState[48];
+int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
+void Camera_switchtoNewCam(UpdateCam *camera);
+void camera_HandleCollWithHero(UpdateCam *camera);
+void ExecuteCamPostUpdFuncs(void);
+int UpdateAllCameras(void)
+{
+    UpdateCam *current = GameCamera.pCurrentUpdCam;
+    int changed = 0;
+    Camera_Exit(current);
+    for (int slot = 0; slot < 48; slot++) {
+        if (CameraActivationState[slot] && &LevelCameras[slot] != current && Camera_ActivationCheckPriority(&LevelCameras[slot], current)) {
+            current = &LevelCameras[slot];
+            changed = 1;
+        }
+    }
+    if (changed) Camera_switchtoNewCam(current);
+    void (*update)(UpdateCam *) = cameraupdate_vtbl[current->funcIdx].update;
+    camera_HandleCollWithHero(current);
+    if (update) update(current);
+    Vec4 *position = &current->pos;
+    Vec3 *lastPosition = &current->lPos;
+    lastPosition->x = position->x;
+    lastPosition->y = position->y;
+    lastPosition->z = position->z;
+    ExecuteCamPostUpdFuncs();
+    return -1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_Pos2Polar3d);
 

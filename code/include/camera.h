@@ -250,4 +250,10 @@ void Camera_InitBlenderPolarHero(void);
 
 void HandleCameraShake(CamOffsetRec *shake, int forward);
 
+extern UpdateCam LevelCameras[48];
+extern int CameraActivationState[48];
+int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
+void Camera_switchtoNewCam(UpdateCam *camera);
+int UpdateAllCameras(void);
+
 #endif

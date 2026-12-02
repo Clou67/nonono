@@ -162,7 +162,7 @@ Camera_runSetupToNewCam__FP9UpdateCam = 0x0020D0C8; // type:func size:0x44
 Camera_switchtoNewCam = 0x0020D110; // type:func size:0x300
 Camera_ActivationCheckPriority = 0x0020D410; // type:func size:0x1C4
 Camera_Exit__FP9UpdateCam = 0x0020D5D8; // type:func size:0x44
-UpdateAllCameras = 0x0020D620; // type:func size:0x110
+UpdateAllCameras__Fv = 0x0020D620; // type:func size:0x110
 Camera_Pos2Polar3d = 0x0020D730; // type:func size:0x1DC
 Camera_InitBlenderPolarHero__Fv = 0x0020D910; // type:func size:0xDC
 Camera_CopyLastQuatToPolar__Fv = 0x0020D9F0; // type:func size:0x74
@@ -2765,3 +2765,7 @@ MenuPageState44 = 0x001B7D70; // size:0x88
 LevelTransitionMessage = 0x0020A210; // size:0x18
 
 AnimationCachePositions = 0x00197180;
+
+LevelCameras = 0x001675D0;
+
+CameraActivationState = 0x00169D10;
