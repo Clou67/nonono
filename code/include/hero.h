@@ -37,6 +37,13 @@ struct HeroRandTimer {
 };
 
 // One of the hero's item slots. Slot 0 is the equipped gadget.
+// An item moby blending toward the hero joint it is held at.
+struct HeroEase {
+    char unk00[0xA0];
+    short attachJoint;
+    char unkA2[0xE];
+};
+
 struct HeroItemSlot {
     MobyInstance *moby;         // 0x00: item moby
     MobyInstance *moby2;        // 0x04: second item moby
@@ -392,7 +399,8 @@ struct HeroState {
     char unk1654[0x1C];
     // Translucent copies that follow the hero.
     MotionBlur trail;
-    char unk17B0[0x350];
+    char unk17B0[0x140];
+    HeroEase itemEases[3];       // 0x18F0: blends of the held items toward their joints
     Vec4 posHistory[32];
     float savedPosRot[8];
     float padStick[3];
@@ -427,7 +435,7 @@ struct HeroState {
     unsigned char itemAnimActive;
     unsigned char wading;
     unsigned char weaponUp;
-    char unk20AB[0x1];
+    unsigned char heldItemAnimations; // 0x20AB: animations of the held item
     unsigned char itemUseLocked;
     unsigned char tiltDisabled;
     char unk20AE[0x1];
@@ -438,8 +446,7 @@ struct HeroState {
     unsigned char gravityMode;
     char unk20B4[0x4];
     int pendingItem[7];
-    int weaponToSwapTo;
-    char unk20D8[0x18];
+    int selectedItem[7];         // 0x20D4: item each slot switches to, 0 = the equipped one
     int savedItem[7];
     int restoreItem[7];
     float rotZHistory[32];

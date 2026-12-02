@@ -587,9 +587,13 @@ char *ResetLevelData(int reload);
 
 
 struct GadgetModelEntry {
-    char unk_00[0x10];
+    char unk_00[8];
+    int slot;                   // 0x08: hero item slot the item is held in
+    char unk_0C[4];
     int oClass;                 // 0x10
-    char unk_14[0x10];
+    int secondOClass;           // 0x14: class of the item's second moby
+    int animationCount;         // 0x18
+    char unk_1C[8];
     int animation;              // 0x24
     char unk_28[0x24];
 };

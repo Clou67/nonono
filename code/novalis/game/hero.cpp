@@ -634,7 +634,226 @@ void Hero_UpdateAnimLayers(void)
     Hero_UpdateOverlayAnimLayer();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", EquipItem);
+// Equipped-item globals saved with the game: the wrench and thruster pack were the last items chosen for slots 0 and 3.
+extern int SavedWrenchSelected;
+extern int SavedThrusterPackSelected;
+void ThrusterPack_SpawnFlame(int side);
+
+// Spawns the mobys of the hero's held items that are missing.
+void EquipItem(void)
+{
+    MobyInstance *moby;
+    int handItem;
+    int slot;
+    HeroState *slotOwner;
+    int ease;
+    MobyInstance *secondaryMoby;
+    MobyInstance *mapperMoby;
+    MobyInstance *magnetizerMoby;
+    MobyInstance *persuaderMoby;
+    int backItem;
+    int equipped;
+
+    if (Hero.items[0].moby == 0 && gsFrame > Hero.items[0].respawnFrame && (Hero.pendingItem[0] == 0 || Hero.pendingItem[0] == 0x24)) {
+        handItem = Hero.selectedItem[0];
+
+        if (handItem == 0) {
+            if (SavedWrenchSelected != 0 || (equipped = EquippedItems[0]) == 0)
+                handItem = ITEM_WRENCH;
+
+            else
+                handItem = equipped;
+        }
+
+        LoadMobyModel(Gadgets[handItem].oClass, -1);
+
+        for (ease = 0; ease < 3; ease++) {
+            FastMemSet(&Hero.itemEases[ease], 0, sizeof(HeroEase));
+            Hero.itemEases[ease].attachJoint = -1;
+        }
+
+        Hero.items[0].itemId = handItem;
+        slot = Gadgets[handItem].slot;
+        // The item slot is reached by offsetting Hero itself, so slotOwner->items[0] is items[slot].
+        slotOwner = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
+        moby = CreateMoby(Gadgets[slotOwner->items[0].itemId].oClass);
+
+        if (moby != 0) {
+            moby->drawDistance = 0x20;
+            moby->drawn = 1;
+            moby->lights = Hero.moby->lights;
+
+            if (moby->pClass->metalCount != 0)
+                moby->metal = 0x18;
+
+            slotOwner->items[0].moby = moby;
+            slotOwner->items[0].state = 2;
+
+            if (handItem == ITEM_WRENCH) {
+                slotOwner->items[0].buttonMask = PAD_SQUARE;
+                MB_SetAnimation(moby, 1, 0, 1);
+            }
+
+            else
+                slotOwner->items[0].buttonMask = PAD_CIRCLE;
+
+            // The slot address is rebuilt here instead of reusing slotOwner, as retail allocates it.
+            Hero.heldItemAnimations = Gadgets[((HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot)))->items[0].itemId].animationCount;
+        }
+    }
+
+    if (Hero.items[3].moby == 0) {
+        backItem = Hero.selectedItem[3];
+
+        if (backItem == 0) {
+            backItem = EquippedItems[3];
+
+            if (backItem == 0)
+                backItem = SavedThrusterPackSelected != 0 ? ITEM_THRUSTER_PACK : ITEM_HELI_PACK;
+        }
+
+        Hero.items[3].itemId = backItem;
+        moby = CreateMoby(Gadgets[backItem].oClass);
+
+        if (moby != 0) {
+            moby->drawDistance = 0x20;
+            moby->drawn = 1;
+            moby->lights = Hero.moby->lights;
+
+            if (moby->pClass->metalCount != 0)
+                moby->metal = 0x18;
+
+            Hero.items[3].state = 2;
+            Hero.items[3].moby = moby;
+
+            if (Hero.hasClank != 0)
+                moby->modeBits |= DISABLED | 0x40;
+
+            if (Hero.hasClank == 0 && Hero.items[3].itemId == ITEM_THRUSTER_PACK) {
+                ThrusterPack_SpawnFlame(0);
+                ThrusterPack_SpawnFlame(1);
+            }
+        }
+    }
+
+    if (Hero.items[3].moby2 == 0) {
+        moby = CreateMoby(Gadgets[1].oClass);
+
+        if (moby != 0) {
+            moby->drawDistance = 0x20;
+            moby->drawn = 1;
+            moby->lights = Hero.moby->lights;
+
+            if (moby->pClass->metalCount != 0)
+                moby->metal = 0x18;
+
+            Hero.items[3].state = 2;
+            Hero.items[3].moby2 = moby;
+
+            if (Hero.hasClank != 0)
+                moby->modeBits |= DISABLED | 0x40;
+        }
+    }
+
+    if (Hero.items[2].moby == 0 && (EquippedItems[2] != 0 || Hero.selectedItem[2] != 0)) {
+        if (Hero.selectedItem[2] != 0)
+            Hero.items[2].itemId = Hero.selectedItem[2];
+
+        else
+            Hero.items[2].itemId = EquippedItems[2];
+
+        secondaryMoby = CreateMoby(Gadgets[Hero.items[2].itemId].oClass);
+
+        if (secondaryMoby != 0) {
+            secondaryMoby->drawDistance = 0x20;
+            secondaryMoby->drawn = 1;
+            secondaryMoby->lights = Hero.moby->lights;
+            secondaryMoby->modeBits |= NO_UPDATE;
+            secondaryMoby->pUpdate = 0;
+
+            if (secondaryMoby->pClass->metalCount != 0)
+                secondaryMoby->metal = 0x18;
+
+            secondaryMoby->modeBits |= 0x800;
+            Hero.items[2].moby = secondaryMoby;
+            Hero.items[2].state = 2;
+        }
+    }
+
+    if (Hero.items[1].moby == 0 && EquippedItems[1] != 0) {
+        Hero.items[1].itemId = EquippedItems[1];
+        moby = CreateMoby(Gadgets[EquippedItems[1]].oClass);
+
+        if (moby != 0) {
+            moby->drawDistance = 0x20;
+            moby->drawn = 1;
+            moby->lights = Hero.moby->lights;
+
+            if (moby->pClass->metalCount != 0)
+                moby->metal = 0x18;
+
+            Hero.items[1].moby = moby;
+            Hero.items[1].state = 2;
+        }
+
+        moby = CreateMoby(Gadgets[EquippedItems[1]].secondOClass);
+
+        if (moby != 0) {
+            moby->drawDistance = 0x20;
+            moby->drawn = 1;
+            moby->lights = Hero.moby->lights;
+
+            if (moby->pClass->metalCount != 0)
+                moby->metal = 0x18;
+
+            Hero.items[1].moby2 = moby;
+            Hero.items[1].state = 2;
+        }
+    }
+
+    if (Hero.items[4].moby == 0 && UnlockableItems[ITEM_MAP_O_MATIC] != 0) {
+        mapperMoby = CreateMoby(Gadgets[ITEM_MAP_O_MATIC].oClass);
+        Hero.items[4].itemId = ITEM_MAP_O_MATIC;
+
+        if (mapperMoby != 0) {
+            mapperMoby->drawDistance = 0x20;
+            mapperMoby->drawn = 1;
+            mapperMoby->lights = Hero.moby->lights;
+
+            if (mapperMoby->pClass->metalCount != 0)
+                mapperMoby->metal = 0x18;
+
+            Hero.items[4].moby = mapperMoby;
+            Hero.items[4].state = 2;
+        }
+    }
+
+    if (Hero.items[4].moby2 == 0 && UnlockableItems[ITEM_BOLT_GRABBER] != 0) {
+        magnetizerMoby = CreateMoby(Gadgets[ITEM_BOLT_GRABBER].oClass);
+        Hero.items[4].itemId = ITEM_BOLT_GRABBER;
+
+        if (magnetizerMoby != 0) {
+            magnetizerMoby->drawDistance = 0x20;
+            magnetizerMoby->drawn = 1;
+            magnetizerMoby->lights = Hero.moby->lights;
+            Hero.items[4].moby2 = magnetizerMoby;
+            Hero.items[4].state = 2;
+        }
+    }
+
+    if (Hero.items[5].moby == 0 && UnlockableItems[ITEM_PERSUADER] != 0) {
+        persuaderMoby = CreateMoby(Gadgets[ITEM_PERSUADER].oClass);
+        Hero.items[5].itemId = ITEM_PERSUADER;
+
+        if (persuaderMoby != 0) {
+            persuaderMoby->drawDistance = 0x20;
+            persuaderMoby->drawn = 1;
+            persuaderMoby->lights = Hero.moby->lights;
+            Hero.items[5].moby = persuaderMoby;
+            Hero.items[5].state = 2;
+        }
+    }
+}
 
 float Mtx3_AbsDiffSum(Mtx3 *reference, Mtx3 *matrix)
 {

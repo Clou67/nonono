@@ -926,3 +926,5 @@ Map_DecodeLayer__FPUcN30 = 0x0025C290;
 RefreshLevelMissionStatus__Fv = 0x00262760;
 UpdatePauseMenu = 0x0028E600;
 MenuHero_Draw = 0x00291800;
+EquipItem = 0x0022F3C0;
+ThrusterPack_SpawnFlame__Fi = 0x002C9DA0;
