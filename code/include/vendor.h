@@ -11,6 +11,7 @@
 // Temporary: marks a core small-data variable until the core has its own build.
 extern unsigned char PurchasableVendorItems[VENDOR_ITEM_COUNT] __attribute__((section(".sdata")));
 
+#include "moby.h"
 struct MobyInstance;
 
 struct VendorMenuRow {
@@ -22,22 +23,37 @@ struct VendorMenuRow {
 };
 
 struct VendorMenuState {
-    char unk_00[0x18];
-    unsigned int *animationData; // 0x18
+    int state;                    // 0x00: 0 opening, 1 open, 2 closing, 3 exit cutscene
+    int frames;                   // 0x04: frames in the current state
+    int captureState;             // 0x08
+    int captureRequest;           // 0x0C
+    int captureBuffer;            // 0x10
+    MobyInstance *mobyBuffer;     // 0x14
+    unsigned int *animationData;  // 0x18
     MobyInstance *vendorMoby;     // 0x1C
-    MobyInstance *menuMobys;
-    char unk_24[0x1C];
-    int ammoDiscount;
-    char unk_44[4];
+    MobyInstance *menuMobys;      // 0x20
+    MobyInstance *auxiliaryMoby;  // 0x24: the vendor dude
+    MobyInstance *exitAnchorMoby; // 0x28
+    int scratchBuffer;            // 0x2C
+    int auxiliaryReactionTime;    // 0x30
+    char unk_34[4];
+    int language;                 // 0x38
+    int auxiliaryReactionVariant; // 0x3C
+    int ammoDiscount;             // 0x40: nonzero: rows and prices are for ammo
+    int unk_44;
     int purchasedItem;            // 0x48
-    char unk_4C[4];
+    int scroll;                   // 0x4C
     int itemText;                 // 0x50: HUD entry of the item counter, -1 = none
-    char unk_54[4];
-    int cursor;
+    int titleText;                // 0x54
+    int cursor;                   // 0x58
     int purchaseState;            // 0x5C
-    char unk_60[0x70];
-    VendorMenuRow rows[16];
+    Vec4 eye;                     // 0x60
+    Vec4 look;                    // 0x70
+    Vec4 basis[4];                // 0x80
+    Vec4 cutsceneOffset;          // 0xC0
+    VendorMenuRow rows[16];       // 0xD0
     int rowCount;                 // 0x210
+    char unk_214[0xC];
 };
 
 extern VendorMenuState VendorMenu;
