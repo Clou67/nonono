@@ -989,13 +989,13 @@ void UpdateSpace(void)
             }
 
             {
-                MobyInstance *p = bootSpaceTransitionState.spaceship;
+                MobyInstance *spaceship = bootSpaceTransitionState.spaceship;
                 MobyInstance *companion = bootSpaceTransitionState.riderRatchet;
 
-                CopyVec4Inline(&companion->rotation, &p->rotation);
+                CopyVec4Inline(&companion->rotation, &spaceship->rotation);
                 FastVecMtx3Mult(&companion->pos,
                                 &ShipRatchetOffsets[bootSpaceTransitionState.shipVariant],
-                                &p->transform);
+                                &spaceship->transform);
             }
 
             FastVec3Add(&bootSpaceTransitionState.riderRatchet->pos,
@@ -1004,12 +1004,12 @@ void UpdateSpace(void)
             PostUpdateMoby(bootSpaceTransitionState.riderRatchet);
             {
                 MobyInstance *companion = bootSpaceTransitionState.riderClank;
-                MobyInstance *p = bootSpaceTransitionState.spaceship;
+                MobyInstance *spaceship = bootSpaceTransitionState.spaceship;
 
-                CopyVec4Inline(&companion->rotation, &p->rotation);
+                CopyVec4Inline(&companion->rotation, &spaceship->rotation);
                 FastVecMtx3Mult(&companion->pos,
                                 &ShipClankOffsets[bootSpaceTransitionState.shipVariant],
-                                &p->transform);
+                                &spaceship->transform);
             }
 
             FastVec3Add(&bootSpaceTransitionState.riderClank->pos,

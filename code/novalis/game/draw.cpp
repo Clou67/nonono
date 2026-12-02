@@ -102,9 +102,9 @@ void BuildOcclVisibility(void)
     float scale = 0.25f;
     int x, y, z;
     unsigned char *vis;
-    unsigned char *gx, *gy, *gz;
+    unsigned char *occlGridX, *occlGridY, *occlGridZ;
     float *oct;
-    int bx, by, bz;
+    int sideX, sideY, sideZ;
 
     x = FastFloatToInt(GameCamera.position.x * scale);
     y = FastFloatToInt(GameCamera.position.y * scale);
@@ -117,17 +117,17 @@ void BuildOcclVisibility(void)
     } else {
         OcclInvalidGrid = 1;
         if (OcclMode == 0) {
-            gx = GetOcclGridFromPair(x - 1, y, z, x + 1, y, z, GameCamera.position.x * scale - FastIntToFloat(x));
-            gy = GetOcclGridFromPair(x, y - 1, z, x, y + 1, z, GameCamera.position.y * scale - FastIntToFloat(y));
-            gz = GetOcclGridFromPair(x, y, z - 1, x, y, z + 1, GameCamera.position.z * scale - FastIntToFloat(z));
-            if (gx != 0 || gy != 0 || gz != 0) {
+            occlGridX = GetOcclGridFromPair(x - 1, y, z, x + 1, y, z, GameCamera.position.x * scale - FastIntToFloat(x));
+            occlGridY = GetOcclGridFromPair(x, y - 1, z, x, y + 1, z, GameCamera.position.y * scale - FastIntToFloat(y));
+            occlGridZ = GetOcclGridFromPair(x, y, z - 1, x, y, z + 1, GameCamera.position.z * scale - FastIntToFloat(z));
+            if (occlGridX != 0 || occlGridY != 0 || occlGridZ != 0) {
                 FastMemSetZero(OcclVisibilityMerged, 0x80);
-                if (gx != 0)
-                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, gx, 0x80);
-                if (gy != 0)
-                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, gy, 0x80);
-                if (gz != 0)
-                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, gz, 0x80);
+                if (occlGridX != 0)
+                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, occlGridX, 0x80);
+                if (occlGridY != 0)
+                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, occlGridY, 0x80);
+                if (occlGridZ != 0)
+                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, occlGridZ, 0x80);
                 vis = OcclVisibilityMerged;
                 OcclPrevGrid = vis;
                 FastMemCopy16(OcclVisibility, vis, 0x80);
@@ -148,10 +148,10 @@ void BuildOcclVisibility(void)
             case 2:
                 oct = OcclOct;
                 if (oct != 0) {
-                    bx = 0.0f < GameCamera.position.x - oct[0];
-                    by = 0.0f < GameCamera.position.y - oct[1];
-                    bz = 0.0f < GameCamera.position.z - oct[2];
-                    FastMemCopy16(OcclVisibility, (unsigned char *)oct + ((bz + by * 2 + bx * 4) * 0x80 + 0x10), 0x80);
+                    sideX = 0.0f < GameCamera.position.x - oct[0];
+                    sideY = 0.0f < GameCamera.position.y - oct[1];
+                    sideZ = 0.0f < GameCamera.position.z - oct[2];
+                    FastMemCopy16(OcclVisibility, (unsigned char *)oct + ((sideZ + sideY * 2 + sideX * 4) * 0x80 + 0x10), 0x80);
                 } else if (CameraPositionFrozen[0] == 0 && OcclPrevGrid != 0) {
                     FastMemCopy16(OcclVisibility, OcclPrevGrid, 0x80);
                 } else {

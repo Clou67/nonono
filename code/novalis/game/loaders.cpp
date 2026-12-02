@@ -53,7 +53,7 @@ extern int *EffectTableOffsets;
 // its data, whose second word is also an offset. Both become pointers.
 void RelocEffectTable(int *table)
 {
-    int i, j;
+    int offsetIndex, entryIndex;
     int count;
 
     count = *table;
@@ -62,11 +62,11 @@ void RelocEffectTable(int *table)
     table = (int *)((char *)table + (count << 5));
     EffectTableCnt = count;
     EffectTableOffsets = table;
-    for (i = 0; i < EffectTableCnt; i++)
-        *(int *)((int)EffectTableOffsets + i * 4) += (int)EffectTableOffsets;
+    for (offsetIndex = 0; offsetIndex < EffectTableCnt; offsetIndex++)
+        *(int *)((int)EffectTableOffsets + offsetIndex * 4) += (int)EffectTableOffsets;
 
-    for (j = 0; j < EffectTableCnt; j++)
-        *(int *)(*(int *)((int)EffectTableOffsets + j * 4) + 4) += (int)EffectTableOffsets;
+    for (entryIndex = 0; entryIndex < EffectTableCnt; entryIndex++)
+        *(int *)(*(int *)((int)EffectTableOffsets + entryIndex * 4) + 4) += (int)EffectTableOffsets;
 }
 
 int FastLog2(int value);
@@ -1287,47 +1287,47 @@ struct MobyClassSize {
 void PrintMobyMemory(int *classRecord, int count)
 {
     MobyClassSize classes[512];
-    int i;
-    int j;
-    int k;
+    int classIndex;
+    int sortIndex;
+    int printIndex;
     int sorted;
 
-    for (i = 0; i < count; i++, classRecord += 8) {
-        classes[i].oClass = (float)classRecord[1];
+    for (classIndex = 0; classIndex < count; classIndex++, classRecord += 8) {
+        classes[classIndex].oClass = (float)classRecord[1];
         if (classRecord[0] == 0) {
-            classes[i].size = 0;
+            classes[classIndex].size = 0;
         } else {
             // A class's data runs up to the next class's (or the one after it).
             if (classRecord[8] != 0)
-                classes[i].size = FastIntToFloat(classRecord[8] - classRecord[0]) * (1.0f / 1024.0f);
+                classes[classIndex].size = FastIntToFloat(classRecord[8] - classRecord[0]) * (1.0f / 1024.0f);
             else
-                classes[i].size = FastIntToFloat(classRecord[0x10] - classRecord[0]) * (1.0f / 1024.0f);
+                classes[classIndex].size = FastIntToFloat(classRecord[0x10] - classRecord[0]) * (1.0f / 1024.0f);
 
-            classes[i + 1].oClass = -1.0f;
-            classes[i + 1].size = 0;
+            classes[classIndex + 1].oClass = -1.0f;
+            classes[classIndex + 1].size = 0;
         }
     }
 
     do {
         sorted = 1;
-        for (j = 0; j < count; j++) {
-            if (classes[j].size < classes[j + 1].size) {
-                float oClass = classes[j].oClass;
-                float size = classes[j].size;
+        for (sortIndex = 0; sortIndex < count; sortIndex++) {
+            if (classes[sortIndex].size < classes[sortIndex + 1].size) {
+                float oClass = classes[sortIndex].oClass;
+                float size = classes[sortIndex].size;
 
                 sorted = 0;
-                classes[j].oClass = classes[j + 1].oClass;
-                classes[j].size = classes[j + 1].size;
-                classes[j + 1].oClass = oClass;
-                classes[j + 1].size = size;
+                classes[sortIndex].oClass = classes[sortIndex + 1].oClass;
+                classes[sortIndex].size = classes[sortIndex + 1].size;
+                classes[sortIndex + 1].oClass = oClass;
+                classes[sortIndex + 1].size = size;
             }
         }
     } while (!sorted);
 
-    for (k = 0; k < count; k++) {
-        int oClass = FastFloatToInt(classes[k].oClass);
+    for (printIndex = 0; printIndex < count; printIndex++) {
+        int oClass = FastFloatToInt(classes[printIndex].oClass);
 
-        printf_stub("moby %d:      %.1fK\n", oClass, classes[k].size);
+        printf_stub("moby %d:      %.1fK\n", oClass, classes[printIndex].size);
     }
 }
 
@@ -2098,20 +2098,20 @@ char *ResetLevelData(int reload)
             levelOrGroup = *offsets;
             if (levelOrGroup >= 0) {
                 int entry = (int)(groups + levelOrGroup);
-                unsigned short *in;
+                unsigned short *source;
                 short *out;
 
                 MobyGroupEntries[index] = (short *)entry;
-                in = (unsigned short *)entry;
-                out = (short *)in;
+                source = (unsigned short *)entry;
+                out = (short *)source;
                 MobySdata15FFF4 = index + 1;
 
                 do {
-                    int id = *in;
+                    int groupWord = *source;
                     short moby;
 
-                    levelOrGroup = *(short *)in;
-                    entry = (id & 0x7FFF) << 1;
+                    levelOrGroup = *(short *)source;
+                    entry = (groupWord & 0x7FFF) << 1;
                     entry += (int)mobyIndexRemap;
                     levelOrGroup &= MOBY_GROUP_END;
                     moby = *(short *)entry;
@@ -2128,7 +2128,7 @@ char *ResetLevelData(int reload)
                         break;
                     }
 
-                    in++;
+                    source++;
                 } while (!levelOrGroup);
             }
         }
@@ -2425,9 +2425,9 @@ char *ResetLevelData(int reload)
         if (TieInstanceEnd - TieInstances == tieMappingCnt) {
             tiesStale = 0;
             for (int index = 0; index < tieMappingCnt; index++) {
-                int id = (unsigned short)mapping[1];
+                int occlId = (unsigned short)mapping[1];
 
-                if (TieInstances[index].occlIndex != id)
+                if (TieInstances[index].occlIndex != occlId)
                     tiesStale = 1;
 
                 mapping += 2;
@@ -2496,12 +2496,12 @@ char *ResetLevelData(int reload)
 
             mapping = &section[tfragMappingCnt * 2 + 4];
             for (tie = TieInstances; tie != TieInstanceEnd; tie++) {
-                int id = tie->occlIndex;
+                int occlId = tie->occlIndex;
                 int entry;
 
                 occluded++;
                 for (entry = 0; entry < tieMappingCnt; entry++) {
-                    if (mapping[entry * 2 + 1] == id)
+                    if (mapping[entry * 2 + 1] == occlId)
                         break;
                 }
 
@@ -2831,10 +2831,10 @@ int InitLevelFromWad(int full, int keep)
     TextureDef *tieTexDefs;
     TextureDef *shrubTexDefs;
     char *soundTable;
-    int i;
-    int j;
+    int entryIndex;
+    int refIndex;
     int soundCnt;
-    int k;
+    int soundIndex;
     int tfragTex, mobyTex, tieTex, shrubTex;
     int mobyRef;
     char *seqOffset;
@@ -2907,7 +2907,7 @@ int InitLevelFromWad(int full, int keep)
 
         ParseColl(base + header->collision);
 
-        for (i = 0, classEntry = (char *)header + header->mobyClasses; i < header->mobyClassCnt; i++, classEntry += 0x20)
+        for (entryIndex = 0, classEntry = (char *)header + header->mobyClasses; entryIndex < header->mobyClassCnt; entryIndex++, classEntry += 0x20)
             ParseMoby(*(int *)classEntry ? base + *(int *)classEntry : 0, (short *)((char *)header + header->mobyTexs),
                       classEntry + 0x10, *(int *)(classEntry + 4));
 
@@ -2936,13 +2936,13 @@ int InitLevelFromWad(int full, int keep)
             }
         }
 
-        for (i = 0, classEntry = (char *)header + header->tieClasses; i < header->tieClassCnt; i++, classEntry += 0x20)
+        for (entryIndex = 0, classEntry = (char *)header + header->tieClasses; entryIndex < header->tieClassCnt; entryIndex++, classEntry += 0x20)
             ParseTieClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->tieTexs), classEntry + 0x10,
                           *(int *)(classEntry + 4));
 
         STUB_RET_255950((char *)header + header->tieClasses, header->tieClassCnt);
 
-        for (i = 0, classEntry = (char *)header + header->shrubClasses; i < header->shrubClassCnt; i++, classEntry += 0x30)
+        for (entryIndex = 0, classEntry = (char *)header + header->shrubClasses; entryIndex < header->shrubClassCnt; entryIndex++, classEntry += 0x30)
             ParseShrubClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->shrubTexs), classEntry + 0x10,
                             (BillboardTexDef *)(classEntry + 0x20), *(int *)(classEntry + 4));
 
@@ -3006,24 +3006,24 @@ int InitLevelFromWad(int full, int keep)
             MobyClass *mobyClass = MobyClasses[classIndex];
 
             if (mobyClass == 0) {
-                for (j = 0; j < MobyRefCnt; j++)
-                    if (MobyRefOClasses[j] == MobyOClasses[classIndex])
+                for (refIndex = 0; refIndex < MobyRefCnt; refIndex++)
+                    if (MobyRefOClasses[refIndex] == MobyOClasses[classIndex])
                         break;
 
-                if (j < MobyRefCnt) {
-                    FastMemSet(MobyRefSounds[j], -1, 0x20);
+                if (refIndex < MobyRefCnt) {
+                    FastMemSet(MobyRefSounds[refIndex], -1, 0x20);
                     soundRefs = soundTable + span->offset;
-                    for (k = 0; k < span->count && k < 15; k++, soundRefs += 4)
-                        MobyRefSounds[j][k] = *(unsigned short *)soundRefs;
+                    for (soundIndex = 0; soundIndex < span->count && soundIndex < 15; soundIndex++, soundRefs += 4)
+                        MobyRefSounds[refIndex][soundIndex] = *(unsigned short *)soundRefs;
                 }
             } else {
                 if (span->count != mobyClass->soundCount)
                     printf_stub("internal moby sound mismatch on moby %d\n", MobyOClasses[classIndex]);
 
                 soundRefs = soundTable + span->offset;
-                for (k = 0; k < MobyClasses[classIndex]->soundCount; k++, soundRefs += 4) {
-                    MobyClasses[classIndex]->soundDefs[k].index = *(unsigned short *)soundRefs;
-                    MobyClasses[classIndex]->soundDefs[k].bank_index = levelSoundBank;
+                for (soundIndex = 0; soundIndex < MobyClasses[classIndex]->soundCount; soundIndex++, soundRefs += 4) {
+                    MobyClasses[classIndex]->soundDefs[soundIndex].index = *(unsigned short *)soundRefs;
+                    MobyClasses[classIndex]->soundDefs[soundIndex].bank_index = levelSoundBank;
                 }
             }
         }
@@ -3353,37 +3353,37 @@ extern PifLoad GifLoads[];
 
 unsigned long QueuePifLoad(PifHeader *pPif)
 {
-    PifParser pp;
+    PifParser parser;
 
-    pp.pClut = pPif + 1;
-    pp.cSize = 0x400;
-    pp.uLog = FastLog2(pPif->uSize);
-    pp.vLog = FastLog2(pPif->vSize);
+    parser.pClut = pPif + 1;
+    parser.cSize = 0x400;
+    parser.uLog = FastLog2(pPif->uSize);
+    parser.vLog = FastLog2(pPif->vSize);
 
-    pp.pTex[0] = (char *)(pPif + 1) + pp.cSize;
+    parser.pTex[0] = (char *)(pPif + 1) + parser.cSize;
     int address = GSloc;
     int clutBlock = address >> 8;
     address += 0x400;
     int textureBlock = address >> 8;
-    GSloc = address + (1 << (pp.uLog + pp.vLog));
+    GSloc = address + (1 << (parser.uLog + parser.vLog));
 
-    int tbw = pp.uLog - 6;
+    int tbw = parser.uLog - 6;
     if (tbw < 0)
         tbw = 0;
     tbw = 1 << tbw;
 
     GsTex0 textureRegister;
-    textureRegister.bits = (unsigned long)textureBlock | ((unsigned long)tbw << 14) | ((unsigned long)GS_PSMT8 << 20) | ((unsigned long)pp.uLog << 26);
-    textureRegister.bits = textureRegister.bits | ((unsigned long)pp.vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)clutBlock << 37);
+    textureRegister.bits = (unsigned long)textureBlock | ((unsigned long)tbw << 14) | ((unsigned long)GS_PSMT8 << 20) | ((unsigned long)parser.uLog << 26);
+    textureRegister.bits = textureRegister.bits | ((unsigned long)parser.vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)clutBlock << 37);
     unsigned long tex0 = textureRegister.bits | ((unsigned long)4 << 61);
 
     if (GifLoadCnt < PIF_LOAD_QUEUE_SIZE) {
-        GifLoads[GifLoadCnt].clut = (char *)pp.pClut;
+        GifLoads[GifLoadCnt].clut = (char *)parser.pClut;
         GifLoads[GifLoadCnt].clutBlock = clutBlock;
         GifLoads[GifLoadCnt].clutFormat = 0;
-        GifLoads[GifLoadCnt].tex = (char *)pp.pTex[0];
-        GifLoads[GifLoadCnt].uLog = pp.uLog;
-        GifLoads[GifLoadCnt].vLog = pp.vLog;
+        GifLoads[GifLoadCnt].tex = (char *)parser.pTex[0];
+        GifLoads[GifLoadCnt].uLog = parser.uLog;
+        GifLoads[GifLoadCnt].vLog = parser.vLog;
         GifLoads[GifLoadCnt].texBlock = textureBlock;
         GifLoadCnt++;
     }

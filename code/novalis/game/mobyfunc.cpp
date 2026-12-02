@@ -312,26 +312,26 @@ int MB_GetCollPrimWorld(MobyInstance* pMoby, int idx, unsigned int* pType, Vec4*
     }
 
     if (*pType == COLLPRIM_CAPSULE) {
-        Vec4 a, b;
+        Vec4 pointA, pointB;
 
         if (pMoby->pCollPrims->primSetB != 0) {
             MobyComputeJointMtxs(pMoby, pMoby->pCollPrims->primSetB, 0);
         }
         JointPair *joints = (JointPair *)&primitive->joint;
-        FastScaleVec4(scale, &a, &SPAD_JOINTS[joints->a]);
-        FastScaleVec4(scale, &b, &SPAD_JOINTS[joints->b]);
+        FastScaleVec4(scale, &pointA, &SPAD_JOINTS[joints->a]);
+        FastScaleVec4(scale, &pointB, &SPAD_JOINTS[joints->b]);
 
-        if (a.z < b.z) {
-            CopyVec4Inline(pCenter, &a);
+        if (pointA.z < pointB.z) {
+            CopyVec4Inline(pCenter, &pointA);
         } else {
-            CopyVec4Inline(pCenter, &b);
+            CopyVec4Inline(pCenter, &pointB);
         }
         FastTransformVec4(pCenter, pCenter, &rot);
         FastVec3Add(pCenter, pCenter, &pMoby->pos);
         *pRadius = primitive->radius * scale;
 
-        FastSubVec3(&b, &b, &a);
-        *pLength = FastVec3Length2(&b);
+        FastSubVec3(&pointB, &pointB, &pointA);
+        *pLength = FastVec3Length2(&pointB);
         return 1;
     }
     return 0;
@@ -366,7 +366,7 @@ void MB_AddShortPairOffset(MobyClass* pClass, int x, int y)
     int packetCount = pClass->packetCount0 + pClass->packetCount1;
     unsigned char* packet = (unsigned char*)pClass->packets;
 
-    for (int i = 0; i < packetCount; i++, packet += 16) {
+    for (int packetIndex = 0; packetIndex < packetCount; packetIndex++, packet += 16) {
         unsigned short* data = *(unsigned short**)packet;
         int count = ((unsigned char*)data)[2];
         data += 2;
@@ -387,19 +387,19 @@ enum { NUM_ANIM_LAYERS = 6 };
 AnimLayer* MB_AllocAnimLayer(MobyInstance* pMoby, int joint)
 {
     AnimLayer* layer;
-    int i = 0;
+    int layerIndex = 0;
 
-    for (i = 0; i < NUM_ANIM_LAYERS; i++) {
-        if (!AnimLayerPool[i].inUse)
+    for (layerIndex = 0; layerIndex < NUM_ANIM_LAYERS; layerIndex++) {
+        if (!AnimLayerPool[layerIndex].inUse)
             break;
     }
 
-    layer = &AnimLayerPool[i];
+    layer = &AnimLayerPool[layerIndex];
 
     layer->inUse = 1;
     layer->joint = joint;
     joint = (short)joint;
-    layer->jointBuf = AnimLayerJointBuf[i];
+    layer->jointBuf = AnimLayerJointBuf[layerIndex];
     layer->pClass = pMoby->pClass;
 
     unsigned char* jointData = ((unsigned char **)pMoby->pClass->animationJoints)[joint + 1];
@@ -437,18 +437,18 @@ void MB_InitAnimLayerBuffer(AnimLayer *layer, int seq, int frame, MobySeqFrame *
 void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer)
 {
     float speed;
-    float t, f, len;
+    float newBlend, overflow, len;
     int curFromBuf;
 
     layer->stepped = 0;
     speed = layer->speed;
 
     if (speed != 0.0f && layer->frameScale != 0.0f) {
-        t = layer->blend + speed * layer->frameScale;
-        layer->blend = t;
+        newBlend = layer->blend + speed * layer->frameScale;
+        layer->blend = newBlend;
 
         if (speed > 0.0f) {
-            if (t > 0.99f && t < 1.01f) {
+            if (newBlend > 0.99f && newBlend < 1.01f) {
                 layer->blend = 1.0f;
             }
 
@@ -470,12 +470,12 @@ void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer)
                         layer->stepped |= 2;
                     }
 
-                    f = (layer->blend - 1.0f) / layer->frameScale;
-                    layer->blend = f;
+                    overflow = (layer->blend - 1.0f) / layer->frameScale;
+                    layer->blend = overflow;
 
                     len = layer->pClass->animations[layer->prevSeq]->frames[layer->prevFrame]->length;
                     layer->frameScale = len;
-                    layer->blend = f * len;
+                    layer->blend = overflow * len;
                 } while (layer->blend >= 1.0f);
             }
         }
@@ -949,15 +949,15 @@ void MB_SetVarsFromEnvSample(MobyInstance *moby)
     float distSq;
     float bestDistSq = 999999.0f;
     int bestIdx = -1;
-    int i;
+    int sampleIndex;
 
-    for (i = 0; i < EnvSampleCnt; i++) {
-        FastSubVec3(&diff, &moby->pos, &EnvSamples[i].pos);
+    for (sampleIndex = 0; sampleIndex < EnvSampleCnt; sampleIndex++) {
+        FastSubVec3(&diff, &moby->pos, &EnvSamples[sampleIndex].pos);
         distSq = FastVec3Length2(&diff);
 
         if (distSq <= 8.0f && distSq < bestDistSq) {
             bestDistSq = distSq;
-            bestIdx = i;
+            bestIdx = sampleIndex;
         }
     }
 

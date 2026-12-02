@@ -871,16 +871,16 @@ void *Menu_AllocStreamBuffer(int large)
 
 void *Menu_FreeStreamBuffer(void *buffer)
 {
-    for (int i = 0; i < MENU_STREAM_BUFFER_COUNT; i++) {
-        if (MenuStreamBuffers[i].data == buffer && (MenuStreamBuffers[i].flags & MENU_STREAM_BUSY)) {
-            if (MenuStreamBuffers[i].flags & MENU_STREAM_LOCKED) {
-                MenuStreamBuffers[i].flags ^= MENU_STREAM_LOCKED;
+    for (int bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
+        if (MenuStreamBuffers[bufferIndex].data == buffer && (MenuStreamBuffers[bufferIndex].flags & MENU_STREAM_BUSY)) {
+            if (MenuStreamBuffers[bufferIndex].flags & MENU_STREAM_LOCKED) {
+                MenuStreamBuffers[bufferIndex].flags ^= MENU_STREAM_LOCKED;
                 if (PauseMenu.pendingBuffer) {
                     music_StopLoad();
                     PauseMenu.pendingBuffer = 0;
                 }
             }
-            MenuStreamBuffers[i].flags &= ~MENU_STREAM_BUSY;
+            MenuStreamBuffers[bufferIndex].flags &= ~MENU_STREAM_BUSY;
             return 0;
         }
     }

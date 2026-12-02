@@ -403,8 +403,8 @@ void memcard_Update(void)
                     g_memcard.addr = (char *)&Level;
                     break;
                 case MC_CREATE_WRITE_SLOT: {
-                    int n = memcard_GetDataSize(mc_gamedata);
-                    g_memcard.size = n + memcard_GetDataSize(mc_leveldata) * 20 + 8;
+                    int gameDataSize = memcard_GetDataSize(mc_gamedata);
+                    g_memcard.size = gameDataSize + memcard_GetDataSize(mc_leveldata) * 20 + 8;
                     g_memcard.addr = (char *)chunk + chunk->saveDataOffset;
                     break;
                 }
@@ -977,11 +977,11 @@ void memcard_Update(void)
             break;
         case MC_WRITE_WRITE:
             if (g_memcard.res >= 0) {
-                int n;
+                int dataSize;
 
                 g_memcard.file = g_memcard.res;
-                n = memcard_GetDataSize(mc_gamedata);
-                g_memcard.size = n + memcard_GetDataSize(mc_leveldata) * 20 + 8;
+                dataSize = memcard_GetDataSize(mc_gamedata);
+                g_memcard.size = dataSize + memcard_GetDataSize(mc_leveldata) * 20 + 8;
                 if (sceMcWrite(g_memcard.file, g_memcard.addr, g_memcard.size) == 0) {
                     g_memcard.substage = 2;
                 }

@@ -177,11 +177,11 @@ int viBufAddDMA(ViBuf *f)
 
     int index = next;
     for (int block = 0; block < blocks; block++) {
-        int id = 0;
+        int dmaChannel = 0;
         if (block != blocks - 1)
-            id = 3;
+            dmaChannel = 3;
         scTag2((unsigned long *)&f->tag[index],
-               (unsigned int)f->data + (index << VIBUF_BLOCK_SHIFT), id, VIBUF_BLOCK_SIZE / 16);
+               (unsigned int)f->data + (index << VIBUF_BLOCK_SHIFT), dmaChannel, VIBUF_BLOCK_SIZE / 16);
         index = (index + 1) % f->n;
     }
 

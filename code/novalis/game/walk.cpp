@@ -9,13 +9,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/walk", walk_GetLegRangeMa
 
 void walk_ResetLegTwist(w_2legData *walker)
 {
-    for (int i = 0; i < 2; i++) {
-        if (walker->legs[i].MHip.state)
-            FastQuatToEuler(&walker->legs[i].MHip.q, 0.0f, 2);
-        if (walker->legs[i].MAnkle.state)
-            FastQuatToEuler(&walker->legs[i].MAnkle.q, 0.0f, 2);
-        walker->legs[i].hrAct = 0.0f;
-        walker->legs[i].arAct = 0.0f;
+    for (int legIndex = 0; legIndex < 2; legIndex++) {
+        if (walker->legs[legIndex].MHip.state)
+            FastQuatToEuler(&walker->legs[legIndex].MHip.q, 0.0f, 2);
+        if (walker->legs[legIndex].MAnkle.state)
+            FastQuatToEuler(&walker->legs[legIndex].MAnkle.q, 0.0f, 2);
+        walker->legs[legIndex].hrAct = 0.0f;
+        walker->legs[legIndex].arAct = 0.0f;
     }
 }
 

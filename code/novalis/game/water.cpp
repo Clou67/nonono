@@ -34,15 +34,15 @@ void WaterWave_ScaleTable(float height)
 
 void WaterTile_StepSim(WaterTile *tiles, int count)
 {
-    int i = 0;
+    int tileIndex = 0;
     if (count > 0) {
     do {
-        if (tiles[i].active) {
-            StageTileBuf((WaterTileBuffer *)0x70000000, &tiles[i].buffers[WaterBufCurrent]);
-            WaterTile_StepWave((WaterTileBuffer *)0x70000000, i, WaterBufPrev, tiles);
+        if (tiles[tileIndex].active) {
+            StageTileBuf((WaterTileBuffer *)0x70000000, &tiles[tileIndex].buffers[WaterBufCurrent]);
+            WaterTile_StepWave((WaterTileBuffer *)0x70000000, tileIndex, WaterBufPrev, tiles);
         }
-        i++;
-    } while (i < count);
+        tileIndex++;
+    } while (tileIndex < count);
     }
     int oldCurrent = WaterBufCurrent;
     WaterBufCurrent = WaterBufPrev;

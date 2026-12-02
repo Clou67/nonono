@@ -438,10 +438,10 @@ void Camera_DrawReticule(void)
     float at[4];
     float dist;
     float fade;
-    float fx;
-    float fy;
+    float fadeX;
+    float fadeY;
     float half;
-    int i;
+    int flareIndex;
     int textureSize;
     long tex;
     int rgba;
@@ -464,11 +464,11 @@ void Camera_DrawReticule(void)
     scr[1] = (scr[1] - FastIntToFloat(Scrn.minY)) * 0.0625f;
     screenCenterDelta[0] = ctr[0] - scr[0];
     screenCenterDelta[1] = ctr[1] - scr[1];
-    for (i = 0; i < 16; i++) {
-        tex = FontSet(LensFlareState.tex[i] + 6);
-        textureSize = (i != 0) ? 0x20 : 0x40;
-        spriteCenterOffset[0] = screenCenterDelta[0] * LensFlareState.dist[i];
-        spriteCenterOffset[1] = screenCenterDelta[1] * LensFlareState.dist[i];
+    for (flareIndex = 0; flareIndex < 16; flareIndex++) {
+        tex = FontSet(LensFlareState.tex[flareIndex] + 6);
+        textureSize = (flareIndex != 0) ? 0x20 : 0x40;
+        spriteCenterOffset[0] = screenCenterDelta[0] * LensFlareState.dist[flareIndex];
+        spriteCenterOffset[1] = screenCenterDelta[1] * LensFlareState.dist[flareIndex];
         at[0] = ctr[0] + spriteCenterOffset[0];
         at[1] = ctr[1] + spriteCenterOffset[1];
         fade = dist - 5.0f;
@@ -477,21 +477,21 @@ void Camera_DrawReticule(void)
         } else if (fade < 0.0f) {
             fade = 0.0f;
         }
-        fx = FastAbsF(screenCenterDelta[0]) / ctr[0] * -5.0f + 5.5f;
-        if (fx > 1.0f) {
-            fx = 1.0f;
-        } else if (fx < 0.0f) {
-            fx = 0.0f;
+        fadeX = FastAbsF(screenCenterDelta[0]) / ctr[0] * -5.0f + 5.5f;
+        if (fadeX > 1.0f) {
+            fadeX = 1.0f;
+        } else if (fadeX < 0.0f) {
+            fadeX = 0.0f;
         }
-        fy = FastAbsF(screenCenterDelta[1]) / ctr[1] * -5.0f + 5.5f;
-        if (fy > 1.0f) {
-            fy = 1.0f;
-        } else if (fy < 0.0f) {
-            fy = 0.0f;
+        fadeY = FastAbsF(screenCenterDelta[1]) / ctr[1] * -5.0f + 5.5f;
+        if (fadeY > 1.0f) {
+            fadeY = 1.0f;
+        } else if (fadeY < 0.0f) {
+            fadeY = 0.0f;
         }
-        fade = fade * (fx * fy);
-        rgba = (FastFloatToInt(fade * LensFlareState.alpha[i]) << 24) | (LensFlareState.color[i] & 0xFFFFFF);
-        quadSize = FastFloatToInt(textureSize * LensFlareState.scale[i]);
+        fade = fade * (fadeX * fadeY);
+        rgba = (FastFloatToInt(fade * LensFlareState.alpha[flareIndex]) << 24) | (LensFlareState.color[flareIndex] & 0xFFFFFF);
+        quadSize = FastFloatToInt(textureSize * LensFlareState.scale[flareIndex]);
         half = quadSize >> 1;
         x = FastFloatToInt(at[0] - half);
         y = FastFloatToInt(at[1] - half);

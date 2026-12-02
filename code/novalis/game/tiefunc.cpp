@@ -118,11 +118,11 @@ void DrawTie(void)
 void DrawTiesEx(void)
 {
     {
-        int a;
-        int n = TieClassIndex;
+        int classIndex;
+        int classCount = TieClassIndex;
 
-        for (a = 1; a < n; a += 2)
-            TieClasses[a]->mode_bits |= TIE_CLASS_HIDDEN;
+        for (classIndex = 1; classIndex < classCount; classIndex += 2)
+            TieClasses[classIndex]->mode_bits |= TIE_CLASS_HIDDEN;
     }
 
     {
@@ -150,19 +150,19 @@ void DrawTiesEx(void)
     FastMemCopy16(TieGsLocStashOdd, TieGsLocStash, sizeof(TieGsLocStash));
 
     {
-        int b;
-        int n = TieClassIndex;
+        int classIndex;
+        int classCount = TieClassIndex;
 
-        for (b = 1; b < n; b += 2)
-            TieClasses[b]->mode_bits &= ~TIE_CLASS_HIDDEN;
+        for (classIndex = 1; classIndex < classCount; classIndex += 2)
+            TieClasses[classIndex]->mode_bits &= ~TIE_CLASS_HIDDEN;
     }
 
     {
-        int c;
-        int n = TieClassIndex;
+        int classIndex;
+        int classCount = TieClassIndex;
 
-        for (c = 0; c < n; c += 2)
-            TieClasses[c]->mode_bits |= TIE_CLASS_HIDDEN;
+        for (classIndex = 0; classIndex < classCount; classIndex += 2)
+            TieClasses[classIndex]->mode_bits |= TIE_CLASS_HIDDEN;
     }
 
     {
@@ -184,11 +184,11 @@ void DrawTiesEx(void)
     DmaTieTextures();
 
     {
-        int d;
-        int n = TieClassIndex;
+        int classIndex;
+        int classCount = TieClassIndex;
 
-        for (d = 0; d < n; d += 2)
-            TieClasses[d]->mode_bits &= ~TIE_CLASS_HIDDEN;
+        for (classIndex = 0; classIndex < classCount; classIndex += 2)
+            TieClasses[classIndex]->mode_bits &= ~TIE_CLASS_HIDDEN;
     }
 
     FastMemCopy16(vu1_bufPtr.tag, TieChainEnd, sizeof(TieChainEnd));

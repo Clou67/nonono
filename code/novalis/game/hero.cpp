@@ -298,7 +298,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ClearBlock);
 void Hero_UpdateCheatTweaks(void)
 {
     float     pitchTargetRadians, randomBlendFactor;
-    int     heroAnimationSequenceIndex;
+    int     animSequence;
     int     minDelayFrames;
 
     if (CheatsActivated[3] != 0 && Hero.items[3].moby2 != 0) {
@@ -325,12 +325,12 @@ void Hero_UpdateCheatTweaks(void)
     }
     if (Hero.state != HERO_STATE_IDLE)
         return;
-    heroAnimationSequenceIndex = Hero.moby->animationId;
-    if ((unsigned char)heroAnimationSequenceIndex >= 3 && (unsigned char)heroAnimationSequenceIndex != 0x3A)
+    animSequence = Hero.moby->animationId;
+    if ((unsigned char)animSequence >= 3 && (unsigned char)animSequence != 0x3A)
         return;
     if (Hero.trackedTargetMoby != 0)
         return;
-    if ((unsigned int)(heroAnimationSequenceIndex - 1) < 2) {
+    if ((unsigned int)(animSequence - 1) < 2) {
         minDelayFrames = FastScaleRoundInt(40);
         Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(70));
     }
@@ -1062,7 +1062,7 @@ void Hero_SetBankTwistSway(void)
     float runStepPoseInput, opposingRunInput, speedWeight, runPoseMagnitude, motionCorrectionScale,
         relativeDisplacementAngle;
     float runPoseWeight, opposingPoseWeight;
-    float scaledPoseInput, unclampedOpposingPoseTarget, unclampedAmplifiedPoseTarget,
+    float scaledPoseInput, rawOpposingPose, rawAmplifiedPose,
         unclampedPoseMagnitude;
     float turnInput;
 
@@ -1130,19 +1130,19 @@ void Hero_SetBankTwistSway(void)
             else if (scaledPoseInput < -1.1f)
                 scaledPoseInput = -1.1f;
         }
-        unclampedOpposingPoseTarget = -scaledPoseInput * 0.52f;
-        HeroTweaks[0].target.x = unclampedOpposingPoseTarget;
-        if (0.28f < unclampedOpposingPoseTarget)
+        rawOpposingPose = -scaledPoseInput * 0.52f;
+        HeroTweaks[0].target.x = rawOpposingPose;
+        if (0.28f < rawOpposingPose)
             HeroTweaks[0].target.x = 0.28f;
-        else if (unclampedOpposingPoseTarget < -0.28f)
+        else if (rawOpposingPose < -0.28f)
             HeroTweaks[0].target.x = -0.28f;
-        unclampedAmplifiedPoseTarget = scaledPoseInput * 1.2f;
-        HeroTweaks[3].target.z = unclampedAmplifiedPoseTarget;
+        rawAmplifiedPose = scaledPoseInput * 1.2f;
+        HeroTweaks[3].target.z = rawAmplifiedPose;
         HeroTweaks[1].target.z = scaledPoseInput * 0.58f;
         HeroTweaks[2].target.x = scaledPoseInput * -0.28f;
-        if (0.6f < unclampedAmplifiedPoseTarget)
+        if (0.6f < rawAmplifiedPose)
             HeroTweaks[3].target.z = 0.6f;
-        else if (unclampedAmplifiedPoseTarget < -0.6f)
+        else if (rawAmplifiedPose < -0.6f)
             HeroTweaks[3].target.z = -0.6f;
         unclampedPoseMagnitude = FastAbsF(scaledPoseInput) * 0.2f;
         HeroTweaks[3].target.y = unclampedPoseMagnitude;
@@ -2437,7 +2437,7 @@ void Hero_DoBehavior(void)
 
         if (Hero.meleeTarget != 0 && Hero.stateTimer < FastScaleRoundInt(4)) {
             float targetDistance;
-            float attackKindDistanceOffset;
+            float attackDistanceOffset;
             float range;
             float cap;
             float distanceError;
@@ -2448,24 +2448,24 @@ void Hero_DoBehavior(void)
                 targetDistance = 0.0f;
 
             if (attackRow->kind == HERO_COMBO_FORWARD_ADVANCE) {
-                attackKindDistanceOffset = 0.75f;
+                attackDistanceOffset = 0.75f;
                 range = 0.8f;
                 cap = 4.0f;
             }
 
             else if (attackRow->kind == HERO_COMBO_FORWARD_DECELERATION) {
-                attackKindDistanceOffset = 0.6f;
+                attackDistanceOffset = 0.6f;
                 range = 1.7f;
                 cap = 4.0f;
             }
 
             else {
-                attackKindDistanceOffset = 1.3f;
+                attackDistanceOffset = 1.3f;
                 range = 1.7f;
                 cap = 1.9f;
             }
 
-            distanceError = targetDistance - attackKindDistanceOffset;
+            distanceError = targetDistance - attackDistanceOffset;
 
             if (FastAbsF(distanceError) < range + 3.0f) {
                 float approachSpeedScale;
@@ -4436,7 +4436,7 @@ int Hero_InitBodyState(int state, int animMode)
 
     case HERO_STATE_ROCKET_HOVER: {
         HeroState *hero = &Hero;
-        int animationTimingOverride = -2;
+        int timingOverride = -2;
 
         hero->stateType = HERO_STATE_TYPE_RUN;
         hero->hoverLatch = 1;
@@ -4449,14 +4449,14 @@ int Hero_InitBodyState(int state, int animMode)
         CopyVec4Inline(&hero->velocity, &hero->resolvedVelocity);
 
         if (animMode)
-            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)animationTimingOverride);
+            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)timingOverride);
 
         break;
     }
 
     case HERO_STATE_LAND: {
         HeroState *hero = &Hero;
-        int animationTimingOverride = -2;
+        int timingOverride = -2;
 
         hero->stateType = HERO_STATE_TYPE_LAND;
         hero->randTimer.range = 0x68;
@@ -4468,7 +4468,7 @@ int Hero_InitBodyState(int state, int animMode)
         CopyVec4Inline(&hero->velocity, &hero->displacement);
 
         if (animMode)
-            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)animationTimingOverride);
+            Hero_TransAnim(HERO_ANIM_GLIDE, 0, (float)timingOverride);
 
         break;
     }
@@ -5519,9 +5519,9 @@ struct HeldGadgetVars {
 
 int Hero_GadgetTransitions(void)
 {
-    int wrenchButtonHistoryAge;
-    int itemAnimationButtonHistoryAge;
-    int itemStateButtonHistoryAge;
+    int wrenchPressAge;
+    int itemAnimPressAge;
+    int itemStatePressAge;
     int savedStateTimer;
     unsigned int buttons;
     int frames;
@@ -5544,7 +5544,7 @@ int Hero_GadgetTransitions(void)
     switch (Hero.items[0].itemId) {
     case 8:
         if ((unsigned int)Hero.stateType < 2 || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.dustHoverState != 0)) {
-            if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), &wrenchButtonHistoryAge) != 0) {
+            if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), &wrenchPressAge) != 0) {
                 moby = Hero.items[0].moby;
 
                 if (moby != 0 && Hero_isMobyWrench(moby) != 0 && moby->state == 0) {
@@ -5650,7 +5650,7 @@ int Hero_GadgetTransitions(void)
 
                 if (hold < window)
                     window = hold;
-                if (PadRingBitsOn(buttons, window, &itemAnimationButtonHistoryAge) != 0 || ((padState.bits & PAD_CIRCLE) != 0 && FastScaleRoundInt(8) < hold && hold < FastScaleRoundInt(0x11))) {
+                if (PadRingBitsOn(buttons, window, &itemAnimPressAge) != 0 || ((padState.bits & PAD_CIRCLE) != 0 && FastScaleRoundInt(8) < hold && hold < FastScaleRoundInt(0x11))) {
                     if (Hero_GetWeaponAmmo(-1) != 0) {
                         if (Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.state == HERO_STATE_SKID || (Hero.stateType == HERO_STATE_TYPE_RUN && Hero.padMagnitude < 0.7f))
                             Hero_InitBodyState(HERO_STATE_THROWING_ITEM, 1);
@@ -5671,7 +5671,7 @@ int Hero_GadgetTransitions(void)
             if (Hero.state != HERO_STATE_LOOK) {
                 int limit = FastScaleRoundInt(10);
                 int hold = Hero.items[0].readyFrames;
-                if (PadRingBitsOn(buttons, hold < limit ? hold : limit, &itemStateButtonHistoryAge) != 0 && Hero.items[0].moby != 0) {
+                if (PadRingBitsOn(buttons, hold < limit ? hold : limit, &itemStatePressAge) != 0 && Hero.items[0].moby != 0) {
                     Hero_InitBodyState(HERO_STATE_WALLOPER_ATTACK, 1);
 
                     if (Hero.items[0].moby != 0)
@@ -5788,12 +5788,12 @@ void Hero_Transitions(void)
     int previousAnimation;
 
     Vec4 ledgeProbePosition __attribute__((aligned(16)));
-    Vec4 shimmyEntryProbePosition __attribute__((aligned(16)));
+    Vec4 shimmyEntryProbe __attribute__((aligned(16)));
     int fidgetIndex;
     float ledgeHoldProbeYaw;
-    float positiveShimmyProbeYaw;
-    float negativeShimmyProbeYaw;
-    float shimmyContinuationProbeYaw;
+    float shimmyYawPositive;
+    float shimmyYawNegative;
+    float shimmyYawContinue;
     int predictedSteps;
     int jumpPressAge;
 
@@ -6844,14 +6844,14 @@ void Hero_Transitions(void)
                         Hero_InitBodyState(HERO_STATE_THRUSTER_PACK_FORWARD_JUMP, 1);
 
                     {
-                        int riseFallInterceptFrames =
+                        int interceptFrames =
                             FastFloatToInt(Hero_PredictLand(
                                 60.0f, Hero.riseFallGravity, -1.0f));
-                        Hero.predictedLandFrames = riseFallInterceptFrames;
+                        Hero.predictedLandFrames = interceptFrames;
 
                         if (Hero.pastApex != 0.0f && Hero.framesOffGround != 0 &&
-                            riseFallInterceptFrames != 0) {
-                            if (riseFallInterceptFrames == 2)
+                            interceptFrames != 0) {
+                            if (interceptFrames == 2)
                                 FastScaleRoundInt(0xA);
 
                             Hero_GetAnimFrameBlend(
@@ -6909,15 +6909,15 @@ void Hero_Transitions(void)
                         FastDiffRots(
                             Hero.idealRotZ,
                             FastAddRots(Hero.rotation.z, 1.5707964f)) < 0.7853982f) {
-                        CopyVec4Inline(&shimmyEntryProbePosition, &Hero.position);
-                        shimmyEntryProbePosition.x +=
+                        CopyVec4Inline(&shimmyEntryProbe, &Hero.position);
+                        shimmyEntryProbe.x +=
                             FastAngleSinF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
-                        shimmyEntryProbePosition.y +=
+                        shimmyEntryProbe.y +=
                             FastAngleCosF(FastAddRots(Hero.rotation.z, 1.5707964f)) * 0.3f;
-                        positiveShimmyProbeYaw = Hero.rotation.z;
+                        shimmyYawPositive = Hero.rotation.z;
 
-                        if (Hero_CheckLedgeAhead(&shimmyEntryProbePosition,
-                                                  &positiveShimmyProbeYaw))
+                        if (Hero_CheckLedgeAhead(&shimmyEntryProbe,
+                                                  &shimmyYawPositive))
                             Hero_InitBodyState(HERO_STATE_LEDGE_TRAVERSE_LEFT, 1);
 
                         break;
@@ -6927,15 +6927,15 @@ void Hero_Transitions(void)
                         FastDiffRots(
                             Hero.idealRotZ,
                             FastAddRots(Hero.rotation.z, -1.5707964f)) < 0.7853982f) {
-                        CopyVec4Inline(&shimmyEntryProbePosition, &Hero.position);
-                        shimmyEntryProbePosition.x +=
+                        CopyVec4Inline(&shimmyEntryProbe, &Hero.position);
+                        shimmyEntryProbe.x +=
                             FastAngleSinF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
-                        shimmyEntryProbePosition.y +=
+                        shimmyEntryProbe.y +=
                             FastAngleCosF(FastAddRots(Hero.rotation.z, -1.5707964f)) * 0.3f;
-                        negativeShimmyProbeYaw = Hero.rotation.z;
+                        shimmyYawNegative = Hero.rotation.z;
 
-                        if (Hero_CheckLedgeAhead(&shimmyEntryProbePosition,
-                                                  &negativeShimmyProbeYaw))
+                        if (Hero_CheckLedgeAhead(&shimmyEntryProbe,
+                                                  &shimmyYawNegative))
                             Hero_InitBodyState(HERO_STATE_LEDGE_TRAVERSE_RIGHT, 1);
                     }
 
@@ -6958,7 +6958,7 @@ void Hero_Transitions(void)
                     ledgeProbePosition.y +=
                         FastAngleCosF(FastAddRots(Hero.rotation.z, shimmyYawOffset)) *
                         0.3f;
-                    shimmyContinuationProbeYaw = Hero.rotation.z;
+                    shimmyYawContinue = Hero.rotation.z;
                     Hero_GetIdealThrustFromPad(1.0f, 0);
 
                     if (Hero.padMagnitude < 0.5f ||
@@ -6967,7 +6967,7 @@ void Hero_Transitions(void)
                                 Hero.idealRotZ,
                                 FastAddRots(Hero.rotation.z, shimmyYawOffset)) ||
                         Hero_CheckLedgeAhead(&ledgeProbePosition,
-                                              &shimmyContinuationProbeYaw) == 0) {
+                                              &shimmyYawContinue) == 0) {
                         if (Hero.animFlags & 2) {
                             Hero_InitBodyState(HERO_STATE_LEDGE_IDLE, 1);
                             break;

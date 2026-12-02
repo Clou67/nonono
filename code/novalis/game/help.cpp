@@ -170,10 +170,10 @@ void Help_Kill(void)
 
 void Help_ClearUsedSinceDeath(void)
 {
-    int i;
+    int datumIndex;
 
-    for (i = 0; i < HELP_DATUM_COUNT; i++) {
-        HelpDataMessages[i].level_die &= ~HELP_LEVEL_DIE_USED;
+    for (datumIndex = 0; datumIndex < HELP_DATUM_COUNT; datumIndex++) {
+        HelpDataMessages[datumIndex].level_die &= ~HELP_LEVEL_DIE_USED;
     }
 }
 
@@ -585,15 +585,15 @@ void Help_Draw(void)
 
 int Help_FindPairIndex(short id, int reverse, unsigned short *other)
 {
-    int i;
+    int pairIndex;
 
-    for (i = 0; i < HELP_PAIR_COUNT; i++) {
-        if (HelpPairs[i].column[reverse] == id) {
+    for (pairIndex = 0; pairIndex < HELP_PAIR_COUNT; pairIndex++) {
+        if (HelpPairs[pairIndex].column[reverse] == id) {
             if (other != 0) {
-                *other = HelpPairs[i].column[reverse ? 0 : 1];
+                *other = HelpPairs[pairIndex].column[reverse ? 0 : 1];
             }
 
-            return i;
+            return pairIndex;
         }
     }
 
@@ -603,21 +603,21 @@ int Help_FindPairIndex(short id, int reverse, unsigned short *other)
 void Help_AddToLog(int id)
 {
     int slot = Help_FindPairIndex(id, 0, 0);
-    int i;
+    int recordIndex;
 
     if (slot == -1) {
         return;
     }
 
-    for (i = 0; activeMessageRecords[i] != slot && i < activeMessageRecordCount; i++) {
+    for (recordIndex = 0; activeMessageRecords[recordIndex] != slot && recordIndex < activeMessageRecordCount; recordIndex++) {
     }
 
-    if (i < activeMessageRecordCount) {
-        for (; i < activeMessageRecordCount - 1; i++) {
-            activeMessageRecords[i] = activeMessageRecords[i + 1];
+    if (recordIndex < activeMessageRecordCount) {
+        for (; recordIndex < activeMessageRecordCount - 1; recordIndex++) {
+            activeMessageRecords[recordIndex] = activeMessageRecords[recordIndex + 1];
         }
 
-        activeMessageRecords[i] = 0;
+        activeMessageRecords[recordIndex] = 0;
         activeMessageRecordCount--;
     }
 

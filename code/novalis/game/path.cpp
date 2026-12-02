@@ -42,38 +42,38 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B5D8);
 
 int Path_PickNextNode(MobyInstance *referenceObject, MobyPath *path, Vec4 *pt, Vec4 *selectedPoint)
 {
-    int nearestReferenceEntryIndex = -1;
-    int nearestEligibleEntryIndex = -1;
+    int nearestRefIndex = -1;
+    int nearestEligibleIndex = -1;
     float best0 = 10000.0f;
     float best1 = 10000.0f;
     float initialDistance = FastVec3Dist(&referenceObject->pos, pt);
-    int i;
+    int pointIndex;
 
-    for (i = 0; i < path->pointCount; i++) {
-        float pointDistance = FastVec3Dist(&path->points[i], pt);
-        float referenceDistance = FastVec3Dist(&path->points[i], &referenceObject->pos);
+    for (pointIndex = 0; pointIndex < path->pointCount; pointIndex++) {
+        float pointDistance = FastVec3Dist(&path->points[pointIndex], pt);
+        float referenceDistance = FastVec3Dist(&path->points[pointIndex], &referenceObject->pos);
         if (referenceDistance < best0) {
             best0 = referenceDistance;
-            nearestReferenceEntryIndex = i;
+            nearestRefIndex = pointIndex;
         }
         if (pointDistance < initialDistance) {
             if (pointDistance < best1) {
                 best1 = pointDistance;
-                nearestEligibleEntryIndex = i;
+                nearestEligibleIndex = pointIndex;
             }
         }
     }
-    if (nearestEligibleEntryIndex != -1) {
-        if (nearestReferenceEntryIndex == nearestEligibleEntryIndex) {
-            CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex]);
-            return nearestReferenceEntryIndex;
+    if (nearestEligibleIndex != -1) {
+        if (nearestRefIndex == nearestEligibleIndex) {
+            CopyVec4Inline(selectedPoint, &path->points[nearestRefIndex]);
+            return nearestRefIndex;
         }
-        if (nearestReferenceEntryIndex < nearestEligibleEntryIndex) {
-            CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex + 1]);
-            return nearestReferenceEntryIndex + 1;
+        if (nearestRefIndex < nearestEligibleIndex) {
+            CopyVec4Inline(selectedPoint, &path->points[nearestRefIndex + 1]);
+            return nearestRefIndex + 1;
         }
-        CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex - 1]);
-        return nearestReferenceEntryIndex - 1;
+        CopyVec4Inline(selectedPoint, &path->points[nearestRefIndex - 1]);
+        return nearestRefIndex - 1;
     }
     CopyVec4Inline(selectedPoint, pt);
     return -1;
