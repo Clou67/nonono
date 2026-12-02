@@ -28,6 +28,8 @@
 #include "hud.h"
 #include "initlevel.h"
 #include "wad.h"
+#include "update.h"
+#include "freeze.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
 
@@ -57,16 +59,29 @@ int *GalacticMapIds = GalacticMap;
 
 // Pause menu states that open a page of their own.
 enum {
+    PAUSE_STATE_TURNING_PAGE = 1,
     PAUSE_STATE_OPEN = 2,
     PAUSE_STATE_OPEN_MAP = 10,
     PAUSE_STATE_MAP = 11,
     PAUSE_STATE_OPEN_TRAVEL_MAP = 14,
     PAUSE_STATE_TRAVEL_MAP = 15,
     PAUSE_STATE_SPECIAL_BANK = 18,
+    PAUSE_STATE_CLOSING = 20,
     PAUSE_STATE_OPEN_LOCKED = 33,
     PAUSE_STATE_LOCKED = 34,
     PAUSE_STATE_OPEN_KEEP_STATE = 35,
     PAUSE_STATE_OPEN_ALTERNATE = 45
+};
+
+// What closing the pause menu leads to.
+enum {
+    PAUSE_CLOSE_RESUME = 1,
+    PAUSE_CLOSE_TRAVEL = 2,
+    PAUSE_CLOSE_INFOBOT_MOVIE = 3,
+    PAUSE_CLOSE_SPECIAL_MOVIE = 4,
+    PAUSE_CLOSE_SCENE = 5,
+    PAUSE_CLOSE_HELP_MOVIE = 6,
+    PAUSE_CLOSE_CREDITS = 7
 };
 
 enum { PAUSE_PAGE_MOBY_COUNT = 14, OCLASS_MENU_PAGE_BACKDROP = 0x472 };
@@ -77,6 +92,19 @@ extern MenuPage MenuPageTravelMap;
 extern MenuPage MenuPageLocked;
 extern MenuPage MenuPageKeepState;
 extern MenuPage MenuPageAlternate;
+extern MenuPage MenuPageState9;
+extern MenuPage MenuPageState16;
+extern MenuPage MenuPageState39;
+extern MenuPage MenuPageState40;
+extern MenuPage MenuPageState44;
+extern char LevelTransitionMessage[];
+extern int MobyRefCurrent;
+extern int FramesSinceStateChange;
+void StartLeaveLevelCutscene(int level);
+void mode_creditsInit(void);
+void UpdateMobyChain(void);
+void Menu_UnlockLevelWidget(void);
+void FrontEnd_InitMenu(void);
 extern int decodeMode;
 extern int GSbase;
 extern int GSmemDraw;
@@ -98,7 +126,7 @@ void FrontEnd_UpdateMenu(void)
     CollOutput.collCount |= 0x80000000;
     state = menu->state;
     menu->closeLocked = 0;
-    menu->previousState = 0;
+    menu->previousPage = 0;
 
     if (state == PAUSE_STATE_OPEN_MAP) {
         PauseMenu.state = PAUSE_STATE_MAP;
@@ -307,7 +335,218 @@ void FrontEnd_UpdateMenu(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", FrontEnd_InitMenu);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdatePause);
+// Runs the open pause menu: page transitions, the screens of the current page, and closing it.
+void UpdatePause(void)
+{
+    MenuPage *page;
+    MenuPage *nextPage;
+    MenuScreen *screen;
+    MenuScreen **screens;
+    int oldDecodeMode;
+    int reverse;
+    int animation;
+    int index;
+    int mobyIndex;
+    int screenIndex;
+    int state;
+
+    PauseMenu.frameCount++;
+
+    switch (PauseMenu.state) {
+    case 2:
+    case 0x1A:
+    case 0x1E:
+    case 0x1F:
+        FrameOverrun = 1;
+        break;
+    }
+
+    if (PauseMenu.state == PAUSE_STATE_CLOSING) {
+        if (PauseMenu.transitionTimer != 0) {
+            PauseMenu.transitionTimer--;
+            if (PauseMenu.transitionTimer != 0)
+                return;
+        }
+
+        if (CdReadActive[0] != 0)
+            return;
+
+        EngScratchPadSize = 0x1E000;
+        VU1_setBufSizeByLevel();
+        CopyVec4Inline(&GameCamera.position, &PauseMenu.savedCameraPosition);
+        CopyVec4Inline(&GameCamera.rot, &PauseMenu.savedCameraAngles);
+        VC.xratio = PauseMenu.savedTanHalfFov;
+        Hud_SwapMobyBank(0);
+
+        if (PauseMenu.modelClass != 0) {
+            MobyRefCurrent = -1;
+            LoadMobyModel(PauseMenu.modelClass, PauseMenu.lastModelRefBuffer);
+        }
+
+        UpdateFog();
+        CutscenePlaying = 1;
+        PauseMenu.helpTextBuffer = 0;
+        PauseMenu.streamBufferBase = 0;
+        PauseMenu.previewWorkspace = 0;
+        PauseMenu.graphicsWorkspace = 0;
+
+        if (PauseMenu.closeAction == PAUSE_CLOSE_TRAVEL) {
+            printf_stub(LevelTransitionMessage, MapPage.level);
+            StartLeaveLevelCutscene(MapPage.level);
+        }
+
+        else if (PauseMenu.closeAction == PAUSE_CLOSE_INFOBOT_MOVIE) {
+            oldDecodeMode = decodeMode;
+            decodeMode = 2;
+            PauseMenu.savedDecodeMode = oldDecodeMode;
+            FadeToBlack(FastScaleRoundInt(16));
+            gameMode = 0;
+            PlayInfobotMovie(PauseMenu.travelLevel);
+        }
+
+        else if (PauseMenu.closeAction == PAUSE_CLOSE_SPECIAL_MOVIE) {
+            oldDecodeMode = decodeMode;
+            decodeMode = 1;
+            PauseMenu.savedDecodeMode = oldDecodeMode;
+            FadeToBlack(FastScaleRoundInt(16));
+            gameMode = 0;
+            PlaySpecialMovie(PauseMenu.travelLevel);
+        }
+
+        else if (PauseMenu.closeAction == PAUSE_CLOSE_HELP_MOVIE) {
+            oldDecodeMode = decodeMode;
+            decodeMode = 1;
+            PauseMenu.savedDecodeMode = oldDecodeMode;
+            FadeToBlack(FastScaleRoundInt(16));
+            gameMode = 0;
+            PlayHelpMovie(PauseMenu.travelLevel);
+        }
+
+        else if (PauseMenu.closeAction == PAUSE_CLOSE_SCENE) {
+            oldDecodeMode = decodeMode;
+            decodeMode = 1;
+            PauseMenu.savedDecodeMode = oldDecodeMode;
+            FadeToBlack(FastScaleRoundInt(16));
+            gameMode = 0;
+            mode_movieUnInit(PauseMenu.travelLevel);
+        }
+
+        else if (PauseMenu.closeAction == PAUSE_CLOSE_CREDITS) {
+            PauseMenu.savedDecodeMode = decodeMode;
+            FadeToBlack(FastScaleRoundInt(16));
+            gameMode = 0;
+            mode_creditsInit();
+        }
+
+        else
+            gameMode = 0;
+
+        snd_ContinueAllSoundsInGroup(0x1D);
+
+        if (PauseMenu.closeAction != PAUSE_CLOSE_TRAVEL)
+            music_Unpause();
+
+        snd_FlushSoundCommands();
+        sound_Update();
+        return;
+    }
+
+    state = PauseMenu.state;
+
+    if (state == 0 || state == PAUSE_STATE_OPEN_MAP || state == PAUSE_STATE_OPEN_TRAVEL_MAP || state == 0x11 || state == PAUSE_STATE_OPEN_LOCKED || state == PAUSE_STATE_OPEN_ALTERNATE || state == PAUSE_STATE_OPEN_KEEP_STATE)
+        FrontEnd_UpdateMenu();
+
+    if ((mcstate_flags & 1) && FramesSinceStateChange >= 8) {
+        mode_freezeInit(3, (int)PauseMenu.current);
+        return;
+    }
+
+    Menu_UnlockLevelWidget();
+
+    if (PauseMenu.state == PAUSE_STATE_TURNING_PAGE) {
+        PauseMenu.transitionTimer = PauseMenu.transitionTimer < 1 ? 0 : PauseMenu.transitionTimer - 1;
+
+        if (PauseMenu.transitionTimer == 0) {
+            nextPage = PauseMenu.next;
+            PauseMenu.next = 0;
+            PauseMenu.current = nextPage;
+            PauseMenu.state = nextPage->state;
+
+            for (index = 0; index < PAUSE_PAGE_MOBY_COUNT; index++) {
+                screen = PauseMenu.current->screens[index];
+                if (screen != 0 && screen->enter != 0)
+                    screen->enter(screen, 0);
+            }
+        }
+    }
+
+    else if (PauseMenu.next != 0) {
+        if (PauseMenu.current == PauseMenu.next)
+            sound_PlayMobySound(3, 0x11, PauseMenuPageMobys[0]);
+        else
+            sound_PlayMobySound(4, 0x11, PauseMenuPageMobys[0]);
+
+        for (index = 0; index < PAUSE_PAGE_MOBY_COUNT; index++) {
+            screen = PauseMenu.current->screens[index];
+            if (screen != 0 && screen->leave != 0)
+                screen->leave(screen, 0);
+        }
+
+        page = PauseMenu.current;
+        reverse = PauseMenu.next == page->back;
+
+        if (page == PauseMenu.next && page != &MenuPageLocked && page != &MenuPageState39 && page != &MenuPageState40 && page != &MenuPageState16 && page != &MenuPageState44 && page != &MenuPageState9 && PauseMenu.state != PAUSE_STATE_OPEN_KEEP_STATE)
+            reverse ^= 1;
+
+        for (mobyIndex = 0; mobyIndex < PAUSE_PAGE_MOBY_COUNT; mobyIndex++) {
+            if (PauseMenu.next->screens[mobyIndex] != 0)
+                PauseMenu.next->screens[mobyIndex]->moby = PauseMenuPageMobys[mobyIndex];
+
+            if (reverse) {
+                animation = PauseMenu.current->backdropAnimations[mobyIndex];
+                MB_SetAnimationNoBlend(PauseMenuPageMobys[mobyIndex], animation, PauseMenuPageMobys[mobyIndex]->pClass->animations[animation]->frameCount - 1);
+                PauseMenuPageMobys[mobyIndex]->animIScale = -1.0f;
+            }
+
+            else {
+                MB_SetAnimationNoBlend(PauseMenuPageMobys[mobyIndex], PauseMenu.next->backdropAnimations[mobyIndex], 0);
+                PauseMenuPageMobys[mobyIndex]->animIScale = 1.0f;
+            }
+        }
+
+        PauseMenu.state = PAUSE_STATE_TURNING_PAGE;
+        PauseMenu.transitionTimer = 12;
+        PauseMenu.previousPage = PauseMenu.current;
+        PauseMenu.current = 0;
+    }
+
+    if (PauseMenu.current != 0) {
+        screens = PauseMenu.current->screens;
+
+        for (screenIndex = 0; screenIndex < PAUSE_PAGE_MOBY_COUNT; screenIndex++) {
+            if (screens != 0 && screens[screenIndex] != 0 && screens[screenIndex]->update != 0 && screens[screenIndex]->update(screens[screenIndex]) != 0)
+                PauseMenu.closeAction = (unsigned int)(PauseMenu.state - PAUSE_STATE_TRAVEL_MAP) < 2 ? PAUSE_CLOSE_TRAVEL : PAUSE_CLOSE_RESUME;
+        }
+
+        if (PauseMenu.current != 0 && PauseMenu.current->pendingFocus != 0) {
+            screen = PauseMenu.current->focus;
+            if (screen->leave != 0)
+                screen->leave(screen, 1);
+
+            PauseMenu.current->focus = PauseMenu.current->pendingFocus;
+            PauseMenu.current->pendingFocus = 0;
+            screen = PauseMenu.current->focus;
+            if (screen->enter != 0)
+                screen->enter(screen, 1);
+        }
+    }
+
+    UpdateMobyChain();
+    sound_Update();
+
+    if (PauseMenu.closeAction != 0)
+        FrontEnd_InitMenu();
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", FrontEnd_DrawMenu);
 

@@ -12,9 +12,10 @@ struct WadEntry;
 struct MenuPage {
     int backdropAnimations[14];      // animation of each page backdrop moby
     MenuPage *back;
-    char unk_3C[4];
+    int state;                       // 0x3C: pause state the page opens in
     MenuScreen *focus;
-    char unk44[0x3C];
+    MenuScreen *screens[14];         // 0x44: the screen drawn on each page backdrop
+    char unk7C[4];
     MenuScreen *pendingFocus;        // 0x80: screen to move the focus to
     int confirmed;
 };
@@ -173,7 +174,7 @@ struct PauseMenuState {
     MenuPage *next;
     int closeAction;                // 0x00C
     void *graphicsWorkspace;        // 0x010: where the GS memory is stashed while the menu is open
-    char unk_014[4];
+    int transitionTimer;            // 0x014: frames left of the page or closing transition
     int savedTextureStart;          // 0x018
     int previewGadget;              // 0x01C: item whose animation the preview hero plays
     char unk_020[0x10];
@@ -189,8 +190,10 @@ struct PauseMenuState {
     unsigned char readBufferIndex;
     unsigned char pendingBuffer;
     int streamedAnimationBase;      // 0x0CC: first animation that comes from the streamed archive
-    int previousState;              // 0x0D0
-    char unk_0D4[0x10];
+    MenuPage *previousPage;         // 0x0D0
+    char unk_0D4[4];
+    int goodiesPageShown;           // 0x0D8: the goodies backdrop is drawn
+    char unk_0DC[8];
     int travelLevel;                // 0x0E4
     float savedTanHalfFov;          // 0x0E8
     MobyInstance *targetMoby;       // 0x0EC: moby the closing action points the camera at
@@ -202,7 +205,8 @@ struct PauseMenuState {
     void *previewWorkspace;         // 0x104
     void *helpTextBuffer;           // 0x108
     void *streamBufferBase;         // 0x10C
-    char unk_110[8];
+    int frameCount;                 // 0x110
+    char unk_114[4];
     int modelRefBuffer;             // 0x118: reference buffer of the preview item's model
     int requestedItemClass;         // 0x11C
     int loadedItemClass;            // 0x120: class whose model has finished loading
