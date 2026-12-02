@@ -872,3 +872,5 @@ music_Transition__Fiiii = 0x0027A168;
 music_UpdateStream__FP12MusicPlaying = 0x0027A4A0;
 FastMemOr16__FPvN20i = 0x00221060;
 ScreenPosFromWorldSpace__FPfT0 = 0x00218838;
+Spawn_Moby11_Vendor__Fi = 0x002AE1A0;
+Hero_PlayFiringAnim__Fv = 0x0022EE08;
