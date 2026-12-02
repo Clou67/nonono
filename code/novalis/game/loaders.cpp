@@ -1705,7 +1705,8 @@ char *ResetLevelData(int reload)
         green /= count;
         blue /= count;
         red /= count;
-        ShrubMatrices[index].averageColor = (blue << 16) | (green << 8) | red;
+        // 0x1C is ShrubMatrix::averageColor; written through a byte offset because indexing the struct array changes the addressing.
+        *(int *)((char *)ShrubMatrices + index * sizeof(ShrubMatrix) + 0x1C) = (blue << 16) | (green << 8) | red;
     }
 
     if (header->cameras != 0) {
