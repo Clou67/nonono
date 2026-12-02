@@ -6,6 +6,8 @@
 #include "mathfunc_inline.h"
 #include "vtbl.h"
 #include "camera.h"
+#include "debug.h"
+#include "gameglobals.h"
 #include "mobyutil.h"
 #include "hero.h"
 #include "part.h"
@@ -339,7 +341,43 @@ void Camera_InitBlender(Mtx4 *cameraMatrix)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_BlendCamsPosQuat);
+int Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend)
+{
+    Vec4 targetQuaternion;
+    Mtx4 rotationMatrix;
+
+    if (blend->posInterpFac == 1.0f && blend->quatInterpFac == 1.0f)
+        return 1;
+
+    float positionFraction = MB_CosineInterpolate(0.0f, 1.0f, blend->posInterpFac);
+    FastVec3Add(&blend->orgPos, &camPosOffset, &blend->orgPos);
+    blend->pos.x = blend->orgPos.x + (camera->pos.x - blend->orgPos.x) * positionFraction;
+    blend->pos.y = blend->orgPos.y + (camera->pos.y - blend->orgPos.y) * positionFraction;
+    blend->pos.z = blend->orgPos.z + (camera->pos.z - blend->orgPos.z) * positionFraction;
+
+    if (!Debug.freezeCamera)
+        CopyVec4Inline(&GameCamera.position, &blend->pos);
+
+    MB_TransformToQuat(&targetQuaternion, (Mtx4 *)camera);
+    float rotationFraction = MB_CosineInterpolate(0.0f, 1.0f, blend->quatInterpFac);
+    FastQuaternionLerp(&blend->q, &blend->orgQuat, &targetQuaternion, rotationFraction);
+    FastQuaternionToMtx4(&blend->q, &rotationMatrix);
+
+    if (!Debug.freezeCamera)
+        FastMtx4Copy((Mtx4 *)&GameCamera.orientMtx, &rotationMatrix);
+
+    blend->posInterpFac += blend->posInterpAdd * transStepScale;
+
+    if (blend->posInterpFac > 1.0f)
+        blend->posInterpFac = 1.0f;
+
+    blend->quatInterpFac += blend->quatInterpAdd * transStepScale;
+
+    if (blend->quatInterpFac > 1.0f)
+        blend->quatInterpFac = 1.0f;
+
+    return 0;
+}
 
 int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
 {

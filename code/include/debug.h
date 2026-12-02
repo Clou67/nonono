@@ -23,7 +23,8 @@ struct DebugSettings {
     char unk_00[0x8];
     int update;
     int selectedCol;
-    char unk_10[0x8];
+    int unk_10;
+    int freezeCamera;
     int profile;
     // How occlusion data is used: 0 none, 2 from the gameplay file.
     int occlusionMode;

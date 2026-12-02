@@ -89,4 +89,7 @@ float FastClampFloat(float value, float minimum, float maximum);
 
 void FastVectorFromPackedChars(Vec4 *vector, unsigned int packed);
 
+void FastQuaternionLerp(Vec4 *out, Vec4 *from, Vec4 *to, float fraction);
+void FastQuaternionToMtx4(Vec4 *quaternion, Mtx4 *matrix);
+
 #endif

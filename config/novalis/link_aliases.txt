@@ -950,3 +950,7 @@ Camera_ActivationCheckPriority__FP9UpdateCamT0 = 0x0020D410;
 Camera_switchtoNewCam__FP9UpdateCam = 0x0020D110;
 
 Camera_UpdateHeroInfo__Fv = 0x0020E670;
+
+FastQuaternionLerp__FP4Vec4N20f = 0x00221DB8;
+
+FastQuaternionToMtx4__FP4Vec4P4Mtx4 = 0x00221F70;
