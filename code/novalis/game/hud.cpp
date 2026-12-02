@@ -10,12 +10,20 @@
 #include "gameglobals.h"
 #include "pad.h"
 #include "draw.h"
+#include "loaders.h"
+#include "mobyutil.h"
+#include "help.h"
 
 // Words of hud.cpp's .sdata that only the functions not yet decompiled use: strings and tuning values.
-int HudSdata15F6F8[13] __attribute__((section(".sdata"))) = {
-    0x00000002, 0x00000003, 0x00000004, 0x00000005, 0x7F800000, 0x00000000, 0x00000000, 0x00000000,
-    0x000000D2, 0x000000C8, 0x00000069, 0x00000064, 0x00000000
+int HudSdata15F6F8[8] __attribute__((section(".sdata"))) = {
+    0x00000002, 0x00000003, 0x00000004, 0x00000005, 0x7F800000, 0x00000000, 0x00000000, 0x00000000
 };
+// Size of the quick-select wheel's backdrop and where its centre sits in it.
+int QuickSelectWidth = 210;
+int QuickSelectHeight = 200;
+int QuickSelectCenterX = 105;
+int QuickSelectCenterY = 100;
+int HudSdata15F728 = 0;
 
 int HudSelectorMode = 0;
 
@@ -38,27 +46,24 @@ int HudSelectorFadeLimit = 8;
 float HudSelectorAngleOffset = 0.0f;
 float HudSelectorEdgeFraction = 0.2f;
 
-int HudSdata15F78C = 0x42940000;
-int HudSdata15F790[118] __attribute__((section(".sdata"))) = {
-    0x00FF8080, 0x80FF8080, 0x00000000, 0x80000000, 0x004040FF, 0x804040FF, 0x0040E020, 0x8040E020,
-    0x0000001E, 0xFFFFFFE7, 0xFFFFFFF1, 0x00000000, 0x3F000000, 0x3F866666, 0x252F6425, 0x00000064,
-    0x42A00000, 0x00E0C0A0, 0x80E0C0A0, 0xFFFFFFF8, 0x0000521C, 0x0000521D, 0x0000521F, 0x0000521E,
-    0x00000008, 0x00000000, 0x0000FFB0, 0x0000FFD0, 0x0000FFF0, 0x00000010, 0x0000000E, 0x00000010,
-    0xFFFFFFF0, 0x00000008, 0x00000008, 0x00000020, 0x00000014, 0x00000008, 0x00000008, 0x00E08060,
-    0x80E08060, 0xFFFFFFE0, 0x00000008, 0xFFFFFFE2, 0x00000015, 0xFFFFFFE3, 0x0000000A, 0x0000000D,
-    0x00006425, 0x00000000, 0x00000027, 0x00000000, 0x0000002E, 0x00000004, 0x00000002, 0x00000014,
-    0x0000007F, 0x0000012C, 0x00000013, 0x00000064, 0x00000020, 0x00E08060, 0x00FFB080, 0x0020FF20,
-    0x000000FF, 0x00000100, 0x000000B4, 0x80202080, 0x802020C0, 0x0000015E, 0x0000001B, 0x0000015E,
-    0x0000002F, 0x000000FA, 0x0000007D, 0x00000000, 0x20642578, 0x65736F50, 0x00000073, 0x00000000,
-    0x00007325, 0x00000000, 0x2B207325, 0x20642520, 0x70696C46, 0x00000073, 0x00000114, 0x00000172,
-    0x3F333333, 0x3F333333, 0x00000050, 0x00000010, 0xFFFFFFE4, 0xFFFFFFD4, 0x00000006, 0x000000FF,
-    0x800000FF, 0x0000002D, 0x00000021, 0x00000008, 0x00000008, 0x00000046, 0x0000005F, 0x00E08060,
-    0x80E08060, 0x00202080, 0x80202080, 0x00000019, 0x00000008, 0x00000018, 0x000001E0, 0x0000017C,
-    0x00E08080, 0x80E08080, 0x00000030, 0x00000046, 0x0000002C, 0x00000000
-};
-
-int AmmoHudClearDelay = 0;
-int HudSdata15F96C = 0;
+float QuickSelectRadius = 74.0f;
+// Quick-select wheel text colours, each faded from the first to the second as the wheel opens.
+unsigned int QuickSelectTitleColorFrom = 0x00FF8080;
+unsigned int QuickSelectTitleColorTo = 0x80FF8080;
+unsigned int QuickSelectShadowColorFrom = 0x00000000;
+unsigned int QuickSelectShadowColorTo = 0x80000000;
+unsigned int QuickSelectNoAmmoColorFrom = 0x004040FF;
+unsigned int QuickSelectNoAmmoColorTo = 0x804040FF;
+unsigned int QuickSelectAmmoColorFrom = 0x0040E020;
+unsigned int QuickSelectAmmoColorTo = 0x8040E020;
+int QuickSelectPulseFrames = 30;
+// Offset of the item name from the wheel's centre: with an ammo count, split over two lines, or on one line.
+int QuickSelectTitleAmmoY = -25;
+int QuickSelectTitleSplitY = -15;
+int QuickSelectTitleY = 0;
+float QuickSelectDimAlpha = 0.5f;
+float QuickSelectStretchX = 1.05f;
+extern int AmmoHudClearDelay;
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", hud_InitBanks);
 
@@ -667,9 +672,228 @@ void UpdateQuickSelect(HudEntry *entry)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_QuickSelectHud);
+int Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int scale, int alpha);
 
-TEXT_PADDING(0x27BD0120, 0x00000000, 0x27BD0070, 0x00000000);
+// Draws the quick-select wheel: its backdrop, the slot icons with a pulsing marker on the highlighted one, and the highlighted item's name and ammo.
+int Draw_QuickSelectHud(HudEntry *entry)
+{
+    VendorPrice *price;
+    int x;
+    int y;
+    int halfWidth;
+    int halfHeight;
+    int alpha;
+    int markerAlpha;
+    int slot;
+    int iconX;
+    int iconY;
+    int selected;
+    int shadowColor;
+    int textColor;
+    int textY;
+    int prefixLength;
+    int textLength;
+    int index;
+    float open;
+    float fade;
+    float angle;
+    const char *text;
+    const char *suffix;
+    unsigned char *fadeFrames = &entry->fadeInFrames;
+    char formatted[80];
+
+    open = FastIntToFloat(fadeFrames[0]) / FastIntToFloat(HudSelectorFadeLimit);
+
+    if (1.0f < open)
+        open = 1.0f;
+
+    else if (open < 0.0f)
+        open = 0.0f;
+
+    fade = FastIntToFloat(fadeFrames[1]) / FastIntToFloat(HudSelectorFadeLimit);
+
+    if (1.0f < fade)
+        fade = 1.0f;
+
+    else if (fade < 0.0f)
+        fade = 0.0f;
+
+    {
+        float phase;
+        float pulse;
+        float level;
+
+        phase = FastIntToFloat(worldUpdateTime % QuickSelectPulseFrames);
+        phase /= FastIntToFloat(QuickSelectPulseFrames);
+        phase *= 6.28318f;
+        pulse = FastAngleCosF(phase - 3.14159f);
+        level = open * 128.0f;
+        alpha = FastFloatToInt(level);
+        pulse *= 0.125f;
+        pulse += 0.875f;
+        markerAlpha = FastFloatToInt(level * pulse);
+    }
+
+    x = entry->baseX;
+    y = entry->baseY;
+    HudEntry_ApplyAlignment(entry, &x, &y);
+    halfWidth = QuickSelectWidth / 2;
+    halfHeight = QuickSelectHeight / 2;
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x, y, halfWidth, halfHeight, alpha);
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x + QuickSelectWidth, y + QuickSelectHeight, -halfWidth, -halfHeight, alpha);
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x + QuickSelectWidth, y, -halfWidth, halfHeight, alpha);
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x, y + QuickSelectHeight, halfWidth, -halfHeight, alpha);
+
+    for (slot = 0; slot < HudSelectorSlotCount; slot++) {
+        angle = FastAddRots(((float)slot + (float)slot) * 3.1415927f / (float)HudSelectorSlotCount - 3.1415927f, 1.5707964f);
+        iconX = x + QuickSelectCenterX + (int)(QuickSelectRadius * FastAngleSinF(angle) * QuickSelectStretchX);
+        iconY = y + QuickSelectCenterY + (int)(QuickSelectRadius * FastAngleCosF(angle));
+
+        if (entry->selectedSlot == slot && HudSelectorTables[HudSelectorMode][slot].icon != 0)
+            Hud_DrawTexQuad(HudTex_GetFrame(0xE99C, 0), iconX - 0x13, iconY - 0x13, 0x26, 0x26, markerAlpha);
+
+        if (HudSelectorTables[HudSelectorMode][slot].icon != 0) {
+            int iconAlpha;
+
+            if (slot != entry->selectedSlot)
+                iconAlpha = FastFloatToInt((float)alpha * QuickSelectDimAlpha);
+            else
+                iconAlpha = alpha;
+
+            Hud_DrawTexQuadOffset(entry, HudTex_GetFrame(HudSelectorTables[HudSelectorMode][slot].icon, GoldWeaponFlags[HudSelectorTables[HudSelectorMode][slot].command] ? 4 : 0), iconX, iconY, 1, iconAlpha);
+        }
+    }
+
+    selected = entry->selectedSlot;
+
+    if (selected >= 0 && HudSelectorTables[HudSelectorMode][selected].icon != 0) {
+        shadowColor = FastTweenColor(QuickSelectShadowColorFrom, QuickSelectShadowColorTo, open * fade);
+
+        {
+            int item = QuickSelectItems[selected];
+
+            price = &VendorPrices[item];
+
+            if (price->ammoPrice != 0) {
+                int ammoColor;
+                int ammo = WeaponAmmo[item];
+
+                sprintf(formatted, "%d/%d", ammo, price->maxAmmo);
+
+                if (ammo != 0)
+                    ammoColor = FastTweenColor(QuickSelectAmmoColorFrom, QuickSelectAmmoColorTo, open * fade);
+                else
+                    ammoColor = FastTweenColor(QuickSelectNoAmmoColorFrom, QuickSelectNoAmmoColorTo, open * fade);
+
+                FontPrintCenter(x + QuickSelectCenterX + 1, y + QuickSelectCenterY + 13, shadowColor, formatted, -1);
+                FontPrintCenter(x + QuickSelectCenterX, y + QuickSelectCenterY + 12, ammoColor, formatted, -1);
+            }
+        }
+
+        prefixLength = 0;
+        textColor = FastTweenColor(QuickSelectTitleColorFrom, QuickSelectTitleColorTo, open * fade);
+
+        {
+            int command = HudSelectorTables[HudSelectorMode][selected].command;
+            int textId;
+
+            if (GoldWeaponFlags[command])
+                textId = Gadgets[command].goldNameText;
+            else
+                textId = Gadgets[command].nameText;
+
+            text = msg_string(textId);
+        }
+
+        if (text == 0)
+            return entry->width;
+
+        if (strlen((char *)text) == 0)
+            return entry->width;
+
+        // Split a two-word name after its hyphen, or failing that after its first space.
+        textLength = strlen((char *)text);
+        suffix = text;
+
+        for (index = 0; index < textLength; index++) {
+            suffix++;
+
+            if (*(const unsigned char *)suffix == '-') {
+                suffix++;
+                // Fakematch: touching the frame counter here gives retail's register order for the text position.
+                worldUpdateTime++;
+                worldUpdateTime--;
+                prefixLength = index + 2;
+                break;
+            }
+        }
+
+        if (prefixLength == 0) {
+            suffix = text;
+
+            for (index = 0; index < textLength; index++) {
+                suffix++;
+
+                if (*(const unsigned char *)suffix == ' ') {
+                    suffix++;
+                    prefixLength = index + 1;
+                    break;
+                }
+            }
+        }
+
+        textY = y + QuickSelectCenterY;
+
+        {
+            int item = QuickSelectItems[selected];
+            VendorPrice *itemPrice = &VendorPrices[item];
+
+            if (itemPrice->ammoPrice != 0)
+                textY += QuickSelectTitleAmmoY;
+            else if (prefixLength != 0)
+                textY += QuickSelectTitleSplitY;
+            else
+                textY += QuickSelectTitleY;
+        }
+
+        if (prefixLength != 0) {
+            FontPrintCenter(x + QuickSelectCenterX + 1, textY + 1, shadowColor, (char *)text, prefixLength);
+            FontPrintCenter(x + QuickSelectCenterX, textY, textColor, (char *)text, prefixLength);
+            textY += 16;
+            FontPrintCenter(x + QuickSelectCenterX + 1, textY + 1, shadowColor, (char *)suffix, -1);
+            FontPrintCenter(x + QuickSelectCenterX, textY, textColor, (char *)suffix, -1);
+        }
+
+        else {
+            FontPrintCenter(x + QuickSelectCenterX + 1, textY + 1, shadowColor, (char *)text, -1);
+            FontPrintCenter(x + QuickSelectCenterX, textY, textColor, (char *)text, -1);
+        }
+    }
+
+    return entry->width;
+}
+
+// The rest of .sdata, after the wheel's ammo format string.
+int HudSdata15F7D0[102] __attribute__((section(".sdata"))) = {
+    0x42A00000, 0x00E0C0A0, 0x80E0C0A0, 0xFFFFFFF8, 0x0000521C, 0x0000521D, 0x0000521F, 0x0000521E,
+    0x00000008, 0x00000000, 0x0000FFB0, 0x0000FFD0, 0x0000FFF0, 0x00000010, 0x0000000E, 0x00000010,
+    0xFFFFFFF0, 0x00000008, 0x00000008, 0x00000020, 0x00000014, 0x00000008, 0x00000008, 0x00E08060,
+    0x80E08060, 0xFFFFFFE0, 0x00000008, 0xFFFFFFE2, 0x00000015, 0xFFFFFFE3, 0x0000000A, 0x0000000D,
+    0x00006425, 0x00000000, 0x00000027, 0x00000000, 0x0000002E, 0x00000004, 0x00000002, 0x00000014,
+    0x0000007F, 0x0000012C, 0x00000013, 0x00000064, 0x00000020, 0x00E08060, 0x00FFB080, 0x0020FF20,
+    0x000000FF, 0x00000100, 0x000000B4, 0x80202080, 0x802020C0, 0x0000015E, 0x0000001B, 0x0000015E,
+    0x0000002F, 0x000000FA, 0x0000007D, 0x00000000, 0x20642578, 0x65736F50, 0x00000073, 0x00000000,
+    0x00007325, 0x00000000, 0x2B207325, 0x20642520, 0x70696C46, 0x00000073, 0x00000114, 0x00000172,
+    0x3F333333, 0x3F333333, 0x00000050, 0x00000010, 0xFFFFFFE4, 0xFFFFFFD4, 0x00000006, 0x000000FF,
+    0x800000FF, 0x0000002D, 0x00000021, 0x00000008, 0x00000008, 0x00000046, 0x0000005F, 0x00E08060,
+    0x80E08060, 0x00202080, 0x80202080, 0x00000019, 0x00000008, 0x00000018, 0x000001E0, 0x0000017C,
+    0x00E08080, 0x80E08080, 0x00000030, 0x00000046, 0x0000002C, 0x00000000
+};
+
+int AmmoHudClearDelay = 0;
+int HudSdata15F96C = 0;
+
+TEXT_PADDING(0x27BD0070, 0x00000000);
 void HudEntry_InitNanotech(HudEntry *entry)
 {
     entry->timer = FastScaleRoundInt(180) + 30;

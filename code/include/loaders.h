@@ -595,7 +595,10 @@ struct GadgetModelEntry {
     int animationCount;         // 0x18
     char unk_1C[8];
     int animation;              // 0x24
-    char unk_28[0x24];
+    char unk_28[0x1E];
+    short nameText;             // 0x46: help string of the item's name
+    short goldNameText;         // 0x48: name of the gold version
+    char unk_4A[2];
 };
 
 struct GoldWeaponGif {

@@ -6512,7 +6512,7 @@ void Hero_Transitions(void)
                     else
                         Hero.itemSelectorTimer = FastScaleRoundInt(0xF);
 
-                    RegisterHUDCallback(3, 0, QuickSelectHud_Init, UpdateQuickSelect, Draw_QuickSelectHud, 0, 0);
+                    RegisterHUDCallback(3, 0, QuickSelectHud_Init, UpdateQuickSelect, (HudFunction)Draw_QuickSelectHud, 0, 0);
                     hudHandle = Hero_RegisterHealthHud();
                     Hud_SetEntryMinValueById(hudHandle, FastScaleRoundInt(0xB4));
                     hudHandle = RegisterHUDCallback(2, 0x754E, Hud_DrawTexQuadUV_Fixed, BoltHud_Update, Draw_BoltCountUI, &HeroBolts, 0x98967F);
