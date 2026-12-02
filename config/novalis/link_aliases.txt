@@ -870,3 +870,4 @@ Hero_ResetTweakers__Fv = 0x00227420;
 music_StartTrackBody__Fiii = 0x0027A080;
 music_Transition__Fiiii = 0x0027A168;
 music_UpdateStream__FP12MusicPlaying = 0x0027A4A0;
+FastMemOr16__FPvN20i = 0x00221060;

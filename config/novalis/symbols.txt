@@ -2675,3 +2675,6 @@ MenuMapMarkerColor = 0x00160270;
 MenuFadeFrames = 0x00160274;
 
 WeaponAmmoConsumed = 0x0013DEA0;
+OcclInvalidGrid = 0x0015F60C; // size:0x4
+OcclPrevGrid = 0x0015F610; // size:0x4
+OcclVisibilityMerged = 0x00174200;
