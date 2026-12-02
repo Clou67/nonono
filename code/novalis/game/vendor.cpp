@@ -102,229 +102,252 @@ void Draw_AmmoCounter(HudEntry *entry);
 
 void PurchaseHandler(void)
 {
-    u_long128 lv;
-    int  purchase_state;
-    int  purchase_cost, k, last_row_index;
+    u_long128 spawnOffset;
+    int purchaseState;
+    int purchaseCost, ammoCount, lastRowIndex;
 
-    purchase_state = VendorMenu.purchaseState;
-    if (purchase_state == 0) {
+    purchaseState = VendorMenu.purchaseState;
+
+    if (purchaseState == 0)
         return;
-    }
-    if (purchase_state == 1) {
+
+    if (purchaseState == 1) {
         VendorAmmoQuantity = 1;
         VendorPurchaseConfirmed = 0;
         InitMobyInstance(&VendorMenu.menuMobys[4], 0x471);
         VendorMenu.menuMobys[4].drawDistance = 0x40;
-        lv = 0;
-        FastVec3Add(&VendorMenu.menuMobys[4].pos, (Vec4 *)&lv, &VendorMenu.vendorMoby->pos);
+        spawnOffset = 0;
+        FastVec3Add(&VendorMenu.menuMobys[4].pos, (Vec4 *)&spawnOffset, &VendorMenu.vendorMoby->pos);
+
         {
-            MobyInstance *menu_mobys = VendorMenu.menuMobys;
-            CopyVec4Inline(&menu_mobys[4].rotation, &VendorMenu.vendorMoby->rotation);
-            MB_SetAnimationNoBlend(&menu_mobys[4], 0, 0);
+            MobyInstance *menuMobys = VendorMenu.menuMobys;
+            CopyVec4Inline(&menuMobys[4].rotation, &VendorMenu.vendorMoby->rotation);
+            MB_SetAnimationNoBlend(&menuMobys[4], 0, 0);
         }
+
         if (((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] < 2) {
             VendorMenu.menuMobys[4].animIScale = 0.0f;
             VendorMenu.menuMobys[4].animationFrame = 0;
             UpdateMobyFrameData(&VendorMenu.menuMobys[4]);
         }
+
         PostUpdateMoby(&VendorMenu.menuMobys[4]);
         SetMobyLights(&VendorMenu.menuMobys[4], 0x101010, 0xE, 0xE, 0);
         VendorAmmoAdjustable = 0;
-        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1 && !(WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] < VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo)) {
+
+        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1 && !(WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] < VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo))
             sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
-        } else if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-            int nn = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice;
-            if (HeroBolts < nn) {
+
+        else if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
+            int price = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice;
+
+            if (HeroBolts < price)
                 sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
-            } else {
+
+            else
                 VendorAmmoAdjustable = 1;
-            }
-        } else {
-            int nn = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
-            if (HeroBolts < nn) {
-                sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
-            }
         }
+
+        else {
+            int price = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+
+            if (HeroBolts < price)
+                sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
+        }
+
         VendorMenu.purchaseState = 2;
         return;
     }
-    if (purchase_state == 2) {
+
+    if (purchaseState == 2) {
         if (VendorAmmoAdjustable == 1) {
-            if (padState.hudBits & 0x8000) {
+            if (padState.hudBits & PAD_LEFT)
                 VendorAmmoDecreaseHeld++;
-            } else {
+
+            else
                 VendorAmmoDecreaseHeld = 0;
-            }
-            if (padState.hudBits & 0x2000) {
+
+            if (padState.hudBits & PAD_RIGHT)
                 VendorAmmoIncreaseHeld++;
-            } else {
+
+            else
                 VendorAmmoIncreaseHeld = 0;
-            }
-            if ((padState.hudBitsOn & 0x8000) ||
-                (VendorAmmoDecreaseHeld >= 0x10 &&
-                 (VendorAmmoDecreaseHeld & 0x7) == 0) ||
-                VendorAmmoDecreaseHeld >= 0x30) {
+
+            if ((padState.hudBitsOn & PAD_LEFT) || (VendorAmmoDecreaseHeld >= 0x10 && (VendorAmmoDecreaseHeld & 0x7) == 0) || VendorAmmoDecreaseHeld >= 0x30) {
                 if (VendorAmmoQuantity >= 2) {
                     VendorAmmoQuantity = VendorAmmoQuantity - 1;
-                    if ((VendorAmmoDecreaseHeld & 0x3) == 0 ||
-                        VendorAmmoDecreaseHeld < 0x10) {
+
+                    if ((VendorAmmoDecreaseHeld & 0x3) == 0 || VendorAmmoDecreaseHeld < 0x10)
                         sound_PlayMobySound(1, 0, VendorMenu.vendorMoby);
-                    }
                 }
             }
-            if ((padState.hudBitsOn & 0x2000) ||
-                (VendorAmmoIncreaseHeld >= 0x10 &&
-                 (VendorAmmoIncreaseHeld & 0x7) == 0) ||
-                VendorAmmoIncreaseHeld >= 0x30) {
+
+            if ((padState.hudBitsOn & PAD_RIGHT) || (VendorAmmoIncreaseHeld >= 0x10 && (VendorAmmoIncreaseHeld & 0x7) == 0) || VendorAmmoIncreaseHeld >= 0x30) {
                 if ((VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice) > 0) {
-                    int max_ammo_purchase_quantity =
-                        HeroBolts / (VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice);
-                    int i = VendorMenu.rows[VendorMenu.cursor].item;
-                    int left = VendorPrices[i].maxAmmo - WeaponAmmo[i];
-                    if (left < max_ammo_purchase_quantity)
-                        max_ammo_purchase_quantity = left;
-                    if (VendorAmmoQuantity < max_ammo_purchase_quantity) {
+                    int maxPurchaseQuantity = HeroBolts / (VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice);
+                    int itemIndex = VendorMenu.rows[VendorMenu.cursor].item;
+                    int ammoRoom = VendorPrices[itemIndex].maxAmmo - WeaponAmmo[itemIndex];
+
+                    if (ammoRoom < maxPurchaseQuantity)
+                        maxPurchaseQuantity = ammoRoom;
+
+                    if (VendorAmmoQuantity < maxPurchaseQuantity) {
                         VendorAmmoQuantity++;
-                        if ((VendorAmmoIncreaseHeld & 0x3) == 0 ||
-                            VendorAmmoIncreaseHeld < 0x10) {
+
+                        if ((VendorAmmoIncreaseHeld & 0x3) == 0 || VendorAmmoIncreaseHeld < 0x10)
                             sound_PlayMobySound(1, 0, VendorMenu.vendorMoby);
-                        }
                     }
                 }
             }
         }
-        if (padState.hudBitsOn & 0x10) {
-            if (!(VendorPrevButtons & 0x10)) {
+
+        if (padState.hudBitsOn & PAD_TRIANGLE) {
+            if (!(VendorPrevButtons & PAD_TRIANGLE)) {
                 VendorMenu.purchaseState = 3;
                 VendorPurchaseConfirmed = 0;
-                MB_SetAnimation(&VendorMenu.menuMobys[4],
-                                     0,
-                                     ((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1,
-                                     1);
+                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 1);
                 PostUpdateMoby(&VendorMenu.menuMobys[4]);
                 return;
             }
         }
-        if (padState.hudBitsOn & 0x40) {
-            if (!(VendorPrevButtons & 0x40)) {
+
+        if (padState.hudBitsOn & PAD_CROSS) {
+            if (!(VendorPrevButtons & PAD_CROSS)) {
                 VendorMenu.purchaseState = 3;
                 VendorPurchaseConfirmed = 1;
-                MB_SetAnimation(&VendorMenu.menuMobys[4],
-                                     0,
-                                     ((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1,
-                                     8);
+                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 8);
                 PostUpdateMoby(&VendorMenu.menuMobys[4]);
                 return;
             }
         }
+
         UpdateMobyAnimFrame(&VendorMenu.menuMobys[4]);
-        if (!VendorMenu.menuMobys[4].animationId && (VendorMenu.menuMobys[4].animationFlags & 2)) {
+
+        if (!VendorMenu.menuMobys[4].animationId && (VendorMenu.menuMobys[4].animationFlags & 2))
             MB_SetAnimation(&VendorMenu.menuMobys[4], 1, 0, 1);
-        }
+
         PostUpdateMoby(&VendorMenu.menuMobys[4]);
         return;
     }
-    if (purchase_state == 3) {
+
+    if (purchaseState == 3) {
         UpdateMobyAnimFrame(&VendorMenu.menuMobys[4]);
+
         if (!VendorMenu.menuMobys[4].animationId && (VendorMenu.menuMobys[4].animationFlags & 2)) {
             VendorMenu.menuMobys[4].animIScale = -1.0f;
             VendorMenu.purchaseState = 4;
         }
+
         PostUpdateMoby(&VendorMenu.menuMobys[4]);
         return;
     }
-    if (purchase_state != 4) {
+
+    if (purchaseState != 4)
         return;
-    }
+
     UpdateMobyAnimFrame(&VendorMenu.menuMobys[4]);
+
     if (VendorMenu.menuMobys[4].animationFlags & 2) {
         if (VendorPurchaseConfirmed == 1) {
-            int need;
+            int requiredBolts;
 
-            if (VendorMenu.rows[VendorMenu.cursor].isAmmo == VendorPurchaseConfirmed) {
-                need = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice * VendorAmmoQuantity : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice * VendorAmmoQuantity;
-            } else if (UnlockableItems[ITEM_PERSUADER]) {
-                need = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts;
-            } else {
-                need = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
-            }
-            if (HeroBolts < need && !(WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] < VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo)) {
+            if (VendorMenu.rows[VendorMenu.cursor].isAmmo == VendorPurchaseConfirmed)
+                requiredBolts = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice * VendorAmmoQuantity : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice * VendorAmmoQuantity;
+
+            else if (UnlockableItems[ITEM_PERSUADER])
+                requiredBolts = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts;
+
+            else
+                requiredBolts = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+
+            if (HeroBolts < requiredBolts && !(WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] < VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo))
                 sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
-            } else if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                int             i;
-                VendorPrice *selected_item_info;
 
-                if (WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] < (selected_item_info = &VendorPrices[VendorMenu.rows[VendorMenu.cursor].item])->maxAmmo) {
-                    purchase_cost =
-                        (VendorMenu.ammoDiscount ? selected_item_info->discountedAmmoPrice : selected_item_info->ammoPrice) *
-                        VendorAmmoQuantity;
-                    if (HeroBolts >= purchase_cost) {
-                        i = VendorMenu.rows[VendorMenu.cursor].item;
-                        if (WeaponAmmo[i] > VendorPrices[i].maxAmmo) {
-                            WeaponAmmo[i] = VendorPrices[i].maxAmmo;
-                        }
-                        k = VendorAmmoQuantity;
-                        k -= hero_GiveAmmo(VendorMenu.rows[VendorMenu.cursor].item, k);
-                        purchase_cost = (VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice) * k;
-                        AmmoBoughtCounts[VendorMenu.rows[VendorMenu.cursor].item] += k;
+            else if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
+                int itemIndex;
+                VendorPrice *selectedPrice;
+
+                if (WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] < (selectedPrice = &VendorPrices[VendorMenu.rows[VendorMenu.cursor].item])->maxAmmo) {
+                    purchaseCost = (VendorMenu.ammoDiscount ? selectedPrice->discountedAmmoPrice : selectedPrice->ammoPrice) * VendorAmmoQuantity;
+
+                    if (HeroBolts >= purchaseCost) {
+                        itemIndex = VendorMenu.rows[VendorMenu.cursor].item;
+
+                        if (WeaponAmmo[itemIndex] > VendorPrices[itemIndex].maxAmmo)
+                            WeaponAmmo[itemIndex] = VendorPrices[itemIndex].maxAmmo;
+
+                        ammoCount = VendorAmmoQuantity;
+                        ammoCount -= hero_GiveAmmo(VendorMenu.rows[VendorMenu.cursor].item, ammoCount);
+                        purchaseCost = (VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice) * ammoCount;
+                        AmmoBoughtCounts[VendorMenu.rows[VendorMenu.cursor].item] += ammoCount;
                         Vendor_PlayDudeSpeech(3);
-                        HeroBolts = HeroBolts - purchase_cost;
-                        LoadVendorItems(VendorMenu.ammoDiscount !=
-                                               0);
+                        HeroBolts = HeroBolts - purchaseCost;
+                        LoadVendorItems(VendorMenu.ammoDiscount != 0);
                         Vendor_CopyScrollString(msg_string(0x4F5F));
                         sound_PlayMobySound(7, 0, VendorMenu.vendorMoby);
-                    } else {
+                    }
+
+                    else {
                         Vendor_CopyScrollString(msg_string(0x4F60));
                         sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
                     }
-                } else {
-                    sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
                 }
-            } else {
-                purchase_cost = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
-                if (HeroBolts >= purchase_cost) {
+
+                else
+                    sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
+            }
+
+            else {
+                purchaseCost = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+
+                if (HeroBolts >= purchaseCost) {
                     Vendor_PlayDudeSpeech(2);
                     MB_UnlockItem(VendorMenu.rows[VendorMenu.cursor].item, 1);
                     VendorMenu.purchasedItem = VendorMenu.rows[VendorMenu.cursor].item;
-                    if (VendorMenu.rows[VendorMenu.cursor].item == 0x18) {
-                        VendorItem18Purchased[0] = 1;
-                    }
-                    HeroBolts = HeroBolts - purchase_cost;
-                    LoadVendorItems(VendorMenu.ammoDiscount != 0);
-                    if (VendorMenu.itemText != -1) {
-                        Hud_SetEntryValueById(VendorMenu.itemText, 0);
-                    }
-                    VendorMenu.itemText = -1;
-                    if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                        int i = VendorMenu.rows[VendorMenu.cursor].item;
 
-                        VendorMenu.itemText =
-                            RegisterHUDCallback(0x30,
-                                                   0xEA60 + i,
-                                                   HudEntry_RoundFixed,
-                                                   HudEntry_UpdateCounter,
-                                                   Draw_AmmoCounter,
-                                                   &WeaponAmmo[i],
-                                                   VendorPrices[i].maxAmmo);
-                    } else {
-                        last_row_index = VendorMenu.rowCount - 1;
-                        if (last_row_index < VendorMenu.cursor) {
-                            VendorMenu.cursor = last_row_index;
-                        }
+                    if (VendorMenu.rows[VendorMenu.cursor].item == 0x18)
+                        VendorItem18Purchased[0] = 1;
+
+                    HeroBolts = HeroBolts - purchaseCost;
+                    LoadVendorItems(VendorMenu.ammoDiscount != 0);
+
+                    if (VendorMenu.itemText != -1)
+                        Hud_SetEntryValueById(VendorMenu.itemText, 0);
+
+                    VendorMenu.itemText = -1;
+
+                    if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
+                        int itemIndex = VendorMenu.rows[VendorMenu.cursor].item;
+
+                        VendorMenu.itemText = RegisterHUDCallback(0x30, 0xEA60 + itemIndex, HudEntry_RoundFixed, HudEntry_UpdateCounter, Draw_AmmoCounter, &WeaponAmmo[itemIndex], VendorPrices[itemIndex].maxAmmo);
+                    }
+
+                    else {
+                        lastRowIndex = VendorMenu.rowCount - 1;
+
+                        if (lastRowIndex < VendorMenu.cursor)
+                            VendorMenu.cursor = lastRowIndex;
+
                         Vendor_SpawnPreviewMoby();
                     }
+
                     Vendor_CopyScrollString(msg_string(0x4F5F));
                     sound_PlayMobySound(7, 0, VendorMenu.vendorMoby);
-                } else {
+                }
+
+                else {
                     Vendor_CopyScrollString(msg_string(0x4F60));
                     sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
                 }
             }
-        } else {
-            sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
         }
+
+        else
+            sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
+
         VendorMenu.purchaseState = 0;
     }
+
     PostUpdateMoby(&VendorMenu.menuMobys[4]);
 }
 
