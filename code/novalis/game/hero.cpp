@@ -463,7 +463,16 @@ void Hero_GetAnimFrameBlend(float frame, float ratio, float gain, float smoothin
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetLoopedAnimFrame);
+float Hero_GetLoopedAnimFrame(float *frames, int count)
+{
+ int frame = FastFloatToInt(Hero.animFrame);
+ int lastFrame = count - 1;
+ int previous = (frame + lastFrame) % count;
+ if (Hero.animFlags & 2) previous = lastFrame;
+ float whole;
+ float fraction = FastFrac(&whole, Hero.animFrame);
+ return fraction * frames[frame] + (Hero.animFrameWindow - fraction) * frames[previous];
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ApplyRootMotionDelta);
 

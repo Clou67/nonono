@@ -1150,4 +1150,6 @@ int Hero_IdleCycleFiringTransition(void);
 
 void Hero_ThrustToMotionFwd(float angle);
 
+float Hero_GetLoopedAnimFrame(float *frames, int count);
+
 #endif
