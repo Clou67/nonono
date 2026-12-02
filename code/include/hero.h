@@ -405,7 +405,9 @@ struct HeroState {
     short glowDrawRegistered;
     char unk1EB4[0x141];
     char launchDrones;
-    char unk1FF6[0x52];
+    unsigned char dronesLaunched;
+    unsigned char droneCount;
+    char unk1FF8[0x50];
     unsigned char metalDetectorSpotIsClose;
     char unk2049[0x37];
     MobyInstance *moby;
@@ -1039,6 +1041,8 @@ void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade);
 int Hero_RegisterHealthHud(void);
 
 int Hero_FindHudEntry(int id);
+void Hero_KillGadget(int slot, int instant);
+void Hero_SetLightsFromMoby(MobyInstance *moby, MobyInstance *source);
 
 void Hero_QueueSound(int sound, int delay, int flags);
 

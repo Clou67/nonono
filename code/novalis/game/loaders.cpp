@@ -2765,7 +2765,6 @@ struct SoundSpan {
 #define OS_MEMORY_SIZE 0x100000
 
 extern int MobyRefCurrent;      // the moby reference last loaded, -1 for none
-extern int MobyRefBuffer;       // which of the two reference buffers it went into
 extern unsigned long VisGifSpecialTemplate3[3];
 extern int DrawSdata15F40C;     // the level's texture data
 extern int EffectTextureData;     // the level's effect texture data

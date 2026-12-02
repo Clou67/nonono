@@ -20,6 +20,7 @@
 #include "memcard.h"
 #include "sound.h"
 #include "hud.h"
+#include "initlevel.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
 
@@ -749,7 +750,274 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SpawnHeroInMenu);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdateAfterEquipGadget);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_Update);
+int MenuHero_Update(MenuHeroState *hero)
+{
+    MobyInstance *moby;
+    int previousPrimaryClass;
+    int previousSecondaryClass;
+    int previousPairedClass;
+    int previousExtraClass;
+    int previousPersuaderClass;
+    int previousMapperClass;
+    int previousClass;
+    int requestedClass;
+    int primaryClass;
+    int primaryItem;
+    int loadedItem;
+    int droneIndex;
+    int velocityOffset;
+    float *droneOffset;
+    int primaryClassLoaded;
+    MobyInstance **droneSlot;
+
+    loadedItem = 0;
+    moby = hero->primaryItemMoby;
+    previousPrimaryClass = (moby != 0) ? (short)moby->oClass : -1;
+    primaryItem = PauseMenu.equippedItems[0];
+    primaryClass = Gadgets[primaryItem].oClass;
+    primaryClassLoaded = primaryClass == PauseMenu.loadedItemClass;
+
+    if (previousPrimaryClass != primaryClass && primaryClassLoaded) {
+        Menu_DeleteMoby(moby);
+
+        if (MenuItemManipulator.state)
+            DetachManipulator(hero->sourceMoby, &MenuItemManipulator);
+
+        if (Hero.items[0].itemId != 0 && primaryItem != Hero.items[0].itemId)
+            Hero_KillGadget(0, 0);
+
+        MobyRefBuffer = PauseMenu.modelRefBuffer == 0;
+        LoadMobyModel(primaryClass, -1);
+        PauseMenu.requestedItemClass = primaryClass;
+        PauseMenu.modelRefBuffer = MobyRefBuffer;
+        PauseMenu.modelClass = primaryClass;
+        PauseMenu.lastModelRefBuffer = MobyRefBuffer;
+        MobyClasses[(unsigned char)MobyClassLookup[primaryClass]]->soundCount = 0;
+        moby = Menu_CreateMoby(primaryClass);
+
+        if (moby != 0) {
+            loadedItem = primaryItem;
+
+            if (GoldWeaponFlags[loadedItem])
+                Hero_SetLightsFromMoby(moby, hero->sourceMoby);
+
+            ((MenuHeroVars *)moby->pVar)->hero = hero;
+            moby->pUpdate = MenuHero_MobyUpdateA;
+            moby->modeBits = NO_POST_UPDATE;
+
+            if (loadedItem == ITEM_WALLOPER) {
+                AttachManipulator(hero->sourceMoby, 0, &MenuItemManipulator);
+                MenuItemManipulator.scale.x = 0;
+                MenuItemManipulator.scale.y = 0;
+                MenuItemManipulator.scale.z = 0;
+            }
+        }
+
+        hero->primaryItemMoby = moby;
+    }
+
+    moby = hero->secondaryItemMoby;
+    previousSecondaryClass = (moby != 0) ? (short)moby->oClass : -1;
+    requestedClass = Gadgets[PauseMenu.equippedItems[2]].oClass;
+
+    if (previousSecondaryClass != requestedClass) {
+        moby = Menu_DeleteMoby(moby);
+
+        if (requestedClass != -1) {
+            moby = Menu_CreateMoby(requestedClass);
+
+            if (moby != 0) {
+                loadedItem = PauseMenu.equippedItems[2];
+                ((MenuHeroVars *)moby->pVar)->hero = hero;
+                moby->pUpdate = MenuHero_MobyUpdateB;
+                moby->modeBits = NO_POST_UPDATE;
+            }
+        }
+
+        hero->secondaryItemMoby = moby;
+    }
+
+    moby = hero->pairedItemMobys[0];
+    previousPairedClass = (moby != 0) ? (short)moby->oClass : -1;
+    requestedClass = Gadgets[PauseMenu.equippedItems[1]].oClass;
+
+    if (previousPairedClass != requestedClass) {
+        moby = Menu_DeleteMoby(moby);
+
+        if (MenuPairManipulatorA.state)
+            DetachManipulator(hero->sourceMoby, &MenuPairManipulatorA);
+
+        if (MenuPairManipulatorB.state)
+            DetachManipulator(hero->sourceMoby, &MenuPairManipulatorB);
+
+        if (requestedClass != -1) {
+            moby = Menu_CreateMoby(requestedClass);
+
+            if (moby != 0) {
+                loadedItem = PauseMenu.equippedItems[1];
+                ((MenuHeroVars *)moby->pVar)->hero = hero;
+                moby->pUpdate = MenuHero_MobyUpdateC;
+                moby->modeBits = NO_POST_UPDATE;
+                AttachManipulator(hero->sourceMoby, 0x16, &MenuPairManipulatorA);
+                AttachManipulator(hero->sourceMoby, 0x17, &MenuPairManipulatorB);
+                MenuPairManipulatorB.scale.z = MenuPairManipulatorA.scale.z = MenuPairManipulatorB.scale.y = MenuPairManipulatorB.scale.x = MenuPairManipulatorA.scale.y = MenuPairManipulatorA.scale.x = 0.01f;
+            }
+        }
+
+        hero->pairedItemMobys[0] = moby;
+        moby = Menu_DeleteMoby(hero->pairedItemMobys[1]);
+
+        if (requestedClass != -1) {
+            moby = Menu_CreateMoby(requestedClass);
+
+            if (moby != 0) {
+                ((MenuHeroVars *)moby->pVar)->hero = hero;
+                moby->pUpdate = MenuHero_MobyUpdateC;
+                moby->modeBits = NO_POST_UPDATE;
+            }
+        }
+
+        hero->pairedItemMobys[1] = moby;
+    }
+
+    moby = hero->extraItemMoby;
+    previousExtraClass = (moby != 0) ? (short)moby->oClass : -1;
+    requestedClass = Gadgets[PauseMenu.equippedItems[3]].oClass;
+
+    if (previousExtraClass != requestedClass) {
+        moby = Menu_DeleteMoby(moby);
+
+        if (requestedClass != -1) {
+            moby = Menu_CreateMoby(requestedClass);
+
+            if (moby != 0) {
+                ((MenuHeroVars *)moby->pVar)->hero = hero;
+                moby->pUpdate = MenuHero_MobyUpdateD;
+                moby->modeBits = NO_POST_UPDATE;
+
+                if ((short)moby->oClass == OCLASS_HELIPACK_607) {
+                    if (moby->animationId != 6)
+                        MB_SetAnimation(moby, 6, 0, 10);
+
+                    moby->state = 8;
+                }
+            }
+        }
+
+        hero->extraItemMoby = moby;
+    }
+
+    moby = hero->persuaderMoby;
+    previousPersuaderClass = (moby != 0) ? (short)moby->oClass : -1;
+    requestedClass = UnlockableItems[ITEM_PERSUADER] ? OCLASS_PERSUADER_407 : -1;
+
+    if (previousPersuaderClass != requestedClass) {
+        moby = Menu_DeleteMoby(moby);
+
+        if (requestedClass != -1) {
+            moby = Menu_CreateMoby(requestedClass);
+
+            if (moby != 0) {
+                ((MenuHeroVars *)moby->pVar)->hero = hero;
+                moby->pUpdate = MenuHero_MobyUpdateE;
+                moby->modeBits = NO_POST_UPDATE;
+            }
+        }
+
+        hero->persuaderMoby = moby;
+    }
+
+    moby = hero->mapperMoby;
+    previousMapperClass = (moby != 0) ? (short)moby->oClass : -1;
+    requestedClass = UnlockableItems[ITEM_MAP_O_MATIC] ? OCLASS_MAPPER : -1;
+
+    if (previousMapperClass != requestedClass) {
+        moby = Menu_DeleteMoby(moby);
+
+        if (requestedClass != -1) {
+            moby = Menu_CreateMoby(requestedClass);
+
+            if (moby != 0) {
+                ((MenuHeroVars *)moby->pVar)->hero = hero;
+                moby->pUpdate = MenuHero_MobyUpdateE;
+                moby->modeBits = NO_POST_UPDATE;
+            }
+        }
+
+        hero->mapperMoby = moby;
+    }
+
+    moby = hero->magnetizerMoby;
+    previousClass = (moby != 0) ? (short)moby->oClass : -1;
+    requestedClass = UnlockableItems[ITEM_BOLT_GRABBER] ? OCLASS_ARMOR_MAGNETIZER : -1;
+
+    if (previousClass != requestedClass) {
+        moby = Menu_DeleteMoby(moby);
+
+        if (requestedClass != -1) {
+            moby = Menu_CreateMoby(requestedClass);
+
+            if (moby != 0) {
+                ((MenuHeroVars *)moby->pVar)->hero = hero;
+                moby->pUpdate = MenuHero_MobyUpdateE;
+                moby->modeBits = NO_POST_UPDATE;
+            }
+        }
+
+        hero->magnetizerMoby = moby;
+    }
+
+    droneIndex = 0;
+    droneOffset = MenuDroneOffsets;
+    droneSlot = hero->droneMobys;
+
+    do {
+        moby = *droneSlot;
+        previousClass = (moby != 0) ? (short)moby->oClass : -1;
+        requestedClass = (droneIndex < Hero.droneCount) ? OCLASS_DRONE : -1;
+
+        if (previousClass != requestedClass) {
+            moby = Menu_DeleteMoby(moby);
+
+            if (requestedClass != -1) {
+                moby = Menu_CreateMoby(requestedClass);
+                velocityOffset = droneIndex * 4;
+                *droneOffset = (droneIndex < Hero.dronesLaunched) ? 0.0f : 3.0f;
+                *(int *)((unsigned char *)MenuDroneVelocities + velocityOffset) = 0;
+
+                if (moby != 0) {
+                    ((MenuHeroVars *)moby->pVar)->hero = hero;
+                    moby->pUpdate = MenuHero_MobyUpdateF;
+                    moby->modeBits = NO_POST_UPDATE;
+                    moby->command = droneIndex;
+                }
+            }
+
+            *droneSlot = moby;
+        }
+
+        droneIndex++;
+        droneSlot++;
+        droneOffset++;
+    } while (droneIndex < 8);
+
+    if (loadedItem != PauseMenu.previewGadget && loadedItem > 0 && loadedItem < 0x24) {
+        PauseMenu.previewGadget = loadedItem;
+        Menu_StopStreamLoad();
+        MenuHero_FreeResources(MenuGadgetAnimations[loadedItem].animation + PauseMenu.streamedAnimationBase, 0, MenuGadgetAnimations[loadedItem].secondAnimationDelay, loadedItem, MenuGadgetAnimations[loadedItem].itemAnimation, MenuGadgetAnimations[loadedItem].attachments[0].oClass, MenuGadgetAnimations[loadedItem].attachments[0].animation, MenuGadgetAnimations[loadedItem].attachments[1].oClass, MenuGadgetAnimations[loadedItem].attachments[1].animation, MenuGadgetAnimations[loadedItem].attachments[2].oClass, MenuGadgetAnimations[loadedItem].attachments[2].animation, MenuGadgetAnimations[loadedItem].firstResource, MenuGadgetAnimations[loadedItem].resourceCount);
+
+        if (MenuGadgetAnimations[loadedItem].secondAnimationDelay != 0)
+            MenuHero_FreeResources(MenuGadgetAnimations[loadedItem].secondAnimation + PauseMenu.streamedAnimationBase, 2, 0, loadedItem, 1, -1, 0, -1, 0, -1, 0, 0, 0);
+    }
+
+    for (droneIndex = 0; droneIndex < 0x18; droneIndex++) {
+        if (hero->timers[droneIndex] != 0)
+            hero->timers[droneIndex]--;
+    }
+
+    LoadMenuRatchetModel(hero->sourceMoby, hero->primaryItemMoby, hero->secondaryItemMoby, &hero->previewAttachments[0], &hero->previewAttachments[1], &hero->previewAttachments[2]);
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00298568);
 
@@ -765,8 +1033,8 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpda
 
 void MenuHero_MobyUpdateE(MobyInstance *moby)
 {
-    MenuAttachmentVars *vars = (MenuAttachmentVars *)moby->pVar;
-    MobyInstance *parent = vars->owner->moby;
+    MenuHeroVars *vars = (MenuHeroVars *)moby->pVar;
+    MobyInstance *parent = vars->hero->sourceMoby;
     UpdateMobyAnimFrame(moby);
     PostUpdateMoby(moby);
     Mtx4 bone;

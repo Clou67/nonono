@@ -605,6 +605,9 @@ struct GoldWeaponGif {
 int ReadFileEntryWithRetry(int entry);
 
 extern GadgetModelEntry Gadgets[];
+extern int MobyRefBuffer;
+
+void LoadMobyModel(int oClass, int slot);
 
 unsigned long QueuePifLoad(PifHeader *pif);
 

@@ -405,7 +405,6 @@ void camPolarRot0(Mtx4 *out, Mtx4 *in, float angle);
 void camPolarRot1(Mtx4 *out, Mtx4 *in, float angle);
 void camPolarRot2(Mtx4 *out, Mtx4 *in, float angle);
 void FastEulerToMtx(Mtx4 *out, Vec4 *rotation);
-void LoadMobyModel(int oClass, int slot);
 void MB_SetZBoundsFromFloorCeil(MobyInstance *moby);
 void Hero_UpdateInScene(MobyInstance *moby);
 void Vendor_DrawMobyHighlight(MobyInstance *moby);

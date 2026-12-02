@@ -74,15 +74,112 @@ struct PauseMenuState {
     int state;                      // 0x000
     MenuPage *current;               // 0x004
     MenuPage *next;
-    char unk_00C[0xBF];
+    char unk_00C[0x10];
+    int previewGadget;              // 0x01C: item whose animation the preview hero plays
+    char unk_020[0x10];
+    int equippedItems[4];           // 0x030
+    char unk_040[0x60];
+    void *streamBuffers[2];         // 0x0A0
+    char unk_0A8[0x14];
+    int readOffset;                 // 0x0BC: where the archive sits inside the stream buffer
+    char unk_0C0[8];
+    unsigned char loadedAnimation[2]; // 0x0C8: animation held by each stream buffer
+    unsigned char readBufferIndex;
     unsigned char pendingBuffer;
-    char unk_CC[0x58];
+    int streamedAnimationBase;      // 0x0CC: first animation that comes from the streamed archive
+    char unk_0D0[0x48];
+    int modelRefBuffer;             // 0x118: reference buffer of the preview item's model
+    int requestedItemClass;         // 0x11C
+    int loadedItemClass;            // 0x120: class whose model has finished loading
     int closeLocked;
     char unk_128[0x14];
     int hideActivityIcon;           // 0x13C
+    int modelClass;                 // 0x140
+    int lastModelRefBuffer;         // 0x144
 };
 
 extern PauseMenuState PauseMenu;
+
+enum {
+    PREVIEW_REQUEST_IDLE = 0,
+    PREVIEW_REQUEST_LOADING = 1,
+    PREVIEW_REQUEST_READY = 2,
+    PREVIEW_REQUEST_RESIDENT = 3
+};
+
+enum {
+    PREVIEW_TRIGGER_NOW = 0,
+    PREVIEW_TRIGGER_ANIMATION_END = 1,
+    PREVIEW_TRIGGER_DELAY = 2,
+    PREVIEW_TRIGGER_CANCEL = 3
+};
+
+struct PreviewAttachment {
+    int oClass;
+    int animation;
+};
+
+// A queued change of the menu hero's preview animation, its item and the item's attachments.
+struct PreviewRequest {
+    int status;
+    int animation;
+    int triggerMode;
+    int delayFrames;
+    int itemIndex;
+    int itemAnimation;
+    PreviewAttachment attachments[3];
+    int firstResource;
+    int resourceCount;
+};
+
+extern PreviewRequest MenuPreviewQueued;
+extern PreviewRequest MenuPreviewActive;
+
+int LoadMenuRatchetModel(MobyInstance *sourceMoby, MobyInstance *primaryItemMoby, MobyInstance *secondaryItemMoby, MobyInstance **attachment0, MobyInstance **attachment1, MobyInstance **attachment2);
+
+// The menu's preview hero, the item mobys it holds and their per-frame timers.
+struct MenuHeroState {
+    char unk00[0x44];
+    MobyInstance *sourceMoby;            // 0x44: the preview hero itself
+    char unk48[4];
+    MobyInstance *extraItemMoby;         // 0x4C: equipped item 3
+    MobyInstance *secondaryItemMoby;     // 0x50: equipped item 2
+    MobyInstance *primaryItemMoby;       // 0x54: equipped item 0
+    MobyInstance *pairedItemMobys[2];    // 0x58: equipped item 1, one per hand joint
+    MobyInstance *previewAttachments[3]; // 0x60
+    MobyInstance *persuaderMoby;         // 0x6C
+    MobyInstance *mapperMoby;            // 0x70
+    MobyInstance *magnetizerMoby;        // 0x74
+    MobyInstance *droneMobys[8];         // 0x78
+    char unk98[0xC];
+    unsigned char timers[0x18];          // 0xA4
+};
+
+// The menu animations and attachments of one gadget.
+struct MenuGadgetAnimation {
+    int firstResource;
+    int resourceCount;
+    int animation;
+    int secondAnimationDelay;
+    int itemAnimation;
+    int secondAnimation;
+    PreviewAttachment attachments[3];
+};
+
+extern MenuGadgetAnimation MenuGadgetAnimations[];
+extern Manipulator MenuItemManipulator;
+extern Manipulator MenuPairManipulatorA;
+extern Manipulator MenuPairManipulatorB;
+extern float MenuDroneOffsets[8];
+extern float MenuDroneVelocities[8];
+
+int MenuHero_Update(MenuHeroState *hero);
+void MenuHero_MobyUpdateA(MobyInstance *moby);
+void MenuHero_MobyUpdateB(MobyInstance *moby);
+void MenuHero_MobyUpdateC(MobyInstance *moby);
+void MenuHero_MobyUpdateD(MobyInstance *moby);
+void MenuHero_MobyUpdateF(MobyInstance *moby);
+int MenuHero_FreeResources(int animation, int triggerMode, int delayFrames, int itemIndex, int itemAnimation, int attachment0Class, int attachment0Animation, int attachment1Class, int attachment1Animation, int attachment2Class, int attachment2Animation, int firstResource, int resourceCount);
 
 enum { GAME_COMPLETE_MOBY_COUNT = 24 };
 
@@ -254,8 +351,7 @@ void ResetMenuCamera(void);
 
 int WeaponView_Draw(ItemViewWidget *widget);
 
-struct MenuMobyOwner { char unk00[0x44]; MobyInstance *moby; };
-struct MenuAttachmentVars { MenuMobyOwner *owner; };
+struct MenuHeroVars { MenuHeroState *hero; };
 
 void MenuHero_MobyUpdateE(MobyInstance *moby);
 
