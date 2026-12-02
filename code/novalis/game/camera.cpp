@@ -1,6 +1,7 @@
 #include "common.h"
 #include "vuchain.h"
 #include "draw.h"
+#include "font.h"
 #include "fastfunc.h"
 #include "mathfunc_inline.h"
 #include "vtbl.h"
@@ -404,7 +405,99 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_CollSpher
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_0020F478);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_DrawReticule);
+struct LensFlareMoby {
+    char pad_00[0x10];
+    float pos[4];
+    unsigned char flags;
+};
+
+// The lens flare: 16 sprites along the line from the flare source's screen
+// position through the screen centre.
+struct LensFlare {
+    LensFlareMoby *moby;
+    int state;
+    float intensity;
+    int pad_0C;
+    short alpha[16];
+    short tex[16];
+    int color[16];
+    float dist[16];
+    float scale[16];
+};
+
+extern LensFlare LensFlareState;
+void ScreenPosFromWorldSpace(float *out, float *position);
+
+void Camera_DrawReticule(void)
+{
+    float scr[4];
+    float ctr[4];
+    float screen_center_delta[4];
+    float sprite_center_offset[4];
+    float at[4];
+    float dist;
+    float fade;
+    float fx;
+    float fy;
+    float half;
+    int i;
+    int texture_size;
+    long tex;
+    int rgba;
+    int quad_size;
+    int x;
+    int y;
+
+    if (LensFlareState.state != 1 || (LensFlareState.moby->flags & 0x80)) {
+        LensFlareState.state = 0;
+        return;
+    }
+    if (LensFlareState.intensity <= 0.0f) {
+        return;
+    }
+    dist = FastVec3Dist((Vec4 *)&GameCamera.position, (Vec4 *)LensFlareState.moby->pos);
+    ctr[0] = FastIntToFloat(Scrn.halfX);
+    ctr[1] = FastIntToFloat(Scrn.halfY);
+    ScreenPosFromWorldSpace(scr, LensFlareState.moby->pos);
+    scr[0] = (scr[0] - FastIntToFloat(Scrn.minX)) * 0.0625f;
+    scr[1] = (scr[1] - FastIntToFloat(Scrn.minY)) * 0.0625f;
+    screen_center_delta[0] = ctr[0] - scr[0];
+    screen_center_delta[1] = ctr[1] - scr[1];
+    for (i = 0; i < 16; i++) {
+        tex = FontSet(LensFlareState.tex[i] + 6);
+        texture_size = (i != 0) ? 0x20 : 0x40;
+        sprite_center_offset[0] = screen_center_delta[0] * LensFlareState.dist[i];
+        sprite_center_offset[1] = screen_center_delta[1] * LensFlareState.dist[i];
+        at[0] = ctr[0] + sprite_center_offset[0];
+        at[1] = ctr[1] + sprite_center_offset[1];
+        fade = dist - 5.0f;
+        if (fade > 1.0f) {
+            fade = 1.0f;
+        } else if (fade < 0.0f) {
+            fade = 0.0f;
+        }
+        fx = FastAbsF(screen_center_delta[0]) / ctr[0] * -5.0f + 5.5f;
+        if (fx > 1.0f) {
+            fx = 1.0f;
+        } else if (fx < 0.0f) {
+            fx = 0.0f;
+        }
+        fy = FastAbsF(screen_center_delta[1]) / ctr[1] * -5.0f + 5.5f;
+        if (fy > 1.0f) {
+            fy = 1.0f;
+        } else if (fy < 0.0f) {
+            fy = 0.0f;
+        }
+        fade = fade * (fx * fy);
+        rgba = (FastFloatToInt(fade * LensFlareState.alpha[i]) << 24) | (LensFlareState.color[i] & 0xFFFFFF);
+        quad_size = FastFloatToInt(texture_size * LensFlareState.scale[i]);
+        half = quad_size >> 1;
+        x = FastFloatToInt(at[0] - half);
+        y = FastFloatToInt(at[1] - half);
+        DrawSprite(x, y, quad_size, quad_size, 0, 0, texture_size, texture_size, rgba, tex);
+    }
+    LensFlareState.intensity = 0.0f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", DrawCrosshairSprite);
 
