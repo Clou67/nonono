@@ -89,7 +89,7 @@ segments:
     - [0x2260, lit4]
     - [0x2290, .sdata, game/partupd]  # Floor burst limit, retained literal words, alpha fade step
     - [0x2370, .sdata, game/pause]  # Menu colors, fade duration, text shadows
-    - [0x23a0, lit4]
+    - [0x23b0, lit4]
     - [0x2570, .sdata, game/shrubfunc]  # shrub texs, shrub draw labels
     - [0x2590, lit4]
     - [0x25c8, .sdata, game/skyfunc]  # scratchpad DMA buffers and index, unused packet data, sky texture label; trailing zero fill includes Sky at 0x16051c
@@ -153,7 +153,7 @@ segments:
     - [0xac258, .rodata, game/music]
     - [0xac280, .rodata, game/npc]  # separators, jump table
     - [0xac2c0, data]
-    - [0xac3d0, .rodata, game/pause]  # menu stream language offsets, UpdateOptionsMenus jump table
+    - [0xac370, .rodata, game/pause]  # UpdatePauseMenu and MenuHero_Draw jump tables, menu stream language offsets, UpdateOptionsMenus jump table
     - [0xac410, data]
     - [0xac4d0, .rodata, game/shrubfunc]  # texture overflow message
     - [0xac4e8, data]

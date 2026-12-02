@@ -14,7 +14,8 @@ struct MenuPage {
     MenuPage *back;
     char unk_3C[4];
     MenuScreen *focus;
-    char unk44[0x40];
+    char unk44[0x3C];
+    MenuScreen *pendingFocus;        // 0x80: screen to move the focus to
     int confirmed;
 };
 
@@ -30,6 +31,30 @@ struct MenuTextItem {
     } param;
     short subtext;
     short fadeTimer;
+};
+
+// What choosing a text list item does.
+enum {
+    MENU_ITEM_NONE = 0,
+    MENU_ITEM_LABEL = 1,
+    MENU_ITEM_BACK_SOUND = 2,
+    MENU_ITEM_OPEN_PAGE = 3,
+    MENU_ITEM_SAVE = 4,
+    MENU_ITEM_LOAD = 5,
+    MENU_ITEM_TRAVEL = 6,
+    MENU_ITEM_CLOSE_3 = 7,
+    MENU_ITEM_CLOSE_4 = 8,
+    MENU_ITEM_LANGUAGE = 9,
+    MENU_ITEM_CLOSE_6 = 10,
+    MENU_ITEM_CLOSE_7 = 11
+};
+
+// MenuTextListData::flags
+enum {
+    MENU_LIST_DIGITAL_PAD = 0x1,
+    MENU_LIST_SET_LEVEL = 0x20,
+    MENU_LIST_SHOULDER_SCROLL = 0x100,
+    MENU_LIST_WRAP = 0x1000
 };
 
 struct MenuTextListData {
@@ -168,7 +193,7 @@ struct PauseMenuState {
     char unk_0D4[0x10];
     int travelLevel;                // 0x0E4
     float savedTanHalfFov;          // 0x0E8
-    char unk_0EC[4];
+    MobyInstance *targetMoby;       // 0x0EC: moby the closing action points the camera at
     MenuPage *pendingPage;          // 0x0F0: page to open instead of the state's default one
     int pendingState;               // 0x0F4
     char unk_0F8[4];
@@ -197,6 +222,10 @@ extern PauseMenuState PauseMenu;
 
 // Level highlighted on the galaxy map and level select.
 extern int SelectedLevel[];
+
+// Levels in galaxy map order, zero terminated.
+extern int GalacticMap[];
+extern int *GalacticMapIds;
 
 enum {
     PREVIEW_REQUEST_IDLE = 0,
@@ -238,19 +267,23 @@ int LoadMenuRatchetModel(MobyInstance *sourceMoby, MobyInstance *primaryItemMoby
 // The menu's preview hero, the item mobys it holds and their per-frame timers.
 struct MenuHeroState {
     char unk00[0x44];
-    MobyInstance *sourceMoby;            // 0x44: the preview hero itself
-    char unk48[4];
-    MobyInstance *extraItemMoby;         // 0x4C: equipped item 3
-    MobyInstance *secondaryItemMoby;     // 0x50: equipped item 2
-    MobyInstance *primaryItemMoby;       // 0x54: equipped item 0
-    MobyInstance *pairedItemMobys[2];    // 0x58: equipped item 1, one per hand joint
-    MobyInstance *previewAttachments[3]; // 0x60
-    MobyInstance *persuaderMoby;         // 0x6C
-    MobyInstance *mapperMoby;            // 0x70
-    MobyInstance *magnetizerMoby;        // 0x74
-    MobyInstance *droneMobys[8];         // 0x78
-    char unk98[0xC];
-    unsigned char timers[0x18];          // 0xA4
+    union {
+        MobyInstance *mobys[24];                 // 0x44: everything the preview draws
+        struct {
+            MobyInstance *sourceMoby;            // 0x44: the preview hero itself
+            MobyInstance *unk48;
+            MobyInstance *extraItemMoby;         // 0x4C: equipped item 3
+            MobyInstance *secondaryItemMoby;     // 0x50: equipped item 2
+            MobyInstance *primaryItemMoby;       // 0x54: equipped item 0
+            MobyInstance *pairedItemMobys[2];    // 0x58: equipped item 1, one per hand joint
+            MobyInstance *previewAttachments[3]; // 0x60
+            MobyInstance *persuaderMoby;         // 0x6C
+            MobyInstance *mapperMoby;            // 0x70
+            MobyInstance *magnetizerMoby;        // 0x74
+            MobyInstance *droneMobys[8];         // 0x78
+        };
+    };
+    unsigned char timers[0x18];                  // 0xA4: frames each moby stays hidden
 };
 
 // The menu animations and attachments of one gadget.
@@ -272,6 +305,7 @@ extern float MenuDroneOffsets[8];
 extern float MenuDroneVelocities[8];
 
 int MenuHero_Update(MenuHeroState *hero);
+int MenuHero_Draw(MenuHeroState *hero);
 void MenuHero_MobyUpdateA(MobyInstance *moby);
 void MenuHero_MobyUpdateB(MobyInstance *moby);
 void MenuHero_MobyUpdateC(MobyInstance *moby);

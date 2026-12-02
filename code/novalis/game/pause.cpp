@@ -19,6 +19,8 @@
 #include "music.h"
 #include "map.h"
 #include "stash.h"
+#include "mcstate.h"
+#include "npc.h"
 #include "mobyutil.h"
 #include "gameglobals.h"
 #include "memcard.h"
@@ -51,6 +53,7 @@ int FontShadowX = 2;
 int FontShadowY = 2;
 Vec4 MenuLightDirection = { 0.7155f, 0.5367f, -0.4472f, 0.0f };
 Vec4 MenuLightColor = { 0.9f, 0.9f, 0.6f, -0.25f };
+int *GalacticMapIds = GalacticMap;
 
 // Pause menu states that open a page of their own.
 enum {
@@ -346,7 +349,189 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028DD20);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawHudTables);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdatePauseMenu);
+int UpdatePauseMenu(MenuScreen *menu)
+{
+    int focused;
+    int index;
+    int count;
+    int previousSelection;
+    int flags;
+    int buttons;
+    short fadeTimer;
+    short targetIndex;
+
+    focused = PauseMenu.current->focus == menu;
+
+    for (index = 0; menu->data.list.items[index].text != 0; index++) {
+        if (focused && menu->data.list.selected == index)
+            menu->data.list.items[index].fadeTimer = menu->data.list.items[index].fadeTimer + 1;
+
+        else {
+            fadeTimer = menu->data.list.items[index].fadeTimer;
+
+            if (FastScaleRoundInt(MenuFadeFrames) < fadeTimer)
+                menu->data.list.items[index].fadeTimer = FastScaleRoundInt(MenuFadeFrames);
+
+            menu->data.list.items[index].fadeTimer = menu->data.list.items[index].fadeTimer > 0 ? menu->data.list.items[index].fadeTimer - 1 : 0;
+        }
+    }
+
+    if (!focused)
+        return 0;
+
+    if (padState.hudBitsOn & (PAD_SELECT | PAD_R3 | PAD_START)) {
+        if (menu->data.list.flags & MENU_LIST_SET_LEVEL)
+            SelectedLevel[0] = Level;
+
+        return -1;
+    }
+
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        if (menu->data.list.flags & MENU_LIST_SET_LEVEL)
+            SelectedLevel[0] = Level;
+
+        if (PauseMenu.current->back != 0)
+            PauseMenu.next = PauseMenu.current->back;
+
+        else if (PauseMenu.closeLocked == 0)
+            return -1;
+    }
+
+    if (padState.hudBitsOn & PAD_CROSS) {
+        // Indexed through menu each time: locals for the items or the selection change which register keeps the selection copy.
+        switch (menu->data.list.items[menu->data.list.selected].action) {
+        case MENU_ITEM_NONE:
+        case MENU_ITEM_LABEL:
+            break;
+
+        case MENU_ITEM_OPEN_PAGE:
+            PauseMenu.next = (MenuPage *)menu->data.list.items[menu->data.list.selected].param.value;
+            break;
+
+        case MENU_ITEM_SAVE:
+            sound_PlayMobySound(0, 0x11, menu->moby);
+
+            if (mc_state == CS_GOOD_SAVE || mc_state == CS_NEWCARD)
+                PauseMenu.next = (MenuPage *)menu->data.list.items[menu->data.list.selected].param.value;
+
+            else {
+                mcstate_flags |= MCSTATE_FLAG_SAVE;
+                mode_freezeInit(3, menu->data.list.items[menu->data.list.selected].param.value);
+            }
+
+            break;
+
+        case MENU_ITEM_LOAD:
+            sound_PlayMobySound(0, 0x11, menu->moby);
+
+            if (mc_state == CS_GOOD_SAVE || mc_state == CS_NEWCARD)
+                PauseMenu.next = (MenuPage *)menu->data.list.items[menu->data.list.selected].param.value;
+
+            else {
+                mcstate_flags |= MCSTATE_FLAG_LOAD;
+                mode_freezeInit(3, menu->data.list.items[menu->data.list.selected].param.value);
+            }
+
+            break;
+
+        case MENU_ITEM_TRAVEL:
+            targetIndex = menu->data.list.items[menu->data.list.selected].param.half.hi;
+
+            if (targetIndex != 0)
+                PauseMenu.targetMoby = LevelObjectMobys[targetIndex];
+
+            PauseMenu.closeAction = 5;
+            PauseMenu.pendingPage = PauseMenu.current;
+            PauseMenu.pendingState = 0;
+            PauseMenu.travelLevel = menu->data.list.items[menu->data.list.selected].param.half.lo;
+            sound_PlayMobySound(0, 0x11, menu->moby);
+            return 0;
+
+        case MENU_ITEM_CLOSE_3:
+            PauseMenu.pendingState = PAUSE_STATE_OPEN;
+            PauseMenu.pendingPage = PauseMenu.current;
+            PauseMenu.closeAction = 3;
+            PauseMenu.travelLevel = menu->data.list.items[menu->data.list.selected].param.value;
+            sound_PlayMobySound(0, 0x11, menu->moby);
+            return 0;
+
+        case MENU_ITEM_CLOSE_4:
+            PauseMenu.pendingState = PAUSE_STATE_OPEN;
+            PauseMenu.pendingPage = PauseMenu.current;
+            PauseMenu.closeAction = 4;
+            PauseMenu.travelLevel = menu->data.list.items[menu->data.list.selected].param.value;
+            sound_PlayMobySound(0, 0x11, menu->moby);
+            return 0;
+
+        case MENU_ITEM_CLOSE_6:
+            PauseMenu.pendingState = PAUSE_STATE_OPEN;
+            PauseMenu.pendingPage = PauseMenu.current;
+            PauseMenu.closeAction = 6;
+            PauseMenu.travelLevel = menu->data.list.items[menu->data.list.selected].param.value;
+            sound_PlayMobySound(0, 0x11, menu->moby);
+            return 0;
+
+        case MENU_ITEM_CLOSE_7:
+            PauseMenu.pendingPage = PauseMenu.current;
+            PauseMenu.pendingState = PAUSE_STATE_OPEN;
+            PauseMenu.closeAction = 7;
+            sound_PlayMobySound(0, 0x11, menu->moby);
+            return 0;
+
+        case MENU_ITEM_LANGUAGE:
+            gameLanguage = menu->data.list.items[menu->data.list.selected].param.value;
+            return 0;
+
+        case MENU_ITEM_BACK_SOUND:
+            sound_PlayMobySound(2, 0x11, menu->moby);
+            break;
+        }
+    }
+
+    // Count first, then read the selection and flags; the other order shifts every register of the tail.
+    for (count = 0; menu->data.list.items[count].text != 0; count++) {
+    }
+
+    previousSelection = menu->data.list.selected;
+    flags = menu->data.list.flags;
+
+    if (flags & MENU_LIST_DIGITAL_PAD)
+        buttons = padState.digitalBitsOn;
+
+    else
+        buttons = padState.hudBitsOn;
+
+    if ((buttons & PAD_UP) || ((flags & MENU_LIST_SHOULDER_SCROLL) && (buttons & PAD_L1))) {
+        if (menu->data.list.selected != 0)
+            menu->data.list.selected--;
+
+        else if (flags & MENU_LIST_WRAP)
+            menu->data.list.selected = count - 1;
+
+        else
+            PauseMenu.current->pendingFocus = menu->data.list.up;
+    }
+
+    if ((buttons & PAD_DOWN) || ((menu->data.list.flags & MENU_LIST_SHOULDER_SCROLL) && (buttons & PAD_R1))) {
+        if (menu->data.list.items[menu->data.list.selected + 1].text != 0 && menu->data.list.items[menu->data.list.selected + 1].action != 0)
+            menu->data.list.selected++;
+
+        else if (menu->data.list.flags & MENU_LIST_WRAP)
+            menu->data.list.selected = 0;
+
+        else
+            PauseMenu.current->pendingFocus = menu->data.list.down;
+    }
+
+    if (menu->data.list.selected != previousSelection || PauseMenu.current->pendingFocus != 0) {
+        sound_PlayMobySound(1, 0x11, menu->moby);
+
+        if (menu->data.list.flags & MENU_LIST_SET_LEVEL)
+            SelectedLevel[0] = GalacticMapIds[menu->data.list.selected];
+    }
+
+    return 0;
+}
 
 
 int DrawPauseStrings(MenuScreen *menu)
@@ -525,7 +710,6 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapPage_OnExit);
 extern WadEntry MapArchives[];
 extern WadEntry MapArchivesShifted[];
 extern MenuPage MenuPageMapDetails;
-extern int *GalacticMapIds;
 
 int MapPage_Update(MenuScreen *screen)
 {
@@ -889,7 +1073,51 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuButton_Draw);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002917D8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_Draw);
+// Which preview mobys MenuHero_Draw draws.
+extern int MenuHeroDrawEnabled[24];
+
+int MenuHero_Draw(MenuHeroState *hero)
+{
+    int index;
+
+    for (index = 0; index < 24; index++) {
+        if (hero->mobys[index] == 0)
+            continue;
+
+        if (hero->timers[index] != 0)
+            continue;
+
+        if (MenuHeroDrawEnabled[index] == 0)
+            continue;
+
+        if (index == 7 && (short)hero->mobys[7]->oClass == OCLASS_MINE_74) {
+            MobyInstance *source = hero->mobys[0];
+
+            if (source->updateId != source->animationId)
+                continue;
+        }
+
+        switch (index) {
+        case 1:
+        case 2:
+        case 3:
+        case 5:
+        case 6:
+        case 10:
+        case 11:
+        case 12:
+            // Read as one doubleword from the animation frames: the hero playing animation 0x99 between frames 0x4D and 0x91 hides these.
+            if ((*(unsigned long *)&hero->mobys[0]->previousAnimationFrame & 0xFFFF0000UL) == 0x99990000UL && hero->mobys[0]->previousAnimationFrame >= 0x4D && hero->mobys[0]->previousAnimationFrame < 0x92)
+                continue;
+
+            break;
+        }
+
+        DrawMobyListProc(hero->mobys[index], 1);
+    }
+
+    return 4;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00291930);
 
