@@ -2727,4 +2727,4 @@ HudSelectorSavedState = 0x0015FA98; // size:0x4
 HudSelectorSavedSlot = 0x0015FA9C; // size:0x4
 HudSelectorTables = 0x0015FAC0; // size:0x4
 HudSelectorDefaultSlots = 0x0017E098; // size:0x38
-HudSelectorDivertTimer = 0x00141622; // size:0x2
+HudSelectorDivertState = 0x00141622; // size:0x20

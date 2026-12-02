@@ -93,7 +93,13 @@ struct HudSelectorDefaults {
 };
 
 extern HudSelectorDefaults HudSelectorDefaultSlots;
-extern short HudSelectorDivertTimer;
+// Frames left of the quick-select's hold on the hud pad; it sits inside a larger core block, so it is not small data.
+struct HudSelectorDivert {
+    short timer;
+    char unk02[0x1E];
+};
+
+extern HudSelectorDivert HudSelectorDivertState;
 
 enum { HUD_ENTRY_COUNT = 13 };
 extern HudEntry HudEntries[HUD_ENTRY_COUNT];

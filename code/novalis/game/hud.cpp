@@ -282,7 +282,202 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_Moby849Meter);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", QuickSelectHud_Init);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", UpdateQuickSelect);
+void UpdateQuickSelect(HudEntry *entry)
+{
+    float stickX;
+    float stickY;
+    float stickMagnitude;
+    float stickAngle;
+    float wheelAngle;
+    float slotPosition;
+    float previousSlotAngle;
+    int previousSlot;
+    int slotStep;
+    int stickSlot;
+    int nextSlot;
+    int itemId;
+    unsigned char *fadeFrames = &entry->fadeInFrames;
+
+    entry->timer = FastScaleRoundInt(180);
+    entry->slide = 24;
+
+    if (FastDecTimer(HudSelectorDivertState.timer) != 0)
+        padState.hudDivert = PAD_HUD_DIVERT_MENU_ONLY;
+
+    stickX = padState.hudAnalog[2];
+    stickY = padState.hudAnalog[3];
+    stickMagnitude = FastFSqrt(stickX * stickX + stickY * stickY);
+
+    if (stickMagnitude != 0.0f) {
+        stickX /= stickMagnitude;
+        stickY /= stickMagnitude;
+    }
+
+    stickAngle = FastArcTan(stickX, stickY);
+
+    if ((entry->selectorState >> HUD_SELECTOR_PHASE_SHIFT) == HUD_SELECTOR_PHASE_IDLE) {
+        if ((padState.hudBitsOn & PAD_DPAD) || stickMagnitude < 0.5f || --entry->selectorState == -1) {
+            entry->selectedSlot = -1;
+            entry->selectorState = HUD_SELECTOR_STATE_ACTIVE;
+        }
+    }
+
+    slotStep = 0;
+    previousSlot = entry->selectedSlot;
+
+    if ((entry->selectorState >> HUD_SELECTOR_PHASE_SHIFT) == HUD_SELECTOR_PHASE_ACTIVE && (padState.hudBits & PAD_TRIANGLE)) {
+        if (stickMagnitude > 0.9f) {
+            wheelAngle = stickAngle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / (float)HudSelectorSlotCount;
+            slotPosition = wheelAngle * ((float)HudSelectorSlotCount / 6.2831855f);
+            previousSlotAngle = (float)previousSlot * 6.2831855f / FastIntToFloat(HudSelectorSlotCount) - 3.1415927f;
+
+            if (previousSlot == -1 || FastDiffRots(previousSlotAngle, FastSubRots(stickAngle, 1.5707964f)) > 0.58904862f) {
+                stickSlot = (int)slotPosition % HudSelectorSlotCount;
+
+                if (((stickSlot ^ 1) & 1)) {
+                    float fraction = slotPosition - (float)FastFloatToInt(slotPosition);
+
+                    if (fraction > 1.0f - HudSelectorEdgeFraction)
+                        stickSlot++;
+
+                    else if (fraction < HudSelectorEdgeFraction)
+                        stickSlot--;
+
+                    stickSlot = (stickSlot + HudSelectorSlotCount) % HudSelectorSlotCount;
+                }
+
+                entry->selectedSlot = stickSlot;
+                slotStep = -1;
+                HudSelectorAngleOffset = FastWrapRot(wheelAngle - ((float)stickSlot * 0.7853982f + 0.39269909f));
+
+                if (HudSelectorAngleOffset > 0.0f)
+                    slotStep = 1;
+            }
+        }
+
+        else if (padState.useAnalog == 0 && (padState.hudBitsOn & PAD_DPAD)) {
+            int padSlot = previousSlot;
+
+            if (padState.hudBitsOn & PAD_UP) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.up;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].upSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            if (padState.hudBitsOn & PAD_DOWN) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.down;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].downSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            if (padState.hudBitsOn & PAD_LEFT) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.left;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].leftSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            if (padState.hudBitsOn & PAD_RIGHT) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.right;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].rightSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            entry->selectedSlot = padSlot;
+        }
+
+        {
+            HudSelectorSlot *slots = HudSelectorTables[HudSelectorMode];
+            int selectedSlot = entry->selectedSlot;
+
+            if (slots[selectedSlot].icon == 0 && slotStep != 0) {
+                nextSlot = (selectedSlot + slotStep) % HudSelectorSlotCount;
+
+                if (slots[nextSlot].icon != 0)
+                    entry->selectedSlot = nextSlot;
+            }
+        }
+    }
+
+    if (entry->selectedSlot != previousSlot)
+        fadeFrames[1] = 0;
+
+    else if (fadeFrames[1] < HudSelectorFadeLimit)
+        fadeFrames[1]++;
+
+    if (!(padState.hudBits & PAD_TRIANGLE)) {
+        int slot = entry->selectedSlot;
+
+        if (slot >= 0 && (itemId = HudSelectorTables[HudSelectorMode][slot].command) != 0) {
+            VendorPrice *price;
+            int priceIndex = itemId;
+
+            if (Hero.items[0].itemId != itemId) {
+                if (ActionUsageStats[USAGE_QUICK_SELECT].count < 0xFFFF)
+                    ActionUsageStats[USAGE_QUICK_SELECT].count++;
+            }
+
+            if (FastScaleRoundInt(TotalPlayTime) / 600 > ActionUsageStats[USAGE_QUICK_SELECT].latestTimeBucket)
+                ActionUsageStats[USAGE_QUICK_SELECT].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
+
+            ActionUsageStats[USAGE_QUICK_SELECT].levelMask = ActionUsageStats[USAGE_QUICK_SELECT].levelMask | (1 << Level) | USAGE_STAT_USED;
+
+            if (itemId == ITEM_DRONE_DEVICE)
+                Hero.launchDrones = 1;
+
+            else
+                Hero.pendingItem[0] = itemId;
+
+            price = &VendorPrices[priceIndex];
+
+            if (price->ammoPrice && price->maxAmmo < WeaponAmmo[itemId])
+                WeaponAmmo[itemId] = price->maxAmmo;
+        }
+
+        if (fadeFrames[0])
+            fadeFrames[0]--;
+    }
+
+    else if (fadeFrames[0] < HudSelectorFadeLimit)
+        fadeFrames[0]++;
+
+    if (fadeFrames[0] == 0) {
+        {
+            int state = entry->selectorState;
+            int slotSnapshot = entry->selectedSlot;
+
+            HudSelectorSavedSlot = slotSnapshot;
+            HudSelectorSavedState = state;
+        }
+
+        Hud_SetEntryIconById(entry->id);
+        entry->slide = -6;
+        HudSelectorSavedFrame = gsFrame;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_QuickSelectHud);
 
