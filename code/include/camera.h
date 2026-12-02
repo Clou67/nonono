@@ -271,4 +271,6 @@ struct CameraActivationVars {
     int grindPathIndex;
 };
 
+void Camera_UpdateUnderWater(void);
+
 #endif

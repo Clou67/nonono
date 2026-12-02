@@ -614,9 +614,41 @@ void HandleCameraShake(CamOffsetRec *shake, int forward)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_UpdateHeroInfo);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_UpdateUnderWater);
+void Camera_UpdateUnderWater(void)
+{
+    enum { CAMERA_TYPE_MOVIE = 6, CAMERA_WATER_TRACE_FLAGS = 0x12, CAMERA_WATER_TRACE_LIMIT = 6 };
+    Vec4 start;
+    Vec4 end;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_0020EB38);
+    if (GameCamera.pCurrentUpdCam->type == CAMERA_TYPE_MOVIE || gameMode) {
+        GameCamera.camUnderWater = 0;
+        return;
+    }
+
+    CopyVec4Inline(&start, &GameCamera.position);
+    CopyVec4Inline(&end, &GameCamera.position);
+    start.z += 0.75f;
+    end.z -= 0.75f;
+
+    for (int trace = 0; trace < CAMERA_WATER_TRACE_LIMIT && CollLine(&start, &end, CAMERA_WATER_TRACE_FLAGS, 0, 0); trace++) {
+        if (!CollHotspot()) {
+            float waterHeight = CollWaterHeight(&MemSlots.collisionPoint, 0);
+
+            if (GameCamera.position.z < waterHeight + 0.04f)
+                GameCamera.camUnderWater = 1;
+
+            else
+                GameCamera.camUnderWater = 0;
+
+            return;
+        }
+
+        CopyVec4Inline(&start, &MemSlots.collisionPoint);
+        start.z -= 0.01f;
+    }
+}
+
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_SetCollFlags);
 
