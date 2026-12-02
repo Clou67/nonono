@@ -176,7 +176,7 @@ Camera_UpdateHeroInfo = 0x0020E670; // type:func size:0x37C
 Camera_UpdateUnderWater__Fv = 0x0020E9F0; // type:func size:0x14C
 Camera_SetCollFlags__Fv = 0x0020EB40; // type:func size:0x120
 Camera_HandleScreenFade__Fv = 0x0020EC60; // type:func size:0x48
-UpdateCameras = 0x0020ECA8; // type:func size:0x188
+UpdateCameras__Fv = 0x0020ECA8; // type:func size:0x188
 Camera_GetFuncIdx__Fi = 0x0020EE30; // type:func size:0x4C
 Camera_resetToFollow__Fv = 0x0020EE80; // type:func size:0xD4
 InitCameras = 0x0020EF58; // type:func size:0x228
@@ -2777,3 +2777,5 @@ CameraCollFlags = 0x0015EF5C;
 CameraCollFlagsNoHotspots = 0x0015EF60;
 
 CameraHeroCollFlags = 0x0015EF58;
+
+CameraBlender = 0x00167370;

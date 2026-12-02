@@ -306,4 +306,8 @@ extern int CameraHeroCollFlags;
 
 void Camera_SetCollFlags(void);
 
+// Named view of the blend state within GameCamera.
+extern CamBlender CameraBlender;
+void Camera_UpdateFog(Vec4 *position);
+
 #endif

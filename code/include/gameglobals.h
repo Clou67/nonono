@@ -33,4 +33,6 @@ extern float frameTimeSq;
 extern float FrameLoad;
 extern float PerfLoad;
 
+extern unsigned char MapMirrored;
+
 #endif

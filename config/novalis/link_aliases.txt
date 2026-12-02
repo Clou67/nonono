@@ -956,3 +956,5 @@ FastQuaternionLerp__FP4Vec4N20f = 0x00221DB8;
 FastQuaternionToMtx4__FP4Vec4P4Mtx4 = 0x00221F70;
 
 DrawCrosshairSprite__FP15TargetCrosshairff = 0x0020F838;
+
+Camera_UpdateFog__FP4Vec4 = 0x002102B8;

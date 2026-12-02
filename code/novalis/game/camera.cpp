@@ -6,6 +6,7 @@
 #include "mathfunc_inline.h"
 #include "vtbl.h"
 #include "camera.h"
+#include "vendor.h"
 #include "loaders.h"
 #include "debug.h"
 #include "gameglobals.h"
@@ -813,7 +814,54 @@ void Camera_HandleScreenFade(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", UpdateCameras);
+void UpdateCameras(void)
+{
+    enum { CAMERA_BLEND_START = 1, CAMERA_BLEND_RESTART = 2, CAMERA_BLEND_RUNNING = 3 };
+    Mtx4 orientation;
+
+    if (gameMode == GAME_MODE_VENDOR) {
+        if (VendorMenu.ammoDiscount)
+            return;
+
+        CamBlender *blender = &CameraBlender;
+        CameraBlender.state = 0;
+        blender->type = 0;
+    }
+
+    GameCamera.camTimer++;
+    Camera_HandleScreenFade();
+    Camera_SetCollFlags();
+    Camera_UpdateHeroInfo();
+    UpdateAllCameras();
+
+    UpdateCam *camera = GameCamera.pCurrentUpdCam;
+
+    if (GameCamera.blender.state == CAMERA_BLEND_START || GameCamera.blender.state == CAMERA_BLEND_RESTART)
+        Camera_InitBlender((Mtx4 *)GameCamera.pLastUpdCam);
+
+    if (GameCamera.blender.state == CAMERA_BLEND_RUNNING)
+        Camera_BlendCams(camera);
+
+    else if (!Debug.freezeCamera) {
+        CopyVec4Inline(&GameCamera.position, &camera->pos);
+        CopyVec4Inline(&GameCamera.orientMtx.forward, &camera->mtx.v0);
+        CopyVec4Inline(&GameCamera.orientMtx.right, &camera->mtx.v1);
+        CopyVec4Inline(&GameCamera.orientMtx.up, &camera->mtx.v2);
+    }
+
+    if (!Debug.freezeCamera) {
+        FastMtx3x4Copy(&orientation, (Mtx4 *)&GameCamera.orientMtx);
+        MB_GetOrientationMtx(&orientation, &GameCamera.rot);
+    }
+
+    HandleCameraShake(&GameCamera.shake, 0);
+    HandleCameraShake(&GameCamera.shakeFwd, 1);
+    Camera_UpdateUnderWater();
+    Camera_UpdateFog(&GameCamera.position);
+
+    if (MapMirrored)
+        FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.up, &GameCamera.orientMtx.forward);
+}
 
 int Camera_GetFuncIdx(int type)
 {
