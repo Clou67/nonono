@@ -113,6 +113,9 @@ struct MenuStreamData {
     int readOffset;
 };
 
+// MenuScreen::data.map.flags
+enum { MENU_MAP_NO_INPUT = 0x40, MENU_MAP_NO_TEXTURE_UPLOAD = 0x80 };
+
 struct MenuScreen {
     int (*update)(MenuScreen *);
     int (*draw)(MenuScreen *);
@@ -131,6 +134,10 @@ struct MenuScreen {
         MenuGridData grid;
         MenuSaveSlotData save;
         MenuStreamData stream;
+        struct {
+            int unk00;
+            int flags;
+        } map;
     } data;
 };
 
@@ -139,7 +146,7 @@ struct PauseMenuState {
     int state;                      // 0x000
     MenuPage *current;               // 0x004
     MenuPage *next;
-    char unk_00C[4];
+    int closeAction;                // 0x00C
     void *graphicsWorkspace;        // 0x010: where the GS memory is stashed while the menu is open
     char unk_014[4];
     int savedTextureStart;          // 0x018
@@ -354,10 +361,20 @@ struct MapHighlightCell {
     char unk4[0xC];
 };
 
+// Offsets of the parts of a level map image, from the start of its header.
+struct MapImageHeader {
+    int maskOffset;
+    int coverageOffset;
+    int pixelsOffset;
+    int paletteOffset;
+    int textureOffsets[3];
+};
+
 struct MapPageState {
     char unk0[8];
     void *scratch;         // 0x08
-    char unkC[0xC];
+    unsigned char *mask;   // 0x0C: reveal mask of the current level
+    char unk10[8];
     int z;                 // 0x18: sprite Z for the map quads
     int markers;           // 0x1C: draw the mission markers over the map
     MapIcon *icons;
@@ -372,14 +389,19 @@ struct MapPageState {
     char unk1A4[0x80];
     int level;
     int shownLevel;        // 0x228: level whose map is shown, -1 = none
-    char unk22C[0x14];
+    void *currentMapData;  // 0x22C: stash slot of the current level's map
+    int currentMapShifted; // 0x230
+    int currentMapSize;    // 0x234
+    char unk238[4];
+    MapImageHeader *header; // 0x23C
     int imageVram;         // 0x240: GS address of the map image
     int clutVram;          // 0x244
     int textureVram[4];    // 0x248
-    char unk258[0x20];
+    unsigned long textures[3]; // 0x258
+    char unk270[8];
     void *cacheBuffers[MAP_CACHE_SLOT_COUNT];
     int cacheIds[MAP_CACHE_SLOT_COUNT];
-    char unk2A0[4];
+    int loadingSlot;       // 0x2A0: cache slot being streamed in, -1 = none
     int cacheSizes[MAP_CACHE_SLOT_COUNT];
 };
 

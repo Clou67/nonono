@@ -78,4 +78,12 @@ int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float world
 
 void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsigned char *clearSource, unsigned char *mask);
 
+int Map_UpdateZoomPan(void);
+int Map_ChooseCacheSlotToEvict(void);
+int Map_GetNextMapToPrefetch(void);
+void Map_DecodeLayer(unsigned char *out, unsigned char *data, unsigned char *end, unsigned char *header);
+void RefreshLevelMissionStatus(void);
+void BuildGifTextureDma(void);
+unsigned long QueuePifLoad(int width, int height, char *palette, char *pixels, int clutVram, int vram);
+
 #endif

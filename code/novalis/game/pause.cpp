@@ -17,6 +17,8 @@
 #include "helpstrings.h"
 #include "hero.h"
 #include "music.h"
+#include "map.h"
+#include "stash.h"
 #include "mobyutil.h"
 #include "gameglobals.h"
 #include "memcard.h"
@@ -519,7 +521,204 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028F7A0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapPage_OnExit);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapPage_Update);
+// Disc archives of the level maps, and of their shifted versions shown with the Map-o-matic.
+extern WadEntry MapArchives[];
+extern WadEntry MapArchivesShifted[];
+extern MenuPage MenuPageMapDetails;
+extern int *GalacticMapIds;
+
+int MapPage_Update(MenuScreen *screen)
+{
+    int previousLevel;
+    int levelIndex;
+    int nextLevel;
+    int mapId;
+    int slot;
+    int evictedSlot;
+    MapImageHeader *header;
+    unsigned char *palette;
+    unsigned char *pixels;
+    unsigned char *maskBuffer;
+    unsigned char *headerBase;
+    unsigned char *maskData;
+    unsigned char *textureBlock;
+    unsigned char *textureBase;
+    unsigned char *secondPixels;
+    unsigned char *thirdPixels;
+    int freeSlot;
+    int nextMap;
+    int currentId;
+    WadEntry *archive;
+
+    Map_UpdateZoomPan();
+
+    if (!(screen->data.map.flags & MENU_MAP_NO_INPUT)) {
+        previousLevel = MapPage.level;
+
+        if (padState.hudBitsOn & (PAD_SELECT | PAD_R3 | PAD_START)) {
+            if (PauseMenu.closeLocked == 0)
+                return 1;
+        }
+
+        if (padState.hudBitsOn & PAD_TRIANGLE) {
+            if (PauseMenu.current->back != 0)
+                PauseMenu.next = PauseMenu.current->back;
+
+            else if (PauseMenu.closeLocked == 0)
+                return -1;
+        }
+
+        if (padState.hudBitsOn & PAD_CROSS)
+            PauseMenu.next = &MenuPageMapDetails;
+
+        if ((padState.hudBitsOn & PAD_CIRCLE) && MapPage.level != 0) {
+            PauseMenu.pendingPage = &MenuPageMap;
+            PauseMenu.pendingState = PAUSE_STATE_MAP;
+            PauseMenu.closeAction = 3;
+            PauseMenu.travelLevel = MapPage.level;
+            sound_PlayMobySound(0, 0x11, screen->moby);
+            return 0;
+        }
+
+        levelIndex = Map_GetGalacticMapIndex(MapPage.level);
+
+        if (levelIndex >= 0) {
+            if (padState.hudBitsOn & PAD_R1) {
+                if (levelIndex < 19) {
+                    nextLevel = GalacticMapIds[levelIndex + 1];
+
+                    if (nextLevel != 0)
+                        MapPage.level = nextLevel;
+                }
+            }
+
+            if ((padState.hudBitsOn & PAD_L1) && levelIndex != 0) {
+                if (GalacticMapIds[levelIndex - 1] != 0)
+                    MapPage.level = GalacticMapIds[levelIndex - 1];
+            }
+        }
+
+        if (MapPage.level != previousLevel) {
+            sound_PlayMobySound(1, 0x11, screen->moby);
+            RefreshLevelMissionStatus();
+        }
+    }
+
+    mapId = MapPage.level;
+
+    if (UnlockableItems[ITEM_MAP_O_MATIC] != 0)
+        mapId += 0x100;
+
+    slot = Map_FindCacheSlotById(mapId);
+
+    if (MapPage.level != MapPage.shownLevel && slot != -1) {
+        evictedSlot = Map_ChooseCacheSlotToEvict();
+
+        if (MapPage.cacheBuffers[0] != 0 && evictedSlot > 0) {
+            Map_MoveCacheSlot(evictedSlot, 0);
+
+            if (slot == 0)
+                slot = evictedSlot;
+        }
+
+        WadDecompress(MapPage.cacheBuffers[slot], MapPage.header);
+        header = MapPage.header;
+        pixels = (unsigned char *)header + header->pixelsOffset;
+        palette = (unsigned char *)header + header->paletteOffset;
+        maskBuffer = (unsigned char *)Menu_AllocStreamBuffer(0);
+
+        if (maskBuffer != 0) {
+            headerBase = (unsigned char *)MapPage.header;
+            maskData = headerBase + header->maskOffset + 8;
+
+            if (MapPage.level == Level)
+                Map_MergeByMask(palette, pixels, palette, MapPage.mask);
+
+            else {
+                if (LevelVisited[MapPage.level] != 0)
+                    Map_DecompressMapImage(maskBuffer, (unsigned char *)MapRevealMasks + (MapPage.level << 11), (int)(headerBase + header->coverageOffset));
+
+                else
+                    Map_DecodeLayer(maskBuffer, maskData, maskData, headerBase);
+
+                Map_MergeByMask(palette, pixels, palette, maskBuffer);
+            }
+        }
+
+        if (!(screen->data.map.flags & MENU_MAP_NO_TEXTURE_UPLOAD)) {
+            textureBase = (unsigned char *)MapPage.header;
+            textureBlock = textureBase + header->textureOffsets[0];
+            secondPixels = textureBase + header->textureOffsets[1] + 0x420;
+            thirdPixels = textureBase + header->textureOffsets[2] + 0x420;
+            MapPage.textures[0] = QueuePifLoad(7, 7, (char *)(textureBlock + 0x20), (char *)(textureBlock + 0x420), MapPage.clutVram, MapPage.textureVram[0]);
+            MapPage.textures[1] = QueuePifLoad(7, 7, (char *)(textureBlock + 0x20), (char *)secondPixels, MapPage.clutVram, MapPage.textureVram[1]);
+            MapPage.textures[2] = QueuePifLoad(7, 7, (char *)(textureBlock + 0x20), (char *)thirdPixels, MapPage.clutVram, MapPage.textureVram[2]);
+
+            if (maskBuffer != 0)
+                QueuePifLoad(9, 9, (char *)palette, (char *)palette, 0x3FF000, MapPage.imageVram);
+
+            BuildGifTextureDma();
+        }
+
+        if (maskBuffer != 0)
+            Menu_FreeStreamBuffer(maskBuffer);
+
+        MapPage.cacheBuffers[0] = pixels;
+        MapPage.shownLevel = MapPage.level;
+        UpdateMissionDisplay(MapPage.level, 0);
+    }
+
+    if (musicGlobals.read_state == 0) {
+        if (MapPage.loadingSlot != -1) {
+            PauseMenu.pendingBuffer = 0;
+            MapPage.cacheIds[MapPage.loadingSlot] ^= 0x1000;
+            MapPage.loadingSlot = -1;
+        }
+    }
+
+    freeSlot = -1;
+
+    if (musicGlobals.read_state == 0) {
+        freeSlot = Map_GetFreeCacheSlotCompact();
+
+        if (freeSlot != -1) {
+            nextMap = Map_GetNextMapToPrefetch();
+
+            if (nextMap != -1) {
+                currentId = (Level + MapPage.currentMapShifted == 0) ? 0 : 0x100;
+
+                if (currentId == nextMap) {
+                    Stash_Copy(MapPage.cacheBuffers[freeSlot], (unsigned int)MapPage.currentMapData, 0, MapPage.currentMapSize, 0);
+                    MapPage.cacheSizes[freeSlot] = MapPage.currentMapSize;
+                }
+
+                else {
+                    if (nextMap & 0x100)
+                        archive = &MapArchivesShifted[nextMap ^ 0x100];
+
+                    else
+                        archive = &MapArchives[nextMap];
+
+                    music_LoadFile(MapPage.cacheBuffers[freeSlot], archive->offset, archive->length);
+                    PauseMenu.pendingBuffer = 1;
+                    MapPage.cacheSizes[freeSlot] = (archive->length << 11) >> 4;
+                }
+
+                MapPage.cacheIds[freeSlot] = nextMap | 0x1000;
+                MapPage.loadingSlot = freeSlot;
+            }
+        }
+    }
+
+    slot = Map_FindCacheSlotById(mapId);
+
+    if (MapPage.level != MapPage.shownLevel) {
+        if (musicGlobals.read_state == 0 && slot == -1 && freeSlot == slot)
+            Map_ChooseCacheSlotToEvict();
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Missions_OnEnter);
 
