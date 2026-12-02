@@ -295,10 +295,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCrateTa
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ClearBlock);
 
-void Hero_UpdateCheatTweaks(void) {
-    float     pitch_target_radians, random_blend_factor;
-    int     hero_animation_sequence_index;
-    int     min_delay_frames;
+void Hero_UpdateCheatTweaks(void)
+{
+    float     pitchTargetRadians, randomBlendFactor;
+    int     heroAnimationSequenceIndex;
+    int     minDelayFrames;
 
     if (CheatsActivated[3] != 0 && Hero.items[3].moby2 != 0) {
         HeroTweaks[18].scale = HeroItemScale;
@@ -311,37 +312,37 @@ void Hero_UpdateCheatTweaks(void) {
     }
     if (Hero.forwardDropDetected != 0 && 1.4f < Hero.forwardDropDistance && 1.0f < Hero.wallProbeDistance) {
         Hero_SetTweaker3(transStepScaleSq * 0.015f, transStepScaleSq * 0.3f);
-        pitch_target_radians = Hero.forwardDropDistance * 1.5f * 0.017453292f + 0.19198622f;
-        if (0.47123888f < pitch_target_radians)
-            pitch_target_radians = 0.47123888f;
+        pitchTargetRadians = Hero.forwardDropDistance * 1.5f * 0.017453292f + 0.19198622f;
+        if (0.47123888f < pitchTargetRadians)
+            pitchTargetRadians = 0.47123888f;
         if ((1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f <
-            pitch_target_radians)
-            pitch_target_radians = (1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f;
-        HeroTweaks[3].target.y = pitch_target_radians;
+            pitchTargetRadians)
+            pitchTargetRadians = (1.0f - Hero.forwardDropClearance) * 35.0f * 0.017453292f;
+        HeroTweaks[3].target.y = pitchTargetRadians;
         Hero_SetTweaker1(transStepScaleSq * 0.008f, transStepScaleSq * 0.3f);
         HeroTweaks[1].target.y = HeroTweaks[3].target.y * 0.7f;
         return;
     }
     if (Hero.state != HERO_STATE_IDLE)
         return;
-    hero_animation_sequence_index = Hero.moby->animationId;
-    if ((unsigned char)hero_animation_sequence_index >= 3 && (unsigned char)hero_animation_sequence_index != 0x3A)
+    heroAnimationSequenceIndex = Hero.moby->animationId;
+    if ((unsigned char)heroAnimationSequenceIndex >= 3 && (unsigned char)heroAnimationSequenceIndex != 0x3A)
         return;
     if (Hero.trackedTargetMoby != 0)
         return;
-    if ((unsigned int)(hero_animation_sequence_index - 1) < 2) {
-        min_delay_frames = FastScaleRoundInt(40);
-        Hero.headLookTimer = MB_randRange(min_delay_frames, FastScaleRoundInt(70));
+    if ((unsigned int)(heroAnimationSequenceIndex - 1) < 2) {
+        minDelayFrames = FastScaleRoundInt(40);
+        Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(70));
     }
     if (FastDecTimer(Hero.headLookTimer) != 0) {
         Hero.idlePitchTarget = -MB_randRangeFloat(-0.15707964f, 0.43633232f);
         Hero.idleYawTarget = MB_randRangeSigned(0.34906584f, 0.99483764f);
-        random_blend_factor = MB_randRangeFloat(0.0f, 1.0f);
-        Hero.idleLookEaseRate = Lerp(0.015f, 0.007f, random_blend_factor);
-        Hero.idleLookDamping = Lerp(0.29f, 0.3f, random_blend_factor);
-        min_delay_frames = FastScaleRoundInt(90);
-        Hero.headLookTimer = MB_randRange(min_delay_frames, FastScaleRoundInt(200));
-        Hero.headLookTimer += FastFloatToInt((float)FastScaleRoundInt(80) * random_blend_factor);
+        randomBlendFactor = MB_randRangeFloat(0.0f, 1.0f);
+        Hero.idleLookEaseRate = Lerp(0.015f, 0.007f, randomBlendFactor);
+        Hero.idleLookDamping = Lerp(0.29f, 0.3f, randomBlendFactor);
+        minDelayFrames = FastScaleRoundInt(90);
+        Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(200));
+        Hero.headLookTimer += FastFloatToInt((float)FastScaleRoundInt(80) * randomBlendFactor);
     }
     if ((unsigned int) Hero.moby->animationId - 1 < 2) {
         if (0.34906584f < Hero.idleYawTarget)
@@ -382,10 +383,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeGra
 
 
 
-int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
+int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw)
+{
     Vec4 probe, top, low, wall, edge;
     float  drop, fwd, probeHeight, reach;
-    float  yaw_to_ledge, wall_yaw, wall_normal_offset, step, top_margin, max_slope, one, five, half,
+    float  yawToLedge, wallYaw, wallNormalOffset, step, topMargin, maxSlope, one, five, half,
         inc, limit;
     int found, hit, forwardProbeIndex, wallProbeIndex, material;
 
@@ -396,27 +398,27 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
     fwd = 0.3f;
     probeHeight = 1.5f;
     reach = 1.15f;
-    wall_yaw = 0.0f;
+    wallYaw = 0.0f;
     found = 0;
     CopyVec4Inline(&probe, ledge_probe_origin);
     step = 0.25f;
     forwardProbeIndex = 0;
-    top_margin = 0.15f;
-    max_slope = 0.34906584f; 
+    topMargin = 0.15f;
+    maxSlope = 0.34906584f; 
     probe.x += FastAngleSinF(Hero.rotation.z) * Hero.collRadius;
     probe.y += FastAngleCosF(Hero.rotation.z) * Hero.collRadius;
     do {
         probe.x += FastAngleSinF(Hero.rotation.z) * fwd * step;
         probe.y += FastAngleCosF(Hero.rotation.z) * fwd * step;
         CopyVec4Inline(&top, &probe);
-        top.z += probeHeight + top_margin;
+        top.z += probeHeight + topMargin;
         CopyVec4Inline(&low, &probe);
         low.z += reach;
         if (CollLine(&top, &low, 4, Hero.moby, 0)) {
             material = CollHotspot();
             if (material != 9 && material != 12) {
                 if (FastArcTan(CollOutput.normal.z, FastVec3Length(&CollOutput.normal.x)) <
-                    max_slope)
+                    maxSlope)
                     found = 1;
             }
         }
@@ -430,7 +432,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
         return 0;
 
     CopyVec4Inline(&top, &CollOutput.ip);
-    yaw_to_ledge =
+    yawToLedge =
         FastArcTan(top.x - ledge_probe_origin->x, top.y - ledge_probe_origin->y);
     if (top.z - Hero.groundHeight < 1.8f)
         return 0;
@@ -442,49 +444,49 @@ int Hero_CheckLedgeAhead(Vec4 *ledge_probe_origin, float *facing_yaw) {
     for (wallProbeIndex = 0; wallProbeIndex < 5; wallProbeIndex++) {
         CopyVec4Inline(&low, ledge_probe_origin);
         CopyVec4Inline(&wall, &top);
-        OffsetCircleInline(&wall, yaw_to_ledge, Hero.collRadius);
+        OffsetCircleInline(&wall, yawToLedge, Hero.collRadius);
         wall.z += drop * (one - wallProbeIndex / five);
         low.z = wall.z;
         if (CollLine(&low, &wall, 2, 0, 0)) {
             hit = 1;
-            wall_yaw = FastArcTan(CollOutput.normal.x, CollOutput.normal.y);
+            wallYaw = FastArcTan(CollOutput.normal.x, CollOutput.normal.y);
             break;
         }
     }
     if (!hit)
         return 0;
 
-    if (FastDiffRots(*facing_yaw, FastAddRots(wall_yaw, 3.14159274f)) <
+    if (FastDiffRots(*facing_yaw, FastAddRots(wallYaw, 3.14159274f)) <
         1.13446403f) {
         
         limit = 2.4f;
         inc = 0.07f;
-        wall_normal_offset = 0.0f;
+        wallNormalOffset = 0.0f;
         half = 0.5f;
         do {
             CopyVec4Inline(&wall, &top);
             wall.z = top.z;
-            wall.x += FastAngleSinF(wall_yaw) * wall_normal_offset;
-            wall.y += FastAngleCosF(wall_yaw) * wall_normal_offset;
+            wall.x += FastAngleSinF(wallYaw) * wallNormalOffset;
+            wall.y += FastAngleCosF(wallYaw) * wallNormalOffset;
             CopyVec4Inline(&low, &wall);
             wall.z += half;
             low.z -= half;
             if (CollLine(&wall, &low, 4, Hero.moby, 0)) {
-                wall_normal_offset += inc;
+                wallNormalOffset += inc;
                 continue;
             }
             
             CopyVec4Inline(&edge, &wall);
-            wall_normal_offset = inc * half;
-            wall_normal_offset = -wall_normal_offset;
+            wallNormalOffset = inc * half;
+            wallNormalOffset = -wallNormalOffset;
             edge.z = top.z;
-            edge.x += FastAngleSinF(wall_yaw) * wall_normal_offset;
-            edge.y += FastAngleCosF(wall_yaw) * wall_normal_offset;
+            edge.x += FastAngleSinF(wallYaw) * wallNormalOffset;
+            edge.y += FastAngleCosF(wallYaw) * wallNormalOffset;
             if (0.52359879f < FastDiffRots(
-                                  FastAddRots(wall_yaw, 3.14159274f), *facing_yaw))
+                                  FastAddRots(wallYaw, 3.14159274f), *facing_yaw))
                 return 0;
             return 1;
-        } while (wall_normal_offset < limit);
+        } while (wallNormalOffset < limit);
     }
     return 0;
 }
@@ -905,38 +907,39 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00233D04);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollisionWithHistory);
 
-void Hero_ApplyMotion(void) {
-    Vec4 old_pos;
-    Vec4 movement_vector_scratch;
-    Vec4 projection_velocity;
+void Hero_ApplyMotion(void)
+{
+    Vec4 oldPos;
+    Vec4 movementVectorScratch;
+    Vec4 projectionVelocity;
     float  limit;
-    float  velocity_scalar;
-    float  saved_platform_delta_w;
+    float  velocityScalar;
+    float  savedPlatformDeltaW;
 
-    CopyVec4Inline(&old_pos, &Hero.position);
+    CopyVec4Inline(&oldPos, &Hero.position);
     Hero_MoveWithPlatform(Hero.ledgeMoby, &Hero.platformDelta, &Hero.rotation);
 
     
     if (Hero.state == HERO_STATE_ROCKET_STOMP || Hero.state == HERO_STATE_JUMP_ATTACK) {
         if (Hero.ghostFrames == 0) {
-            velocity_scalar = Hero_RelativeXYLength((float *)&Hero.velocity);
+            velocityScalar = Hero_RelativeXYLength((float *)&Hero.velocity);
             limit = Hero.collRadius - 0.02f;
-            if (limit < velocity_scalar) {
+            if (limit < velocityScalar) {
                 FastVec3Normalize(&Hero.velocity, &Hero.velocity, limit);
             }
         }
-        velocity_scalar = Hero_RelativeZComponent(&Hero.velocity);
+        velocityScalar = Hero_RelativeZComponent(&Hero.velocity);
         limit = -Hero.groundDist;
-        if (velocity_scalar < limit) {
+        if (velocityScalar < limit) {
             if (0.0f < limit) {
                 limit = 0.0f;
             }
             Hero_ToHeroRelative(&Hero.velocity, &Hero.velocity, limit);
         }
     } else if (Hero.ghostFrames == 0) {
-        velocity_scalar = FastVec3Length2(&Hero.velocity);
+        velocityScalar = FastVec3Length2(&Hero.velocity);
         limit = Hero.collRadius - 0.02f;
-        if (limit < velocity_scalar) {
+        if (limit < velocityScalar) {
             FastVec3Normalize(&Hero.velocity, &Hero.velocity, limit);
         }
     }
@@ -950,74 +953,74 @@ void Hero_ApplyMotion(void) {
     if (FastVec3Length2(&Hero.platformDelta) <= 0.0001f) {
         Hero_ResolveCollisionWithHistory();
         Hero_GetGroundInfo();
-        FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+        FastSubVec3(&Hero.displacement, &Hero.position, &oldPos);
         Hero_SnapToGround();
     } else {
         Hero_GetGroundInfo();
     }
 
     
-    FastSubVec3(&Hero.resolvedVelocity, &Hero.position, &old_pos);
+    FastSubVec3(&Hero.resolvedVelocity, &Hero.position, &oldPos);
     CopyVec4Inline(&Hero.resolvedVelocityXY, &Hero.resolvedVelocity);
     CopyVec4Inline(&Hero.resolvedVelocityZ, &Hero.resolvedVelocity);
     FastVec3Normalize(&Hero.resolvedVelocity, &Hero.resolvedVelocity, 1.0f);
-    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocity, &Hero.velocity);
-    if (velocity_scalar < 0.0f) {
-        velocity_scalar = 0.0f;
+    velocityScalar = FastVec3Dot(&Hero.resolvedVelocity, &Hero.velocity);
+    if (velocityScalar < 0.0f) {
+        velocityScalar = 0.0f;
     }
-    FastVec3Normalize(&Hero.resolvedVelocity, &Hero.velocity, velocity_scalar);
+    FastVec3Normalize(&Hero.resolvedVelocity, &Hero.velocity, velocityScalar);
 
-    CopyVec4Inline(&movement_vector_scratch, &Hero.velocity);
-    Hero_ForwardComponent(&movement_vector_scratch, &movement_vector_scratch);
+    CopyVec4Inline(&movementVectorScratch, &Hero.velocity);
+    Hero_ForwardComponent(&movementVectorScratch, &movementVectorScratch);
     Hero_ForwardComponent(&Hero.resolvedVelocityXY, &Hero.resolvedVelocityXY);
     FastVec3Normalize(&Hero.resolvedVelocityXY, &Hero.resolvedVelocityXY, 1.0f);
-    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocityXY, &movement_vector_scratch);
-    if (velocity_scalar < 0.0f) {
-        velocity_scalar = 0.0f;
+    velocityScalar = FastVec3Dot(&Hero.resolvedVelocityXY, &movementVectorScratch);
+    if (velocityScalar < 0.0f) {
+        velocityScalar = 0.0f;
     }
-    FastVec3Normalize( &Hero.resolvedVelocityXY, &movement_vector_scratch, velocity_scalar);
+    FastVec3Normalize( &Hero.resolvedVelocityXY, &movementVectorScratch, velocityScalar);
 
-    CopyVec4Inline(&projection_velocity, &Hero.velocity);
-    Hero_SetRelativeZ( &projection_velocity, &projection_velocity, 0.0f);
+    CopyVec4Inline(&projectionVelocity, &Hero.velocity);
+    Hero_SetRelativeZ( &projectionVelocity, &projectionVelocity, 0.0f);
     Hero_SetRelativeZ( &Hero.resolvedVelocityZ, &Hero.resolvedVelocityZ, 0.0f);
     FastVec3Normalize(&Hero.resolvedVelocityZ, &Hero.resolvedVelocityZ, 1.0f);
-    velocity_scalar = FastVec3Dot(&Hero.resolvedVelocityZ, &projection_velocity);
-    if (velocity_scalar < 0.0f) {
-        velocity_scalar = 0.0f;
+    velocityScalar = FastVec3Dot(&Hero.resolvedVelocityZ, &projectionVelocity);
+    if (velocityScalar < 0.0f) {
+        velocityScalar = 0.0f;
     }
-    FastVec3Normalize(&Hero.resolvedVelocityZ, &projection_velocity, velocity_scalar);
+    FastVec3Normalize(&Hero.resolvedVelocityZ, &projectionVelocity, velocityScalar);
 
     Hero.speedXY = FastVec3Length2(&Hero.resolvedVelocity);
     Hero.flatSpeed = FastVec3Length((float *)&Hero.resolvedVelocity);
     
-    CopyVec4(&movement_vector_scratch, &Hero.resolvedVelocity);
-    Hero.forwardSpeed = Hero_SinCosDot(&movement_vector_scratch);
+    CopyVec4(&movementVectorScratch, &Hero.resolvedVelocity);
+    Hero.forwardSpeed = Hero_SinCosDot(&movementVectorScratch);
     if (Hero.forwardSpeed < 0.0f) {
         Hero.forwardSpeed = 0.0f;
     }
 
     
-    CopyVec4Inline(&movement_vector_scratch, &Hero.position);
+    CopyVec4Inline(&movementVectorScratch, &Hero.position);
     if (FastVec3Length2(&Hero.platformDelta) > 0.0001f) {
         FastVec3Add(&Hero.position, &Hero.position, &Hero.platformDelta);
-        saved_platform_delta_w = Hero.platformDelta.w;
+        savedPlatformDeltaW = Hero.platformDelta.w;
         FastVecZero(&Hero.platformDelta);
-        Hero.platformDelta.w = saved_platform_delta_w;
+        Hero.platformDelta.w = savedPlatformDeltaW;
         Hero_ResolveCollisionWithHistory();
         Hero_GetGroundInfo();
-        FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+        FastSubVec3(&Hero.displacement, &Hero.position, &oldPos);
         Hero_SnapToGround();
     }
-    FastSubVec3(&Hero.frameMove, &Hero.position, &movement_vector_scratch);
+    FastSubVec3(&Hero.frameMove, &Hero.position, &movementVectorScratch);
     {
         
-        float push_w = Hero.platformDelta.w;
+        float pushW = Hero.platformDelta.w;
 
         Hero.platformDelta.w = 0.0f;
-        Hero.frameMove.w = push_w;
+        Hero.frameMove.w = pushW;
     }
 
-    FastSubVec3(&Hero.displacement, &Hero.position, &old_pos);
+    FastSubVec3(&Hero.displacement, &Hero.position, &oldPos);
     Hero.moveSlope = 0.0f;
     if (Hero.flatSpeed > 0.004f) {
         Hero.moveSlope = Hero.displacement.z / Hero.flatSpeed;
@@ -1054,12 +1057,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateAutoTar
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetMagnebootsTweaks);
 
-void Hero_SetBankTwistSway(void) {
-    float run_step_pose_input, opposingRunInput, speedWeight, run_pose_magnitude, motion_correction_scale,
-        relative_displacement_angle;
-    float run_pose_weight, opposingPoseWeight;
-    float scaled_pose_input, unclamped_opposing_pose_target, unclamped_amplified_pose_target,
-        unclamped_pose_magnitude;
+void Hero_SetBankTwistSway(void)
+{
+    float runStepPoseInput, opposingRunInput, speedWeight, runPoseMagnitude, motionCorrectionScale,
+        relativeDisplacementAngle;
+    float runPoseWeight, opposingPoseWeight;
+    float scaledPoseInput, unclampedOpposingPoseTarget, unclampedAmplifiedPoseTarget,
+        unclampedPoseMagnitude;
     float turnInput;
 
     if (Hero.state == HERO_STATE_WALK) {
@@ -1068,12 +1072,12 @@ void Hero_SetBankTwistSway(void) {
         Hero_SetTweaker2(0.04f, 0.2f);
         Hero_SetTweaker3(0.02f, 0.2f);
         if (Hero.subState == 1) {
-            run_step_pose_input = Hero.turnDelta;
-            if (1.4f < run_step_pose_input)
-                run_step_pose_input = 1.4f;
-            else if (run_step_pose_input < -1.4f)
-                run_step_pose_input = -1.4f;
-            opposingRunInput = -run_step_pose_input;
+            runStepPoseInput = Hero.turnDelta;
+            if (1.4f < runStepPoseInput)
+                runStepPoseInput = 1.4f;
+            else if (runStepPoseInput < -1.4f)
+                runStepPoseInput = -1.4f;
+            opposingRunInput = -runStepPoseInput;
             HeroTweaks[0].target.x = opposingRunInput * 0.14f;
             speedWeight = Hero.flatSpeed / (frameTime * 5.7f);
             if (1.0f < speedWeight)
@@ -1081,29 +1085,29 @@ void Hero_SetBankTwistSway(void) {
             if (speedWeight < 0.0f)
                 speedWeight = 0.0f;
             HeroTweaks[0].target.x = opposingRunInput * 0.14f * speedWeight;
-            HeroTweaks[1].target.z = run_step_pose_input * 0.16f;
-            HeroTweaks[2].target.x = run_step_pose_input * -0.12f;
-            HeroTweaks[3].target.z = run_step_pose_input * 0.65f;
-            HeroTweaks[3].target.y = FastAbsF(run_step_pose_input) * -0.15f;
-            HeroTweaks[3].target.x = FastAbsF(run_step_pose_input) * 0.16f;
+            HeroTweaks[1].target.z = runStepPoseInput * 0.16f;
+            HeroTweaks[2].target.x = runStepPoseInput * -0.12f;
+            HeroTweaks[3].target.z = runStepPoseInput * 0.65f;
+            HeroTweaks[3].target.y = FastAbsF(runStepPoseInput) * -0.15f;
+            HeroTweaks[3].target.x = FastAbsF(runStepPoseInput) * 0.16f;
             HeroTweaks[13].target.z = opposingRunInput * 0.35f;
             HeroTweaks[14].target.z = opposingRunInput * 0.3f;
             HeroTweaks[15].target.z = opposingRunInput * 0.3f;
             HeroTweaks[16].target.z = opposingRunInput * 0.3f;
-            HeroTweaks[13].target.y = FastAbsF(run_step_pose_input) * 0.35f;
-            HeroTweaks[14].target.y = FastAbsF(run_step_pose_input) * 0.2f;
+            HeroTweaks[13].target.y = FastAbsF(runStepPoseInput) * 0.35f;
+            HeroTweaks[14].target.y = FastAbsF(runStepPoseInput) * 0.2f;
         } else {
-            run_pose_weight = Hero.turnDelta * 0.5f;
-            if (0.8f < run_pose_weight)
-                run_pose_weight = 0.8f;
-            else if (run_pose_weight < -0.8f)
-                run_pose_weight = -0.8f;
-            run_pose_weight = run_pose_weight * FastAbsF(run_pose_weight) * 1.25f;
-            HeroTweaks[1].target.z = run_pose_weight;
-            HeroTweaks[3].target.z = run_pose_weight;
-            run_pose_magnitude = FastAbsF(run_pose_weight);
-            opposingPoseWeight = -run_pose_weight;
-            HeroTweaks[3].target.y = run_pose_magnitude * 0.25f;
+            runPoseWeight = Hero.turnDelta * 0.5f;
+            if (0.8f < runPoseWeight)
+                runPoseWeight = 0.8f;
+            else if (runPoseWeight < -0.8f)
+                runPoseWeight = -0.8f;
+            runPoseWeight = runPoseWeight * FastAbsF(runPoseWeight) * 1.25f;
+            HeroTweaks[1].target.z = runPoseWeight;
+            HeroTweaks[3].target.z = runPoseWeight;
+            runPoseMagnitude = FastAbsF(runPoseWeight);
+            opposingPoseWeight = -runPoseWeight;
+            HeroTweaks[3].target.y = runPoseMagnitude * 0.25f;
             HeroTweaks[13].target.z = opposingPoseWeight * 0.35f;
             HeroTweaks[14].target.z = opposingPoseWeight * 0.3f;
             HeroTweaks[15].target.z = opposingPoseWeight * 0.3f;
@@ -1114,49 +1118,49 @@ void Hero_SetBankTwistSway(void) {
         Hero_SetTweaker1(0.015f, 0.08f);
         Hero_SetTweaker2(0.015f, 0.08f);
         Hero_SetTweaker3(0.008f, 0.1f);
-        scaled_pose_input = Hero.turnDelta * 1.6f;
-        if (1.25f < scaled_pose_input)
-            scaled_pose_input = 1.25f;
-        else if (scaled_pose_input < -1.25f)
-            scaled_pose_input = -1.25f;
+        scaledPoseInput = Hero.turnDelta * 1.6f;
+        if (1.25f < scaledPoseInput)
+            scaledPoseInput = 1.25f;
+        else if (scaledPoseInput < -1.25f)
+            scaledPoseInput = -1.25f;
         if (Hero.state == HERO_STATE_ROCKET_HOVER) {
-            scaled_pose_input = Hero.turnDelta * 0.8f;
-            if (1.1f < scaled_pose_input)
-                scaled_pose_input = 1.1f;
-            else if (scaled_pose_input < -1.1f)
-                scaled_pose_input = -1.1f;
+            scaledPoseInput = Hero.turnDelta * 0.8f;
+            if (1.1f < scaledPoseInput)
+                scaledPoseInput = 1.1f;
+            else if (scaledPoseInput < -1.1f)
+                scaledPoseInput = -1.1f;
         }
-        unclamped_opposing_pose_target = -scaled_pose_input * 0.52f;
-        HeroTweaks[0].target.x = unclamped_opposing_pose_target;
-        if (0.28f < unclamped_opposing_pose_target)
+        unclampedOpposingPoseTarget = -scaledPoseInput * 0.52f;
+        HeroTweaks[0].target.x = unclampedOpposingPoseTarget;
+        if (0.28f < unclampedOpposingPoseTarget)
             HeroTweaks[0].target.x = 0.28f;
-        else if (unclamped_opposing_pose_target < -0.28f)
+        else if (unclampedOpposingPoseTarget < -0.28f)
             HeroTweaks[0].target.x = -0.28f;
-        unclamped_amplified_pose_target = scaled_pose_input * 1.2f;
-        HeroTweaks[3].target.z = unclamped_amplified_pose_target;
-        HeroTweaks[1].target.z = scaled_pose_input * 0.58f;
-        HeroTweaks[2].target.x = scaled_pose_input * -0.28f;
-        if (0.6f < unclamped_amplified_pose_target)
+        unclampedAmplifiedPoseTarget = scaledPoseInput * 1.2f;
+        HeroTweaks[3].target.z = unclampedAmplifiedPoseTarget;
+        HeroTweaks[1].target.z = scaledPoseInput * 0.58f;
+        HeroTweaks[2].target.x = scaledPoseInput * -0.28f;
+        if (0.6f < unclampedAmplifiedPoseTarget)
             HeroTweaks[3].target.z = 0.6f;
-        else if (unclamped_amplified_pose_target < -0.6f)
+        else if (unclampedAmplifiedPoseTarget < -0.6f)
             HeroTweaks[3].target.z = -0.6f;
-        unclamped_pose_magnitude = FastAbsF(scaled_pose_input) * 0.2f;
-        HeroTweaks[3].target.y = unclamped_pose_magnitude;
-        if (0.2f < unclamped_pose_magnitude)
+        unclampedPoseMagnitude = FastAbsF(scaledPoseInput) * 0.2f;
+        HeroTweaks[3].target.y = unclampedPoseMagnitude;
+        if (0.2f < unclampedPoseMagnitude)
             HeroTweaks[3].target.y = 0.2f;
-        else if (unclamped_pose_magnitude < -0.2f)
+        else if (unclampedPoseMagnitude < -0.2f)
             HeroTweaks[3].target.y = -0.2f;
-        HeroTweaks[3].target.x = FastAbsF(scaled_pose_input) * 0.16f;
+        HeroTweaks[3].target.x = FastAbsF(scaledPoseInput) * 0.16f;
         if (Hero.state == HERO_STATE_ROCKET_HOVER) {
             if (frameTime * 0.5f < Hero.flatSpeed) {
-                relative_displacement_angle = FastSubRots(
+                relativeDisplacementAngle = FastSubRots(
                     FastArcTan(Hero.displacement.x, Hero.displacement.y),
                     Hero.rotation.z);
-                motion_correction_scale = Hero.flatSpeed * 3.0f;
+                motionCorrectionScale = Hero.flatSpeed * 3.0f;
                 HeroTweaks[0].target.x =
-                    -FastAngleCosF(relative_displacement_angle) * motion_correction_scale;
+                    -FastAngleCosF(relativeDisplacementAngle) * motionCorrectionScale;
                 HeroTweaks[0].target.y =
-                    FastAngleSinF(relative_displacement_angle) * motion_correction_scale;
+                    FastAngleSinF(relativeDisplacementAngle) * motionCorrectionScale;
                 if (0.43633232f < HeroTweaks[0].target.x)
                     HeroTweaks[0].target.x = 0.43633232f;
                 else if (HeroTweaks[0].target.x < -0.43633232f)
@@ -1169,10 +1173,10 @@ void Hero_SetBankTwistSway(void) {
             HeroTweaks[0].target.y =
                 FastAddRots(HeroTweaks[0].target.y, -0.12217305f);
         }
-        HeroTweaks[13].target.z = -scaled_pose_input * 0.35f;
-        HeroTweaks[14].target.z = -scaled_pose_input * 0.3f;
-        HeroTweaks[15].target.z = -scaled_pose_input * 0.3f;
-        HeroTweaks[16].target.z = -scaled_pose_input * 0.3f;
+        HeroTweaks[13].target.z = -scaledPoseInput * 0.35f;
+        HeroTweaks[14].target.z = -scaledPoseInput * 0.3f;
+        HeroTweaks[15].target.z = -scaledPoseInput * 0.3f;
+        HeroTweaks[16].target.z = -scaledPoseInput * 0.3f;
     } else if (Hero.stateType == HERO_STATE_TYPE_FALL ||
                Hero.stateType == HERO_STATE_TYPE_JUMP) {
         Hero_SetTweaker0(0.04f, 0.2f);

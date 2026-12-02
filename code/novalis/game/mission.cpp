@@ -43,10 +43,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D68);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D78);
 
-void UpdateMissionDisplay(int level, int flag) {
+void UpdateMissionDisplay(int level, int flag)
+{
     char            label_text[128];
-    float             map_x;
-    float             map_y;
+    float             mapX;
+    float             mapY;
     MapIcon *icon;
     int             icon_index;
 
@@ -59,17 +60,17 @@ void UpdateMissionDisplay(int level, int flag) {
     if (Hero.position.z != 0.0f && level == Level && flag) {
         Map_WorldToMapCoords(Hero.position.x,
                             Hero.position.y,
-                            &map_x,
-                            &map_y,
+                            &mapX,
+                            &mapY,
                             MapUseAlternateLayer ? level + 100 : level);
-        MapPage.panX[level] = (int)(map_x * 4096.0f) << 16;
-        MapPage.panY[level] = (int)(map_y * 4096.0f) << 16;
+        MapPage.panX[level] = (int)(mapX * 4096.0f) << 16;
+        MapPage.panY[level] = (int)(mapY * 4096.0f) << 16;
     } else {
         
-        int *pan_reset_base = MapPanReset;
-        if (pan_reset_base == 0) {
-            pan_reset_base[level] = 0x8000000;
-            pan_reset_base[level + 20] = 0x8000000;
+        int *panResetBase = MapPanReset;
+        if (panResetBase == 0) {
+            panResetBase[level] = 0x8000000;
+            panResetBase[level + 20] = 0x8000000;
         }
     }
 

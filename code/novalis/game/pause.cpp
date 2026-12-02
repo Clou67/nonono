@@ -92,149 +92,150 @@ int MenuFadeFrames = 10;
 int FontShadowX = 2;
 int FontShadowY = 2;
 
-int DrawPauseStrings(MenuScreen *menu) {
+int DrawPauseStrings(MenuScreen *menu)
+{
     int                  focused;
     unsigned char        *glyphs;
-    int                  font_texture_index;
-    int                  row_height;
+    int                  fontTextureIndex;
+    int                  rowHeight;
     int                  half_width;
-    int                  maximum_text_width;
-    int                  selection_index;
-    int                  font_height;
-    int                  entry_count;
-    MenuTextItem *entry_count_cursor;
-    MenuTextItem *scan_entry;
+    int                  maximumTextWidth;
+    int                  selectionIndex;
+    int                  fontHeight;
+    int                  entryCount;
+    MenuTextItem *entryCountCursor;
+    MenuTextItem *scanEntry;
     int                  entry_index;
-    int                  selected_entry;
+    int                  selectedEntry;
     int                  enabled;
     int                  color;
-    char                *text_id;
-    char                *secondary_text;
+    char                *textId;
+    char                *secondaryText;
     int                  x;
     int                  y;
     int                  text_width;
     int                  flags;
-    int                  menu_width;
-    MenuTextItem *selected_item;
-    int                  shadow_y;
-    int                  shadow_x;
-    font_height = 12;
-    font_texture_index = 1;
+    int                  menuWidth;
+    MenuTextItem *selectedItem;
+    int                  shadowY;
+    int                  shadowX;
+    fontHeight = 12;
+    fontTextureIndex = 1;
     glyphs = FontNormalMetrics;
     focused = PauseMenu.current->focus == menu;
     if (menu->data.list.flags & 4) {
-        font_height = 14;
-        font_texture_index = 3;
+        fontHeight = 14;
+        fontTextureIndex = 3;
         glyphs = FontLargeMetrics;
     }
     if (menu->data.list.flags & 8) {
-        font_height = 10;
-        font_texture_index = 2;
+        fontHeight = 10;
+        fontTextureIndex = 2;
         glyphs = FontSmallMetrics;
     }
     VU1_addGSregister(0x42, 0x44);
     VU1_addGSregister(0x47, 0x2004B);
     FlipAndExploreTimersVU1(0);
-    entry_count = 0;
-    entry_count_cursor = menu->data.list.items;
-    while (entry_count_cursor->text != 0) {
-        entry_count_cursor++;
-        entry_count++;
+    entryCount = 0;
+    entryCountCursor = menu->data.list.items;
+    while (entryCountCursor->text != 0) {
+        entryCountCursor++;
+        entryCount++;
     }
 
     if (menu->data.list.flags & 0x10) {
-        row_height = font_height + 3;
+        rowHeight = fontHeight + 3;
     } else {
-        row_height = menu->height / (entry_count + 1);
+        rowHeight = menu->height / (entryCount + 1);
     }
     half_width = menu->width >> 1;
-    maximum_text_width = 0;
-    y = (row_height - (font_height / 2)) - 1;
+    maximumTextWidth = 0;
+    y = (rowHeight - (fontHeight / 2)) - 1;
     if (menu->data.list.flags & 0x4000) {
-        scan_entry = menu->data.list.items;
-        if (scan_entry[0].text != 0) {
+        scanEntry = menu->data.list.items;
+        if (scanEntry[0].text != 0) {
             entry_index = 0;
-            selection_index = 0;
+            selectionIndex = 0;
             do {
                 text_width = FontLenWithTable(
-                    msg_string(scan_entry[entry_index].text), -1, glyphs);
+                    msg_string(scanEntry[entry_index].text), -1, glyphs);
                 entry_index++;
-                selection_index++;
-                maximum_text_width =
-                    (maximum_text_width < text_width) ? (text_width) : (maximum_text_width);
-                scan_entry = menu->data.list.items;
-            } while (menu->data.list.items[selection_index].text != 0);
+                selectionIndex++;
+                maximumTextWidth =
+                    (maximumTextWidth < text_width) ? (text_width) : (maximumTextWidth);
+                scanEntry = menu->data.list.items;
+            } while (menu->data.list.items[selectionIndex].text != 0);
         }
     }
     flags = menu->data.list.flags;
-    menu_width = menu->width;
+    menuWidth = menu->width;
     if (flags & 0x20000) {
-        if (menu_width < (maximum_text_width + 6)) {
+        if (menuWidth < (maximumTextWidth + 6)) {
             if (!(flags & 8)) {
                 menu->data.list.flags = flags | 8;
                 return 1;
             }
         }
     }
-    entry_index = (selection_index = 0);
-    maximum_text_width = (menu_width < maximum_text_width) ? (menu_width) : (maximum_text_width);
+    entry_index = (selectionIndex = 0);
+    maximumTextWidth = (menuWidth < maximumTextWidth) ? (menuWidth) : (maximumTextWidth);
     if (menu->data.list.items[0].text != 0) {
         do {
-            selected_entry = 0;
+            selectedEntry = 0;
             if (focused) {
-                selected_entry = menu->data.list.selected == selection_index;
+                selectedEntry = menu->data.list.selected == selectionIndex;
             }
-            selected_item = (MenuTextItem *)((unsigned int)(entry_index * sizeof(MenuTextItem)) + (unsigned int)menu->data.list.items);
-            enabled = selected_item->action != 0;
+            selectedItem = (MenuTextItem *)((unsigned int)(entry_index * sizeof(MenuTextItem)) + (unsigned int)menu->data.list.items);
+            enabled = selectedItem->action != 0;
             if (menu->data.list.flags & 2) {
                 color = 0x80FFA888;
-            } else if (selected_entry) {
+            } else if (selectedEntry) {
                 if (enabled) {
                     goto fadeTimer;
                 }
                 color = 0x80006060;
             } else if (enabled) {
             fadeTimer:
-                color = GetMenuFadeColor(selected_item->fadeTimer, -1, -1);
+                color = GetMenuFadeColor(selectedItem->fadeTimer, -1, -1);
 
             } else {
                 color = 0x80303030;
             }
-            text_id = msg_string(menu->data.list.items[entry_index].text);
+            textId = msg_string(menu->data.list.items[entry_index].text);
             if (menu->data.list.items[entry_index].action == 2) {
-                text_id = msg_string(HELP_STR_0x4F54);
+                textId = msg_string(HELP_STR_0x4F54);
             }
-            x = half_width - (FontLenWithTable(text_id, -1, glyphs) >> 1);
+            x = half_width - (FontLenWithTable(textId, -1, glyphs) >> 1);
             if (menu->data.list.flags & 0x40) {
                 x = 4;
             } else if (menu->data.list.flags & 0x4000) {
-                x = half_width - (maximum_text_width >> 1);
+                x = half_width - (maximumTextWidth >> 1);
             }
             DisableFontColors();
             FontPrint(x + FontShadowX,
                        y + FontShadowY,
                        0x80000000L,
-                       text_id,
+                       textId,
                        -1,
-                       FontSet(font_texture_index),
+                       FontSet(fontTextureIndex),
                        glyphs);
             EnableFontColors();
             if (menu->data.list.flags & 0x80) {
                 DisableFontColors();
             }
-            FontPrint(x, y, color, text_id, -1, FontSet(font_texture_index), glyphs);
-            y += row_height;
+            FontPrint(x, y, color, textId, -1, FontSet(fontTextureIndex), glyphs);
+            y += rowHeight;
             if (menu->data.list.items[entry_index].subtext != 0) {
                 DisableFontColors();
-                shadow_x = x + FontShadowX;
-                shadow_y = y + FontShadowY;
-                secondary_text = msg_string(menu->data.list.items[entry_index].subtext);
-                FontPrint(shadow_x,
-                           shadow_y,
+                shadowX = x + FontShadowX;
+                shadowY = y + FontShadowY;
+                secondaryText = msg_string(menu->data.list.items[entry_index].subtext);
+                FontPrint(shadowX,
+                           shadowY,
                            0x80000000L,
-                           secondary_text,
+                           secondaryText,
                            -1,
-                           FontSet(font_texture_index),
+                           FontSet(fontTextureIndex),
                            glyphs);
                 if (!(menu->data.list.flags & 0x80)) {
                     EnableFontColors();
@@ -244,15 +245,15 @@ int DrawPauseStrings(MenuScreen *menu) {
                            color,
                            msg_string(menu->data.list.items[entry_index].subtext),
                            -1,
-                           FontSet(font_texture_index),
+                           FontSet(fontTextureIndex),
                            glyphs);
-                y += row_height;
+                y += rowHeight;
             }
             if (menu->data.list.flags & 0x80) {
                 EnableFontColors();
             }
             entry_index++;
-            selection_index++;
+            selectionIndex++;
         } while (menu->data.list.items[entry_index].text != 0);
     }
     FinalizeVU1FramePacketChain();
@@ -333,58 +334,59 @@ int MusicWidget_OnExit(MusicWidget *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_Update);
 
-int DrawSkillPointsFrame(MenuScreen *menu) {
+int DrawSkillPointsFrame(MenuScreen *menu)
+{
     enum {
         MENU_LIST_FONT_TEXTURE_NORMAL = 1,
         MENU_LIST_FONT_TEXTURE_SMALL = 2,
         MENU_LIST_FONT_TEXTURE_LARGE = 3
     };
-    int                  font_size;
-    int                  font_kind;
+    int                  fontSize;
+    int                  fontKind;
     int                  focused;
     unsigned char        *font;
-    int                  item_count;
-    MenuTextItem *item_count_cursor;
-    int                  row_height;
-    unsigned long        glyph_texture;
+    int                  itemCount;
+    MenuTextItem *itemCountCursor;
+    int                  rowHeight;
+    unsigned long        glyphTexture;
     int                  rowIndex;
     int                  selected;
     int                  enabled;
     int                  color;
     char                *text;
-    int                  row_bottom;
+    int                  rowBottom;
     int                  y;
 
-    font_size = 12;
-    font_kind = MENU_LIST_FONT_TEXTURE_NORMAL;
+    fontSize = 12;
+    fontKind = MENU_LIST_FONT_TEXTURE_NORMAL;
     font = FontNormalMetrics;
     focused = PauseMenu.current->focus == menu;
     if (menu->data.list.flags & 4) {
-        font_size = 14;
-        font_kind = MENU_LIST_FONT_TEXTURE_LARGE;
+        fontSize = 14;
+        fontKind = MENU_LIST_FONT_TEXTURE_LARGE;
         font = FontLargeMetrics;
     }
     if (menu->data.list.flags & 8) {
-        font_size = 10;
-        font_kind = MENU_LIST_FONT_TEXTURE_SMALL;
+        fontSize = 10;
+        fontKind = MENU_LIST_FONT_TEXTURE_SMALL;
         font = FontSmallMetrics;
     }
     VU1_addGSregister(0x42, 0x44);
     VU1_addGSregister(0x47, 0x2004B);
     FlipAndExploreTimersVU1(0);
 
-    item_count = 0;
-    item_count_cursor = menu->data.list.items;
-    while (item_count_cursor->text != 0) {
-        item_count_cursor++;
-        item_count++;
+    itemCount = 0;
+    itemCountCursor = menu->data.list.items;
+    while (itemCountCursor->text != 0) {
+        itemCountCursor++;
+        itemCount++;
     }
     if (menu->data.list.flags & 0x10) {
-        row_height = font_size + 3;
+        rowHeight = fontSize + 3;
     } else {
-        row_height = menu->height / (item_count + 1);
+        rowHeight = menu->height / (itemCount + 1);
     }
-    y = row_height - font_size / 2;
+    y = rowHeight - fontSize / 2;
     {
         FontWindow box = {4,
                                  menu->height - 4,
@@ -394,9 +396,9 @@ int DrawSkillPointsFrame(MenuScreen *menu) {
                                  y - menu->data.list.scroll,
                                  0,
                                  0,
-                                 font_size + 2};
+                                 fontSize + 2};
 
-        glyph_texture = FontSet(font_kind);
+        glyphTexture = FontSet(fontKind);
         for (rowIndex = 0; menu->data.list.items[rowIndex].text != 0; rowIndex++) {
             selected = 0;
             if (focused && menu->data.list.selected == rowIndex) {
@@ -422,7 +424,7 @@ int DrawSkillPointsFrame(MenuScreen *menu) {
             if (selected) {
                 DisableFontColors();
             }
-            FontPrintWindow(&box, color, text, -1, glyph_texture, font);
+            FontPrintWindow(&box, color, text, -1, glyphTexture, font);
             if (selected) {
                 EnableFontColors();
             }
@@ -437,15 +439,15 @@ int DrawSkillPointsFrame(MenuScreen *menu) {
             if (menu->data.list.items[rowIndex].subtext != 0) {
                 text = msg_string(menu->data.list.items[rowIndex].subtext);
                 box.text_x = 0x14;
-                FontPrintWindow(&box, color, text, -1, glyph_texture, font);
-                box.text_y += row_height;
+                FontPrintWindow(&box, color, text, -1, glyphTexture, font);
+                box.text_y += rowHeight;
             }
             box.text_y += 8;
             if (!(menu->data.list.flags & 0x10000) && selected) {
-                row_bottom = box.text_y + box.max_height;
-                if (box.win_bot < row_bottom) {
+                rowBottom = box.text_y + box.max_height;
+                if (box.win_bot < rowBottom) {
                     if (menu->data.list.flags & 0x8000) {
-                        menu->data.list.scroll += row_bottom - box.win_bot;
+                        menu->data.list.scroll += rowBottom - box.win_bot;
                     } else {
                         menu->data.list.scroll += 4;
                     }

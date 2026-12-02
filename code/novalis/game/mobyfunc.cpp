@@ -191,7 +191,8 @@ void UpdateMobyFrameData(MobyInstance *moby)
         moby->pClass->animations[moby->animationId]->frames[moby->animationFrame];
 }
 
-void MB_PlayMobyDesiredSound(MobyInstance* pMoby) {
+void MB_PlayMobyDesiredSound(MobyInstance* pMoby)
+{
     int channel;
     SoundVoiceWindow* voice;
 
@@ -265,7 +266,8 @@ float FastVec3Length2(Vec4 *vector);
 void MobyComputeJointMtxs(MobyInstance *moby, int count, Mtx4 *out);
 #define SPAD_JOINTS ((Vec4 *)0x70000000)
 
-int MB_GetCollPrimWorld(MobyInstance* pMoby, int idx, unsigned int* pType, Vec4* pCenter, float* pRadius, float* pLength) {
+int MB_GetCollPrimWorld(MobyInstance* pMoby, int idx, unsigned int* pType, Vec4* pCenter, float* pRadius, float* pLength)
+{
     CollPrim* primitive = (CollPrim*)pMoby->collision;
     float scale;
     Mtx4 rot;
@@ -339,7 +341,8 @@ void FastMtx3Transpose(Mtx4 *, Mtx4 *);
 void FastSubVec3(Vec4 *, Vec4 *, Vec4 *);
 void FastTransformVec4(Vec4 *, Vec4 *, Mtx4 *);
 
-void MB_SetCollPrimFromWorld(MobyInstance* pMoby, int idx, Vec4* pos, float rad, float len) {
+void MB_SetCollPrimFromWorld(MobyInstance* pMoby, int idx, Vec4* pos, float rad, float len)
+{
     Mtx4 mtx;
     Vec4 localPos;
     float invScale;
@@ -358,7 +361,8 @@ void MB_SetCollPrimFromWorld(MobyInstance* pMoby, int idx, Vec4* pos, float rad,
     prim->offset.w = rad * invScale;
 }
 
-void MB_AddShortPairOffset(MobyClass* pClass, int x, int y) {
+void MB_AddShortPairOffset(MobyClass* pClass, int x, int y)
+{
     int packetCount = pClass->packetCount0 + pClass->packetCount1;
     unsigned char* packet = (unsigned char*)pClass->packets;
 
@@ -380,7 +384,8 @@ extern AnimLayer AnimLayerPool[6];
 
 enum { NUM_ANIM_LAYERS = 6 };
 
-AnimLayer* MB_AllocAnimLayer(MobyInstance* pMoby, int joint) {
+AnimLayer* MB_AllocAnimLayer(MobyInstance* pMoby, int joint)
+{
     AnimLayer* layer;
     int i = 0;
 
@@ -429,7 +434,8 @@ void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layerPtr)
 void MB_BlendJointFrames(AnimLayer *layer);
 void MB_InitAnimLayerBuffer(AnimLayer *layer, int seq, int frame, MobySeqFrame *seqFrame);
 
-void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer) {
+void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer)
+{
     float speed;
     float t, f, len;
     int curFromBuf;
@@ -488,7 +494,7 @@ void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer) {
     MB_BlendJointFrames(layer);
 }
 
-void MB_StartAnimLayer(MobyInstance* pMoby, AnimLayer* layer, signed char seq, signed char frame, int frames, int update) 
+void MB_StartAnimLayer(MobyInstance* pMoby, AnimLayer* layer, signed char seq, signed char frame, int frames, int update)
 {
     layer->prevSeq = pMoby->animationId;
     layer->prevFrame = pMoby->animationFrame;
@@ -722,7 +728,8 @@ extern GsTextureLoc MobyGsLocStash[256];
 
 #define GS_TEXTURE_ADDRESS_MASK 0xFFFFC000
 
-void PatchMobyGifs(void) {
+void PatchMobyGifs(void)
+{
     int *rectify;
     MobyGifUsage *entry;
     MobyDraw *draw;
@@ -875,7 +882,8 @@ void DrawMobysSetup(void)
 extern int MobyBuff;
 int MobyProc(MobyInstance *moby, int buffer, int count, long full);
 
-void DrawMobyListProc(MobyInstance* moby, int count) {
+void DrawMobyListProc(MobyInstance* moby, int count)
+{
     VU1_addGSregister(0x47, 0x5360B);
     FlushCache(0);
     RestoreMobyClassDists();
@@ -935,7 +943,8 @@ void DrawMobys(void)
 extern SoundAudioState audioState;
 extern MusicGlobals musicGlobals;
 
-void MB_SetVarsFromEnvSample(MobyInstance *moby) {
+void MB_SetVarsFromEnvSample(MobyInstance *moby)
+{
     Vec4 diff;
     float distSq;
     float bestDistSq = 999999.0f;

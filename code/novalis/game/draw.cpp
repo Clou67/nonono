@@ -1093,15 +1093,15 @@ void FontPrintWindowSmall(FontWindow *window, unsigned long rgba, char *s, int l
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021E118);
 
-void SetFontWindow(FontWindow *window, int win_top, int win_bot, int win_left, int win_right, int text_x, int text_y, int line_spacing, int flags)
+void SetFontWindow(FontWindow *window, int winTop, int winBot, int winLeft, int winRight, int text_x, int textY, int lineSpacing, int flags)
 {
-    window->win_top = win_top;
-    window->win_bot = win_bot;
-    window->win_left = win_left;
-    window->win_right = win_right;
+    window->win_top = winTop;
+    window->win_bot = winBot;
+    window->win_left = winLeft;
+    window->win_right = winRight;
     window->text_x = text_x;
-    window->text_y = text_y;
-    window->line_spacing = line_spacing;
+    window->text_y = textY;
+    window->line_spacing = lineSpacing;
     window->flags = flags;
 
     window->max_width = 0;

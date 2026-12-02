@@ -938,20 +938,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", DrawBuyButton);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", DrawExitButton);
 
-void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y) {
+void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
+{
     FontWindow box;
     char          text[256];
     int           cost;
     int           message_id;
     int           text_x;
-    unsigned short           ammo_cost;
+    unsigned short           ammoCost;
     char         *format;
     int           total;
 
     DrawFilledRectGS(0, 0, 0x200, 0x80, 0x200, 0x80, 0);
     {
-        int box_byte_count = sizeof(box);
-        memset(&box, 0, box_byte_count);
+        int boxByteCount = sizeof(box);
+        memset(&box, 0, boxByteCount);
     }
     box.text_x = x / 2;
     box.text_y = y / 2;
@@ -970,10 +971,10 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y) {
     if (VendorMenu.rows[VendorMenu.cursor].isAmmo != 1)
         goto purchase;
     if (VendorMenu.ammoDiscount)
-        ammo_cost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice;
+        ammoCost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice;
     else
-        ammo_cost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice;
-    if (HeroBolts < ammo_cost)
+        ammoCost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice;
+    if (HeroBolts < ammoCost)
         goto no_money;
     DrawMobyListProc((MobyInstance *)((char *)VendorMenu.menuMobys + 0x500), 1);
     box.text_y = 6;

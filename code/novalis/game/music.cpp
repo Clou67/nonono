@@ -237,7 +237,7 @@ enum {
 
 void music_Update(void)
 {
-    signed char requested_track;
+    signed char requestedTrack;
     int fadeVolume;
     int handle;
     short pendingState;
@@ -255,11 +255,11 @@ void music_Update(void)
     }
 
     if (FastDecTimer(musicGlobals.retryTimer) != 0) {
-        requested_track = musicGlobals.requested_track;
-        if (requested_track != -1 && musicGlobals.crossfadeState == MUSIC_CROSSFADE_IDLE) {
-            if (musicGlobals.play.track != requested_track) {
+        requestedTrack = musicGlobals.requested_track;
+        if (requestedTrack != -1 && musicGlobals.crossfadeState == MUSIC_CROSSFADE_IDLE) {
+            if (musicGlobals.play.track != requestedTrack) {
                 if (musicGlobals.requested_transition == -1 ||
-                    music_Transition(requested_track, musicGlobals.requested_transition, musicGlobals.play.flags, musicGlobals.play.volume) != 0) {
+                    music_Transition(requestedTrack, musicGlobals.requested_transition, musicGlobals.play.flags, musicGlobals.play.volume) != 0) {
                     musicGlobals.retryTimer = FastScaleRoundInt(7) * 60.0f;
                 }
             } else {

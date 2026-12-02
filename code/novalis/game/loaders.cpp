@@ -230,9 +230,9 @@ void ParseParticleTexs(int *header, int gsBase, int *texDefs, int count)
 }
 
 // Each texture definition is {clut address, texture address, width, height}.
-void ParseEffectTexs(int *tex_defs, int tex_cnt)
+void ParseEffectTexs(int *tex_defs, int texCnt)
 {
-    for (EffectTexCnt = 0; EffectTexCnt < tex_cnt; EffectTexCnt++) {
+    for (EffectTexCnt = 0; EffectTexCnt < texCnt; EffectTexCnt++) {
         int clutAddr = *tex_defs++;
         int texAddr = *tex_defs++;
         int width = *tex_defs++;
