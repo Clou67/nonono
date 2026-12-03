@@ -47,7 +47,7 @@ HeroVelocityKey HeroPackJumpVelocityKeys[1] __attribute__((section(".sdata"))) =
 
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetHero);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ResetHero);
 
 void Hero_InitStuff(void)
 {
@@ -109,7 +109,7 @@ MobyInstance *Hero_GetTweakerMoby(int which)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_SetManipulator);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", hero_SetManipulator);
 
 void Hero_UpdateTweakers(void)
 {
@@ -156,11 +156,11 @@ void Hero_UpdateBlinkTimer(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_SetEyeManipulator);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", hero_SetEyeManipulator);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGlowAndBlink);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGlowAndBlink);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", MetalDetectorUpdate_Unused);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", MetalDetectorUpdate_Unused);
 
 enum { OCLASS_MAGNEBOOTS = 0xAD };
 
@@ -211,9 +211,9 @@ void Hero_FeetSounds(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", HeroUpdateNonRatchet);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", HeroUpdateNonRatchet);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KillLoopingSounds);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_KillLoopingSounds);
 
 // Records of ActionUsageStats that are not named in UsageAction yet.
 #define USAGE_ACTION_QUICK_SELECT_HINT 21
@@ -246,9 +246,9 @@ void Hero_DisplayHelpMsgs(void)
         Help_QueueMessage(HELP_STR_DID_YOU_KNOW_YOU_0x4E26, 0x50);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckCheatSequences);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CheckCheatSequences);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", HeroUpdate);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", HeroUpdate);
 
 void Hero_SyncGadgetColors(void)
 {
@@ -290,7 +290,7 @@ void Hero_SetLightsFromMoby(MobyInstance *moby, MobyInstance *source)
     DirectionalLights[12].color1.w = -0.3f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AddPulsingMobyGlow);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_AddPulsingMobyGlow);
 
 void Hero_UpdateColorEffects(void)
 {
@@ -359,7 +359,7 @@ void Hero_RotEffects(void)
         MB_SwingMotion(Hero.moby, &Hero.swingPhase, &Hero.swingSpeed, 0.174532920122147f, frameTime * 1.57079637050629f, frameTime * 2.09439516067505f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateScaleEffect);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateScaleEffect);
 
 void Hero_UpdateScreenFadeInOut(void)
 {
@@ -388,7 +388,7 @@ void Hero_RegisterGlowDraw(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_DrawGlows);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_DrawGlows);
 
 void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade)
 {
@@ -613,7 +613,7 @@ void Hero_UpdateGadgetGlows(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MapToMoby);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_MapToMoby);
 
 // Moves the hero moby to the hero's position and orientation when the hero is not Ratchet, and
 // refreshes its two collision capsules.
@@ -648,7 +648,7 @@ void Hero_MapToMobyNonRatchet(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateShadow);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateShadow);
 
 void Hero_GetAnimFrameBlend(float frame, float ratio, float gain, float smoothing)
 {
@@ -736,7 +736,7 @@ void Hero_GetJoint9Mtx(MobyInstance *moby)
     MB_GetJointsWorldMtx(moby, 9, selection.joints, Hero.jointMatrices);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_BuildPoseFromJoints);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_BuildPoseFromJoints);
 
 void Hero_SpawnWaterRings(int resetRange, int interval)
 {
@@ -756,13 +756,13 @@ void Hero_SpawnWaterRings(int resetRange, int interval)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SpawnWaterWake);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterWake);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SpawnWaterDrops);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterDrops);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SpawnWaterBubbles);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterBubbles);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SpawnWaterSplash);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterSplash);
 
 void Hero_SetTweaker0(float gain, float damp)
 {
@@ -801,7 +801,7 @@ int Hero_ProbeLineHit(float *distance, float height, float length)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCrateTargeting);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCrateTargeting);
 
 void Hero_ClearBlock(void)
 {
@@ -886,13 +886,13 @@ void Hero_UpdateCheatTweaks(void)
     HeroTweaks[1].target.y = HeroTweaks[3].target.y * 0.55f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateIdleLook);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateIdleLook);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateLookAtTarget);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateLookAtTarget);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateTiltWobbleFx);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateTiltWobbleFx);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateLedge);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateLedge);
 
 void Hero_ResetIfTypeThree(void)
 {
@@ -900,9 +900,9 @@ void Hero_ResetIfTypeThree(void)
         Hero_RevertToRatchet();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGroundType);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_HandleGroundType);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckLedgeGrab);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CheckLedgeGrab);
 
 
 
@@ -1114,7 +1114,7 @@ float Hero_GetRotationHistory(int framesAgo)
     return Hero.rotZHistory[(Hero.rotZHistoryIdx - framesAgo + HERO_HISTORY_COUNT - 1) % HERO_HISTORY_COUNT];
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ComputeTargetScore);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ComputeTargetScore);
 
 float Hero_ComputeTargetScore(MobyInstance *moby, float heading, float range, float coneAngle, float elevationLimit, int *rejected);
 
@@ -1158,7 +1158,7 @@ int Hero_GetOverlayAnimId(int overlay)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateOverlayAnimLayer);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateOverlayAnimLayer);
 
 AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int slot);
 void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
@@ -1442,7 +1442,7 @@ void Hero_UpdateWeaponReadyAnim(int previous, int current)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlayFiringAnim);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_PlayFiringAnim);
 
 void Hero_PlayBackpackIdle(void)
 {
@@ -1463,7 +1463,7 @@ void Hero_PlayBackpackIdle(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateFiringAnimLayer);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateFiringAnimLayer);
 
 void Hero_UpdateGadgetAnimLayers(void);
 void Hero_UpdateFiringAnimLayer(void);
@@ -1710,9 +1710,9 @@ float Mtx3_AbsDiffSum(Mtx3 *reference, Mtx3 *matrix)
     return sum;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PushGadgetMtxHistory);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_PushGadgetMtxHistory);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetMobys);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGadgetMobys);
 
 void Hero_KillGadget(int slot, int instant)
 {
@@ -1791,9 +1791,9 @@ int Hero_CanSwitchGadget(void)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGadgetSwitching);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_HandleGadgetSwitching);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetSlots);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGadgetSlots);
 
 void Hero_UpdateGadgets(void)
 {
@@ -1886,7 +1886,7 @@ void Hero_NormalizeThrust(Vec4 *direction, float horizontal, float vertical, int
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleDamage);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_HandleDamage);
 
 void HandleHeroDeath(void)
 {
@@ -1921,9 +1921,9 @@ int Hero_isMobyWrench(MobyInstance *moby)
     return (short)moby->oClass == WRENCH_CLASS;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCollisionSize);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCollisionSize);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateMovement);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMovement);
 
 float Hero_GetPadMagnitude(void)
 {
@@ -1949,7 +1949,7 @@ void Hero_ZeroThrustVars(void)
     Hero.storedNeutralSpeed = 0.0f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetIdealThrustFromPad);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetIdealThrustFromPad);
 
 extern HeroJumpSpeedTweaks HeroJumpSpeeds;
 void Hero_GetIdealThrustFromPad(float scale, int mode);
@@ -2131,7 +2131,7 @@ void Hero_WallSloopMotion(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KneeBumpMotion);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_KneeBumpMotion);
 
 void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int relative, float below, float above)
 {
@@ -2366,7 +2366,7 @@ gravity:
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapToGround);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SnapToGround);
 
 void Hero_ThrustToMotion(float scale, float reduction)
 {
@@ -2392,9 +2392,9 @@ float Hero_SinCosDot(Vec4 *vector)
     return FastVec3Dot(&value, &direction);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollision);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ResolveCollision);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00233D04);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00233D04);
 
 void Hero_ResolveCollisionWithHistory(void)
 {
@@ -2556,11 +2556,11 @@ void Hero_ScaleMotion(float scale)
     Hero.storedNeutralSpeed *= scale;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpTranslation);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpTranslation);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpThrustGrav);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpThrustGrav);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpTurnTrans);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpTurnTrans);
 
 MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle, float elevationLimit);
 void Hero_GetIdealThrustFromPad(float scale, int mode);
@@ -2592,7 +2592,7 @@ void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit
         Hero.attackTargetYaw = heading;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetMagnebootsTweaks);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SetMagnebootsTweaks);
 
 void Hero_SetBankTwistSway(void)
 {
@@ -2782,11 +2782,11 @@ void Hero_AlignToVec(Vec4 *direction, Vec4 *out)
     out->y = -FastArcTan(local.z, local.x);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00236090);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00236090);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_Turn3D_XYZ);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_Turn3D_XYZ);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AlignToGravityInAir);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_AlignToGravityInAir);
 
 void Hero_AlignToGravityInAir(void);
 
@@ -2950,7 +2950,7 @@ void Hero_Warp(float *position, float *rotation, int requestedState, int resetCa
     MB_SetVarsFromEnvSample(Hero.moby);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_EdgeStop);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_EdgeStop);
 
 void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount)
 {
@@ -2974,7 +2974,7 @@ void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrowWrench);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ThrowWrench);
 
 // Jump tables and data of the gadget helpers that are not decompiled yet. They sit in the same .rodata
 // piece as the jump table of Hero_DoBehavior.
@@ -5070,11 +5070,11 @@ void Hero_DoBehavior(void)
         Hero.animSeqFrames = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGroundCollision);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGroundCollision);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateMovementState);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMovementState);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateIdleDetect);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateIdleDetect);
 
 int Hero_GetSnapJumpDir(void);
 enum { SNAP_JUMP_SIDE_POS = 0, SNAP_JUMP_SIDE_NEG = 1, SNAP_JUMP_NO_HOLD = 2, SNAP_JUMP_STANDARD_HOLD = 3 };
@@ -7047,11 +7047,11 @@ int Hero_IdleCycleFiringTransition(void)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UnderwaterTransitions);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UnderwaterTransitions);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SwimSurfTransition);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SwimSurfTransition);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SurfBob);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SurfBob);
 
 void Hero_ThrowWrench(void);
 void Hero_PlayFiringAnim(void);
@@ -7266,7 +7266,7 @@ int Hero_JumpCheckHeld(int frames, int requireFlip)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWalkAnim);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateWalkAnim);
 
 void Hero_CleanupAttachedMobys(void)
 {
@@ -7280,13 +7280,13 @@ void Hero_CleanupAttachedMobys(void)
         Hero.items[3].moby2->modeBits &= ~0x41;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetSpecialIdle);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetSpecialIdle);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00242194);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00242194);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpLandTransitions);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpLandTransitions);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CrouchJumpTransitions);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CrouchJumpTransitions);
 
 int Hero_ProbeCollAlongVelocity(void)
 {
@@ -9544,7 +9544,7 @@ void Hero_SyncBoardAnimFrame(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransAnim);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_TransAnim);
 
 void UpdateMobyFrameData(MobyInstance *moby);
 
@@ -9586,11 +9586,11 @@ void Hero_SetNextAnimBlend(int frames)
     Hero.queuedFrameRequest = frames;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateAnim);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00248264);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00248264);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PredictLand);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_PredictLand);
 
 void Hero_MakeInvisible(void)
 {
@@ -9674,7 +9674,7 @@ void Hero_ShowHeroMoby(void)
     Hero.moby->modeBits &= ~HERO_MOBY_HIDDEN;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00248918);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00248918);
 
 void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags)
 {
@@ -9685,7 +9685,7 @@ void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short upd
     Hero.items[6].effectRandomHalfRange = randomHalfRange;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetThrustRelativeToGravity);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetThrustRelativeToGravity);
 
 int Hero_GetSpecialPadState(void)
 {
@@ -9995,7 +9995,7 @@ int Hero_GetSpecialStateKind(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MoveWithPlatform);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_MoveWithPlatform);
 
 int MB_CollideSplineWall(int spline, float radius, Vec4 *position, Vec4 *out);
 
@@ -10005,7 +10005,7 @@ void Hero_CollideSplineWall(void)
         Hero.splineWallHitTimer = 4;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateManipulatorSpin);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateManipulatorSpin);
 
 void Hero_UpdateGadgetsInScene(MobyInstance *moby)
 {
@@ -10065,7 +10065,7 @@ void Hero_UpdateInScene(MobyInstance *moby)
     Hero_UpdateGadgetsInScene(moby);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapMobyToBonePose);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SnapMobyToBonePose);
 
 void SetPositionAfterMovie(void)
 {

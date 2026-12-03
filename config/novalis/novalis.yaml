@@ -73,7 +73,7 @@ segments:
     - [0x1668, lit4]
     - [0x1750, .sdata, game/galaxymap]  # MediumFontHeight
     - [0x1754, lit4]
-    - [0x1770, .sdata, game/hero]  # hero timers and tables, slide anim frames, pack jump velocity keys
+    - [0x1770, .sdata, game/hero1]  # hero timers and tables, slide anim frames, pack jump velocity keys
     - [0x17f8, .sdata, game/hud]  # quick-select wheel state, hud strings and tuning values, delayed ammo HUD reset
     - [0x1a70, lit4]
     - [0x1d00, .sdata, game/loaders]  # ship texture defs, hud bank labels, occlusion chars, byte grid
@@ -140,7 +140,7 @@ segments:
     - [0xaab60, .rodata, game/draw]  # long DefaultDraw timer labels
     - [0xaab90, .rodata, game/freeze]  # jump tables
     - [0xaace0, .rodata, game/help]  # jump tables
-    - [0xaad50, .rodata, game/hero]  # gadget helper tables and the Hero_DoBehavior, Hero_InitBodyState, Hero_GadgetTransitions and Hero_Transitions jump tables
+    - [0xaad50, .rodata, game/hero1]  # gadget helper tables and the Hero_DoBehavior, Hero_InitBodyState, Hero_GadgetTransitions and Hero_Transitions jump tables
     - [0xab670, data]
     - [0xab688, .rodata, game/hud]  # prompt length diagnostic
     - [0xab6a0, data]
@@ -221,7 +221,7 @@ segments:
     - [0xc5730, cpp, game/freeze]
     - [0xc7368, cpp, game/galaxymap]
     - [0xc7890, cpp, game/help]
-    - [0xc8c70, cpp, game/hero]
+    - [0xc8c70, cpp, game/hero1]
     - [0xec630, cpp, game/hud]
     - [0xf3d30, cpp, game/initlevel]
     - [0xf4170, cpp, game/initonce]
@@ -245,7 +245,7 @@ segments:
     - [0x11f5e0, cpp, game/partupd]
     - [0x12d510, cpp, game/path]
     - [0x12df38, cpp, game/pause]
-    - [0x13cc50, cpp, game/respawn]
+    - [0x13cc50, cpp, game/save]
     - [0x13d2c0, cpp, game/shadowfunc]
     - [0x13da48, asm, game/shadowproc]  # identical to boot shadowproc (handwritten)
     - [0x13ebf8, cpp, game/shrubfunc]
