@@ -1464,7 +1464,45 @@ void MB_AxisAngleToQuat(Vec4 *quaternion, Vec4 *axis, float angle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ClampVecToPlanes);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetOrientationMtx);
+void FastEulerToMtx2(Mtx4 *matrix, Vec4 *rotation);
+
+void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *rotation)
+{
+    Mtx4 undo;
+    Mtx4 local;
+    Vec4 angles;
+
+    CopyVec4(&local.v0, &matrix->v0);
+    CopyVec4(&local.v1, &matrix->v1);
+    CopyVec4(&local.v2, &matrix->v2);
+    CopyVec4(&local.v3, &matrix->v3);
+
+    FastVecZero(&local.v3);
+    local.v3.w = 1.0f;
+
+    float yaw = FastArcTan(local.v0.x, local.v0.y);
+    angles.x = 0.0f;
+    angles.y = 0.0f;
+    angles.z = -yaw;
+    FastEulerToMtx1(&undo, &angles);
+    FastMtxTransform(&local, &undo, &local);
+
+    float pitch = FastArcTan(local.v0.x, -local.v0.z);
+    angles.x = 0.0f;
+    angles.z = 0.0f;
+    angles.y = -pitch;
+    FastEulerToMtx2(&undo, &angles);
+    FastMtxTransform(&local, &undo, &local);
+
+    float roll = FastArcTan(local.v1.y, local.v1.z);
+    angles.y = 0.0f;
+    angles.x = -roll;
+    angles.z = 0.0f;
+
+    rotation->z = yaw;
+    rotation->y = pitch;
+    rotation->x = roll;
+}
 
 void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transition)
 {
