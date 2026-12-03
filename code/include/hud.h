@@ -74,8 +74,8 @@ struct HudEntry {
             unsigned char fadeInFrames;
             unsigned char fadeOutFrames;
         };
+        int fadeState; // 0x70: both fade counters at once
     };
-    char unk72[2];
     union {
         int selectedSlot;
         int amount; // oxygen meter: air left, out of OXYGEN_FULL
@@ -243,7 +243,7 @@ struct HudTexPage {
 
 enum { HUD_HEAP_SIZE = 0x64000 };
 struct HudStateData {
-    int frame; // 0x00
+    int nextEntryHandle; // 0x00: the id given to the next registered HUD entry
     int forceVisible; // 0x04
     char unk_08[8];
     unsigned char *heapCursor;

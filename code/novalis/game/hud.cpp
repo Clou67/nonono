@@ -162,7 +162,34 @@ void Hud_SwapMobyBank(int bank)
     HudBankedMobyVars = vars;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", RegisterHUDCallback);
+int RegisterHUDCallback(int type, int texture, HudFunction init, HudFunction update, HudFunction draw, void *value, int maximum)
+{
+    int slot = type & 0xF;
+    int flags = type & 0xFFF0;
+    HudEntry *entry = &HudEntries[slot];
+
+    if (gameMode == GAME_MODE_VENDOR && slot != 2 && slot != 0)
+        return 0;
+
+    if (entry->registeredValue != value || entry->registeredMaximum != maximum || entry->registeredIcon != texture || entry->registeredFlags != flags || entry->registeredInit != init || entry->registeredUpdate != update || entry->registeredDraw != draw) {
+        entry->registeredValue = value;
+        entry->id = HudState.nextEntryHandle++;
+        entry->registeredMaximum = maximum;
+        entry->registeredIcon = texture;
+        entry->registeredInit = init;
+        entry->registeredUpdate = update;
+        entry->registeredDraw = draw;
+        entry->locked = 1;
+        entry->registeredFlags = flags;
+        entry->timer = 0;
+        entry->fadeState = 0;
+
+        if (flags & entry->flags & 0x20)
+            HudEntry_Restore(entry);
+    }
+
+    return entry->id;
+}
 
 void HudEntry_Restore(HudEntry *entry)
 {

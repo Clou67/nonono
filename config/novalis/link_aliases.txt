@@ -216,7 +216,6 @@ HudEntry_UpdateCounterWrap__Fv = 0x0024C878;
 Hud_DrawTexQuadUV_Fixed__Fv = 0x0024E8D0;
 Hud_SetEntryMinValueById__Fii = 0x0024B4B0;
 PlayInfobotMovie__Fi = 0x002ACF50;
-RegisterHUDCallback__FiiPFP8HudEntry_vN22Pvi = 0x0024AD98;
 mode_movieUnInit__Fi = 0x002AC330;
 snd_InitMovieSound__Fiiiiii = 0x0012F068;
 snd_CloseMovieSound__Fv = 0x0012F0E0;
