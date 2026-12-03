@@ -36,7 +36,7 @@ struct VendorMenuState {
     MobyInstance *exitAnchorMoby; // 0x28
     char *scratchBuffer;          // 0x2C: the scrolling text
     int auxiliaryReactionTime;    // 0x30
-    char unk_34[4];
+    int unk_34;
     int language;                 // 0x38
     int auxiliaryReactionVariant; // 0x3C
     int ammoDiscount;             // 0x40: nonzero: rows and prices are for ammo
@@ -107,5 +107,10 @@ int Vendor_FormatBolts(char *text, int bolts);
 void Vendor_ParseMobySeqs(void);
 
 void Vendor_RestoreHero(int exitCutsceneCompleted);
+
+extern int VendorDudeVisible;
+extern int VendorReactionStarted;
+extern int VendorReactionTimer;
+void Vendor_PlayDudeSpeech(int event);
 
 #endif

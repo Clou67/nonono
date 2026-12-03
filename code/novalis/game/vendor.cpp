@@ -165,7 +165,57 @@ void Vendor_CopyScrollString(char *text)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_UpdateDude);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_PlayDudeSpeech);
+void Vendor_PlayDudeSpeech(int event)
+{
+    enum { VENDOR_SELECTION_CHANGED = 0, VENDOR_DUDE_READY = 1, VENDOR_ITEM_PURCHASE = 2, VENDOR_AMMO_PURCHASE = 3 };
+    enum { VENDOR_DUDE_IDLE = 0, VENDOR_DUDE_WAIT = 2, VENDOR_READY_REACTION = 10, VENDOR_SELECTION_REACTION = 11 };
+    if (!VendorDudeVisible)
+        return;
+
+    VendorMenuState *menu = &VendorMenu;
+    MobyInstance *dude = menu->auxiliaryMoby;
+    switch (event) {
+    case VENDOR_SELECTION_CHANGED: {
+        int state = dude->state;
+        if (state == VENDOR_DUDE_WAIT || state == VENDOR_DUDE_IDLE) {
+            if (MB_randInt(4) == 0) {
+                if (menu->auxiliaryReactionTime + FastScaleRoundInt(360) < gsFrame) {
+                    menu->auxiliaryReactionTime = gsFrame;
+                    int variant = MB_randInt(2);
+                    menu->auxiliaryReactionVariant = variant;
+                    VendorReactionStarted = 1;
+                    VendorReactionTimer = 0;
+                    musicGlobals.queuedSpeech = (variant * 3 + 2) * 6 + menu->language + MUSIC_VENDOR_SPEECH_BASE;
+                    dude->state = VENDOR_SELECTION_REACTION;
+                }
+            }
+        }
+        break;
+    }
+    case VENDOR_DUDE_READY: {
+        int variant = MB_randInt(2);
+        menu->auxiliaryReactionVariant = variant;
+        VendorReactionStarted = event;
+        VendorReactionTimer = 0;
+        musicGlobals.queuedSpeech = variant * 18 + menu->language + MUSIC_VENDOR_SPEECH_BASE;
+        if (dude->animationId != event)
+            MB_SetAnimation(dude, 1, 0, 10);
+
+        dude->state = VENDOR_READY_REACTION;
+        break;
+    }
+    case VENDOR_ITEM_PURCHASE:
+    case VENDOR_AMMO_PURCHASE: {
+        int state = dude->state;
+        if (state == VENDOR_DUDE_WAIT || state == VENDOR_DUDE_IDLE) {
+            VendorMenuState *state = &VendorMenu;
+            state->unk_34 = 0;
+        }
+        break;
+    }
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_SpawnPreviewMoby);
 
@@ -177,7 +227,6 @@ extern int VendorPrevButtons;
 extern int AmmoBoughtCounts[];
 extern unsigned char VendorItem18Purchased[];
 void LoadVendorItems(int ammoOnly);
-void Vendor_PlayDudeSpeech(int event);
 void Vendor_SpawnPreviewMoby(void);
 void Draw_AmmoCounter(HudEntry *entry);
 
@@ -1122,8 +1171,8 @@ int VendorSdata161178[3] = { 0, 1, 2 };
 float VendorSdata161184 = 0.0f;
 int VendorDudeVisible = 0;
 int VendorSdata16118C = 0;
-int VendorSdata161190 = 0;
-int VendorSdata161194 = 0;
+int VendorReactionStarted = 0;
+int VendorReactionTimer = 0;
 int VendorSdata161198 = 0;
 int VendorSdata16119C = 0;
 
