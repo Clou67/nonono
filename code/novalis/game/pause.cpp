@@ -2622,4 +2622,18 @@ void Respawn_IncCounter(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", BeginMenu_InitHudTables);
+void BeginMenu_InitHudTables(void)
+{
+    int hasSkillPoints15 = MB_CountSkillPoints() >= 15;
+    int hasSkillPoints30 = MB_CountSkillPoints() >= 30;
+    int hasGoldWeapons10 = MB_CountGoldWeapons() >= 10;
+
+    HudTableItems[5].action = hasSkillPoints15 ? MENU_ITEM_OPEN_PAGE : MENU_ITEM_BACK_SOUND;
+    HudTableItems[6].action = hasSkillPoints30 ? MENU_ITEM_OPEN_PAGE : MENU_ITEM_BACK_SOUND;
+    HudTableItems[7].action = hasGoldWeapons10 ? MENU_ITEM_CLOSE_6 : MENU_ITEM_BACK_SOUND;
+    HudTableItems[8].action = hasGoldWeapons10 ? MENU_ITEM_OPEN_PAGE : MENU_ITEM_BACK_SOUND;
+    HudTableTexts.unlockTexts[0] = hasSkillPoints15 ? 0x4FD3 : 0x4FD9;
+    HudTableTexts.unlockTexts[1] = hasSkillPoints30 ? 0x4FD4 : 0x4FDA;
+    HudTableTexts.unlockTexts[2] = hasGoldWeapons10 ? 0x4FD7 : 0x4FDB;
+    HudTableTexts.unlockTexts[3] = hasGoldWeapons10 ? 0x4FD8 : 0x4FDB;
+}

@@ -396,6 +396,19 @@ struct ImageWidget {
 
 enum { MENU_STREAM_BUFFER_COUNT = 5, MENU_STREAM_LARGE = 1, MENU_STREAM_BUSY = 2, MENU_STREAM_LOCKED = 4 };
 
+// Skill point and gold weapon pages of the hud tables screen.
+extern MenuTextItem HudTableItems[10];
+
+struct HudTableTextData {
+    int labels[5];
+    int unlockTexts[4];
+    int unk_24;
+};
+
+extern HudTableTextData HudTableTexts;
+
+void BeginMenu_InitHudTables(void);
+
 struct MenuStreamBuffer {
     void *data;
     int flags;
