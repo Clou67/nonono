@@ -600,7 +600,6 @@ Hero_ThrustToMotionFwd__Ff = 0x00232738;
 Hero_ThrustToMotion__Fff = 0x00233850;
 Hero_ToWorldPos__FP4Vec4T0f = 0x00248EA8;
 Hero_ToWorldVector__FP4Vec4T0f = 0x00248DA0;
-Hero_TurnWalk__Fv = 0x00232598;
 Hero_UpdateLedge__Fv = 0x0022C9A0;
 Hero_WallSloopMotion__Fv = 0x00232820;
 SpawnPart_034__FP4Vec4T0ff = 0x002840E0;

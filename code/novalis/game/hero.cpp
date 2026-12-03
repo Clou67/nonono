@@ -1932,7 +1932,35 @@ void Hero_GunTurnWalk(void)
     Hero_Turn(gain, damping, limit, 0);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TurnWalk);
+// Turns the hero toward the stick direction; the stick magnitude scales the turn and the blaster,
+// pyrocitor and morph-o-ray slow it while they are in use.
+void Hero_TurnWalk(void)
+{
+    float stickScale = (Hero.padMagnitude + 1.0f) * 0.5f;
+    float gain = transStepScaleSq * 0.019f * stickScale;
+    float damping = transStepScaleSq * 0.1f;
+    float limit = frameTime * 9.948377f * stickScale;
+
+    if (Hero.sharpTurn) {
+        gain *= 1.1f;
+        limit *= 1.2f;
+    }
+
+    switch (Hero_GetGadgetMoby(0)) {
+        case ITEM_BLASTER:
+        case ITEM_PYROCITOR:
+        case ITEM_MORPH_O_RAY:
+            if (Hero.itemAnimActive) {
+                gain = transStepScaleSq * 0.003f;
+                damping = transStepScaleSq * 0.04f;
+                limit = frameTime * 4.3633232f;
+            }
+
+            break;
+    }
+
+    Hero_Turn(gain, damping, limit, 0);
+}
 
 void Hero_ThrustModeAccel(float acceleration, float deceleration)
 {
