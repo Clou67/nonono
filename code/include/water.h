@@ -43,7 +43,17 @@ void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds);
 
 void WaterTile_BuildVertexGrid(Vec4 *position);
 
-struct WaterTileBuffer { float samples[368]; };
+struct WaterTileBuffer {
+    union {
+        float samples[368];
+        struct {
+            float heights[256];
+            float edges[6][16];
+            float tail[6];
+            float unk598[10];
+        };
+    };
+};
 struct WaterTile {
     char unk00[0x1E];
     uint16_t active;
@@ -56,7 +66,8 @@ struct WaterTile {
     float uvAngularSpeed0;
     float uvAngularSpeed1;
     float uvAmplitude; // 0x40
-    char unk44[0xC];
+    int32_t simFlags; // 0x44
+    char unk48[8];
     WaterTileBuffer buffers[3];
 };
 
@@ -77,3 +88,5 @@ extern int32_t WaterUVSelectors[];
 void WaterTile_UpdateUVs(WaterTile *tile);
 
 #endif
+
+void WaterTile_InitAll(WaterTile *tiles, int32_t count);

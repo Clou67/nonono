@@ -8,7 +8,34 @@ int32_t WaterBufPrev = 1;
 int32_t WaterBufShown = 2;
 float WaterLerpT = 1.1f;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_InitAll);
+#include "libc.h"
+void WaterTile_InitAll(WaterTile *records, int32_t tile_count) {
+    int32_t tileIndex;
+    for (tileIndex = 0; tileIndex < tile_count; tileIndex++) {
+        int32_t bufferIndex;
+        for (bufferIndex = 0; bufferIndex < 3; bufferIndex++) {
+            memset(records[tileIndex].buffers[bufferIndex].heights, 0, 0x400);
+            memset(records[tileIndex].buffers[bufferIndex].edges[0], 0, 0x40);
+            memset(records[tileIndex].buffers[bufferIndex].edges[1], 0, 0x40);
+            memset(records[tileIndex].buffers[bufferIndex].edges[2], 0, 0x40);
+            memset(records[tileIndex].buffers[bufferIndex].edges[4], 0, 0x40);
+            memset(records[tileIndex].buffers[bufferIndex].edges[3], 0, 0x40);
+            memset(records[tileIndex].buffers[bufferIndex].edges[5], 0, 0x40);
+            memset(records[tileIndex].buffers[bufferIndex].tail, 0, 0x18);
+        }
+        records[tileIndex].uvAngle0 = 1.57079637f;
+        records[tileIndex].uvAngle1 = -1.57079637f;
+        records[tileIndex].uvAngularSpeed0 = 0.02f;
+        records[tileIndex].uvAngularSpeed1 = -0.031f;
+        records[tileIndex].uvAmplitude = 0.03f;
+        records[tileIndex].scrollU = 0;
+        records[tileIndex].scrollV = 0;
+        records[tileIndex].scrollSpeedU = -0.0016f;
+        records[tileIndex].scrollSpeedV = -0.0016f;
+        records[tileIndex].simFlags = 0;
+    }
+}
+
 
 void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds)
 {
