@@ -55,6 +55,15 @@ enum RenderFlag {
 
 extern int RenderFlags;
 void FadeToBlack(int frames);
+
+// A world position projected to the GS: x and y in 1/16 pixels, depth scaled to the fog range.
+struct ScreenPoint {
+    float x;
+    float y;
+    float depth;
+};
+
+void ScreenPosFromWorldSpace(ScreenPoint *screen, Vec4 *world);
 int vsync_callback(int count);
 
 // Which scene layers are drawn, and whether their textures are paged into GS memory this frame.
