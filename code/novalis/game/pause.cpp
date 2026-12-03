@@ -29,6 +29,7 @@
 #include "hud.h"
 #include "initlevel.h"
 #include "wad.h"
+#include "libc.h"
 #include "update.h"
 #include "freeze.h"
 
@@ -2128,7 +2129,36 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SecretMenu_Update
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SecretMenu_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawUnusedCompletedGameFrame);
+// Unused: two lines of text, each with an icon, for a completed game.
+int DrawUnusedCompletedGameFrame(MenuScreen *menu)
+{
+    FontWindow window;
+    FontWindow initialWindow;
+    short endY;
+
+    memset(&initialWindow, 0, sizeof(initialWindow));
+    int firstY = 4;
+    initialWindow.win_bot = menu->height;
+    initialWindow.win_right = menu->width;
+    initialWindow.line_spacing = 0x10;
+
+    window = initialWindow;
+    short textX = 0x18;
+    FlipAndExploreTimersVU1(0);
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE99A, 6), 4, 0xC, 0x10, 0x10, 0x80);
+
+    window.text_y = firstY;
+    window.text_x = textX;
+    FontPrintWindowMedium(&window, 0x80FFA888UL, msg_string(0x5182), -1);
+
+    endY = window.max_height;
+    firstY = endY + 0x10;
+    window.text_y = firstY;
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE99A, 6), 4, endY + 0x18, 0x10, 0x10, 0x80);
+    FontPrintWindowMedium(&window, 0x80FFA888UL, msg_string(0x5183), -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Draw_GameCompletedFrame);
 
