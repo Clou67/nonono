@@ -3194,7 +3194,41 @@ void MB_DistributeBoltsNearHero(MobyInstance *moby)
     MB_DistributeBolts(moby, 4, 7, flags, -1);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnSparksPair);
+void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocity, float firstScale, float secondScale)
+{
+    enum { SPARK_TRAIL_STATE = 2, SPARK_ALPHA = 0x7F, SPARK_VIEW_DISTANCE_BASE = 0x40 };
+    PartInstance *particle;
+    Part023 *trail;
+
+    for (int spark = 0; spark < 2; spark++) {
+        int magnitude = MB_randInt(16);
+        particle = SpawnPart_023(firstPosition, MB_randInt(2) == 0 ? magnitude : -magnitude, velocity, 0.1f, 1.0f, 0.9f, firstScale, 0x7F204080);
+        if (particle) {
+            trail = (Part023 *)particle->update;
+            particle->timer = FastScaleRoundInt(30);
+            particle->draw_dist = FastFloatToInt(4.0f) + SPARK_VIEW_DISTANCE_BASE;
+            trail->state = SPARK_TRAIL_STATE;
+            trail->initAlpha = SPARK_ALPHA;
+            trail->initTimer = particle->timer;
+        }
+    }
+
+    int spin = 16;
+    for (int spark = 0; spark < 3; spark++) {
+        particle = SpawnPart_023(secondPosition, spin, velocity, 0.05f, 1.0f, 0.97f, secondScale, 0x7FFFFFFF);
+        spin = -spin;
+        if (particle) {
+            trail = (Part023 *)particle->update;
+            particle->draw_dist = FastFloatToInt(4.0f) + SPARK_VIEW_DISTANCE_BASE;
+            particle->timer = FastScaleRoundInt(6);
+            particle->rot = MB_randInt(255);
+            trail->state = SPARK_TRAIL_STATE;
+            trail->initAlpha = SPARK_ALPHA;
+            trail->initTimer = particle->timer;
+        }
+    }
+}
+
 
 extern int ToastMsgTimer;
 extern char ToastMsgBuff[];

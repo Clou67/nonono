@@ -1637,7 +1637,7 @@ void SpawnPart_022(Vec4 *position, Vec4 *velocity, int startColor, int endColor,
     }
 }
 
-PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, int color, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale)
+PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale, int color)
 {
     enum { PART_JITTERED_FADE_CLASS = 23, PART_JITTERED_FADE_BLEND = 0x48, PART_JITTERED_FADE_INITIAL = 0 };
     PartInstance *particle = CreatePart(PART_JITTERED_FADE_CLASS);

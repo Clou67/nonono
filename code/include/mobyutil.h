@@ -491,4 +491,6 @@ float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float toler
 
 int MB_LineCrossesSpline(int pathIndex, Vec4 *start, Vec4 *end);
 
+void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocity, float firstScale, float secondScale);
+
 #endif
