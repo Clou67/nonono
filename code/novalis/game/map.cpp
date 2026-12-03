@@ -599,7 +599,44 @@ void DrawMapFrame(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DecodeLayer);
+void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compressedData, short *rowEnds);
+
+// Decodes the 256 rows of a map layer and packs each into one bit per pixel: a pixel is set when
+// its nibble is not zero. The rows are laid out in 16 by 16 blocks of 32 words.
+void Map_DecodeLayer(unsigned char *out, unsigned char *data, unsigned char *end, unsigned char *header)
+{
+    unsigned char *decodedRow = (unsigned char *)0x70000000;
+
+    for (int row = 0; row < 0x100; row++) {
+        Map_DecodeLayerRow((unsigned char *)0x70000000, row, data, (short *)end);
+
+        int rowInBlock = row % 0x10;
+        unsigned char *word = out + ((rowInBlock + (row / 0x10) * 0x200) * 4);
+        for (int column = 0; column < 0x20; column++) {
+            int bits = 0;
+
+            for (int pixel = 0; pixel < 0x20; pixel++) {
+                int nibble = decodedRow[column * 0x10 + (pixel >> 1)];
+                if (pixel & 1)
+                    nibble = (unsigned int)nibble >> 4;
+
+                else
+                    nibble = (unsigned int)nibble & 0xF;
+
+                if (nibble != 0)
+                    bits |= 1 << pixel;
+
+                if ((pixel & 0x1F) == 0x1F) {
+                    *(int *)word = bits;
+                    word += 4;
+                    bits = 0;
+                }
+            }
+
+            word += 0x3C;
+        }
+    }
+}
 
 void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compressedData, short *rowEnds)
 {
