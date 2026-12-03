@@ -902,3 +902,4 @@ Hero_ComputeTargetScore__FP12MobyInstanceffffPi = 0x0022DFF0;
 Hud_DrawFlatOverlay__Fiiiiii = 0x002502C8;
 PrepareChallengeModeSave__Fi = 0x0029A710;
 Hero_AlignToGravityInAir__Fv = 0x00236358;
+SetColorOfMoby_Part__FP12MobyInstanceiii = 0x002650D0;

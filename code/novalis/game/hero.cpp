@@ -271,6 +271,8 @@ void Hero_SyncGadgetColors(void)
     }
 }
 
+void SetColorOfMoby_Part(MobyInstance *moby, int red, int green, int blue);
+
 void Hero_SetLightsFromMoby(MobyInstance *moby, MobyInstance *source)
 {
     unsigned char *sourceRgb = (unsigned char *)&source->lights;
@@ -290,7 +292,40 @@ void Hero_SetLightsFromMoby(MobyInstance *moby, MobyInstance *source)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AddPulsingMobyGlow);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateColorEffects);
+void Hero_UpdateColorEffects(void)
+{
+    int red;
+    int green;
+    int blue;
+    int blink = 0;
+
+    if (Hero.state == HERO_STATE_ELECTRIC_DEATH || Hero.state == HERO_STATE_ELECTRIC_DEATH_UNDER)
+        blink = Hero.stateTimer < FastScaleRoundInt(30);
+
+    if (Level == 15 || Level == 17) {
+        if (Hero.state == HERO_STATE_GET_HIT_UNDER && Hero.stateTimer < FastScaleRoundInt(20))
+            blink = 1;
+    }
+
+    if (blink) {
+        GetColorOfMoby(Hero.moby, &red, &green, &blue);
+        if (Hero.stateTimer % 4 < 3) {
+            red = 0;
+            green = 0;
+            blue = 0;
+        } else {
+            red = 0x90;
+            green = 0x90;
+            blue = 0xF0;
+        }
+
+        SetColorOfMoby_Part(Hero.moby, red, green, blue);
+        Hero_SyncGadgetColors();
+    }
+
+    if (Hero.items[0].itemId >= 0 && GoldWeaponFlags[Hero.items[0].itemId] != 0 && Hero.items[0].moby != 0)
+        Hero_SetLightsFromMoby(Hero.items[0].moby, Hero.moby);
+}
 
 // Bobs the hero while frozen in ice water and while riding a grounded hoverboard, keeping the
 // board moby under the hero.
