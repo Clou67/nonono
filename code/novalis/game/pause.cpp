@@ -1196,7 +1196,29 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00290B70);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00290BF8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_OnEnter);
+int MusicWidget_OnEnter(MusicWidget *widget)
+{
+    Menu_InitStreamBuffers(1);
+    widget->previousHelpMessages = 0;
+    widget->previousHelpSize = 0;
+
+    for (int bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
+        if (MenuStreamBuffers[bufferIndex].data && (unsigned int)MenuStreamBuffers[bufferIndex].data < (unsigned int)PauseMenu.streamBufferBase)
+            MenuStreamBuffers[bufferIndex].flags |= MENU_STREAM_BUSY;
+    }
+
+    widget->state = 0;
+
+    if (musicGlobals.read_state == 0) {
+        if (music_LoadFile(PauseMenu.helpTextBuffer, bootAssets.allText.offset, bootAssets.allText.length))
+            widget->state = 1;
+        else
+            widget->state = 3;
+    }
+
+    widget->flags |= MUSIC_WIDGET_HIDDEN;
+    return 0;
+}
 
 int MusicWidget_OnExit(MusicWidget *widget)
 {

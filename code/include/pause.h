@@ -388,8 +388,12 @@ struct MenuClipWidget {
 };
 
 struct HelpMsg;
+enum { MUSIC_WIDGET_HIDDEN = 4 };
+
 struct MusicWidget {
-    char unk00[0x38];
+    char unk00[0x10];
+    int flags;
+    char unk14[0x24];
     int previousHelpSize;
     char unk3C[0x14];
     int state;
@@ -518,6 +522,7 @@ void *Menu_AllocStreamBuffer(int flags);
 int MessageBox_OnEnter(MessageBoxWidget *widget);
 
 void Menu_InitStreamBuffers(int mode);
+int MusicWidget_OnEnter(MusicWidget *widget);
 int MusicWidget_OnExit(MusicWidget *widget);
 
 extern int MenuStreamLoadState __attribute__((section(".data")));
