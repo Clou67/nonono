@@ -117,6 +117,8 @@ void ResetDebugEnables(void);
 
 void SetupDefaultDrawMovie(int black);
 
+void SetUserViewContext(int width, int height, float fov, float nearClip, float farClip, float fogNear, float fogFar);
+
 void DefaultDraw(void);
 
 void ResetLevelCounters(void);

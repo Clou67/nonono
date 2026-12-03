@@ -1040,7 +1040,18 @@ int VendorSdata16119C = 0;
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_DrawFlickerText);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_SetupScreenRender);
+void Vendor_SetupScreenRender(int widthLog2, int heightLog2, float fov)
+{
+    int sizeLog2 = widthLog2 + heightLog2;
+
+    if (sizeLog2 > 16)
+        sizeLog2 = 16;
+
+    SetMovieDrawSmallVIFChain(widthLog2, heightLog2, ((0x3FF000 - (4 << sizeLog2)) >> 13) << 13);
+    SetUserViewContext(1 << widthLog2, 1 << heightLog2, fov, 0.0f, 524288.0f, 255.0f, 0.0f);
+    VU1_addGSregister(0x47, 0x30000);
+    VU1_addGSregister(0x42, 0x8000000044);
+}
 
 void Vendor_ResetHUDPass(void)
 {
