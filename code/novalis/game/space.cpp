@@ -287,7 +287,33 @@ void Space_StartTakeoffCutscene(void)
     bootSpaceTransitionState.arrivalPending = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", StartLeaveLevelCutscene);
+void StartLeaveLevelCutscene(int level)
+{
+    CutscenePlaying = 1;
+    gameMode = 6;
+    screenFade = 1.0f;
+    g_SceneFlash = 0;
+    bootSpaceTransitionState.cutscene = 0;
+    bootSpaceTransitionState.timer = -1;
+    VU1_setBufSizeByLevel();
+    int newBufSize = vu1_bufSize - 0x60000;
+    SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + newBufSize;
+    SceneLoad.buffer = MemSlots.vu1_chain[1] + newBufSize;
+    vu1_bufSize = newBufSize;
+    if (Level == level) {
+        space_PlayCutscene(8);
+        int ticksPerBank = videoModePal ? 0x50 : 0x60;
+        SceneLoad.sceneFrame = FastScaleRoundInt(SpaceTransitionSequenceFrames[bootSpaceTransitionState.shipVariant]);
+        SceneLoad.chunk = SceneLoad.sceneFrame / ticksPerBank;
+        ParseSpaceSceneChunk(SceneLoad.chunk);
+        SceneLoad.cameraFrame = SceneLoad.sceneFrame % ticksPerBank;
+    } else {
+        memcard_Save(0, level);
+        g_newlevelnum = level;
+        bootSpaceTransitionState.cutscene = 3;
+        bootSpaceTransitionState.timer = -1;
+    }
+}
 
 extern int CutscenePlaying;
 

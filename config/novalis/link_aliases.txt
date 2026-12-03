@@ -847,7 +847,6 @@ UpdatePauseMenu = 0x0028E600;
 MenuHero_Draw = 0x00291800;
 EquipItem = 0x0022F3C0;
 ThrusterPack_SpawnFlame__Fi = 0x002C9DA0;
-StartLeaveLevelCutscene__Fi = 0x002A2848;
 FrontEnd_InitMenu__Fv = 0x0028C6C8;
 mode_creditsInit__Fv = 0x002AD558;
 Menu_UnlockLevelWidget__Fv = 0x00298F80;
