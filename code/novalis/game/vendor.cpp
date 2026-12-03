@@ -23,6 +23,7 @@
 #include "hud.h"
 #include "npc.h"
 #include "hero.h"
+#include "music.h"
 #include "loaders.h"
 #include "initlevel.h"
 #include "mobyclasses.h"
@@ -74,7 +75,33 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_EndWeapon
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_StartWeaponCutscene);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_SetScrollText);
+void Vendor_SetScrollText(void)
+{
+    Vec4 position;
+    Vec4 rotation;
+
+    CutscenePlaying = 1;
+    gameMode = GAME_MODE_NORMAL;
+    Hero_InitBodyState(0, 1);
+    Hero.invisible = 0;
+    Hero_MakeVisible();
+
+    FastVecMtx3Mult(&position, &VendorSdata161100, &VendorMenu.exitAnchorMoby->transform);
+    FastVec3Add(&position, &position, &VendorMenu.exitAnchorMoby->pos);
+    rotation.x = 0.0f;
+    rotation.y = 0.0f;
+    rotation.z = FastAddRots(VendorMenu.exitAnchorMoby->rotation.z, -1.5707964f);
+    Hero_Warp((float *)&position, (float *)&rotation, 0, 1);
+
+    HudStub();
+
+    if ((unsigned short)(musicGlobals.speech.status - 6) >= 2)
+        musicGlobals.speech.status = 5;
+
+    snd_ContinueAllSoundsInGroup(0x1D);
+    music_Unpause();
+    snd_FlushSoundCommands();
+}
 
 extern const char VendorScrollFormat[];
 

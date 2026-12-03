@@ -1029,6 +1029,7 @@ void TakeDamage(int damage);
 
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
+void Hero_MakeVisible(void);
 void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount);
 void FUN_002bdb18(Vec4 *position, int count);
 void EquipItem(void);
@@ -1098,6 +1099,7 @@ extern unsigned char UnlockableItems[];
 void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags);
 
 void Hero_InitStuff(void);
+void Hero_MakeVisible(void);
 extern int HeroRespawnOverride __attribute__((section(".data")));
 
 int Hero_GetGadgetAnimBlend(int animation, float *pitch);
