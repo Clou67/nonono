@@ -1756,7 +1756,47 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0027292C)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DistIgnoreSmallZ);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SegmentPushDist2D);
+float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end)
+{
+    Vec4 delta;
+    Vec4 normal;
+    Vec4 planarStart;
+
+    FastSubVec3(&delta, start, end);
+    normal.x = -delta.y;
+    normal.y = delta.x;
+    normal.z = 0.0f;
+    CopyVec4Inline(&planarStart, start);
+    planarStart.z = 0.0f;
+    FastVec3RSqrtScale(&normal, &normal, 1.0f);
+    float distance = -FastVec3Dot(&normal, &planarStart) + (normal.x * point->x + normal.y * point->y);
+    out->x = point->x - distance * normal.x;
+    out->y = point->y - distance * normal.y;
+    out->z = 0.0f;
+
+    float *projected = &out->x;
+    float *startAxis = &start->x;
+    float *endAxis = &end->x;
+    int axis;
+    for (axis = 0; axis < 2; axis++) {
+        if ((projected[axis] > startAxis[axis] && projected[axis] > endAxis[axis]) || (projected[axis] < startAxis[axis] && projected[axis] < endAxis[axis]))
+            break;
+    }
+
+    if (axis < 2) {
+        if (FastVec3DistLen(out, start) < FastVec3DistLen(out, end)) {
+            CopyVec4Inline(out, start);
+            out->z = 0.0f;
+        }
+
+        else {
+            CopyVec4Inline(out, end);
+            out->z = 0.0f;
+        }
+    }
+    return FastVec3DistLen(point, out);
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SegmentPush);
 

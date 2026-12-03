@@ -483,4 +483,6 @@ void MB_RegisterLameShadow(MobyInstance *moby, float radius);
 
 float OrganicDeltAng(float *value, float target, float *velocity, float acceleration, float braking, float maximumSpeed);
 
+float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end);
+
 #endif
