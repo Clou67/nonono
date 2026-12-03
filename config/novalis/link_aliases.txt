@@ -535,7 +535,6 @@ SetUpVisGifViewer__FPiiiiii = 0x00254360;
 FastMaxF__Fff = 0x00221130;
 MB_SetAnimationNoBlend__FP12MobyInstanceii = 0x0026C5A8;
 Map_RegisterLevelObject__FP12MobyInstancei = 0x0025E7B0;
-SetupSpaceShipVars__FP12MobyInstance = 0x002A2360;
 UpdateMoby_Spaceship__FP12MobyInstance = 0x002A1C40;
 ResetDrawGlobals__Fv = 0x00219FD0;
 Hero_ResetHero__Fv = 0x00226B70;

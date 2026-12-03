@@ -115,7 +115,31 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_SetCutscene
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawLoadingBanner);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SetupSpaceShipVars);
+void SetupSpaceShipVars(MobyInstance *moby)
+{
+    SpaceshipPreplaced = 1;
+    Space_DisableShip();
+
+    if (Level == 13) {
+        bootSpaceTransitionState.arrivalPos.x = 464.66f;
+        bootSpaceTransitionState.arrivalPos.y = 580.68f;
+        bootSpaceTransitionState.arrivalPos.z = 316.72f;
+        bootSpaceTransitionState.arrivalRot.z = 2.77f;
+    }
+
+    SpaceTransitionState *state = &bootSpaceTransitionState;
+    state->shipVariant = moby->oClass - 0x213;
+    state->spaceship = moby;
+    moby->pUpdate = UpdateMoby_Spaceship;
+    moby->modeBits &= 0xFFFC;
+    moby->collision = (unsigned short *)moby->pClass->collision;
+    MB_SetAnimationNoBlend(moby, 1, 0);
+
+    int *shipVars = (int *)moby->pVar;
+    state->shipSplinePath = shipVars[0];
+    state->shipCameraStartCuboid = shipVars[1];
+    state->shipCameraEndCuboid = shipVars[2];
+}
 
 void Space_DisableShip(void)
 {
