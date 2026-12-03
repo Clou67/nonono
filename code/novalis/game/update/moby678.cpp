@@ -1,9 +1,10 @@
+#include "stdint.h"
 #include "common.h"
 #include "vtbl.h"
 #include "water.h"
 
 struct WaterSheet;
-void WaterSheet_DrawAll(int count, WaterSheet *sheets);
+void WaterSheet_DrawAll(int32_t count, WaterSheet *sheets);
 enum { M678_WATER_SHEET_COUNT = 2 };
 extern WaterSheet M678_WaterSheets[];
 

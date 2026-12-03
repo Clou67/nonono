@@ -1,9 +1,11 @@
 #ifndef DISP_H
 #define DISP_H
 
-void startDisplay(int wait);
+#include "stdint.h"
+
+void startDisplay(int32_t wait);
 void endDisplay(void);
-int vblankHandler(int cause);
-int handler_endimage(int channel);
+int32_t vblankHandler(int32_t cause);
+int32_t handler_endimage(int32_t channel);
 
 #endif

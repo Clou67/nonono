@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "gameglobals.h"
 #include "vuchain.h"
@@ -16,10 +17,10 @@ void update_stub(void)
 {
 }
 
-extern int HudSelectorSuppressed[];
-extern int DrawSdata15F2F0;
-extern int DrawSdata15F2F4;
-extern int LameShadowCount;
+extern int32_t HudSelectorSuppressed[];
+extern int32_t DrawSdata15F2F0;
+extern int32_t DrawSdata15F2F4;
+extern int32_t LameShadowCount;
 
 void ResetGameCounters(void)
 {
@@ -45,10 +46,10 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateSceneCamer
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateInLevelMovie);
 
-void PlayInfobotMovie(int movie)
+void PlayInfobotMovie(int32_t movie)
 {
-    int sector;
-    int length;
+    int32_t sector;
+    int32_t length;
     if (movie < 0)
         return;
 
@@ -69,10 +70,10 @@ void PlayInfobotMovie(int movie)
         StartMovie(sector, length, gameLanguage);
 }
 
-void PlayHelpMovie(int movie)
+void PlayHelpMovie(int32_t movie)
 {
-    int sector;
-    int length;
+    int32_t sector;
+    int32_t length;
     if (movie < 0)
         return;
 
@@ -89,10 +90,10 @@ void PlayHelpMovie(int movie)
     StartMovie(sector, length, 0);
 }
 
-void PlaySpecialMovie(int movie)
+void PlaySpecialMovie(int32_t movie)
 {
-    int sector;
-    int length;
+    int32_t sector;
+    int32_t length;
     if (movie < 0)
         return;
 
@@ -123,7 +124,7 @@ void UpdateCinematic(void)
     while (g_memcard.stage >= MC_STAGE_FORMAT || g_memcard.nextstage >= 0)
         memcard_Update();
 
-    playMpegMovie(PendingMovieSector, PendingMovieLength, (unsigned char *)(((int)PendingMovieDecoderMemory + 0x3F) & ~0x3F), (MoviePlayer *)(((int)PendingMoviePlayerMemory + 0x3F) & ~0x3F), PendingMovieLanguage);
+    playMpegMovie(PendingMovieSector, PendingMovieLength, (uint8_t *)(((int32_t)PendingMovieDecoderMemory + 0x3F) & ~0x3F), (MoviePlayer *)(((int32_t)PendingMoviePlayerMemory + 0x3F) & ~0x3F), PendingMovieLanguage);
     sceCdSync(0);
     mode_cinematicInit();
 }

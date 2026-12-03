@@ -1,9 +1,11 @@
 #ifndef FREEZE_H
 #define FREEZE_H
 
+#include "stdint.h"
+
 #include "font.h"
-extern int freezeStatsTimeRefA[2];
-extern int freezeStatsScoreRefA[2];
+extern int32_t freezeStatsTimeRefA[2];
+extern int32_t freezeStatsScoreRefA[2];
 
 // Values of freeze_t::mode.
 enum freeze_mode {
@@ -23,36 +25,36 @@ enum freeze_mode {
 
 // State of the dialog shown while the game is frozen.
 struct freeze_t {
-    int mode;
-    int countdown;
+    int32_t mode;
+    int32_t countdown;
     char *query;
     char *ans1;
     char *ans2;
-    int prevGameMode;
-    int restorePage;
-    int updTimers[4];
+    int32_t prevGameMode;
+    int32_t restorePage;
+    int32_t updTimers[4];
 };
 
 extern freeze_t Freeze;
 
 // Which occlusion the frozen scene is drawn with.
-extern int OcclMode;
+extern int32_t OcclMode;
 
 // Nonzero while the video mode test wants PAL.
-extern unsigned char PalModeRequest;
+extern uint8_t PalModeRequest;
 
-extern short LevelChangePending[];
-extern int RilgarRetryCount;
-extern int KaleboRetryCount;
+extern int16_t LevelChangePending[];
+extern int32_t RilgarRetryCount;
+extern int32_t KaleboRetryCount;
 
 // Pending level load and its destination level.
-extern int g_newlevel;
-extern int g_newlevelnum;
+extern int32_t g_newlevel;
+extern int32_t g_newlevelnum;
 
-void ChangeLevel(int level);
+void ChangeLevel(int32_t level);
 
-int GetLastFreezeDialogType(void);
+int32_t GetLastFreezeDialogType(void);
 void DrawDialogText(void);
-void mode_freezeInit(int dialog, int restorePage);
+void mode_freezeInit(int32_t dialog, int32_t restorePage);
 
 #endif

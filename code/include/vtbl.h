@@ -1,6 +1,8 @@
 #ifndef VTBL_H
 #define VTBL_H
 
+#include "stdint.h"
+
 #include "mobyupdate.h"
 
 // Per-level dispatch tables: which update functions this level's mobys,
@@ -11,10 +13,10 @@ struct UpdateCam;
 struct AmbientSound;
 
 struct CameraUpdateEntry {
-    int id;
+    int32_t id;
     union {
-        int (*init)(UpdateCam *camera);
-        int (*check)(UpdateCam *candidate, UpdateCam *current);
+        int32_t (*init)(UpdateCam *camera);
+        int32_t (*check)(UpdateCam *candidate, UpdateCam *current);
     };
     void (*activate)(UpdateCam *camera);
     void (*update)(UpdateCam *camera);
@@ -22,7 +24,7 @@ struct CameraUpdateEntry {
 };
 
 struct SoundUpdateEntry {
-    int id;
+    int32_t id;
     void (*update)(AmbientSound *sound);
 };
 
@@ -150,53 +152,53 @@ void UpdateMoby_1816(MobyInstance *moby);
 void UpdateMoby_1818(MobyInstance *moby);
 void UpdateMoby_1848(MobyInstance *moby);
 
-int Sucking(MobyInstance *moby);
-int Sucked(MobyInstance *moby);
-int Blown(MobyInstance *moby, int damageKind, int flags, float amount);
-int AbortSuck(MobyInstance *moby);
-int FUN_003040f8(MobyInstance *moby);
+int32_t Sucking(MobyInstance *moby);
+int32_t Sucked(MobyInstance *moby);
+int32_t Blown(MobyInstance *moby, int32_t damageKind, int32_t flags, float amount);
+int32_t AbortSuck(MobyInstance *moby);
+int32_t FUN_003040f8(MobyInstance *moby);
 void DeleteMoby_Thunk(MobyInstance *moby);
-int FUN_002e0a28(MobyInstance *moby);
-int FUN_002e0a78(MobyInstance *moby);
-int FUN_002e0ac8(MobyInstance *moby, int arg1, int arg2, float amount);
-int FUN_002e0b78(MobyInstance *moby);
-int func_002E0BA8(MobyInstance *moby);
-int FUN_002efa88(MobyInstance *moby);
-int FUN_002efaf8(MobyInstance *moby);
-int FUN_002efb48(MobyInstance *moby, int arg1, int arg2, float amount);
-int FUN_002efb98(MobyInstance *moby);
-int FUN_002efbc8(MobyInstance *moby);
-int FUN_002f1c78(MobyInstance *moby);
-int FUN_002f1cc8(MobyInstance *moby);
-int FUN_002f1d18(MobyInstance *moby, int arg1, int arg2, float amount);
-int FUN_002f1dc8(MobyInstance *moby);
-int func_002F1DF8(MobyInstance *moby);
+int32_t FUN_002e0a28(MobyInstance *moby);
+int32_t FUN_002e0a78(MobyInstance *moby);
+int32_t FUN_002e0ac8(MobyInstance *moby, int32_t arg1, int32_t arg2, float amount);
+int32_t FUN_002e0b78(MobyInstance *moby);
+int32_t func_002E0BA8(MobyInstance *moby);
+int32_t FUN_002efa88(MobyInstance *moby);
+int32_t FUN_002efaf8(MobyInstance *moby);
+int32_t FUN_002efb48(MobyInstance *moby, int32_t arg1, int32_t arg2, float amount);
+int32_t FUN_002efb98(MobyInstance *moby);
+int32_t FUN_002efbc8(MobyInstance *moby);
+int32_t FUN_002f1c78(MobyInstance *moby);
+int32_t FUN_002f1cc8(MobyInstance *moby);
+int32_t FUN_002f1d18(MobyInstance *moby, int32_t arg1, int32_t arg2, float amount);
+int32_t FUN_002f1dc8(MobyInstance *moby);
+int32_t func_002F1DF8(MobyInstance *moby);
 
-int InitCamera_0(UpdateCam *camera);
+int32_t InitCamera_0(UpdateCam *camera);
 void ActivateCamera_0(UpdateCam *camera);
 void UpdateCamera_0(UpdateCam *camera);
 void ExitCamera_0(UpdateCam *camera);
-int InitCamera_3(UpdateCam *camera);
+int32_t InitCamera_3(UpdateCam *camera);
 void ActivateCamera_3(UpdateCam *camera);
 void UpdateCamera_3(UpdateCam *camera);
 void ExitCamera_3(UpdateCam *camera);
-int InitCamera_4(UpdateCam *camera);
+int32_t InitCamera_4(UpdateCam *camera);
 void ActivateCamera_4(UpdateCam *camera);
 void UpdateCamera_4(UpdateCam *camera);
 void ExitCamera_4(UpdateCam *camera);
-int InitCamera_5(UpdateCam *camera);
+int32_t InitCamera_5(UpdateCam *camera);
 void ActivateCamera_5(UpdateCam *camera);
 void UpdateCamera_5(UpdateCam *camera);
 void ExitCamera_5(UpdateCam *camera);
-int InitCamera_6(UpdateCam *camera);
+int32_t InitCamera_6(UpdateCam *camera);
 void ActivateCamera_6(UpdateCam *camera);
 void UpdateCamera_6(UpdateCam *camera);
 void ExitCamera_6(UpdateCam *camera);
-int InitCamera_7(UpdateCam *camera);
+int32_t InitCamera_7(UpdateCam *camera);
 void ActivateCamera_7(UpdateCam *camera);
 void UpdateCamera_7(UpdateCam *camera);
 void ExitCamera_7(UpdateCam *camera);
-int InitCamera_17(UpdateCam *camera);
+int32_t InitCamera_17(UpdateCam *camera);
 void ActivateCamera_17(UpdateCam *camera);
 void UpdateCamera_17(UpdateCam *camera);
 void ExitCamera_17(UpdateCam *camera);
@@ -210,7 +212,7 @@ void UpdateSound_6(AmbientSound *sound);
 
 void M676_DrawWaterSheets(MobyInstance *moby);
 
-int M806_IsActive(MobyInstance *moby);
+int32_t M806_IsActive(MobyInstance *moby);
 
 void M751_DrawWaterTiles(MobyInstance *moby);
 
@@ -222,7 +224,7 @@ void M280_BeginSucking(MobyInstance *moby);
 
 void M577_BeginSucking(MobyInstance *moby);
 
-int FUN_002c72c0(MobyInstance *moby);
+int32_t FUN_002c72c0(MobyInstance *moby);
 
 void M585_BeginSucking(MobyInstance *moby);
 

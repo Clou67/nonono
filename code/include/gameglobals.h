@@ -1,6 +1,8 @@
 #ifndef GAMEGLOBALS_H
 #define GAMEGLOBALS_H
 
+#include "stdint.h"
+
 // Values of gameMode.
 enum gameMode_t {
     GAME_MODE_NONE = -2,
@@ -15,13 +17,13 @@ enum gameMode_t {
     GAME_MODE_CREDITS = 7
 };
 
-extern int gameMode;
-extern int CutscenePlaying;
+extern int32_t gameMode;
+extern int32_t CutscenePlaying;
 // Game time in frames.
-extern int worldUpdateTime;
-extern int gameLanguage;
+extern int32_t worldUpdateTime;
+extern int32_t gameLanguage;
 // Play time in game frames.
-extern int TotalPlayTime;
+extern int32_t TotalPlayTime;
 
 extern float transStepScale;
 extern float transStepScaleSq;
@@ -32,11 +34,11 @@ extern float frameTime;
 extern float frameTimeSq;
 extern float frameTimeCube;
 // 5 at 60Hz, 6 at 50Hz.
-extern int BlinkFrames;
+extern int32_t BlinkFrames;
 extern float frameSeconds;
 extern float FrameLoad;
 extern float PerfLoad;
 
-extern unsigned char MapMirrored;
+extern uint8_t MapMirrored;
 
 #endif

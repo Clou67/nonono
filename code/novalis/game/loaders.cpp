@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "vuchain.h"
 #include "moby.h"
@@ -36,53 +37,53 @@
 #include "sce.h"
 #include "fastfunc.h"
 
-void LoadByteGrid(int *grid)
+void LoadByteGrid(int32_t *grid)
 {
     byteGridStride = *grid++;
     byteGridRows = *grid++;
     byteGridMin = *(float *)grid++;
     byteGridMax = *(float *)grid++;
-    byteGridData = (unsigned char *)grid;
+    byteGridData = (uint8_t *)grid;
 }
 
-extern int EffectTableCnt;
-extern int *EffectTableEntries;
-extern int *EffectTableOffsets;
+extern int32_t EffectTableCnt;
+extern int32_t *EffectTableEntries;
+extern int32_t *EffectTableOffsets;
 
 // Fixes up the level's effect table: 0x20-byte entries, then one offset per entry to
 // its data, whose second word is also an offset. Both become pointers.
-void RelocEffectTable(int *table)
+void RelocEffectTable(int32_t *table)
 {
-    int offsetIndex, entryIndex;
-    int count;
+    int32_t offsetIndex, entryIndex;
+    int32_t count;
 
     count = *table;
     table += 4;
     EffectTableEntries = table;
-    table = (int *)((char *)table + (count << 5));
+    table = (int32_t *)((char *)table + (count << 5));
     EffectTableCnt = count;
     EffectTableOffsets = table;
     for (offsetIndex = 0; offsetIndex < EffectTableCnt; offsetIndex++)
-        *(int *)((int)EffectTableOffsets + offsetIndex * 4) += (int)EffectTableOffsets;
+        *(int32_t *)((int32_t)EffectTableOffsets + offsetIndex * 4) += (int32_t)EffectTableOffsets;
 
     for (entryIndex = 0; entryIndex < EffectTableCnt; entryIndex++)
-        *(int *)(*(int *)((int)EffectTableOffsets + entryIndex * 4) + 4) += (int)EffectTableOffsets;
+        *(int32_t *)(*(int32_t *)((int32_t)EffectTableOffsets + entryIndex * 4) + 4) += (int32_t)EffectTableOffsets;
 }
 
-int FastLog2(int value);
+int32_t FastLog2(int32_t value);
 
 // Uploads a pif (clut and every mip level) at the GS texture allocation cursor and
 // writes its TEX0, TEX1 and MIPTBP1 register values.
-int ParseGsRamTextures(PifHeader *pif, unsigned long long *gsRegisters)
+int32_t ParseGsRamTextures(PifHeader *pif, uint64_t *gsRegisters)
 {
     PifParser parsed;
     sceGsLoadImage packet;
-    int level;
-    int size;
-    unsigned long long tex0;   // GS TEX0
-    unsigned long long mip;    // GS MIPTBP1
-    unsigned long long clut;
-    unsigned long long lod;    // GS TEX1 mip count
+    int32_t level;
+    int32_t size;
+    uint64_t tex0;   // GS TEX0
+    uint64_t mip;    // GS MIPTBP1
+    uint64_t clut;
+    uint64_t lod;    // GS TEX1 mip count
 
     FastMemSet(&parsed, 0, sizeof(parsed));
 
@@ -174,25 +175,25 @@ int ParseGsRamTextures(PifHeader *pif, unsigned long long *gsRegisters)
         GSloc += size;
     }
 
-    tex0 = (unsigned long long)parsed.tPos[0];
-    tex0 |= (unsigned long long)parsed.tbw[0] << 14;
-    tex0 |= (unsigned long long)pif->texFormat << 20;
-    tex0 |= (unsigned long long)parsed.uLog << 26;
-    tex0 |= (unsigned long long)parsed.vLog << 30;
-    clut = (unsigned long long)parsed.cPos << 37;
-    clut |= (unsigned long long)1 << 34;
+    tex0 = (uint64_t)parsed.tPos[0];
+    tex0 |= (uint64_t)parsed.tbw[0] << 14;
+    tex0 |= (uint64_t)pif->texFormat << 20;
+    tex0 |= (uint64_t)parsed.uLog << 26;
+    tex0 |= (uint64_t)parsed.vLog << 30;
+    clut = (uint64_t)parsed.cPos << 37;
+    clut |= (uint64_t)1 << 34;
     tex0 |= clut;
-    tex0 |= (unsigned long long)pif->clutFormat << 51;
-    tex0 |= (unsigned long long)1 << 63;
+    tex0 |= (uint64_t)pif->clutFormat << 51;
+    tex0 |= (uint64_t)1 << 63;
     gsRegisters[0] = tex0;
 
-    mip = (unsigned long long)parsed.tPos[1];
-    mip |= (unsigned long long)parsed.tbw[1] << 14;
-    mip |= (unsigned long long)parsed.tPos[2] << 20;
-    mip |= (unsigned long long)parsed.tbw[2] << 34;
-    lod = (unsigned long long)(pif->mipLevels - 1) << 2;
-    mip |= (unsigned long long)parsed.tPos[3] << 40;
-    mip |= (unsigned long long)parsed.tbw[3] << 54;
+    mip = (uint64_t)parsed.tPos[1];
+    mip |= (uint64_t)parsed.tbw[1] << 14;
+    mip |= (uint64_t)parsed.tPos[2] << 20;
+    mip |= (uint64_t)parsed.tbw[2] << 34;
+    lod = (uint64_t)(pif->mipLevels - 1) << 2;
+    mip |= (uint64_t)parsed.tPos[3] << 40;
+    mip |= (uint64_t)parsed.tbw[3] << 54;
     gsRegisters[1] = lod | 0xFFA0000000E0ULL;
     gsRegisters[2] = mip;
     return -1;
@@ -201,28 +202,28 @@ int ParseGsRamTextures(PifHeader *pif, unsigned long long *gsRegisters)
 TEXT_PADDING(0x27BD0060, 0x00000000);
 
 // Relocates the per-class texture-selection records and packs the GS palette/texture descriptors.
-void ParseParticleTexs(int *header, int gsBase, int *texDefs, int count)
+void ParseParticleTexs(int32_t *header, int32_t gsBase, int32_t *texDefs, int32_t count)
 {
-    int classCount = header[0];
-    int dataOffset = header[2];
-    int dataSize = header[3];
-    int *texOffset = header + 4;
+    int32_t classCount = header[0];
+    int32_t dataOffset = header[2];
+    int32_t dataSize = header[3];
+    int32_t *texOffset = header + 4;
 
-    for (int index = 0; index < classCount; index++, texOffset++) {
+    for (int32_t index = 0; index < classCount; index++, texOffset++) {
         if (*texOffset == 0)
             PartClassTexs[index] = PartClassData;
 
         else
-            PartClassTexs[index] = (unsigned char *)(*texOffset - (dataOffset - (int)PartClassData));
+            PartClassTexs[index] = (uint8_t *)(*texOffset - (dataOffset - (int32_t)PartClassData));
     }
 
     FastMemCopy32(PartClassData, (char *)header + dataOffset, dataSize);
 
     for (PartTexCnt = 0; PartTexCnt < count; PartTexCnt++) {
-        int paletteAddress = gsBase + *texDefs++;
-        int paletteDescriptor = *texDefs++;
-        int textureAddress = gsBase + *texDefs++;
-        int textureDimension = *texDefs++;
+        int32_t paletteAddress = gsBase + *texDefs++;
+        int32_t paletteDescriptor = *texDefs++;
+        int32_t textureAddress = gsBase + *texDefs++;
+        int32_t textureDimension = *texDefs++;
 
         PartTexs[PartTexCnt].pal = (paletteAddress << 4) + paletteDescriptor;
         PartTexs[PartTexCnt].tex = (textureAddress << 4) + FastLog2(textureDimension);
@@ -230,13 +231,13 @@ void ParseParticleTexs(int *header, int gsBase, int *texDefs, int count)
 }
 
 // Each texture definition is {clut address, texture address, width, height}.
-void ParseEffectTexs(int *texDefs, int texCnt)
+void ParseEffectTexs(int32_t *texDefs, int32_t texCnt)
 {
     for (EffectTexCnt = 0; EffectTexCnt < texCnt; EffectTexCnt++) {
-        int clutAddr = *texDefs++;
-        int texAddr = *texDefs++;
-        int width = *texDefs++;
-        int height = *texDefs++;
+        int32_t clutAddr = *texDefs++;
+        int32_t texAddr = *texDefs++;
+        int32_t width = *texDefs++;
+        int32_t height = *texDefs++;
 
         EffectTexs[EffectTexCnt].palOfs = clutAddr >> 4;
         EffectTexs[EffectTexCnt].texOfs = texAddr >> 4;
@@ -253,20 +254,20 @@ void ParseSky(char *data)
 
     Sky = sky;
     sky->clear_screen = 1;
-    sky->tex_defs = (sky_tex *)((char *)sky->tex_defs + (int)sky);
-    sky->tex_data = (char *)sky->tex_data + (int)sky;
-    sky->fx_list = sky->fx_list + (int)sky;
+    sky->tex_defs = (sky_tex *)((char *)sky->tex_defs + (int32_t)sky);
+    sky->tex_data = (char *)sky->tex_data + (int32_t)sky;
+    sky->fx_list = sky->fx_list + (int32_t)sky;
 
     if (sky->sprites)
-        sky->sprites = (sky_sprite *)((char *)sky->sprites + (int)sky);
+        sky->sprites = (sky_sprite *)((char *)sky->sprites + (int32_t)sky);
 
-    int *texDef = (int *)Sky->tex_defs;
+    int32_t *texDef = (int32_t *)Sky->tex_defs;
 
-    for (int tex = 0; tex < Sky->tex_cnt; tex++) {
-        int clutAddr = *texDef++;
-        int texAddr = *texDef++;
-        int width = *texDef++;
-        int height = *texDef++;
+    for (int32_t tex = 0; tex < Sky->tex_cnt; tex++) {
+        int32_t clutAddr = *texDef++;
+        int32_t texAddr = *texDef++;
+        int32_t width = *texDef++;
+        int32_t height = *texDef++;
 
         Sky->tex_defs[tex].pal_ofs = clutAddr >> 4;
         Sky->tex_defs[tex].tex_ofs = texAddr >> 4;
@@ -275,13 +276,13 @@ void ParseSky(char *data)
         Sky->tex_defs[tex].tex0 = 0;
     }
 
-    for (int shellIndex = 0; shellIndex < Sky->shell_cnt; shellIndex++) {
-        Sky->shells[shellIndex] = (sky_shell *)((char *)Sky->shells[shellIndex] + (int)sky);
+    for (int32_t shellIndex = 0; shellIndex < Sky->shell_cnt; shellIndex++) {
+        Sky->shells[shellIndex] = (sky_shell *)((char *)Sky->shells[shellIndex] + (int32_t)sky);
 
         sky_shell *shell = Sky->shells[shellIndex];
 
-        for (int cluster = 0; cluster < shell->cluster_cnt; cluster++)
-            shell->clusters[cluster].data = (char *)shell->clusters[cluster].data + (int)sky;
+        for (int32_t cluster = 0; cluster < shell->cluster_cnt; cluster++)
+            shell->clusters[cluster].data = (char *)shell->clusters[cluster].data + (int32_t)sky;
     }
 }
 
@@ -289,33 +290,33 @@ void ParseSky(char *data)
 // are filled in at load) and the texture remap both use. They start loaders.cpp's small data.
 TextureDef ShipTexDefA = { 0, 0x100, 0x100, 4, 0, 0, 0 };
 TextureDef ShipTexDefB = { 0, 0x80, 0x80, 1, 0, 0, 0 };
-unsigned char ShipTexRefs[16] = {
+uint8_t ShipTexRefs[16] = {
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
 };
 
 // The spaceship pack: offsets of its two moby classes and their textures.
 struct SpaceshipPack {
-    int mobyA;
-    int texturesA;
-    int mobyB;
-    int texturesB;
+    int32_t mobyA;
+    int32_t texturesA;
+    int32_t mobyB;
+    int32_t texturesB;
 };
 
 #define SHIP_TEXTURE_A_SIZE 0x14000
 #define SHIP_TEXTURE_B_SIZE 0x4000
 #define SHIP_TEXTURE_IMAGE 0x430        // the image follows the 0x30-byte header and the 256-colour clut
 
-extern int SpaceshipOClassesB[];
+extern int32_t SpaceshipOClassesB[];
 // Retail reads GSmemBase here as the word after GSmemZbuf, which keeps the delay-slot loads
 // off $gp.
-extern int GSmemZbuf __attribute__((section(".sdata")));
+extern int32_t GSmemZbuf __attribute__((section(".sdata")));
 #define GSmemAfterZbuf ((&GSmemZbuf)[1])
-extern int SpaceEnvRefresh;
-extern int SpaceEnvWasActive;
-extern int SpaceEnvTimer;
-extern int MobyTextureCount;     // moby texture count
-extern int MobyTexLocs[];
+extern int32_t SpaceEnvRefresh;
+extern int32_t SpaceEnvWasActive;
+extern int32_t SpaceEnvTimer;
+extern int32_t MobyTextureCount;     // moby texture count
+extern int32_t MobyTexLocs[];
 extern TextureDef MobyTexDefs[];
 
 // Copies the current spaceship's pack out of its WAD buffer, uploads its two images and
@@ -324,17 +325,17 @@ extern TextureDef MobyTexDefs[];
 char *ParseMobyPack(char *pack, LevelCoreHeader *header)
 {
     sceGsLoadImage image;
-    int upload = 0;
-    int mobyA;
-    int texturesAOffset;
-    int mobyB;
-    int texturesBOffset;
+    int32_t upload = 0;
+    int32_t mobyA;
+    int32_t texturesAOffset;
+    int32_t mobyB;
+    int32_t texturesBOffset;
     char *texturesA;
     char *destination;
     char *source;
     char *packStart;
-    int texIndex;
-    int nextTexIndex;
+    int32_t texIndex;
+    int32_t nextTexIndex;
 
     FastMemCopy16(pack, LevelLoad.spaceships, bootAssets.spaceships[bootSpaceTransitionState.shipVariant + 1].length << 11);
     mobyA = ((SpaceshipPack *)pack)->mobyA;
@@ -374,23 +375,23 @@ char *ParseMobyPack(char *pack, LevelCoreHeader *header)
     ShipTexDefA.mip1 = header->shipGsRam[0] >> 8;
     ShipTexDefA.mip2 = header->shipGsRam[1] >> 8;
     CopyVec4Inline((Vec4 *)&MobyTexDefs[texIndex], (Vec4 *)&ShipTexDefA);
-    MobyTexLocs[texIndex] = (int)pack - 0x80000000;
+    MobyTexLocs[texIndex] = (int32_t)pack - 0x80000000;
     FastMemCopy16(pack, packStart + texturesAOffset + SHIP_TEXTURE_IMAGE, SHIP_TEXTURE_A_SIZE);
     pack += SHIP_TEXTURE_A_SIZE;
     ShipTexRefs[0] = MobyTextureCount;
-    if ((unsigned char)MobyClassLookup[SpaceshipOClasses[bootSpaceTransitionState.shipVariant]] == 0xFF)
-        ParseMoby(packStart + mobyA, (short *)(&ShipTexDefA - MobyTextureCount), (char *)ShipTexRefs, SpaceshipOClasses[bootSpaceTransitionState.shipVariant]);
+    if ((uint8_t)MobyClassLookup[SpaceshipOClasses[bootSpaceTransitionState.shipVariant]] == 0xFF)
+        ParseMoby(packStart + mobyA, (int16_t *)(&ShipTexDefA - MobyTextureCount), (char *)ShipTexRefs, SpaceshipOClasses[bootSpaceTransitionState.shipVariant]);
 
     nextTexIndex = MobyTextureCount + 1;
     ShipTexDefB.clut = header->shipGsRam[3] >> 8;
     MobyTextureCount = nextTexIndex;
     CopyVec4Inline((Vec4 *)&MobyTexDefs[nextTexIndex], (Vec4 *)&ShipTexDefB);
-    MobyTexLocs[nextTexIndex] = (int)pack + 0x70000000;
+    MobyTexLocs[nextTexIndex] = (int32_t)pack + 0x70000000;
     FastMemCopy16(pack, packStart + texturesBOffset + SHIP_TEXTURE_IMAGE, SHIP_TEXTURE_B_SIZE);
     pack += SHIP_TEXTURE_B_SIZE;
     ShipTexRefs[0] = MobyTextureCount;
-    if ((unsigned char)MobyClassLookup[SpaceshipOClassesB[bootSpaceTransitionState.shipVariant]] == 0xFF)
-        ParseMoby(packStart + mobyB, (short *)(&ShipTexDefB - MobyTextureCount), (char *)ShipTexRefs, SpaceshipOClassesB[bootSpaceTransitionState.shipVariant]);
+    if ((uint8_t)MobyClassLookup[SpaceshipOClassesB[bootSpaceTransitionState.shipVariant]] == 0xFF)
+        ParseMoby(packStart + mobyB, (int16_t *)(&ShipTexDefB - MobyTextureCount), (char *)ShipTexRefs, SpaceshipOClassesB[bootSpaceTransitionState.shipVariant]);
 
     SpaceEnvRefresh = 1;
     SpaceEnvWasActive = 1;
@@ -399,15 +400,15 @@ char *ParseMobyPack(char *pack, LevelCoreHeader *header)
     return pack;
 }
 
-void Hud_SetupBank(int bank, void *data);
-void Hud_UploadBankIcons(int bank, char *staging, int upload);
+void Hud_SetupBank(int32_t bank, void *data);
+void Hud_UploadBankIcons(int32_t bank, char *staging, int32_t upload);
 
 #define ALIGN_64(size) (((size) + 0x3F) & ~0x3FU)
 
 // The HUD heap allocator takes the allocation's alignment and source location too (from a
 // debug signature); the release function ignores them.
 #define HUD_HEAP_ALLOC(size, line) \
-    ((void *(*)(int, int, const char *, int))HudHeap_Alloc)(size, 0, "loaders.cpp", line)
+    ((void *(*)(int32_t, int32_t, const char *, int32_t))HudHeap_Alloc)(size, 0, "loaders.cpp", line)
 
 // Loads the level's HUD data: the header into the HUD heap, then its banks: bank 0 is
 // decompressed into the second VU1 chain buffer, its icons uploaded and the bank sent to the
@@ -417,16 +418,16 @@ void LoadHudBanks(void)
     LevelWadHeader *wad = (LevelWadHeader *)levelRoot;
     HudBankHeader *header;
     void *bank1;
-    int bank;
-    unsigned int size;
-    unsigned int qwords;
+    int32_t bank;
+    uint32_t size;
+    uint32_t qwords;
     char *staging;
-    unsigned int *bankSize;
-    int *wadBankSize;
+    uint32_t *bankSize;
+    int32_t *wadBankSize;
     HudStateData *hud;
     MEMSLOTS *slots;
 
-    bankSize = (unsigned int *)Hud.bankSizes;
+    bankSize = (uint32_t *)Hud.bankSizes;
     wadBankSize = &wad->hudBanks[0].size;
     for (bank = 0; bank < 5; bank++) {
         *bankSize++ = ALIGN_64(*wadBankSize);
@@ -437,7 +438,7 @@ void LoadHudBanks(void)
     slots = &MemSlots;
     header = (HudBankHeader *)HUD_HEAP_ALLOC(size, 570);
     hud = &Hud;
-    FastMemCopy16(header, (void *)(wad->hudHeader.offset + (int)wad), size);
+    FastMemCopy16(header, (void *)(wad->hudHeader.offset + (int32_t)wad), size);
     hud->header = header;
     hud->icons = (HudIconTableEntry *)((char *)header + header->icons);
     staging = (char *)slots->vu1_chain[1] + 0x60000;
@@ -448,7 +449,7 @@ void LoadHudBanks(void)
     if (header->hasBank0) {
         qwords = ALIGN_64(wad->hudBanks[0].size) >> 4;
         LoadCompressedHudBank(0, staging);
-        hud->header->bankStash[0] = Stash_SendData((void *)(wad->hudBanks[0].offset + (int)wad), qwords, qwords, "hud bank 0");
+        hud->header->bankStash[0] = Stash_SendData((void *)(wad->hudBanks[0].offset + (int32_t)wad), qwords, qwords, "hud bank 0");
         Hud_UploadBankIcons(0, staging, 1);
     }
 
@@ -460,41 +461,41 @@ void LoadHudBanks(void)
     }
 
     if (hud->header->hasBank2) {
-        unsigned int bank2Qwords = ALIGN_64(wad->hudBanks[2].size) >> 4;
+        uint32_t bank2Qwords = ALIGN_64(wad->hudBanks[2].size) >> 4;
 
-        hud->header->bankStash[2] = Stash_SendData((void *)(wad->hudBanks[2].offset + (int)wad), bank2Qwords, bank2Qwords, "hud bank 2");
+        hud->header->bankStash[2] = Stash_SendData((void *)(wad->hudBanks[2].offset + (int32_t)wad), bank2Qwords, bank2Qwords, "hud bank 2");
     }
 
     if (hud->header->hasBank3) {
-        unsigned int bank3Qwords = ALIGN_64(wad->hudBanks[3].size) >> 4;
+        uint32_t bank3Qwords = ALIGN_64(wad->hudBanks[3].size) >> 4;
 
-        hud->header->bankStash[3] = Stash_SendData((void *)(wad->hudBanks[3].offset + (int)wad), bank3Qwords, bank3Qwords, "hud bank 3");
+        hud->header->bankStash[3] = Stash_SendData((void *)(wad->hudBanks[3].offset + (int32_t)wad), bank3Qwords, bank3Qwords, "hud bank 3");
     }
 
     if (hud->header->hasBank4) {
-        unsigned int bank4Qwords = ALIGN_64(wad->hudBanks[4].size) >> 4;
+        uint32_t bank4Qwords = ALIGN_64(wad->hudBanks[4].size) >> 4;
 
-        hud->header->bankStash[4] = Stash_SendData((void *)(wad->hudBanks[4].offset + (int)wad), bank4Qwords, bank4Qwords, "hud bank 4");
+        hud->header->bankStash[4] = Stash_SendData((void *)(wad->hudBanks[4].offset + (int32_t)wad), bank4Qwords, bank4Qwords, "hud bank 4");
     }
 }
 
-void LoadCompressedHudBank(int bank, char *destination)
+void LoadCompressedHudBank(int32_t bank, char *destination)
 {
-    char *aligned = (char *)((unsigned int)(destination + 15) & 0xFFFFFFF0);
+    char *aligned = (char *)((uint32_t)(destination + 15) & 0xFFFFFFF0);
 
     // The bank's offset is relative to the start of the level WAD buffer.
     if (aligned)
-        WadDecompress((void *)(((LevelWadHeader *)levelRoot)->hudBanks[bank].offset + (int)levelRoot), aligned);
+        WadDecompress((void *)(((LevelWadHeader *)levelRoot)->hudBanks[bank].offset + (int32_t)levelRoot), aligned);
 
     Hud.header->bankData[bank] = 0;
 }
 
 // Writes a class texture's TEX1, CLAMP, TEX0 and MIPTBP1 register words into a GIF packet
 // (one per qword). Negative indices are the special textures, as in SetUpVisGifViewer.
-void SetUpVisGif(unsigned long *gifRegs, short *texDef, int mipDist, int filter, int clampU, int clampV, int index)
+void SetUpVisGif(uint64_t *gifRegs, int16_t *texDef, int32_t mipDist, int32_t filter, int32_t clampU, int32_t clampV, int32_t index)
 {
-    int texWidth = texDef[TEXDEF_WIDTH] >> 6;
-    int mipWidth = texDef[TEXDEF_WIDTH] >> 7;
+    int32_t texWidth = texDef[TEXDEF_WIDTH] >> 6;
+    int32_t mipWidth = texDef[TEXDEF_WIDTH] >> 7;
 
     if (texWidth <= 0)
         texWidth = 1;
@@ -502,45 +503,45 @@ void SetUpVisGif(unsigned long *gifRegs, short *texDef, int mipDist, int filter,
     if (mipWidth <= 0)
         mipWidth = 1;
 
-    int uLog = FastLog2(texDef[TEXDEF_WIDTH]);
-    int vLog = FastLog2(texDef[TEXDEF_HEIGHT]);
-    int gsBlock = GSmemBase >> 8;
-    int mip2Block = texDef[TEXDEF_MIP2] + gsBlock;
-    int clutBlock = texDef[TEXDEF_CLUT] + gsBlock;
-    int mip1Block = texDef[TEXDEF_MIP1] + gsBlock;
-    int mipCount = texDef[TEXDEF_MIP_COUNT];
+    int32_t uLog = FastLog2(texDef[TEXDEF_WIDTH]);
+    int32_t vLog = FastLog2(texDef[TEXDEF_HEIGHT]);
+    int32_t gsBlock = GSmemBase >> 8;
+    int32_t mip2Block = texDef[TEXDEF_MIP2] + gsBlock;
+    int32_t clutBlock = texDef[TEXDEF_CLUT] + gsBlock;
+    int32_t mip1Block = texDef[TEXDEF_MIP1] + gsBlock;
+    int32_t mipCount = texDef[TEXDEF_MIP_COUNT];
 
     if (index >= 0) {
-        unsigned long filterBits = ((unsigned long)filter << 6) | 0x20;
-        unsigned long tex1 = ((unsigned long)(mipCount - 1) << 2) | filterBits;
+        uint64_t filterBits = ((uint64_t)filter << 6) | 0x20;
+        uint64_t tex1 = ((uint64_t)(mipCount - 1) << 2) | filterBits;
 
-        tex1 |= (unsigned long)mipDist << 32;
+        tex1 |= (uint64_t)mipDist << 32;
         *gifRegs = tex1;
         gifRegs += 2;
-        *gifRegs = clampU | ((unsigned long)clampV << 2) | ((unsigned long)index << 24);
+        *gifRegs = clampU | ((uint64_t)clampV << 2) | ((uint64_t)index << 24);
         gifRegs += 2;
 
-        unsigned long format = ((unsigned long)uLog << 26) | 0x1300000;
-        unsigned long tex0 = (((unsigned long)texWidth << 14) | format) | ((unsigned long)vLog << 30);
-        unsigned long tex0Clut = ((unsigned long)0x8000 << 19) | ((unsigned long)clutBlock << 37);
-        unsigned long miptbp = ((unsigned long)mipWidth << 14) | ((unsigned long)mip1Block << 20);
-        unsigned long miptbp2 = ((unsigned long)mip2Block << 40) | ((unsigned long)0x8000 << 19);
+        uint64_t format = ((uint64_t)uLog << 26) | 0x1300000;
+        uint64_t tex0 = (((uint64_t)texWidth << 14) | format) | ((uint64_t)vLog << 30);
+        uint64_t tex0Clut = ((uint64_t)0x8000 << 19) | ((uint64_t)clutBlock << 37);
+        uint64_t miptbp = ((uint64_t)mipWidth << 14) | ((uint64_t)mip1Block << 20);
+        uint64_t miptbp2 = ((uint64_t)mip2Block << 40) | ((uint64_t)0x8000 << 19);
 
         miptbp |= miptbp2;
         tex0 |= tex0Clut;
-        tex0 |= (unsigned long)-1 << 63;
-        miptbp |= (unsigned long)0x8000 << 39;
+        tex0 |= (uint64_t)-1 << 63;
+        miptbp |= (uint64_t)0x8000 << 39;
         *gifRegs = tex0;
         gifRegs[2] = miptbp;
     }
 
     else if (index < -1) {
-        unsigned long *special = VisGifSpecialTemplate;
+        uint64_t *special = VisGifSpecialTemplate;
 
         if (index == -3)
             special = VisGifSpecialTemplateAlt;
 
-        *gifRegs = ((unsigned long)filter << 6) | 0x20 | ((unsigned long)mipDist << 32);
+        *gifRegs = ((uint64_t)filter << 6) | 0x20 | ((uint64_t)mipDist << 32);
         gifRegs += 2;
         *gifRegs = 5;
         gifRegs += 2;
@@ -549,11 +550,11 @@ void SetUpVisGif(unsigned long *gifRegs, short *texDef, int mipDist, int filter,
     }
 
     else {
-        *gifRegs = ((unsigned long)filter << 6) | 0x20 | ((unsigned long)mipDist << 32);
+        *gifRegs = ((uint64_t)filter << 6) | 0x20 | ((uint64_t)mipDist << 32);
         gifRegs += 2;
         *gifRegs = 5;
         gifRegs += 2;
-        *gifRegs = ((((unsigned long)0x8000 << 29) | 0x9980) << 19) | 0x7FFB;
+        *gifRegs = ((((uint64_t)0x8000 << 29) | 0x9980) << 19) | 0x7FFB;
         gifRegs[2] = 0;
     }
 }
@@ -561,31 +562,31 @@ void SetUpVisGif(unsigned long *gifRegs, short *texDef, int mipDist, int filter,
 // Writes a texture's TEX1 and CLAMP-style register words into a GIF packet (one per qword),
 // then two words from its row of VisGifTemplates. A negative index is a special one:
 // -2 and -3 use the fixed special rows, -1 a constant.
-void SetUpVisGifViewer(unsigned long *gifRegs, int mipDist, int filter, int clampU, int clampV, int index)
+void SetUpVisGifViewer(uint64_t *gifRegs, int32_t mipDist, int32_t filter, int32_t clampU, int32_t clampV, int32_t index)
 {
-    unsigned long first = VisGifTemplates[index * 3];
-    unsigned long mipLevels = VisGifTemplates[index * 3 + 1];
-    unsigned long last = VisGifTemplates[index * 3 + 2];
+    uint64_t first = VisGifTemplates[index * 3];
+    uint64_t mipLevels = VisGifTemplates[index * 3 + 1];
+    uint64_t last = VisGifTemplates[index * 3 + 2];
 
     if (index >= 0) {
-        unsigned long filterBits = ((unsigned long)filter << 6) | 0x20;
+        uint64_t filterBits = ((uint64_t)filter << 6) | 0x20;
 
-        *gifRegs = (mipLevels & 0x1C) | filterBits | ((unsigned long)mipDist << 32);
+        *gifRegs = (mipLevels & 0x1C) | filterBits | ((uint64_t)mipDist << 32);
         gifRegs += 2;
-        *gifRegs = clampU | ((unsigned long)clampV << 2) | ((unsigned long)index << 24);
+        *gifRegs = clampU | ((uint64_t)clampV << 2) | ((uint64_t)index << 24);
         gifRegs += 2;
         *gifRegs = first;
         gifRegs[2] = last;
     }
 
     else if (index < -1) {
-        unsigned long *special = VisGifSpecialTemplate;
+        uint64_t *special = VisGifSpecialTemplate;
 
         if (index == -3)
             special = VisGifSpecialTemplateAlt;
 
-        unsigned long filterBits = (unsigned long)filter << 6;
-        unsigned long lodBits = ((unsigned long)mipDist << 32) | 0x20;
+        uint64_t filterBits = (uint64_t)filter << 6;
+        uint64_t lodBits = ((uint64_t)mipDist << 32) | 0x20;
 
         *gifRegs = filterBits | lodBits;
         gifRegs += 2;
@@ -596,8 +597,8 @@ void SetUpVisGifViewer(unsigned long *gifRegs, int mipDist, int filter, int clam
     }
 
     else {
-        unsigned long filterBits = (unsigned long)filter << 6;
-        unsigned long lodBits = ((unsigned long)mipDist << 32) | 0x20;
+        uint64_t filterBits = (uint64_t)filter << 6;
+        uint64_t lodBits = ((uint64_t)mipDist << 32) | 0x20;
 
         *gifRegs = filterBits | lodBits;
         gifRegs += 2;
@@ -610,28 +611,28 @@ void SetUpVisGifViewer(unsigned long *gifRegs, int mipDist, int filter, int clam
 
 // Uploads the level's permanent textures into GS memory from GSmemBase on; GSloc and
 // GSbase end up just past them.
-void ParsePermGsRam(char *data, int count, PermGsTexture *texture)
+void ParsePermGsRam(char *data, int32_t count, PermGsTexture *texture)
 {
     sceGsLoadImage loadImage;
 
     GSbase = GSloc = GSmemBase;
 
-    for (int index = 0; index < count; index++, texture++) {
+    for (int32_t index = 0; index < count; index++, texture++) {
         char *image = data + texture->offset;
-        int size = texture->size;
-        int gsAddr = GSloc;
-        int width = size & 0xFFFF;
-        int height = size >> 16;
+        int32_t size = texture->size;
+        int32_t gsAddr = GSloc;
+        int32_t width = size & 0xFFFF;
+        int32_t height = size >> 16;
 
         if (texture->psm == GS_PSMT8) {
-            int bufferWidth = width >> 6;
+            int32_t bufferWidth = width >> 6;
 
             if (bufferWidth < 1)
                 bufferWidth = 1;
 
             sceGsSetDefLoadImage(&loadImage, gsAddr >> 8, bufferWidth, GS_PSMT8, 0, 0, width, height);
 
-            int bytes = width * height;
+            int32_t bytes = width * height;
 
             if (bytes < 0x100)
                 bytes = 0x100;
@@ -657,82 +658,82 @@ void ParsePermGsRam(char *data, int count, PermGsTexture *texture)
     GSbase = GSloc;
 }
 
-void ParseMobySeq(MobyClass *mobyClass, int animation)
+void ParseMobySeq(MobyClass *mobyClass, int32_t animation)
 {
     MobySeq *sequence = mobyClass->animations[animation];
     char *base = (char *)sequence;
 
     if (sequence->triggers)
-        sequence->triggers = (short *)(base + (int)sequence->triggers);
+        sequence->triggers = (int16_t *)(base + (int32_t)sequence->triggers);
 
     if (sequence->frameCount) {
-        int index = 0;
+        int32_t index = 0;
         MobySeqFrame **frame = sequence->frames;
         do {
-            *frame = (MobySeqFrame *)(base + (int)*frame);
+            *frame = (MobySeqFrame *)(base + (int32_t)*frame);
             ++frame;
         } while (++index < sequence->frameCount);
     }
 }
 
-void SetUpVisGifViewer(unsigned long *gifRegs, int mipDist, int filter, int clampU, int clampV, int index);
+void SetUpVisGifViewer(uint64_t *gifRegs, int32_t mipDist, int32_t filter, int32_t clampU, int32_t clampV, int32_t index);
 
 #define MOBY_GIF_STASH_END 0xFF
 
 // Turns every offset in a loaded moby class into a pointer and sets up its texture gifs,
 // remapping the class's texture indices through texRefs.
-void ParseMobyClass(MobyClass *mobyClass, short *texDefs, char *texRefs, int oClass)
+void ParseMobyClass(MobyClass *mobyClass, int16_t *texDefs, char *texRefs, int32_t oClass)
 {
     char *base = (char *)mobyClass;
-    int packetCount = mobyClass->packetCount0 + mobyClass->packetCount1 + mobyClass->metalCount;
-    unsigned char *texLookup;
+    int32_t packetCount = mobyClass->packetCount0 + mobyClass->packetCount1 + mobyClass->metalCount;
+    uint8_t *texLookup;
     MobyPacket *packet;
-    int index;
-    int sequenceIndex;
-    int packetIndex;
+    int32_t index;
+    int32_t sequenceIndex;
+    int32_t packetIndex;
 
     if (mobyClass->packets) {
-        mobyClass->packets = (MobyPacket *)(base + (int)mobyClass->packets);
+        mobyClass->packets = (MobyPacket *)(base + (int32_t)mobyClass->packets);
         MobyPacket *relocated = mobyClass->packets;
 
         if (packetCount) {
-            int remaining = packetCount;
+            int32_t remaining = packetCount;
             do {
                 remaining--;
-                relocated->gifs = (MobyGifDef *)((char *)relocated->gifs + (int)base);
-                relocated->data = (char *)relocated->data + (int)base;
+                relocated->gifs = (MobyGifDef *)((char *)relocated->gifs + (int32_t)base);
+                relocated->data = (char *)relocated->data + (int32_t)base;
                 relocated++;
             } while (remaining);
         }
     }
 
     if (mobyClass->collision)
-        mobyClass->collision = (MobyCollPrims *)(base + (int)mobyClass->collision);
+        mobyClass->collision = (MobyCollPrims *)(base + (int32_t)mobyClass->collision);
 
     if (mobyClass->skeleton)
-        mobyClass->skeleton = base + (int)mobyClass->skeleton;
+        mobyClass->skeleton = base + (int32_t)mobyClass->skeleton;
 
     if (mobyClass->commonTranslations)
-        mobyClass->commonTranslations = (Vec4 *)(base + (int)mobyClass->commonTranslations);
+        mobyClass->commonTranslations = (Vec4 *)(base + (int32_t)mobyClass->commonTranslations);
 
     if (mobyClass->animationJoints) {
-        int jointCount;
+        int32_t jointCount;
 
-        mobyClass->animationJoints = (MobyAnimationJoints *)(base + (int)mobyClass->animationJoints);
+        mobyClass->animationJoints = (MobyAnimationJoints *)(base + (int32_t)mobyClass->animationJoints);
         jointCount = mobyClass->animationJoints->count;
         // Word 0 of the table is the joint count; the joint pointers follow it.
         for (index = 0; index < jointCount; index++)
-            ((int *)mobyClass->animationJoints)[index + 1] += (int)base;
+            ((int32_t *)mobyClass->animationJoints)[index + 1] += (int32_t)base;
     }
 
     if (mobyClass->gifUsage) {
         MobyGifUsage *usage;
 
-        mobyClass->gifUsage = (MobyGifUsage *)(base + (int)mobyClass->gifUsage);
+        mobyClass->gifUsage = (MobyGifUsage *)(base + (int32_t)mobyClass->gifUsage);
         for (usage = mobyClass->gifUsage;; usage++) {
-            unsigned char *stash = usage->stash;
+            uint8_t *stash = usage->stash;
 
-            usage->draws = (MobyDraw *)((char *)usage->draws + (int)base);
+            usage->draws = (MobyDraw *)((char *)usage->draws + (int32_t)base);
             if (*stash != MOBY_GIF_STASH_END) {
                 do {
                     *stash = texRefs[*stash];
@@ -740,50 +741,50 @@ void ParseMobyClass(MobyClass *mobyClass, short *texDefs, char *texRefs, int oCl
                 } while (*stash != MOBY_GIF_STASH_END);
             }
 
-            if ((int)usage->draws < 0)
+            if ((int32_t)usage->draws < 0)
                 break;
         }
     }
 
     if (mobyClass->soundDefs)
-        mobyClass->soundDefs = (SoundDef *)(base + (int)mobyClass->soundDefs);
+        mobyClass->soundDefs = (SoundDef *)(base + (int32_t)mobyClass->soundDefs);
 
     for (sequenceIndex = 0; sequenceIndex < mobyClass->sequenceCount; sequenceIndex++) {
         if (mobyClass->animations[sequenceIndex]) {
-            MobySeq *sequence = (MobySeq *)(base + (int)mobyClass->animations[sequenceIndex]);
-            int frame;
+            MobySeq *sequence = (MobySeq *)(base + (int32_t)mobyClass->animations[sequenceIndex]);
+            int32_t frame;
 
             mobyClass->animations[sequenceIndex] = sequence;
             if (sequence->triggers)
-                sequence->triggers = (short *)(base + (int)sequence->triggers);
+                sequence->triggers = (int16_t *)(base + (int32_t)sequence->triggers);
 
             for (frame = 0; frame < sequence->frameCount; frame++)
-                sequence->frames[frame] = (MobySeqFrame *)(base + (int)sequence->frames[frame]);
+                sequence->frames[frame] = (MobySeqFrame *)(base + (int32_t)sequence->frames[frame]);
         }
     }
 
-    texLookup = (unsigned char *)&MobyTexLookup[(unsigned char)MobyClassLookup[oClass] * 16];
+    texLookup = (uint8_t *)&MobyTexLookup[(uint8_t)MobyClassLookup[oClass] * 16];
     CopyVec4Inline((Vec4 *)texLookup, (Vec4 *)texRefs);
 
     packet = mobyClass->packets;
     for (packetIndex = 0; packetIndex < packetCount; packetIndex++, packet++) {
-        int gifQuads = packet->counts >> 16;
-        int end = packet->counts & 0xFFFF;
+        int32_t gifQuads = packet->counts >> 16;
+        int32_t end = packet->counts & 0xFFFF;
         MobyGifDef *gif;
-        int quad;
+        int32_t quad;
 
         packet->counts = end;
         gif = (MobyGifDef *)((char *)packet->gifs + (end - gifQuads) * 16);
         for (quad = 0; quad < gifQuads; quad += 4) {
-            int texIndex = gif->texIndex;
+            int32_t texIndex = gif->texIndex;
 
             if (texIndex >= 0)
                 texIndex = texLookup[texIndex];
 
             if (texDefs)
-                SetUpVisGif((unsigned long *)gif, texDefs + texIndex * 8, gif->mipDist, gif->filter, gif->clampU, gif->clampV, texIndex);
+                SetUpVisGif((uint64_t *)gif, texDefs + texIndex * 8, gif->mipDist, gif->filter, gif->clampU, gif->clampV, texIndex);
             else
-                SetUpVisGifViewer((unsigned long *)gif, gif->mipDist, gif->filter, gif->clampU, gif->clampV, texIndex);
+                SetUpVisGifViewer((uint64_t *)gif, gif->mipDist, gif->filter, gif->clampU, gif->clampV, texIndex);
 
             gif++;
         }
@@ -791,7 +792,7 @@ void ParseMobyClass(MobyClass *mobyClass, short *texDefs, char *texRefs, int oCl
 }
 
 // Gives a level moby class the next mClass slot, then relocates it (a null class only gets its functions).
-void ParseMoby(char *classData, short *texDefs, char *texRefs, int oClass)
+void ParseMoby(char *classData, int16_t *texDefs, char *texRefs, int32_t oClass)
 {
     MobyClass *mobyClass = (MobyClass *)classData;
 
@@ -815,57 +816,57 @@ void ParseMoby(char *classData, short *texDefs, char *texRefs, int oClass)
 // (the same memory as TieDraw / ShrubDraw): TEX0, TEX1, MIPTBP1 and CLAMP, one per qword.
 // Before loading, TEX1 holds the mip distance and filter and CLAMP the wrap modes.
 union GsRegWord {
-    unsigned long d;
-    int w[2];
+    uint64_t d;
+    int32_t w[2];
 };
 
 struct ClassDrawRegs {
     GsRegWord tex0;         // 0x00
-    long pad08;
+    int64_t pad08;
     GsRegWord tex1;         // 0x10
-    long pad18;
+    int64_t pad18;
     GsRegWord miptbp1;      // 0x20
-    long pad28;
+    int64_t pad28;
     GsRegWord clamp;        // 0x30
-    long pad38;
-    unsigned long end;      // 0x40
-    long pad48;
+    int64_t pad38;
+    uint64_t end;      // 0x40
+    int64_t pad48;
 };
 
-extern short TieClassOClasses[TIE_CLASS_MAX];
+extern int16_t TieClassOClasses[TIE_CLASS_MAX];
 
 // Registers a tie class: relocates its packets and draws and builds each draw's GS texture
 // registers, from the level texture (or, with no textures, from the special templates).
-void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oClass)
+void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int32_t oClass)
 {
     TieClass *tieClass = (TieClass *)classData;
-    int slot;
-    int mipDist;
-    int packet;
-    int draw;
-    int vertNorms;
+    int32_t slot;
+    int32_t mipDist;
+    int32_t packet;
+    int32_t draw;
+    int32_t vertNorms;
     ClassDrawRegs *draws;
     ClassDrawRegs *regs;
-    unsigned char *classTexRefs;
-    int tex;
-    int mipDistance;
-    int material;
-    int filter;
-    int clampU;
-    int clampV;
-    int vLog;
-    int width;
-    int gsBlock;
-    int mip2;
-    int mip1;
-    int mipCount;
-    int template3;
-    int entry;
-    unsigned long tex1;
-    unsigned long clamp;
-    unsigned long templateTex1;
-    unsigned long templateTex0;
-    unsigned long templateMip;
+    uint8_t *classTexRefs;
+    int32_t tex;
+    int32_t mipDistance;
+    int32_t material;
+    int32_t filter;
+    int32_t clampU;
+    int32_t clampV;
+    int32_t vLog;
+    int32_t width;
+    int32_t gsBlock;
+    int32_t mip2;
+    int32_t mip1;
+    int32_t mipCount;
+    int32_t template3;
+    int32_t entry;
+    uint64_t tex1;
+    uint64_t clamp;
+    uint64_t templateTex1;
+    uint64_t templateTex0;
+    uint64_t templateMip;
     TextureDef *texDef;
 
     TieClassOClasses[TieClassIndex] = oClass;
@@ -882,18 +883,18 @@ void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oCla
 
     for (packet = 0; packet < 3; packet++) {
         if (tieClass->packets[packet] != 0) {
-            tieClass->packets[packet] = (TiePacket *)((int)tieClass->packets[packet] + (int)tieClass);
+            tieClass->packets[packet] = (TiePacket *)((int32_t)tieClass->packets[packet] + (int32_t)tieClass);
             for (entry = 0; entry < tieClass->packet_cnt[packet]; entry++)
-                tieClass->packets[packet][entry].offset += (int)tieClass->packets[packet];
+                tieClass->packets[packet][entry].offset += (int32_t)tieClass->packets[packet];
         }
     }
 
-    vertNorms = tieClass->vert_norms + (int)tieClass;
-    draws = (ClassDrawRegs *)((int)tieClass->draws + (int)tieClass);
+    vertNorms = tieClass->vert_norms + (int32_t)tieClass;
+    draws = (ClassDrawRegs *)((int32_t)tieClass->draws + (int32_t)tieClass);
     tieClass->vert_norms = vertNorms;
     tieClass->draws = (TieDraw *)draws;
 
-    classTexRefs = (unsigned char *)&TieTexLookup[(unsigned char)TieClassLookup[oClass]];
+    classTexRefs = (uint8_t *)&TieTexLookup[(uint8_t)TieClassLookup[oClass]];
     CopyVec4Inline((Vec4 *)classTexRefs, (Vec4 *)texRefs);
 
     for (draw = 0, regs = draws; draw < tieClass->draw_cnt; draw++, regs++) {
@@ -904,14 +905,14 @@ void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oCla
         clampV = regs->clamp.w[1];
 
         if (texDefs != 0) {
-            int texWidth;
-            int mipWidth;
-            int uLog;
-            unsigned long tex0;
-            unsigned long miptbp1;
+            int32_t texWidth;
+            int32_t mipWidth;
+            int32_t uLog;
+            uint64_t tex0;
+            uint64_t miptbp1;
 
             texDef = &texDefs[material];
-            width = (unsigned short)texDef->width << 16;
+            width = (uint16_t)texDef->width << 16;
             texWidth = width >> 22;
             mipWidth = width >> 23;
             if (texWidth <= 0)
@@ -929,10 +930,10 @@ void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oCla
             mipCount = texDef->mipCount;
 
             // The signed/unsigned casts keep the compiler from regrouping the ORs, as in retail.
-            tex0 = (long)((unsigned long)(((long)texWidth << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26)) | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)width << 37)) | ((long)4 << 61);
-            tex1 = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6)) | ((long)mipDistance << 32);
-            miptbp1 = (long)(((unsigned long)mipWidth << 14) | ((unsigned long)mip1 << 20) | ((unsigned long)1 << 34) | ((unsigned long)mip2 << 40)) | ((long)1 << 54);
-            clamp = (unsigned long)clampU | ((unsigned long)clampV << 2) | ((unsigned long)material << 24);
+            tex0 = (int64_t)((uint64_t)(((int64_t)texWidth << 14) | ((int64_t)GS_PSMT8 << 20) | ((int64_t)uLog << 26)) | ((uint64_t)vLog << 30) | ((uint64_t)1 << 34) | ((uint64_t)width << 37)) | ((int64_t)4 << 61);
+            tex1 = (int64_t)(((uint64_t)(mipCount - 1) << 2) | ((uint64_t)1 << 5) | ((uint64_t)filter << 6)) | ((int64_t)mipDistance << 32);
+            miptbp1 = (int64_t)(((uint64_t)mipWidth << 14) | ((uint64_t)mip1 << 20) | ((uint64_t)1 << 34) | ((uint64_t)mip2 << 40)) | ((int64_t)1 << 54);
+            clamp = (uint64_t)clampU | ((uint64_t)clampV << 2) | ((uint64_t)material << 24);
 
             regs->tex0.d = tex0;
             regs->tex1.d = tex1;
@@ -940,17 +941,17 @@ void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oCla
             regs->clamp.d = clamp;
             regs->end = 0;
         } else {
-            unsigned long filterBits;
-            unsigned long tex1Word;
-            unsigned long clampWord;
+            uint64_t filterBits;
+            uint64_t tex1Word;
+            uint64_t clampWord;
 
             templateTex0 = VisGifTemplates[material * 3];
             template3 = material * 3;
             templateTex1 = VisGifTemplates[template3 + 1];
             templateMip = VisGifTemplates[template3 + 2];
-            filterBits = ((unsigned long)filter << 6) | 0x20;
-            tex1Word = (templateTex1 & 0x1C) | filterBits | ((unsigned long)mipDistance << 32);
-            clampWord = (unsigned long)clampU | ((unsigned long)clampV << 2) | ((unsigned long)material << 24);
+            filterBits = ((uint64_t)filter << 6) | 0x20;
+            tex1Word = (templateTex1 & 0x1C) | filterBits | ((uint64_t)mipDistance << 32);
+            clampWord = (uint64_t)clampU | ((uint64_t)clampV << 2) | ((uint64_t)material << 24);
             regs->tex0.d = templateTex0;
             regs->tex1.d = tex1Word;
             regs->miptbp1.d = templateMip;
@@ -965,39 +966,39 @@ void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oCla
 // CLAMP the wrap modes; the material index sits in the MIPTBP1 slot.
 struct ShrubDrawRegs {
     GsRegWord tex1;         // 0x00
-    long pad08;
+    int64_t pad08;
     GsRegWord clamp;        // 0x10
-    long pad18;
+    int64_t pad18;
     GsRegWord miptbp1;      // 0x20
-    long pad28;
+    int64_t pad28;
     GsRegWord tex0;         // 0x30
-    long pad38;
+    int64_t pad38;
 };
 
 // The texture of a shrub class's billboard.
 struct BillboardTexDef {
-    short width;
-    short height;
-    short mipCount;
-    short clut;
-    short tex;
-    short mip1;
-    short mip2;
-    short mip3;
+    int16_t width;
+    int16_t height;
+    int16_t mipCount;
+    int16_t clut;
+    int16_t tex;
+    int16_t mip1;
+    int16_t mip2;
+    int16_t mip3;
 };
 
-extern short ShrubClassOClasses[];
-extern int ShrubClassIndex;
+extern int16_t ShrubClassOClasses[];
+extern int32_t ShrubClassIndex;
 
 // Registers a shrub class: relocates its packets, builds its billboard's GS texture
 // registers and each draw's, from the level textures (or the special templates).
-void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, BillboardTexDef *billboardTex, int oClass)
+void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, BillboardTexDef *billboardTex, int32_t oClass)
 {
     ShrubClass *shrubClass = (ShrubClass *)classData;
-    int packet;
-    int index;
-    int mipDist;
-    unsigned char *classTexRefs;
+    int32_t packet;
+    int32_t index;
+    int32_t mipDist;
+    uint8_t *classTexRefs;
     ShrubBillboard *packedBillboard;
     ShrubBillboard *billboard;
     ShrubDrawList *list;
@@ -1014,34 +1015,34 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
     shrubClass->instance_cnt = 0;
 
     if (shrubClass->palette != 0)
-        shrubClass->palette = (int *)((int)shrubClass->palette + (int)shrubClass);
+        shrubClass->palette = (int32_t *)((int32_t)shrubClass->palette + (int32_t)shrubClass);
 
     for (packet = 0; packet < shrubClass->packet_cnt; packet++)
-        shrubClass->packets[packet].data = (void *)((int)shrubClass->packets[packet].data + (int)shrubClass);
+        shrubClass->packets[packet].data = (void *)((int32_t)shrubClass->packets[packet].data + (int32_t)shrubClass);
 
     packedBillboard = shrubClass->billboard;
     if (packedBillboard != 0) {
-        int mipDistance;
-        int filter;
+        int32_t mipDistance;
+        int32_t filter;
 
-        billboard = (ShrubBillboard *)((int)packedBillboard + (int)shrubClass);
+        billboard = (ShrubBillboard *)((int32_t)packedBillboard + (int32_t)shrubClass);
         shrubClass->billboard = billboard;
         mipDistance = ((GsRegWord *)billboard->tex_1)->w[0];
         filter = ((GsRegWord *)billboard->tex_1)->w[1];
         if (billboardTex != 0) {
-            int widths[4];
-            int uLog;
-            int vLog;
-            int gsBlock;
-            unsigned long miptbp1;
-            int width;
-            int level;
-            int mipCount;
-            int clut;
-            int tex;
-            int mip1;
-            int mip2;
-            int mip3;
+            int32_t widths[4];
+            int32_t uLog;
+            int32_t vLog;
+            int32_t gsBlock;
+            uint64_t miptbp1;
+            int32_t width;
+            int32_t level;
+            int32_t mipCount;
+            int32_t clut;
+            int32_t tex;
+            int32_t mip1;
+            int32_t mip2;
+            int32_t mip3;
 
             width = billboardTex->width;
             for (level = 0; level < 4; level++) {
@@ -1061,22 +1062,22 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
             mip3 = billboardTex->mip3 + gsBlock;
 
             // The signed/unsigned casts keep the compiler from regrouping the ORs, as in retail.
-            billboard->tex_1[0] = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6)) | ((long)mipDistance << 32);
-            billboard->tex_0[0] = (long)((unsigned long)((long)tex | ((long)widths[0] << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26)) | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)(clut + gsBlock) << 37)) | ((long)4 << 61);
-            miptbp1 = (unsigned long)mip1 | ((unsigned long)widths[1] << 14);
-            miptbp1 |= (unsigned long)mip2 << 20;
-            miptbp1 |= (unsigned long)widths[2] << 34;
-            miptbp1 |= (unsigned long)mip3 << 40;
-            miptbp1 |= (unsigned long)widths[3] << 54;
+            billboard->tex_1[0] = (int64_t)(((uint64_t)(mipCount - 1) << 2) | ((uint64_t)1 << 5) | ((uint64_t)filter << 6)) | ((int64_t)mipDistance << 32);
+            billboard->tex_0[0] = (int64_t)((uint64_t)((int64_t)tex | ((int64_t)widths[0] << 14) | ((int64_t)GS_PSMT8 << 20) | ((int64_t)uLog << 26)) | ((uint64_t)vLog << 30) | ((uint64_t)1 << 34) | ((uint64_t)(clut + gsBlock) << 37)) | ((int64_t)4 << 61);
+            miptbp1 = (uint64_t)mip1 | ((uint64_t)widths[1] << 14);
+            miptbp1 |= (uint64_t)mip2 << 20;
+            miptbp1 |= (uint64_t)widths[2] << 34;
+            miptbp1 |= (uint64_t)mip3 << 40;
+            miptbp1 |= (uint64_t)widths[3] << 54;
             billboard->mip_1[0] = miptbp1;
         } else {
-            int templateIndex;
-            int template3;
-            unsigned long templateTex0;
-            unsigned long templateTex1;
-            unsigned long templateMip;
-            unsigned long filterBits;
-            unsigned long tex1;
+            int32_t templateIndex;
+            int32_t template3;
+            uint64_t templateTex0;
+            uint64_t templateTex1;
+            uint64_t templateMip;
+            uint64_t filterBits;
+            uint64_t tex1;
 
             // The last template.
             for (templateIndex = 0; VisGifTemplates[(templateIndex + 1) * 3] != 0; templateIndex++) {
@@ -1086,8 +1087,8 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
             template3 = templateIndex * 3;
             templateTex1 = VisGifTemplates[template3 + 1];
             templateMip = VisGifTemplates[template3 + 2];
-            filterBits = ((unsigned long)filter << 6) | 0x20;
-            tex1 = (templateTex1 & 0x1C) | filterBits | ((unsigned long)mipDistance << 32);
+            filterBits = ((uint64_t)filter << 6) | 0x20;
+            tex1 = (templateTex1 & 0x1C) | filterBits | ((uint64_t)mipDistance << 32);
             billboard->tex_0[0] = templateTex0;
             billboard->mip_1[0] = templateMip;
             billboard->tex_1[0] = tex1;
@@ -1097,18 +1098,18 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
         }
     }
 
-    classTexRefs = (unsigned char *)&ShrubTexLookup[ShrubClassLookup[oClass]];
+    classTexRefs = (uint8_t *)&ShrubTexLookup[ShrubClassLookup[oClass]];
     CopyVec4Inline((Vec4 *)classTexRefs, (Vec4 *)texRefs);
 
     for (packet = 0; packet < shrubClass->packet_cnt; packet++) {
         list = (ShrubDrawList *)shrubClass->packets[packet].data + 1;
         regs = (ShrubDrawRegs *)((char *)list + list->skip_qwords * 16 + 0x10);
         for (index = 0; index < list->draw_cnt; index++) {
-            int material;
-            int clampU;
-            int filter;
-            int mipDistance;
-            int clampV;
+            int32_t material;
+            int32_t clampU;
+            int32_t filter;
+            int32_t mipDistance;
+            int32_t clampV;
 
             material = classTexRefs[regs->miptbp1.w[0]];
             mipDistance = regs->tex1.w[0];
@@ -1117,22 +1118,22 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
             clampV = regs->clamp.w[1];
             if (texDefs != 0) {
                 TextureDef *texDef;
-                int width;
-                int texWidth;
-                int mipWidth;
-                int uLog;
-                int vLog;
-                int gsBlock;
-                int mip2;
-                int mip1;
-                int mipCount;
-                unsigned long tex0;
-                unsigned long tex1;
-                unsigned long miptbp1;
-                unsigned long clamp;
+                int32_t width;
+                int32_t texWidth;
+                int32_t mipWidth;
+                int32_t uLog;
+                int32_t vLog;
+                int32_t gsBlock;
+                int32_t mip2;
+                int32_t mip1;
+                int32_t mipCount;
+                uint64_t tex0;
+                uint64_t tex1;
+                uint64_t miptbp1;
+                uint64_t clamp;
 
                 texDef = &texDefs[material];
-                width = (unsigned short)texDef->width << 16;
+                width = (uint16_t)texDef->width << 16;
                 texWidth = width >> 22;
                 mipWidth = width >> 23;
                 if (texWidth <= 0)
@@ -1148,30 +1149,30 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
                 width = texDef->clut + gsBlock;
                 mip1 = texDef->mip1 + gsBlock;
                 mip2 = texDef->mip2 + gsBlock;
-                tex1 = (long)(((unsigned long)(mipCount - 1) << 2) | ((unsigned long)1 << 5) | ((unsigned long)filter << 6)) | ((long)mipDistance << 32);
-                clamp = (unsigned long)clampU | ((unsigned long)clampV << 2) | ((unsigned long)material << 24);
-                miptbp1 = (long)(((unsigned long)mipWidth << 14) | ((unsigned long)mip1 << 20) | ((unsigned long)1 << 34) | ((unsigned long)mip2 << 40)) | ((long)1 << 54);
-                tex0 = (long)((unsigned long)(((long)texWidth << 14) | ((long)GS_PSMT8 << 20) | ((long)uLog << 26)) | ((unsigned long)vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)width << 37)) | ((long)4 << 61);
+                tex1 = (int64_t)(((uint64_t)(mipCount - 1) << 2) | ((uint64_t)1 << 5) | ((uint64_t)filter << 6)) | ((int64_t)mipDistance << 32);
+                clamp = (uint64_t)clampU | ((uint64_t)clampV << 2) | ((uint64_t)material << 24);
+                miptbp1 = (int64_t)(((uint64_t)mipWidth << 14) | ((uint64_t)mip1 << 20) | ((uint64_t)1 << 34) | ((uint64_t)mip2 << 40)) | ((int64_t)1 << 54);
+                tex0 = (int64_t)((uint64_t)(((int64_t)texWidth << 14) | ((int64_t)GS_PSMT8 << 20) | ((int64_t)uLog << 26)) | ((uint64_t)vLog << 30) | ((uint64_t)1 << 34) | ((uint64_t)width << 37)) | ((int64_t)4 << 61);
                 regs->tex1.d = tex1;
                 regs->clamp.d = clamp;
                 regs->miptbp1.d = miptbp1;
                 regs->tex0.d = tex0;
             } else {
-                int template3;
-                unsigned long templateTex0;
-                unsigned long templateTex1;
-                unsigned long templateMip;
-                unsigned long filterBits;
-                unsigned long tex1;
-                unsigned long clamp;
+                int32_t template3;
+                uint64_t templateTex0;
+                uint64_t templateTex1;
+                uint64_t templateMip;
+                uint64_t filterBits;
+                uint64_t tex1;
+                uint64_t clamp;
 
                 templateTex0 = VisGifTemplates[material * 3];
                 template3 = material * 3;
                 templateTex1 = VisGifTemplates[template3 + 1];
                 templateMip = VisGifTemplates[template3 + 2];
-                filterBits = ((unsigned long)filter << 6) | 0x20;
-                tex1 = (templateTex1 & 0x1C) | filterBits | ((unsigned long)mipDistance << 32);
-                clamp = (unsigned long)clampU | ((unsigned long)clampV << 2) | ((unsigned long)material << 24);
+                filterBits = ((uint64_t)filter << 6) | 0x20;
+                tex1 = (templateTex1 & 0x1C) | filterBits | ((uint64_t)mipDistance << 32);
+                clamp = (uint64_t)clampU | ((uint64_t)clampV << 2) | ((uint64_t)material << 24);
                 regs->tex1.d = tex1;
                 regs->clamp.d = clamp;
                 regs->miptbp1.d = templateMip;
@@ -1183,7 +1184,7 @@ void ParseShrubClass(char *classData, TextureDef *texDefs, char *texRefs, Billbo
 }
 
 // Relocates the level's tfrags and sets up the GS registers of each of their textures.
-void ParseTfrag(char *data, short *texDefs)
+void ParseTfrag(char *data, int16_t *texDefs)
 {
     TfragHeader *header = (TfragHeader *)data;
     float lodDist;
@@ -1201,26 +1202,26 @@ void ParseTfrag(char *data, short *texDefs)
     base = data + header->tfragOffset;
     Tfrags = (Tfrag *)base;
 
-    int count = TfragsCnt;
+    int32_t count = TfragsCnt;
 
-    for (int index = 0; index < count; index++)
-        ((Tfrag *)base)[index].data = base + (int)((Tfrag *)base)[index].data;
+    for (int32_t index = 0; index < count; index++)
+        ((Tfrag *)base)[index].data = base + (int32_t)((Tfrag *)base)[index].data;
 
-    for (int tfragIndex = 0; tfragIndex < TfragsCnt; tfragIndex++) {
-        for (int gifIndex = 0; gifIndex < Tfrags[tfragIndex].gifCount; gifIndex++) {
-            unsigned long *gifRegs = (unsigned long *)(Tfrags[tfragIndex].data + Tfrags[tfragIndex].gifOffset + gifIndex * sizeof(TfragGifDef));
-            int texIndex = ((TfragGifDef *)gifRegs)->texIndex;
-            int mipDist = ((TfragGifDef *)gifRegs)->mipDist;
-            int filter = ((TfragGifDef *)gifRegs)->filter;
-            int clampU = ((TfragGifDef *)gifRegs)->clampU;
-            int clampV = ((TfragGifDef *)gifRegs)->clampV;
-            short *texDef = texDefs + texIndex * 8;
-            int texWidth = texDef[TEXDEF_WIDTH] >> 6;
-            int mipWidth = texDef[TEXDEF_WIDTH] >> 7;
-            int uLog;
-            int vLog;
-            int gsBlock;
-            unsigned long tex0, tex1, clamp, miptbp1;
+    for (int32_t tfragIndex = 0; tfragIndex < TfragsCnt; tfragIndex++) {
+        for (int32_t gifIndex = 0; gifIndex < Tfrags[tfragIndex].gifCount; gifIndex++) {
+            uint64_t *gifRegs = (uint64_t *)(Tfrags[tfragIndex].data + Tfrags[tfragIndex].gifOffset + gifIndex * sizeof(TfragGifDef));
+            int32_t texIndex = ((TfragGifDef *)gifRegs)->texIndex;
+            int32_t mipDist = ((TfragGifDef *)gifRegs)->mipDist;
+            int32_t filter = ((TfragGifDef *)gifRegs)->filter;
+            int32_t clampU = ((TfragGifDef *)gifRegs)->clampU;
+            int32_t clampV = ((TfragGifDef *)gifRegs)->clampV;
+            int16_t *texDef = texDefs + texIndex * 8;
+            int32_t texWidth = texDef[TEXDEF_WIDTH] >> 6;
+            int32_t mipWidth = texDef[TEXDEF_WIDTH] >> 7;
+            int32_t uLog;
+            int32_t vLog;
+            int32_t gsBlock;
+            uint64_t tex0, tex1, clamp, miptbp1;
 
             if (texWidth <= 0)
                 texWidth = 1;
@@ -1232,8 +1233,8 @@ void ParseTfrag(char *data, short *texDefs)
             vLog = FastLog2(texDef[TEXDEF_HEIGHT]);
             gsBlock = GSmemBase >> 8;
             tex0 = SCE_GS_SET_TEX0(0, texWidth, GS_PSMT8, uLog, vLog, 1, 0, texDef[TEXDEF_CLUT] + gsBlock, 0, 0, 0, 4);
-            tex1 = SCE_GS_SET_TEX1(0, texDef[TEXDEF_MIP_COUNT] - 1, 1, filter, 0, 0, (unsigned int)mipDist);
-            clamp = (unsigned long)clampU | ((unsigned long)clampV << 2) | ((unsigned long)texIndex << 24);
+            tex1 = SCE_GS_SET_TEX1(0, texDef[TEXDEF_MIP_COUNT] - 1, 1, filter, 0, 0, (uint32_t)mipDist);
+            clamp = (uint64_t)clampU | ((uint64_t)clampV << 2) | ((uint64_t)texIndex << 24);
             miptbp1 = SCE_GS_SET_MIPTBP1(0, mipWidth, texDef[TEXDEF_MIP1] + gsBlock, 1, texDef[TEXDEF_MIP2] + gsBlock, 1);
 
             *gifRegs = tex0;
@@ -1250,15 +1251,15 @@ void ParseTfrag(char *data, short *texDefs)
 
 void ParseColl(char *data)
 {
-    int *offsets = (int *)data;
+    int32_t *offsets = (int32_t *)data;
 
     if (offsets[0])
         CollOutput.grid = data + offsets[0];
 
     if (offsets[1]) {
         HeroCollision = (HeroCollHeader *)(data + offsets[1]);
-        for (int cell = 0; cell < HeroCollision->cellCount; cell++)
-            HeroCollision->cells[cell].data = (char *)HeroCollision + (int)HeroCollision->cells[cell].data;
+        for (int32_t cell = 0; cell < HeroCollision->cellCount; cell++)
+            HeroCollision->cells[cell].data = (char *)HeroCollision + (int32_t)HeroCollision->cells[cell].data;
     }
 }
 
@@ -1269,13 +1270,13 @@ struct MobyClassSize {
 };
 
 // Prints the level's moby classes by memory use, largest first.
-void PrintMobyMemory(int *classRecord, int count)
+void PrintMobyMemory(int32_t *classRecord, int32_t count)
 {
     MobyClassSize classes[512];
-    int classIndex;
-    int sortIndex;
-    int printIndex;
-    int sorted;
+    int32_t classIndex;
+    int32_t sortIndex;
+    int32_t printIndex;
+    int32_t sorted;
 
     for (classIndex = 0; classIndex < count; classIndex++, classRecord += 8) {
         classes[classIndex].oClass = (float)classRecord[1];
@@ -1310,13 +1311,13 @@ void PrintMobyMemory(int *classRecord, int count)
     } while (!sorted);
 
     for (printIndex = 0; printIndex < count; printIndex++) {
-        int oClass = FastFloatToInt(classes[printIndex].oClass);
+        int32_t oClass = FastFloatToInt(classes[printIndex].oClass);
 
         printf_stub("moby %d:      %.1fK\n", oClass, classes[printIndex].size);
     }
 }
 
-void STUB_RET_255950(void *data, int count)
+void STUB_RET_255950(void *data, int32_t count)
 {
 }
 
@@ -1324,14 +1325,14 @@ void STUB_RET_255950(void *data, int count)
 // from the disc first; then it is unpacked into the memory slot's level data and every
 // section is copied to its runtime buffer, starting at that memory. Returns the memory left
 // after the particles.
-char *ResetLevelData(int reload)
+char *ResetLevelData(int32_t reload)
 {
     GameplayHeader *header = (GameplayHeader *)MemSlots.vu1_chain[0];
     char *mem = (char *)MemSlots.levelData;
     float *shipSpawn;
-    short *mobyIndexRemap = MobyIndexRemap;
+    int16_t *mobyIndexRemap = MobyIndexRemap;
     // The level in the moby loop, then a group's offset and end flag in the group loop.
-    int levelOrGroup;
+    int32_t levelOrGroup;
 
     if (reload == 0) {
         if (videoModePal)
@@ -1371,8 +1372,8 @@ char *ResetLevelData(int reload)
 
     {
         // GameplaySettings is decoded as words here; the float entries keep their stored bits.
-        int *settings = (int *)((char *)header + header->settings);
-        int *shipSettings;
+        int32_t *settings = (int32_t *)((char *)header + header->settings);
+        int32_t *shipSettings;
 
         VC.backR = *settings++;
         VC.backG = *settings++;
@@ -1408,7 +1409,7 @@ char *ResetLevelData(int reload)
 
     {
         char *section = (char *)header + header->directionalLights;
-        int lightCount = *(int *)section;
+        int32_t lightCount = *(int32_t *)section;
 
         section += 0x10;
         if (lightCount >= MAX_DIRECTIONAL_LIGHTS) {
@@ -1423,13 +1424,13 @@ char *ResetLevelData(int reload)
     if (header->blenders != 0) {
         char *section = (char *)header + header->blenders;
 
-        BlenderCnt = *(int *)section;
+        BlenderCnt = *(int32_t *)section;
         section += 0x10;
         if (BlenderCnt != 0) {
             FastMemCopy32(BlenderInfo, section, BlenderCnt << 4);
             FastMemCopy32(Blenders, section + (BlenderCnt << 4), BlenderCnt << 7);
 
-            for (int index = 0; index < BlenderCnt; index++) {
+            for (int32_t index = 0; index < BlenderCnt; index++) {
                 Blender *blender = &Blenders[index];
 
                 if (blender->dLightA < 0)
@@ -1445,16 +1446,16 @@ char *ResetLevelData(int reload)
         BlenderCnt = 0;
     }
 
-    for (int index = 0; index < TfragsCnt; index++)
+    for (int32_t index = 0; index < TfragsCnt; index++)
         Tfrags[index].point_lights = 0xFFFF;
 
     {
-        int index = 0;
+        int32_t index = 0;
 
         while (index < TfragsCnt) {
-            unsigned short *list = (unsigned short *)SPR_TFRAG_LIGHT_LIST;
+            uint16_t *list = (uint16_t *)SPR_TFRAG_LIGHT_LIST;
 
-            for (int count = 0; count < 0x3FF && index < TfragsCnt; count++) {
+            for (int32_t count = 0; count < 0x3FF && index < TfragsCnt; count++) {
                 *list = index;
                 list++;
                 index++;
@@ -1467,11 +1468,11 @@ char *ResetLevelData(int reload)
 
     if (header->help[0] != 0) {
         char *messages = (char *)header + header->help[gameLanguage];
-        int size;
+        int32_t size;
 
-        Help.num_message = *(int *)messages;
+        Help.num_message = *(int32_t *)messages;
         messages += 4;
-        size = *(int *)messages;
+        size = *(int32_t *)messages;
         messages += 4;
         HelpMsgs = (HelpMsg *)mem;
         size += 3;
@@ -1480,20 +1481,20 @@ char *ResetLevelData(int reload)
         FastMemCopy32(mem, messages, size);
 
         // The text offsets count from the start of the help section.
-        for (int index = 0; index < Help.num_message; index++) {
-            int delta = (int)HelpMsgs - 8;
+        for (int32_t index = 0; index < Help.num_message; index++) {
+            int32_t delta = (int32_t)HelpMsgs - 8;
 
             HelpMsgs[index].text += delta;
         }
 
-        mem = (char *)(((unsigned int)mem + size + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + size + 0x3F) & 0xFFFFFFC0);
     }
 
     {
         char *record = (char *)header + header->ties;
-        int count = *(int *)record;
-        int index;
-        int lastClass;
+        int32_t count = *(int32_t *)record;
+        int32_t index;
+        int32_t lastClass;
 
         TieInstances = (TieInstance *)mem;
         record += 0x10;
@@ -1502,7 +1503,7 @@ char *ResetLevelData(int reload)
         if (count != 0)
             FastMemSet(TieInstances, 0, count << 5);
 
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         TieMatrices = (TieMatrix *)mem;
         mem += TieCnt * 0x1C0;
         if (TieCnt != 0)
@@ -1514,10 +1515,10 @@ char *ResetLevelData(int reload)
         for (index = 0; index < TieCnt; index++) {
             TieInstance *tie = TieInstances + index;
             TieMatrix *matrix = TieMatrices + index;
-            int occlusionId;
+            int32_t occlusionId;
             float scale;
 
-            tie->tieClass = TieClassLookup[*(int *)record];
+            tie->tieClass = TieClassLookup[*(int32_t *)record];
             if (tie->tieClass != lastClass) {
                 TieClasses[tie->tieClass]->instances = tie;
                 TieClasses[tie->tieClass]->instance_cnt = 0;
@@ -1526,11 +1527,11 @@ char *ResetLevelData(int reload)
 
             TieClasses[tie->tieClass]->instance_cnt++;
             tie->matrix = matrix;
-            tie->drawDist = (float)*(int *)(record + 4);
+            tie->drawDist = (float)*(int32_t *)(record + 4);
             tie->point_lights = 0xFFFF;
             tie->dir_lights_upd = 0;
             tie->dirLights = 0;
-            occlusionId = *(int *)(record + 0xC);
+            occlusionId = *(int32_t *)(record + 0xC);
             CopyVec4Inline(&matrix->mtx.v0, (Vec4 *)(record + 0x10));
             CopyVec4Inline(&matrix->mtx.v1, (Vec4 *)(record + 0x20));
             CopyVec4Inline(&matrix->mtx.v2, (Vec4 *)(record + 0x30));
@@ -1552,15 +1553,15 @@ char *ResetLevelData(int reload)
 
             FastMemCopy32(matrix->colors, record, 0x80);
             record += 0x80;
-            tie->dirLights = *(unsigned short *)record;
+            tie->dirLights = *(uint16_t *)record;
             record += 0x10;
         }
     }
 
     {
-        unsigned short *list = (unsigned short *)SPR_LIGHT_LIST;
+        uint16_t *list = (uint16_t *)SPR_LIGHT_LIST;
 
-        for (int index = 0; index < TieCnt; index++)
+        for (int32_t index = 0; index < TieCnt; index++)
             *list++ = index;
 
         *list = 0xFFFF;
@@ -1569,9 +1570,9 @@ char *ResetLevelData(int reload)
 
     {
         char *record = (char *)header + header->shrubs;
-        int count = *(int *)record;
-        int lastClass;
-        int index;
+        int32_t count = *(int32_t *)record;
+        int32_t lastClass;
+        int32_t index;
 
         ShrubInstances = (ShrubInstance *)mem;
         record += 0x10;
@@ -1580,15 +1581,15 @@ char *ResetLevelData(int reload)
         if (count != 0)
             FastMemSet(ShrubInstances, 0, count << 5);
 
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         ShrubMatrices = (ShrubMatrix *)mem;
         mem += ShrubCnt << 6;
         if (ShrubCnt != 0)
             FastMemSet(ShrubMatrices, 0, ShrubCnt << 6);
 
-        ShrubVertexColors = (unsigned char *)mem;
+        ShrubVertexColors = (uint8_t *)mem;
         mem += ShrubCnt * 0x60;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (ShrubCnt != 0)
             FastMemSet(ShrubVertexColors, 0, ShrubCnt * 0x60);
 
@@ -1599,7 +1600,7 @@ char *ResetLevelData(int reload)
         for (index = 0; index < ShrubCnt; index++) {
             ShrubInstance *shrub = ShrubInstances + index;
             ShrubMatrix *matrix = ShrubMatrices + index;
-            int shrubClass = ShrubClassLookup[*(int *)record];
+            int32_t shrubClass = ShrubClassLookup[*(int32_t *)record];
             float scale;
 
             shrub->s_class = shrubClass;
@@ -1638,8 +1639,8 @@ char *ResetLevelData(int reload)
             {
                 float sideScale = (FastVec3Length2(&matrix->mtx.v0) + FastVec3Length2(&matrix->mtx.v1)) * 0.5f;
                 float upScale = FastVec3Length2(&matrix->mtx.v2);
-                int fixedSide = FastFloatToInt(sideScale * 4096.0f);
-                int fixedUp = FastFloatToInt(upScale * 4096.0f);
+                int32_t fixedSide = FastFloatToInt(sideScale * 4096.0f);
+                int32_t fixedUp = FastFloatToInt(upScale * 4096.0f);
 
                 if (fixedUp > 0x10000)
                     fixedUp = 0x10000;
@@ -1651,21 +1652,21 @@ char *ResetLevelData(int reload)
             }
 
             {
-                int red;
-                int green;
-                int blue;
+                int32_t red;
+                int32_t green;
+                int32_t blue;
 
-                red = *(int *)record;
+                red = *(int32_t *)record;
                 record += 4;
-                green = *(int *)record;
+                green = *(int32_t *)record;
                 record += 4;
-                blue = *(int *)record;
+                blue = *(int32_t *)record;
                 record += 8;
                 green = (green << 8) | 0x80000000;
                 matrix->color = (blue << 16) | green | red;
             }
 
-            shrub->dir_lights = *(unsigned short *)record;
+            shrub->dir_lights = *(uint16_t *)record;
             record += 0x10;
 
             FastVecMtx3Mult((Vec4 *)shrub, (Vec4 *)ShrubClasses[shrubClass], &matrix->mtx);
@@ -1678,9 +1679,9 @@ char *ResetLevelData(int reload)
     }
 
     {
-        unsigned short *list = (unsigned short *)SPR_LIGHT_LIST;
+        uint16_t *list = (uint16_t *)SPR_LIGHT_LIST;
 
-        for (int index = 0; index < ShrubCnt; index++)
+        for (int32_t index = 0; index < ShrubCnt; index++)
             *list++ = index;
 
         *list = 0xFFFF;
@@ -1688,14 +1689,14 @@ char *ResetLevelData(int reload)
     }
 
     // Each shrub's colour is the average of its 24 vertex colours.
-    for (int index = 0; index < ShrubCnt; index++) {
-        unsigned char *color = ShrubVertexColors + index * 0x60;
-        int red = 0;
-        int green = 0;
-        int blue = 0;
-        int count = 24;
+    for (int32_t index = 0; index < ShrubCnt; index++) {
+        uint8_t *color = ShrubVertexColors + index * 0x60;
+        int32_t red = 0;
+        int32_t green = 0;
+        int32_t blue = 0;
+        int32_t count = 24;
 
-        for (int vertex = 0; vertex < count; vertex++) {
+        for (int32_t vertex = 0; vertex < count; vertex++) {
             red += color[0];
             green += color[1];
             blue += color[2];
@@ -1706,12 +1707,12 @@ char *ResetLevelData(int reload)
         blue /= count;
         red /= count;
         // 0x1C is ShrubMatrix::averageColor; written through a byte offset because indexing the struct array changes the addressing.
-        *(int *)((char *)ShrubMatrices + index * sizeof(ShrubMatrix) + 0x1C) = (blue << 16) | (green << 8) | red;
+        *(int32_t *)((char *)ShrubMatrices + index * sizeof(ShrubMatrix) + 0x1C) = (blue << 16) | (green << 8) | red;
     }
 
     if (header->cameras != 0) {
         char *record = (char *)header + header->cameras;
-        int count = *(int *)record;
+        int32_t count = *(int32_t *)record;
 
         ImportCameras = (ImportCamera *)mem;
         record += 0x10;
@@ -1720,10 +1721,10 @@ char *ResetLevelData(int reload)
         if (count != 0)
             FastMemSet(ImportCameras, 0, count << 5);
 
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
 
-        for (int index = 0; index < ImportCameraCnt; index++) {
-            ImportCameras[index].type = *(int *)record;
+        for (int32_t index = 0; index < ImportCameraCnt; index++) {
+            ImportCameras[index].type = *(int32_t *)record;
             record += 4;
             ImportCameras[index].pos[0] = ((float *)record)[0];
             ImportCameras[index].pos[1] = ((float *)record)[1];
@@ -1733,24 +1734,24 @@ char *ResetLevelData(int reload)
             ImportCameras[index].rot[1] = ((float *)record)[1];
             ImportCameras[index].rot[2] = ((float *)record)[2];
             record += 0xC;
-            ImportCameras[index].pVar = *(int *)record;
+            ImportCameras[index].pVar = *(int32_t *)record;
             record += 4;
         }
     }
 
     if (header->sounds != 0) {
         char *record = (char *)header + header->sounds;
-        int count = *(int *)record;
+        int32_t count = *(int32_t *)record;
 
         record += 0x10;
         audioState.soundInstanceCnt = count;
         if (count != 0) {
-            int size = count * 0x90;
-            int index;
+            int32_t size = count * 0x90;
+            int32_t index;
 
             audioState.soundInstances = (SoundInstance *)mem;
             mem += size;
-            mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+            mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
             FastMemSet(audioState.soundInstances, 0, size);
 
             for (index = 0; index < audioState.soundInstanceCnt; index++) {
@@ -1769,41 +1770,41 @@ char *ResetLevelData(int reload)
 
     {
         char *record = (char *)header + header->mobys;
-        int extraMobys;
-        int spawned = 0;
-        int recordCnt;
+        int32_t extraMobys;
+        int32_t spawned = 0;
+        int32_t recordCnt;
         char *nextRecord;
-        int index;
+        int32_t index;
 
-        recordCnt = *(int *)record;
+        recordCnt = *(int32_t *)record;
         record += 4;
-        extraMobys = *(int *)record;
+        extraMobys = *(int32_t *)record;
         record += 0xC;
         MobyInstances = (MobyInstance *)mem;
         FastMemSet(mem, 0, (recordCnt + extraMobys) << 8);
 
         for (index = 0; index < recordCnt; index++) {
-            int levelFlagIdx;
-            int flags;
-            int uid;
-            int bolts;
-            int boltsAlt;
-            int boltsBase;
-            int boltsAdjusted;
-            unsigned char mapSlot = MAPSLOT_NONE;
-            int skip = 0;
+            int32_t levelFlagIdx;
+            int32_t flags;
+            int32_t uid;
+            int32_t bolts;
+            int32_t boltsAlt;
+            int32_t boltsBase;
+            int32_t boltsAdjusted;
+            uint8_t mapSlot = MAPSLOT_NONE;
+            int32_t skip = 0;
 
-            nextRecord = record + ((*(int *)record >> 2) << 2);
+            nextRecord = record + ((*(int32_t *)record >> 2) << 2);
             record += 4;
-            levelFlagIdx = *(int *)record;
+            levelFlagIdx = *(int32_t *)record;
             record += 4;
-            flags = *(int *)record;
+            flags = *(int32_t *)record;
             record += 4;
-            uid = *(int *)record;
+            uid = *(int32_t *)record;
             record += 4;
-            bolts = *(int *)record;
+            bolts = *(int32_t *)record;
             record += 4;
-            boltsAlt = *(int *)record;
+            boltsAlt = *(int32_t *)record;
             record += 4;
             boltsBase = bolts;
             boltsAdjusted = boltsBase;
@@ -1865,21 +1866,21 @@ char *ResetLevelData(int reload)
 
             else {
                 MobyInstance *moby;
-                int onGround;
+                int32_t onGround;
                 float groundOffset;
-                int pVar;
-                int red;
-                int green;
-                int blue;
-                int light;
+                int32_t pVar;
+                int32_t red;
+                int32_t green;
+                int32_t blue;
+                int32_t light;
 
                 {
-                    short *slot = mobyIndexRemap + index;
+                    int16_t *slot = mobyIndexRemap + index;
 
                     *slot = spawned;
                 }
                 moby = MobyInstances + spawned;
-                InitMobyInstance(moby, *(int *)record);
+                InitMobyInstance(moby, *(int32_t *)record);
                 record += 4;
                 moby->unkB1 = mapSlot;
                 moby->uid = uid;
@@ -1890,9 +1891,9 @@ char *ResetLevelData(int reload)
                     moby->scale = moby->pClass->scale * *(float *)record;
 
                 record += 4;
-                moby->drawDistance = *(unsigned short *)record;
+                moby->drawDistance = *(uint16_t *)record;
                 record += 4;
-                moby->updateDistance = *(unsigned char *)record;
+                moby->updateDistance = *(uint8_t *)record;
                 record += 0xC;
                 moby->pos.x = ((float *)record)[0];
                 moby->pos.y = ((float *)record)[1];
@@ -1902,9 +1903,9 @@ char *ResetLevelData(int reload)
                 moby->rotation.y = ((float *)record)[1];
                 moby->rotation.z = ((float *)record)[2];
                 record += 0xC;
-                moby->group = *(unsigned char *)record;
+                moby->group = *(uint8_t *)record;
                 record += 4;
-                onGround = *(int *)record;
+                onGround = *(int32_t *)record;
                 record += 4;
                 groundOffset = *(float *)record;
                 record += 4;
@@ -1917,35 +1918,35 @@ char *ResetLevelData(int reload)
                 }
 
                 record += 4;
-                pVar = *(int *)record;
+                pVar = *(int32_t *)record;
                 moby->occlIndex = OCCL_NONE;
                 record += 4;
                 moby->pVar = (void *)pVar;
-                if (*(int *)record == 0)
+                if (*(int32_t *)record == 0)
                     moby->occlIndex = 0;
 
                 record += 4;
                 if (moby->pClass != 0)
-                    moby->pClass->modeBits |= *(unsigned short *)record;
+                    moby->pClass->modeBits |= *(uint16_t *)record;
 
-                moby->modeBits |= *(unsigned short *)record;
+                moby->modeBits |= *(uint16_t *)record;
                 record += 4;
                 if (moby->pClass != 0)
                     PostUpdateMoby(moby);
 
-                red = *(int *)record;
+                red = *(int32_t *)record;
                 record += 4;
-                green = *(int *)record;
+                green = *(int32_t *)record;
                 record += 4;
-                blue = *(int *)record;
+                blue = *(int32_t *)record;
                 record += 4;
-                light = *(int *)record;
+                light = *(int32_t *)record;
                 record += 4;
                 moby->colorManipulator = (blue << 16) + (green << 8) + red;
                 SetMobyLights(moby, moby->colorManipulator, 0, 0, 0);
                 moby->color = light;
-                if (*(int *)record != -1)
-                    Map_RegisterLevelObject(moby, *(int *)record);
+                if (*(int32_t *)record != -1)
+                    Map_RegisterLevelObject(moby, *(int32_t *)record);
 
                 spawned++;
             }
@@ -1958,8 +1959,8 @@ char *ResetLevelData(int reload)
         mem += (spawned + extraMobys) << 8;
         mobyVars = mem;
         mem += extraMobys << 7;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
-        MobyInstanceEnd = (MobyInstance *)((int)MobyInstances + ((spawned + extraMobys) << 8) - 0x100);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
+        MobyInstanceEnd = (MobyInstance *)((int32_t)MobyInstances + ((spawned + extraMobys) << 8) - 0x100);
     }
 
     if (header->pvarData != 0) {
@@ -1967,73 +1968,73 @@ char *ResetLevelData(int reload)
         PvarEntry *pvarTable = (PvarEntry *)((char *)header + header->pvarTable);
         MobyInstance *moby;
 
-        for (int index = 0; index < ImportCameraCnt; index++) {
-            int entry = ImportCameras[index].pVar;
+        for (int32_t index = 0; index < ImportCameraCnt; index++) {
+            int32_t entry = ImportCameras[index].pVar;
 
             if (entry < 0) {
                 ImportCameras[index].pVar = 0;
             }
 
             else {
-                int size = pvarTable[entry].size;
+                int32_t size = pvarTable[entry].size;
                 char *source = pvarData + pvarTable[entry].offset;
 
-                ImportCameras[index].pVar = (int)mem;
+                ImportCameras[index].pVar = (int32_t)mem;
                 FastMemCopy16(mem, source, size);
-                pvarTable[entry].offset = (int)mem;
+                pvarTable[entry].offset = (int32_t)mem;
                 mem += size;
             }
         }
 
-        for (int index = 0; index < audioState.soundInstanceCnt; index++) {
-            int entry = (int)audioState.soundInstances[index].pVar;
+        for (int32_t index = 0; index < audioState.soundInstanceCnt; index++) {
+            int32_t entry = (int32_t)audioState.soundInstances[index].pVar;
 
             if (entry < 0) {
                 audioState.soundInstances[index].pVar = 0;
             }
 
             else {
-                int size = pvarTable[entry].size;
+                int32_t size = pvarTable[entry].size;
                 char *source = pvarData + pvarTable[entry].offset;
 
                 audioState.soundInstances[index].pVar = mem;
                 FastMemCopy16(mem, source, size);
-                pvarTable[entry].offset = (int)mem;
+                pvarTable[entry].offset = (int32_t)mem;
                 mem += size;
             }
         }
 
         for (moby = MobyInstances; moby != MobyInstancePermEnd; moby++) {
-            int entry = (int)moby->pVar;
+            int32_t entry = (int32_t)moby->pVar;
 
             if (entry < 0) {
                 moby->pVar = 0;
             }
 
             else {
-                int size = pvarTable[entry].size;
+                int32_t size = pvarTable[entry].size;
                 char *source = pvarData + pvarTable[entry].offset;
 
                 moby->pVar = mem;
                 FastMemCopy16(mem, source, size);
-                pvarTable[entry].offset = (int)mem;
+                pvarTable[entry].offset = (int32_t)mem;
                 mem += size;
             }
         }
 
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
     }
 
     if (header->mobyLinks != 0) {
-        int *link = (int *)((char *)header + header->mobyLinks);
+        int32_t *link = (int32_t *)((char *)header + header->mobyLinks);
         PvarEntry *pvarTable = (PvarEntry *)((char *)header + header->pvarTable);
 
         while (link[0] >= 0) {
-            int pVar = pvarTable[link[0]].offset;
-            int fieldOffset = link[1];
+            int32_t pVar = pvarTable[link[0]].offset;
+            int32_t fieldOffset = link[1];
 
-            if (pVar >= (int)header) {
-                int *field = (int *)(pVar + fieldOffset);
+            if (pVar >= (int32_t)header) {
+                int32_t *field = (int32_t *)(pVar + fieldOffset);
 
                 if (*field >= 0)
                     *field = mobyIndexRemap[*field];
@@ -2044,15 +2045,15 @@ char *ResetLevelData(int reload)
     }
 
     if (header->pvarPointers != 0) {
-        int *fix = (int *)((char *)header + header->pvarPointers);
+        int32_t *fix = (int32_t *)((char *)header + header->pvarPointers);
         PvarEntry *pvarTable = (PvarEntry *)((char *)header + header->pvarTable);
 
         while (fix[0] >= 0) {
-            int pVar = pvarTable[fix[0]].offset;
-            int fieldOffset = fix[1];
+            int32_t pVar = pvarTable[fix[0]].offset;
+            int32_t fieldOffset = fix[1];
 
-            if (pVar >= (int)header) {
-                int *field = (int *)(pVar + fieldOffset);
+            if (pVar >= (int32_t)header) {
+                int32_t *field = (int32_t *)(pVar + fieldOffset);
 
                 *field += pVar;
             }
@@ -2064,48 +2065,48 @@ char *ResetLevelData(int reload)
     if (header->mobyGroups != 0) {
         char *section = (char *)header + header->mobyGroups;
         char *groups = mem;
-        int *offsets;
-        int groupCnt;
-        int size;
+        int32_t *offsets;
+        int32_t groupCnt;
+        int32_t size;
 
-        groupCnt = *(int *)section;
+        groupCnt = *(int32_t *)section;
         section += 4;
-        size = *(int *)section;
-        offsets = (int *)(section + 0xC);
+        size = *(int32_t *)section;
+        offsets = (int32_t *)(section + 0xC);
         mem += size;
         section = (char *)offsets + (groupCnt << 2);
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (size != 0)
             FastMemCopy16(groups, section, size);
 
         FastMemSet(MobyGroupEntries, 0, 0x1C0);
 
-        for (int index = 0; index < groupCnt; index++, offsets++) {
+        for (int32_t index = 0; index < groupCnt; index++, offsets++) {
             levelOrGroup = *offsets;
             if (levelOrGroup >= 0) {
-                int entry = (int)(groups + levelOrGroup);
-                unsigned short *source;
-                short *out;
+                int32_t entry = (int32_t)(groups + levelOrGroup);
+                uint16_t *source;
+                int16_t *out;
 
-                MobyGroupEntries[index] = (short *)entry;
-                source = (unsigned short *)entry;
-                out = (short *)source;
+                MobyGroupEntries[index] = (int16_t *)entry;
+                source = (uint16_t *)entry;
+                out = (int16_t *)source;
                 MobySdata15FFF4 = index + 1;
 
                 do {
-                    int groupWord = *source;
-                    short moby;
+                    int32_t groupWord = *source;
+                    int16_t moby;
 
-                    levelOrGroup = *(short *)source;
+                    levelOrGroup = *(int16_t *)source;
                     entry = (groupWord & 0x7FFF) << 1;
-                    entry += (int)mobyIndexRemap;
+                    entry += (int32_t)mobyIndexRemap;
                     levelOrGroup &= MOBY_GROUP_END;
-                    moby = *(short *)entry;
+                    moby = *(int16_t *)entry;
                     if (moby >= 0)
                         *out++ = moby;
 
                     if (levelOrGroup) {
-                        if ((int)MobyGroupEntries[index] < (int)out)
+                        if ((int32_t)MobyGroupEntries[index] < (int32_t)out)
                             out[-1] |= MOBY_GROUP_END;
 
                         else
@@ -2124,28 +2125,28 @@ char *ResetLevelData(int reload)
         char *section = (char *)header + header->sharedData;
         char *shared = mem;
         PvarEntry *pvarTable;
-        int size;
-        int fixCnt;
+        int32_t size;
+        int32_t fixCnt;
 
-        size = *(int *)section;
+        size = *(int32_t *)section;
         section += 4;
-        fixCnt = *(int *)section;
+        fixCnt = *(int32_t *)section;
         section += 0xC;
         mem += size;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (size != 0)
             FastMemCopy16(shared, section, size);
 
         section += size;
         pvarTable = (PvarEntry *)((char *)header + header->pvarTable);
 
-        for (int index = 0; index < fixCnt; index++) {
-            int word = *(int *)section;
-            int fieldOffset = word >> 16;
-            int pVar = pvarTable[word & 0xFFFF].offset;
+        for (int32_t index = 0; index < fixCnt; index++) {
+            int32_t word = *(int32_t *)section;
+            int32_t fieldOffset = word >> 16;
+            int32_t pVar = pvarTable[word & 0xFFFF].offset;
 
-            if (pVar >= (int)header)
-                *(int *)(pVar + fieldOffset) = (int)(shared + *(int *)(section + 4));
+            if (pVar >= (int32_t)header)
+                *(int32_t *)(pVar + fieldOffset) = (int32_t)(shared + *(int32_t *)(section + 4));
 
             section += 8;
         }
@@ -2154,20 +2155,20 @@ char *ResetLevelData(int reload)
     if (header->splines != 0) {
         char *section = (char *)header + header->splines;
         char *source;
-        int size;
+        int32_t size;
 
-        SplineCnt = *(int *)section;
-        source = section + *(int *)(section + 4);
-        size = *(int *)(section + 8);
+        SplineCnt = *(int32_t *)section;
+        source = section + *(int32_t *)(section + 4);
+        size = *(int32_t *)(section + 8);
         SplineData = mem;
         mem += size;
         section += 0x10;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (size != 0)
             FastMemCopy16(SplineData, source, size);
 
-        for (int index = 0; index < SplineCnt; index++) {
-            Splines[index] = (MobyPath *)(SplineData + *(int *)section);
+        for (int32_t index = 0; index < SplineCnt; index++) {
+            Splines[index] = (MobyPath *)(SplineData + *(int32_t *)section);
             section += 4;
         }
     }
@@ -2176,18 +2177,18 @@ char *ResetLevelData(int reload)
         char *section = (char *)header + header->grindPaths;
         char *source;
         char *data;
-        int count;
-        int size;
-        int index;
+        int32_t count;
+        int32_t size;
+        int32_t index;
 
-        count = *(int *)section;
+        count = *(int32_t *)section;
         GrindPathCnt = count;
-        source = section + *(int *)(section + 4);
-        size = *(int *)(section + 8);
+        source = section + *(int32_t *)(section + 4);
+        size = *(int32_t *)(section + 8);
         GrindPaths = (GrindPath *)mem;
         mem += count << 5;
         section += 0x10;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
 
         if (count > 0) {
             GrindPath *path = GrindPaths;
@@ -2196,7 +2197,7 @@ char *ResetLevelData(int reload)
             do {
                 CopyVec4Inline((Vec4 *)&path->bSphere, (Vec4 *)section);
                 section += 0x10;
-                path->unk14 = *(int *)section;
+                path->unk14 = *(int32_t *)section;
                 section += 0x10;
                 path++;
             } while (--index != 0);
@@ -2204,29 +2205,29 @@ char *ResetLevelData(int reload)
 
         data = mem;
         mem += size;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (size != 0)
             FastMemCopy16(data, source, size);
 
         for (index = 0; index < GrindPathCnt; index++) {
-            GrindPaths[index].data = data + *(int *)section;
+            GrindPaths[index].data = data + *(int32_t *)section;
             section += 4;
         }
     }
 
     if (header->pills != 0) {
         char *section = (char *)header + header->pills;
-        int count = *(int *)section;
+        int32_t count = *(int32_t *)section;
 
         Pills = mem;
         PillCnt = count;
         section += 0x10;
         mem += count * 0x90;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (count != 0)
             FastMemSet(Pills, 0, count * 0x90);
 
-        for (int index = 0; index < PillCnt; index++) {
+        for (int32_t index = 0; index < PillCnt; index++) {
             FastMemCopy32(Pills + index * 0x90, section, 0x90);
             section += 0x80;
         }
@@ -2234,17 +2235,17 @@ char *ResetLevelData(int reload)
 
     if (header->cuboids != 0) {
         char *section = (char *)header + header->cuboids;
-        int count = *(int *)section;
+        int32_t count = *(int32_t *)section;
 
         CuboidVolumes = (Cuboid *)mem;
         section += 0x10;
         CuboidCnt = count;
         mem += count << 7;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (count != 0)
             FastMemSet(CuboidVolumes, 0, count << 7);
 
-        for (int index = 0; index < CuboidCnt; index++) {
+        for (int32_t index = 0; index < CuboidCnt; index++) {
             FastMemCopy32(CuboidVolumes + index, section, 0x80);
             section += 0x80;
         }
@@ -2252,17 +2253,17 @@ char *ResetLevelData(int reload)
 
     if (header->spheres != 0) {
         char *section = (char *)header + header->spheres;
-        int count = *(int *)section;
+        int32_t count = *(int32_t *)section;
 
         SphereVolumes = (Sphere *)mem;
         section += 0x10;
         SphereCnt = count;
         mem += count << 7;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (count != 0)
             FastMemSet(SphereVolumes, 0, count << 7);
 
-        for (int index = 0; index < SphereCnt; index++) {
+        for (int32_t index = 0; index < SphereCnt; index++) {
             FastMemCopy32(SphereVolumes + index, section, 0x80);
             section += 0x80;
         }
@@ -2270,17 +2271,17 @@ char *ResetLevelData(int reload)
 
     if (header->cylinders != 0) {
         char *section = (char *)header + header->cylinders;
-        int count = *(int *)section;
+        int32_t count = *(int32_t *)section;
 
         CylinderVolumes = (Cylinder *)mem;
         section += 0x10;
         CylinderCnt = count;
         mem += count << 7;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (count != 0)
             FastMemSet(CylinderVolumes, 0, count << 7);
 
-        for (int index = 0; index < CylinderCnt; index++) {
+        for (int32_t index = 0; index < CylinderCnt; index++) {
             FastMemCopy32(CylinderVolumes + index, section, 0x80);
             section += 0x80;
         }
@@ -2288,50 +2289,50 @@ char *ResetLevelData(int reload)
 
     if (header->camCollGrid != 0) {
         char *section = (char *)header + header->camCollGrid;
-        int size = *(int *)section;
+        int32_t size = *(int32_t *)section;
 
         CamCollGrid = mem;
         section += 0x10;
         size += 0x4000;
         mem += size;
         FastMemCopy32(CamCollGrid, section, size);
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
     }
 
     if (header->pointLightGrid != 0) {
         char *section = (char *)header + header->pointLightGrid;
-        int size = *(int *)section;
+        int32_t size = *(int32_t *)section;
 
         PointLightGrid = mem;
         section += 0x10;
         size += 0x4000;
         mem += size;
         FastMemCopy32(PointLightGrid, section, size);
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
     }
 
     if (header->pointLights != 0) {
         char *section = (char *)header + header->pointLights;
-        int count = *(int *)section;
+        int32_t count = *(int32_t *)section;
 
         PointLightRecords = mem;
         section += 0x10;
         PointLightRecordCnt = count;
         mem += count << 5;
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (count != 0)
             FastMemCopy32(PointLightRecords, section, count << 5);
     }
 
     if (header->envSamples != 0) {
         char *section = (char *)header + header->envSamples;
-        int count = *(int *)section;
+        int32_t count = *(int32_t *)section;
 
         EnvSamples = (EnvSample *)mem;
         EnvSampleCnt = count;
         section += 0x10;
         mem += count * sizeof(EnvSample);
-        mem = (char *)(((unsigned int)mem + 0x3F) & 0xFFFFFFC0);
+        mem = (char *)(((uint32_t)mem + 0x3F) & 0xFFFFFFC0);
         if (count != 0)
             FastMemCopy32(EnvSamples, section, count * sizeof(EnvSample));
     }
@@ -2350,7 +2351,7 @@ char *ResetLevelData(int reload)
         if (Level == LEVEL_GEMLIK && bootSpaceTransitionState.shipVariant == SHIP_VARIANT_GEMLIK) {
             if (SpaceshipPreplaced != 0) {
                 for (moby = MobyInstances; moby->state != MOBY_LIST_END; moby++) {
-                    if ((short)moby->oClass == SpaceshipOClasses[bootSpaceTransitionState.shipVariant]) {
+                    if ((int16_t)moby->oClass == SpaceshipOClasses[bootSpaceTransitionState.shipVariant]) {
                         SetupSpaceShipVars(moby);
                         MB_SetAnimationNoBlend(moby, 1, 0);
                         break;
@@ -2380,13 +2381,13 @@ char *ResetLevelData(int reload)
     }
 
     if (OcclGrid != 0 && header->occlusion != 0) {
-        int *mapping = (int *)((char *)header + header->occlusion);
-        int *section = mapping;
-        int tfragMappingCnt;
-        int tieMappingCnt;
-        int mobyMappingCnt;
-        int tfragsStale = 1;
-        int tiesStale;
+        int32_t *mapping = (int32_t *)((char *)header + header->occlusion);
+        int32_t *section = mapping;
+        int32_t tfragMappingCnt;
+        int32_t tieMappingCnt;
+        int32_t mobyMappingCnt;
+        int32_t tfragsStale = 1;
+        int32_t tiesStale;
 
         tfragMappingCnt = mapping[0];
         tieMappingCnt = mapping[1];
@@ -2395,7 +2396,7 @@ char *ResetLevelData(int reload)
 
         if (TfragsCnt == tfragMappingCnt) {
             tfragsStale = 0;
-            for (int index = 0; index < tfragMappingCnt; index++) {
+            for (int32_t index = 0; index < tfragMappingCnt; index++) {
                 if (Tfrags[index].occlId != mapping[1])
                     tfragsStale = 1;
 
@@ -2410,8 +2411,8 @@ char *ResetLevelData(int reload)
         tiesStale = 1;
         if (TieInstanceEnd - TieInstances == tieMappingCnt) {
             tiesStale = 0;
-            for (int index = 0; index < tieMappingCnt; index++) {
-                int occlId = (unsigned short)mapping[1];
+            for (int32_t index = 0; index < tieMappingCnt; index++) {
+                int32_t occlId = (uint16_t)mapping[1];
 
                 if (TieInstances[index].occlIndex != occlId)
                     tiesStale = 1;
@@ -2426,14 +2427,14 @@ char *ResetLevelData(int reload)
 
         {
             MobyInstance *moby;
-            int stale = 0;
-            int missing = 0;
-            int occluded = 0;
+            int32_t stale = 0;
+            int32_t missing = 0;
+            int32_t occluded = 0;
 
             for (moby = MobyInstances; moby->state != MOBY_LIST_END; moby++) {
                 if (moby->occlIndex != OCCL_NONE) {
-                    int uid = (short)moby->uid;
-                    int entry;
+                    int32_t uid = (int16_t)moby->uid;
+                    int32_t entry;
 
                     occluded++;
                     for (entry = 0; entry < mobyMappingCnt; entry++) {
@@ -2448,7 +2449,7 @@ char *ResetLevelData(int reload)
                     }
 
                     else {
-                        int bit = mapping[entry * 2];
+                        int32_t bit = mapping[entry * 2];
 
                         moby->occlIndex = ((bit >> 3) << 8) | (1 << (bit & 7));
                     }
@@ -2461,14 +2462,14 @@ char *ResetLevelData(int reload)
 
         if (tfragsStale) {
             printf_stub("***\nocclusion out of date on tfrag\n***\n");
-            for (int index = 0; index < TfragsCnt; index++)
+            for (int32_t index = 0; index < TfragsCnt; index++)
                 Tfrags[index].occlIndex = OCCL_NONE;
         }
 
         else {
             mapping = section + 4;
-            for (int index = 0; index < tfragMappingCnt; index++) {
-                int bit = mapping[0];
+            for (int32_t index = 0; index < tfragMappingCnt; index++) {
+                int32_t bit = mapping[0];
 
                 Tfrags[index].occlIndex = ((bit >> 3) << 8) | (1 << (bit & 7));
                 mapping += 2;
@@ -2477,13 +2478,13 @@ char *ResetLevelData(int reload)
 
         if (tiesStale) {
             TieInstance *tie;
-            int missing = 0;
-            int occluded = 0;
+            int32_t missing = 0;
+            int32_t occluded = 0;
 
             mapping = &section[tfragMappingCnt * 2 + 4];
             for (tie = TieInstances; tie != TieInstanceEnd; tie++) {
-                int occlId = tie->occlIndex;
-                int entry;
+                int32_t occlId = tie->occlIndex;
+                int32_t entry;
 
                 occluded++;
                 for (entry = 0; entry < tieMappingCnt; entry++) {
@@ -2497,7 +2498,7 @@ char *ResetLevelData(int reload)
                 }
 
                 else {
-                    int bit = mapping[entry * 2];
+                    int32_t bit = mapping[entry * 2];
 
                     tie->occlIndex = ((bit >> 3) << 8) | (1 << (bit & 7));
                 }
@@ -2508,8 +2509,8 @@ char *ResetLevelData(int reload)
 
         else {
             mapping = &section[tfragMappingCnt * 2 + 4];
-            for (int index = 0; index < tieMappingCnt; index++) {
-                int bit = mapping[0];
+            for (int32_t index = 0; index < tieMappingCnt; index++) {
+                int32_t bit = mapping[0];
 
                 TieInstances[index].occlIndex = ((bit >> 3) << 8) | (1 << (bit & 7));
                 mapping += 2;
@@ -2530,7 +2531,7 @@ char *ResetLevelData(int reload)
         for (tie = TieInstances; tie != TieInstanceEnd; tie++)
             tie->occlIndex = OCCL_NONE;
 
-        for (int index = 0; index < TfragsCnt; index++)
+        for (int32_t index = 0; index < TfragsCnt; index++)
             Tfrags[index].occlIndex = OCCL_NONE;
 
         Debug.occlusionMode = 0;
@@ -2571,12 +2572,12 @@ char *ResetLevelData(int reload)
     return mem;
 }
 
-int SetupLevelWadBuffer(void)
+int32_t SetupLevelWadBuffer(void)
 {
     // The level WAD goes at the top of RAM, page aligned and with room for its header.
-    int size = (bootAssets.frontbin.length * 0x800 + 0x1057) & 0xFFFFF000;
+    int32_t size = (bootAssets.frontbin.length * 0x800 + 0x1057) & 0xFFFFF000;
 
-    levelRoot = (int *)((int)(LevelWadBufferEnd - size) & ~0xF);
+    levelRoot = (int32_t *)((int32_t)(LevelWadBufferEnd - size) & ~0xF);
 
     // The sound bank is read in right after the 0x60-byte header.
     levelRoot[LEVEL_WAD_SOUND_BANK] = 0x60;
@@ -2605,24 +2606,24 @@ enum LevelLoadStage {
 
 // Top of the IOP memory the level streams its archives into, working downwards.
 extern char IopLevelTop[];
-extern short SpaceshipVariant[];
-extern int cdStallFrames;
-extern int cdSlowedDown;
-extern int cdSpindleControl;
-extern unsigned int levelSoundBank;
-extern int videoModePal;
+extern int16_t SpaceshipVariant[];
+extern int32_t cdStallFrames;
+extern int32_t cdSlowedDown;
+extern int32_t cdSpindleControl;
+extern uint32_t levelSoundBank;
+extern int32_t videoModePal;
 
-int music_LoadBankFromEE(void *destination, int sector, int sectors);
-void sound_LoadBankCB(unsigned int bank, unsigned long userData);
+int32_t music_LoadBankFromEE(void *destination, int32_t sector, int32_t sectors);
+void sound_LoadBankCB(uint32_t bank, uint64_t userData);
 
 // One step of streaming the level's IOP files (sound bank, spaceship and gameplay
 // archives) and swapping in the new sound bank. Returns 1 once everything is loaded.
-int LoadLevelFiles(void)
+int32_t LoadLevelFiles(void)
 {
-    int ship = SpaceshipVariant[0] + 1;
-    int bytes;
-    int sector;
-    int sectors;
+    int32_t ship = SpaceshipVariant[0] + 1;
+    int32_t bytes;
+    int32_t sector;
+    int32_t sectors;
     char *gameplayBuffer;
     char *spaceshipBuffer;
     char *soundBankBuffer;
@@ -2631,12 +2632,12 @@ int LoadLevelFiles(void)
         cdStallFrames++;
 
         if (cdSpindleControl == 1 && cdStallFrames > CD_STALL_FRAMES) {
-            int retryStage;
+            int32_t retryStage;
 
             cdSlowedDown = cdSpindleControl;
             retryStage = LevelLoad.stage - 1;
             cdSpindleControl = 0;
-            if ((unsigned short)retryStage < 3)
+            if ((uint16_t)retryStage < 3)
                 LevelLoad.stage = retryStage;
 
             sceCdBreak();
@@ -2645,16 +2646,16 @@ int LoadLevelFiles(void)
     }
 
     if (sceCdGetError() != 0 && cdSlowedDown == 0) {
-        int retryStage;
+        int32_t retryStage;
 
         cdSlowedDown = 1;
         retryStage = LevelLoad.stage - 1;
         cdSpindleControl = 0;
-        if ((unsigned short)retryStage < 3)
+        if ((uint16_t)retryStage < 3)
             LevelLoad.stage = retryStage;
     }
 
-    switch ((short)LevelLoad.stage) {
+    switch ((int16_t)LevelLoad.stage) {
     case LOAD_STAGE_SOUND_BANK_READ:
         if (videoModePal)
             bytes = ROUND_UP_4K(bootAssets.gameplayPal.length << SECTOR_SHIFT);
@@ -2725,7 +2726,7 @@ int LoadLevelFiles(void)
             return 0;
 
         levelSoundBank = 0xFFFFFFFF;
-        snd_BankLoadFromEE_CB((char *)(LevelLoad.soundBank->bankOffset + (int)LevelLoad.soundBank), sound_LoadBankCB, (unsigned int)&levelSoundBank);
+        snd_BankLoadFromEE_CB((char *)(LevelLoad.soundBank->bankOffset + (int32_t)LevelLoad.soundBank), sound_LoadBankCB, (uint32_t)&levelSoundBank);
         LevelLoad.stage++;
         break;
 
@@ -2747,66 +2748,66 @@ int LoadLevelFiles(void)
 // Retail clears the hint's next time with an unaligned store.
 struct UnalignedHintTime {
     char unk0[0x10];
-    int nextTime __attribute__((packed, aligned(1)));
+    int32_t nextTime __attribute__((packed, aligned(1)));
 };
 
 
 // The core header's sound table: spans of 4-byte sound references (offset from the
 // table, count), the level's own first, then one per moby class.
 struct SoundSpan {
-    short offset;
-    short count;
+    int16_t offset;
+    int16_t count;
 };
 
 #define LEVEL_TEXTURE_REF(texDef, texData) \
     ((texData) + (texDef).offset + (FastLog2((texDef).width) << 28))
-#define KILOBYTES(bytes) (FastIntToFloat((int)(bytes)) * (1.0f / 1024.0f))
-#define MEGABYTES(bytes) (FastIntToFloat((int)(bytes)) * (1.0f / 1048576.0f))
+#define KILOBYTES(bytes) (FastIntToFloat((int32_t)(bytes)) * (1.0f / 1024.0f))
+#define MEGABYTES(bytes) (FastIntToFloat((int32_t)(bytes)) * (1.0f / 1048576.0f))
 #define OS_MEMORY_SIZE 0x100000
 
-extern int MobyRefCurrent;      // the moby reference last loaded, -1 for none
-extern unsigned long VisGifSpecialTemplate3[3];
-extern int DrawSdata15F40C;     // the level's texture data
-extern int EffectTextureData;     // the level's effect texture data
-extern unsigned char occlCharTable[][16];
-extern int TfragTexCnt;
-extern int TfragTexLocs[];
-extern int MobyTextureCount;     // moby texture count
-extern int MobyTexLocs[];
+extern int32_t MobyRefCurrent;      // the moby reference last loaded, -1 for none
+extern uint64_t VisGifSpecialTemplate3[3];
+extern int32_t DrawSdata15F40C;     // the level's texture data
+extern int32_t EffectTextureData;     // the level's effect texture data
+extern uint8_t occlCharTable[][16];
+extern int32_t TfragTexCnt;
+extern int32_t TfragTexLocs[];
+extern int32_t MobyTextureCount;     // moby texture count
+extern int32_t MobyTexLocs[];
 extern char MemoryMapNewline[];
 extern char *OcclOct;
-extern int EffectTableCnt;
-extern int *EffectTableEntries;
-extern int *EffectTableOffsets;
-extern int TieTexCnt;
-extern int ShrubTexCnt;
-extern int TieTexLocs[];
-extern int ShrubTexLocs[];
+extern int32_t EffectTableCnt;
+extern int32_t *EffectTableEntries;
+extern int32_t *EffectTableOffsets;
+extern int32_t TieTexCnt;
+extern int32_t ShrubTexCnt;
+extern int32_t TieTexLocs[];
+extern int32_t ShrubTexLocs[];
 extern TextureDef MobyTexDefs[];
-extern int savedLevelSoundBank;
-extern int MobyRefCnt;
-extern int MobyRefOClasses[];
+extern int32_t savedLevelSoundBank;
+extern int32_t MobyRefCnt;
+extern int32_t MobyRefOClasses[];
 extern char *MobyRefData[];
-extern int MobyRefUnk[];
+extern int32_t MobyRefUnk[];
 extern u_long128 MobyRefTexRefs[];
-extern short MobyRefSounds[][16];
+extern int16_t MobyRefSounds[][16];
 extern SoundDef *LevelSounds;
-extern int LevelSoundCnt;
+extern int32_t LevelSoundCnt;
 extern char LevelProgramEnd[];
-extern int LevelUnkVars[16];
+extern int32_t LevelUnkVars[16];
 
-void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int oClass);
+void ParseTieClass(char *classData, TextureDef *texDefs, char *texRefs, int32_t oClass);
 void UpdateMobysInitial(void);
 
 // Loads the level: (on a full load) its core data, textures, classes, sounds and spaceship,
 // then its gameplay objects. keep restores the checkpoint state instead of clearing it.
-int InitLevelFromWad(int full, int keep)
+int32_t InitLevelFromWad(int32_t full, int32_t keep)
 {
     MEMSLOTS *slots = &MemSlots;
     LevelCoreHeader *header = (LevelCoreHeader *)slots->vu1_chain[0];
-    int *levelFile = (int *)LevelLoad.soundBank;  // the level WAD
+    int32_t *levelFile = (int32_t *)LevelLoad.soundBank;  // the level WAD
     char *base;
-    int used;
+    int32_t used;
     char *soundRefs;
     char *mem;
     char *end;
@@ -2816,18 +2817,18 @@ int InitLevelFromWad(int full, int keep)
     TextureDef *tieTexDefs;
     TextureDef *shrubTexDefs;
     char *soundTable;
-    int entryIndex;
-    int refIndex;
-    int soundCnt;
-    int soundIndex;
-    int tfragTex, mobyTex, tieTex, shrubTex;
-    int mobyRef;
+    int32_t entryIndex;
+    int32_t refIndex;
+    int32_t soundCnt;
+    int32_t soundIndex;
+    int32_t tfragTex, mobyTex, tieTex, shrubTex;
+    int32_t mobyRef;
     char *seqOffset;
-    int seq;
+    int32_t seq;
     char *mobyRefEntry;
-    int var;
-    int classIndex;
-    int sound;
+    int32_t var;
+    int32_t classIndex;
+    int32_t sound;
     char *classEntry;
 
     if (full)
@@ -2835,14 +2836,14 @@ int InitLevelFromWad(int full, int keep)
 
     base = (char *)slots->levelBase;
     if (full) {
-        FastMemCopy16(header, (char *)(levelFile[4] + (int)levelFile), levelFile[5]);
+        FastMemCopy16(header, (char *)(levelFile[4] + (int32_t)levelFile), levelFile[5]);
         DrawSdata15F40C = 0;
         FastMemCopy32(CheckpointLevelFlags, occlCharTable[Level], 0x10);
-        ParsePermGsRam((char *)(levelFile[6] + (int)levelFile), header->permTexCnt, (PermGsTexture *)((char *)header + header->permTexs));
+        ParsePermGsRam((char *)(levelFile[6] + (int32_t)levelFile), header->permTexCnt, (PermGsTexture *)((char *)header + header->permTexs));
         savedLevelSoundBank = levelSoundBank;
         FlushCache(0);
-        used = WadDecompress((char *)(levelFile[0x14] + (int)levelFile), base);
-        DrawSdata15F40C = (int)(base + header->texData);
+        used = WadDecompress((char *)(levelFile[0x14] + (int32_t)levelFile), base);
+        DrawSdata15F40C = (int32_t)(base + header->texData);
 
         VisGifSpecialTemplate[0] = SCE_GS_SET_TEX0((GSmemBase + header->tex128) >> 8, 2, GS_PSMT8, 7, 7, 1, 0, (GSmemBase + header->clut128) >> 8, 0, 0, 0, 4);
         VisGifSpecialTemplate[1] = 0x0000FFA0000000E0;
@@ -2876,7 +2877,7 @@ int InitLevelFromWad(int full, int keep)
         for (shrubTex = 0; shrubTex < ShrubTexCnt; shrubTex++)
             ShrubTexLocs[shrubTex] = LEVEL_TEXTURE_REF(shrubTexDefs[shrubTex], DrawSdata15F40C);
 
-        ParseTfrag(base + header->tfrags, (short *)((char *)header + header->tfragTexs));
+        ParseTfrag(base + header->tfrags, (int16_t *)((char *)header + header->tfragTexs));
         if (header->occlusion)
             OcclGrid = base + header->occlusion;
         else
@@ -2890,14 +2891,14 @@ int InitLevelFromWad(int full, int keep)
         ParseColl(base + header->collision);
 
         for (entryIndex = 0, classEntry = (char *)header + header->mobyClasses; entryIndex < header->mobyClassCnt; entryIndex++, classEntry += 0x20)
-            ParseMoby(*(int *)classEntry ? base + *(int *)classEntry : 0, (short *)((char *)header + header->mobyTexs), classEntry + 0x10, *(int *)(classEntry + 4));
+            ParseMoby(*(int32_t *)classEntry ? base + *(int32_t *)classEntry : 0, (int16_t *)((char *)header + header->mobyTexs), classEntry + 0x10, *(int32_t *)(classEntry + 4));
 
-        PrintMobyMemory((int *)((char *)header + header->mobyClasses), header->mobyClasses);
+        PrintMobyMemory((int32_t *)((char *)header + header->mobyClasses), header->mobyClasses);
 
         // Ratchet's animations, shared by every level.
         for (seq = 0, seqOffset = (char *)header + header->ratchetSeqs; seq < MobyClasses[0]->sequenceCount; seq++, seqOffset += 4) {
-            if (*(int *)seqOffset) {
-                MobyClasses[0]->animations[seq] = (MobySeq *)(base + *(int *)seqOffset);
+            if (*(int32_t *)seqOffset) {
+                MobyClasses[0]->animations[seq] = (MobySeq *)(base + *(int32_t *)seqOffset);
                 ParseMobySeq(MobyClasses[0], seq);
             }
         }
@@ -2907,29 +2908,29 @@ int InitLevelFromWad(int full, int keep)
         MobyRefBuffer = 0;
         MobyRefCnt = header->mobyRefCnt;
         for (mobyRef = 0; mobyRef < header->mobyRefCnt; mobyRef++, mobyRefEntry += 0x10) {
-            MobyRefOClasses[mobyRef] = *(int *)(mobyRefEntry + 4);
-            MobyRefData[mobyRef] = base + *(int *)mobyRefEntry;
-            MobyRefUnk[mobyRef] = *(int *)(mobyRefEntry + 8);
+            MobyRefOClasses[mobyRef] = *(int32_t *)(mobyRefEntry + 4);
+            MobyRefData[mobyRef] = base + *(int32_t *)mobyRefEntry;
+            MobyRefUnk[mobyRef] = *(int32_t *)(mobyRefEntry + 8);
             {
-                int texRefsOffset = (unsigned char)MobyClassLookup[*(int *)(mobyRefEntry + 4)] * 32 + 0x10;
+                int32_t texRefsOffset = (uint8_t)MobyClassLookup[*(int32_t *)(mobyRefEntry + 4)] * 32 + 0x10;
 
                 CopyVec4Inline((Vec4 *)&MobyRefTexRefs[mobyRef], (Vec4 *)((char *)header + header->mobyClasses + texRefsOffset));
             }
         }
 
         for (entryIndex = 0, classEntry = (char *)header + header->tieClasses; entryIndex < header->tieClassCnt; entryIndex++, classEntry += 0x20)
-            ParseTieClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->tieTexs), classEntry + 0x10, *(int *)(classEntry + 4));
+            ParseTieClass(base + *(int32_t *)classEntry, (TextureDef *)((char *)header + header->tieTexs), classEntry + 0x10, *(int32_t *)(classEntry + 4));
 
         STUB_RET_255950((char *)header + header->tieClasses, header->tieClassCnt);
 
         for (entryIndex = 0, classEntry = (char *)header + header->shrubClasses; entryIndex < header->shrubClassCnt; entryIndex++, classEntry += 0x30)
-            ParseShrubClass(base + *(int *)classEntry, (TextureDef *)((char *)header + header->shrubTexs), classEntry + 0x10, (BillboardTexDef *)(classEntry + 0x20), *(int *)(classEntry + 4));
+            ParseShrubClass(base + *(int32_t *)classEntry, (TextureDef *)((char *)header + header->shrubTexs), classEntry + 0x10, (BillboardTexDef *)(classEntry + 0x20), *(int32_t *)(classEntry + 4));
 
-        EffectTextureData = (int)(base + header->fxTexData);
-        ParseEffectTexs((int *)((char *)header + header->fxTexs), header->fxTexCnt);
+        EffectTextureData = (int32_t)(base + header->fxTexData);
+        ParseEffectTexs((int32_t *)((char *)header + header->fxTexs), header->fxTexCnt);
 
         if (header->effectTable) {
-            RelocEffectTable((int *)(base + header->effectTable));
+            RelocEffectTable((int32_t *)(base + header->effectTable));
         } else {
             EffectTableCnt = 0;
             EffectTableEntries = 0;
@@ -2937,7 +2938,7 @@ int InitLevelFromWad(int full, int keep)
         }
 
         if (header->byteGrid) {
-            LoadByteGrid((int *)(base + header->byteGrid));
+            LoadByteGrid((int32_t *)(base + header->byteGrid));
         } else {
             byteGridStride = 0;
             byteGridRows = 0;
@@ -2955,13 +2956,13 @@ int InitLevelFromWad(int full, int keep)
             char *partTexData = base + header->partTexData;
             char *partTexDefs = (char *)header + header->partTexs;
 
-            ParseParticleTexs((int *)((char *)header + header->partTexDefs), (int)partTexData, (int *)partTexDefs, header->partTexCnt);
+            ParseParticleTexs((int32_t *)((char *)header + header->partTexDefs), (int32_t)partTexData, (int32_t *)partTexDefs, header->partTexCnt);
         }
 
         // The level's sounds, then each moby class's.
         soundTable = (char *)header + header->sounds;
         span = (SoundSpan *)soundTable;
-        mem = (char *)((unsigned int)(base + used + 0x3F) & ~0x3F);
+        mem = (char *)((uint32_t)(base + used + 0x3F) & ~0x3F);
         soundCnt = span->count;
         LevelSounds = (SoundDef *)mem;
         LevelSoundCnt = soundCnt;
@@ -2974,7 +2975,7 @@ int InitLevelFromWad(int full, int keep)
                 printf_stub("internal level sound mismatch\n");
                 LevelSounds[sound].index = -1;
             } else {
-                LevelSounds[sound].index = *(unsigned short *)(soundRefs + LevelSounds[sound].index * 4);
+                LevelSounds[sound].index = *(uint16_t *)(soundRefs + LevelSounds[sound].index * 4);
             }
             LevelSounds[sound].bank_index = levelSoundBank;
         }
@@ -2993,7 +2994,7 @@ int InitLevelFromWad(int full, int keep)
                     FastMemSet(MobyRefSounds[refIndex], -1, 0x20);
                     soundRefs = soundTable + span->offset;
                     for (soundIndex = 0; soundIndex < span->count && soundIndex < 15; soundIndex++, soundRefs += 4)
-                        MobyRefSounds[refIndex][soundIndex] = *(unsigned short *)soundRefs;
+                        MobyRefSounds[refIndex][soundIndex] = *(uint16_t *)soundRefs;
                 }
             } else {
                 if (span->count != mobyClass->soundCount)
@@ -3001,16 +3002,16 @@ int InitLevelFromWad(int full, int keep)
 
                 soundRefs = soundTable + span->offset;
                 for (soundIndex = 0; soundIndex < MobyClasses[classIndex]->soundCount; soundIndex++, soundRefs += 4) {
-                    MobyClasses[classIndex]->soundDefs[soundIndex].index = *(unsigned short *)soundRefs;
+                    MobyClasses[classIndex]->soundDefs[soundIndex].index = *(uint16_t *)soundRefs;
                     MobyClasses[classIndex]->soundDefs[soundIndex].bank_index = levelSoundBank;
                 }
             }
         }
 
-        MemSlots.levelData = (unsigned char *)ParseMobyPack((char *)((unsigned int)end & ~0x3F), header);
+        MemSlots.levelData = (uint8_t *)ParseMobyPack((char *)((uint32_t)end & ~0x3F), header);
     }
 
-    MemSlots.levelEnd = (unsigned char *)ResetLevelData(full);
+    MemSlots.levelEnd = (uint8_t *)ResetLevelData(full);
 
     if (full) {
         char *codeEnd;
@@ -3020,19 +3021,19 @@ int InitLevelFromWad(int full, int keep)
         codeEnd = LevelProgramEnd;
         printf_stub("code mem:       %.1fK\n", KILOBYTES(codeEnd - OS_MEMORY_SIZE));
         printf_stub("dead space:     %.1fK\n", KILOBYTES((char *)MemSlots.base - codeEnd));
-        printf_stub("vu chain bufs:  %.1fK\n", KILOBYTES(MemSlots.hudHeap - (unsigned char *)MemSlots.base));
+        printf_stub("vu chain bufs:  %.1fK\n", KILOBYTES(MemSlots.hudHeap - (uint8_t *)MemSlots.base));
         printf_stub("hud:            %.1fK\n", KILOBYTES(MemSlots.gadgetBuffer - MemSlots.hudHeap));
         printf_stub("gadget buffer:  %.1fK\n", KILOBYTES(MemSlots.levelBase - MemSlots.gadgetBuffer));
         if (OcclGrid != 0)
-            printf_stub("tfrag geom:     %.1fK\n", KILOBYTES((unsigned char *)OcclGrid - MemSlots.levelBase));
+            printf_stub("tfrag geom:     %.1fK\n", KILOBYTES((uint8_t *)OcclGrid - MemSlots.levelBase));
         else if (Sky != 0)
-            printf_stub("tfrag geom:     %.1fK\n", KILOBYTES((unsigned char *)Sky - MemSlots.levelBase));
+            printf_stub("tfrag geom:     %.1fK\n", KILOBYTES((uint8_t *)Sky - MemSlots.levelBase));
         else
             printf_stub("tfrag geom:     unknown\n");
 
         if (OcclGrid != 0) {
             if (Sky != 0)
-                printf_stub("occlusion:      %.1fK\n", KILOBYTES((int)Sky - (int)OcclGrid));
+                printf_stub("occlusion:      %.1fK\n", KILOBYTES((int32_t)Sky - (int32_t)OcclGrid));
             else
                 printf_stub("occlusion:      %.1fK\n", KILOBYTES(CollOutput.grid - (char *)OcclGrid));
         }
@@ -3040,7 +3041,7 @@ int InitLevelFromWad(int full, int keep)
         if (header->sky)
             printf_stub("sky:            %.1fK\n", KILOBYTES(CollOutput.grid - (char *)Sky));
 
-        printf_stub("collision:      %.1fK\n", KILOBYTES(DrawSdata15F40C - (int)CollOutput.grid));
+        printf_stub("collision:      %.1fK\n", KILOBYTES(DrawSdata15F40C - (int32_t)CollOutput.grid));
         printf_stub("shared vram:    %.1fK\n", KILOBYTES((PartTexs[0].tex >> 4) - DrawSdata15F40C));
         printf_stub("particle vram:  %.1fK\n", KILOBYTES(EffectTextureData - (PartTexs[0].tex >> 4)));
         printf_stub("effects vram:   %.1fK\n", KILOBYTES((char *)MobyClasses[0] - (char *)EffectTextureData));
@@ -3061,10 +3062,10 @@ int InitLevelFromWad(int full, int keep)
         printf_stub("paths:          %.1fK\n", KILOBYTES((char *)PartInstances - (char *)SplineData));
         printf_stub("part insts:     %.1fK\n", 128.0);
         printf_stub(MemoryMapNewline);
-        printf_stub("end of mem:     %.1fM\n", MEGABYTES((int)PartInstances + 0x20000));
+        printf_stub("end of mem:     %.1fM\n", MEGABYTES((int32_t)PartInstances + 0x20000));
         printf_stub(MemoryMapNewline);
         {
-            unsigned char *start = (unsigned char *)MemSlots.base - 0x2D0000;
+            uint8_t *start = (uint8_t *)MemSlots.base - 0x2D0000;
 
             printf_stub("estimated mem:  %.1fM\n", MEGABYTES(MemSlots.levelEnd - start));
         }
@@ -3092,20 +3093,20 @@ int InitLevelFromWad(int full, int keep)
 char MemoryMapNewline[] = "\n";
 
 // Per mission, 0xFF once its level flag is set (ResetLevelData).
-unsigned char CheckpointLevelFlags[16] = { 0 };
+uint8_t CheckpointLevelFlags[16] = { 0 };
 
-int byteGridStride = 0;
-int byteGridRows = 0;
+int32_t byteGridStride = 0;
+int32_t byteGridRows = 0;
 float byteGridMin = 0;
 float byteGridMax = 0;
-unsigned char *byteGridData = 0;
+uint8_t *byteGridData = 0;
 
 // Starts streaming a chunk of the current npc scene from the disc into the scene buffer.
-int PreLoadNpcChunk(int chunkId)
+int32_t PreLoadNpcChunk(int32_t chunkId)
 {
-    unsigned char *buffer = SceneLoad.buffer;
-    int sector;
-    int length;
+    uint8_t *buffer = SceneLoad.buffer;
+    int32_t sector;
+    int32_t length;
 
     if (videoModePal) {
         length = bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunkId + 1] - bootAssets.scenes[SceneLoad.sceneId].palChunkSectors[chunkId];
@@ -3126,19 +3127,19 @@ int PreLoadNpcChunk(int chunkId)
 }
 
 struct NpcChunk {
-    int numFrames;
-    int subtitles;
-    int speechFrame;
-    int mobyCount;
-    int cameraFrames;
-    int actors[1];
+    int32_t numFrames;
+    int32_t subtitles;
+    int32_t speechFrame;
+    int32_t mobyCount;
+    int32_t cameraFrames;
+    int32_t actors[1];
 };
 
 struct NpcActor {
-    int oClass;
-    int unk_04;
-    int unk_08;
-    int vars;
+    int32_t oClass;
+    int32_t unk_04;
+    int32_t unk_08;
+    int32_t vars;
     MobySeq sequence;
 };
 
@@ -3148,13 +3149,13 @@ void ParseNpcChunk(void)
     WadDecompress(SceneLoad.buffer, SceneLoad.decodedChunk);
     FlushCache(0);
 
-    unsigned char *base = SceneLoad.decodedChunk;
+    uint8_t *base = SceneLoad.decodedChunk;
     NpcChunk *chunk = (NpcChunk *)base;
-    int *actors = chunk->actors;
+    int32_t *actors = chunk->actors;
 
     SceneLoad.cameraFrame = 0;
     SceneLoad.numFrames = chunk->numFrames;
-    int subtitleOffset = chunk->subtitles;
+    int32_t subtitleOffset = chunk->subtitles;
     SceneLoad.speechFrame = chunk->speechFrame;
     SceneLoad.mobyCount = chunk->mobyCount;
     SceneLoad.cameraFrames = (SceneCameraFrame *)(base + chunk->cameraFrames);
@@ -3164,12 +3165,12 @@ void ParseNpcChunk(void)
     else
         SceneLoad.subtitles = base + subtitleOffset;
 
-    for (int actorIndex = 0; actorIndex < SceneLoad.mobyCount; actorIndex++) {
+    for (int32_t actorIndex = 0; actorIndex < SceneLoad.mobyCount; actorIndex++) {
         MobySeq *sequence = (MobySeq *)(base + *actors++);
-        int oClass = *(int *)sequence;
+        int32_t oClass = *(int32_t *)sequence;
         sequence = (MobySeq *)&((NpcActor *)sequence)->vars;
-        unsigned char *vars = base + *(int *)sequence;
-        sequence = (MobySeq *)((int *)sequence + 1);
+        uint8_t *vars = base + *(int32_t *)sequence;
+        sequence = (MobySeq *)((int32_t *)sequence + 1);
 
         if (gameMode == GAME_MODE_SPACE && actorIndex == 0 && oClass == 0x215)
             oClass = SpaceshipOClasses[bootSpaceTransitionState.shipVariant];
@@ -3177,7 +3178,7 @@ void ParseNpcChunk(void)
         MobyInstance *moby = SceneLoad.mobys[actorIndex];
         if (moby == 0) {
             moby = CreateMoby(oClass);
-            int animation = moby->pClass->sequenceCount;
+            int32_t animation = moby->pClass->sequenceCount;
             moby->pClass->sequenceCount = animation + 1;
             moby->updateId = animation;
             moby->modeBits |= NO_UPDATE | NO_POST_UPDATE;
@@ -3187,7 +3188,7 @@ void ParseNpcChunk(void)
             moby->collision = 0;
 
             if (Hero.moby == 0)
-                moby->lights = (((unsigned long long)0xE0E0 << 16) | 0xE000) << 22;
+                moby->lights = (((uint64_t)0xE0E0 << 16) | 0xE000) << 22;
             else
                 moby->lights = Hero.moby->lights;
 
@@ -3199,8 +3200,8 @@ void ParseNpcChunk(void)
 
         moby->pVar = vars;
         moby->pClass->animations[moby->updateId] = sequence;
-        for (int frame = 0; frame < sequence->frameCount; frame++)
-            sequence->frames[frame] = (MobySeqFrame *)((unsigned char *)sequence + (int)sequence->frames[frame]);
+        for (int32_t frame = 0; frame < sequence->frameCount; frame++)
+            sequence->frames[frame] = (MobySeqFrame *)((uint8_t *)sequence + (int32_t)sequence->frames[frame]);
     }
 }
 
@@ -3208,13 +3209,13 @@ void ParseNpcChunk(void)
 static inline void SetSceneChunks(void)
 {
     SceneChunkEntry *entry = (SceneChunkEntry *)SceneLoad.buffer;
-    int chunk;
+    int32_t chunk;
 
     for (chunk = 0; chunk < SCENE_MAX_CHUNKS && entry->length != 0; chunk++, entry++)
         SceneLoad.chunks[chunk] = SceneLoad.buffer + (entry->offset + SCENE_HEADER_SIZE);
 }
 
-void LoadWeaponCutscene(int weapon)
+void LoadWeaponCutscene(int32_t weapon)
 {
     if (!videoModePal)
         music_LoadFile(SceneLoad.buffer, bootAssets.weaponScenes[weapon].offset, bootAssets.weaponScenes[weapon].length);
@@ -3229,14 +3230,14 @@ void LoadWeaponCutscene(int weapon)
     SetSceneChunks();
 }
 
-void ParseWeaponSceneChunk(int chunk)
+void ParseWeaponSceneChunk(int32_t chunk)
 {
     SceneLoad.buffer = SceneLoad.chunks[chunk];
     ParseNpcChunk();
     SceneLoad.buffer = MemSlots.vu1_chain[1] + vu1_bufSize;
 }
 
-void LoadSpaceScene(int scene, int fadeFrames)
+void LoadSpaceScene(int32_t scene, int32_t fadeFrames)
 {
     if (!videoModePal)
         music_LoadFile(SceneLoad.buffer, bootAssets.spaceScenes[scene].offset, bootAssets.spaceScenes[scene].length);
@@ -3254,7 +3255,7 @@ void LoadSpaceScene(int scene, int fadeFrames)
     SetSceneChunks();
 }
 
-void ParseSpaceSceneChunk(int chunkId)
+void ParseSpaceSceneChunk(int32_t chunkId)
 {
     SceneLoad.buffer = SceneLoad.chunks[chunkId];
     ParseNpcChunk();
@@ -3263,7 +3264,7 @@ void ParseSpaceSceneChunk(int chunkId)
 
 extern GadgetModelEntry Gadgets[37];
 
-void LoadMobyModel(int oClass, int slot)
+void LoadMobyModel(int32_t oClass, int32_t slot)
 {
     if (MobyRefCurrent >= 0 && MobyRefOClasses[MobyRefCurrent] == oClass)
         return;
@@ -3282,21 +3283,21 @@ void LoadMobyModel(int oClass, int slot)
     WadDecompress(MobyRefData[MobyRefCurrent], mobyClass);
     FlushCache(0);
 
-    int classIndex = (unsigned char)MobyClassLookup[oClass];
+    int32_t classIndex = (uint8_t)MobyClassLookup[oClass];
     MobyClasses[classIndex] = mobyClass;
     MobyMipDists[classIndex] = mobyClass->mipDistance;
-    ParseMobyClass(mobyClass, (short *)MobyTexDefs, (char *)&MobyRefTexRefs[MobyRefCurrent], oClass);
+    ParseMobyClass(mobyClass, (int16_t *)MobyTexDefs, (char *)&MobyRefTexRefs[MobyRefCurrent], oClass);
 
-    int bank = savedLevelSoundBank;
-    for (int sound = 0; sound < 16; sound++) {
-        int soundId = MobyRefSounds[MobyRefCurrent][sound];
+    int32_t bank = savedLevelSoundBank;
+    for (int32_t sound = 0; sound < 16; sound++) {
+        int32_t soundId = MobyRefSounds[MobyRefCurrent][sound];
         if (soundId >= 0) {
             MobyClasses[classIndex]->soundDefs[sound].index = soundId;
             MobyClasses[classIndex]->soundDefs[sound].bank_index = bank;
         }
     }
 
-    for (int gadget = 0; gadget < 37; gadget++) {
+    for (int32_t gadget = 0; gadget < 37; gadget++) {
         if (Gadgets[gadget].oClass == oClass) {
             if (GoldWeaponFlags[gadget] != 0) {
                 MobyClass *loaded = MobyClasses[classIndex];
@@ -3319,18 +3320,18 @@ void LoadMobyModel(int oClass, int slot)
 // One queued clut + texture upload to GS memory.
 struct PifLoad {
     char *clut;             // 0x00
-    short clutFormat;       // 0x04
-    short clutBlock;        // 0x06
+    int16_t clutFormat;       // 0x04
+    int16_t clutBlock;        // 0x06
     char *tex;              // 0x08
-    unsigned char uLog;     // 0x0C
-    unsigned char vLog;     // 0x0D
-    short texBlock;         // 0x0E
+    uint8_t uLog;     // 0x0C
+    uint8_t vLog;     // 0x0D
+    int16_t texBlock;         // 0x0E
 };
 
-extern int GifLoadCnt;
+extern int32_t GifLoadCnt;
 extern PifLoad GifLoads[];
 
-unsigned long QueuePifLoad(PifHeader *pPif)
+uint64_t QueuePifLoad(PifHeader *pPif)
 {
     PifParser parser;
 
@@ -3340,21 +3341,21 @@ unsigned long QueuePifLoad(PifHeader *pPif)
     parser.vLog = FastLog2(pPif->vSize);
 
     parser.pTex[0] = (char *)(pPif + 1) + parser.cSize;
-    int address = GSloc;
-    int clutBlock = address >> 8;
+    int32_t address = GSloc;
+    int32_t clutBlock = address >> 8;
     address += 0x400;
-    int textureBlock = address >> 8;
+    int32_t textureBlock = address >> 8;
     GSloc = address + (1 << (parser.uLog + parser.vLog));
 
-    int tbw = parser.uLog - 6;
+    int32_t tbw = parser.uLog - 6;
     if (tbw < 0)
         tbw = 0;
     tbw = 1 << tbw;
 
     GsTex0 textureRegister;
-    textureRegister.bits = (unsigned long)textureBlock | ((unsigned long)tbw << 14) | ((unsigned long)GS_PSMT8 << 20) | ((unsigned long)parser.uLog << 26);
-    textureRegister.bits = textureRegister.bits | ((unsigned long)parser.vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)clutBlock << 37);
-    unsigned long tex0 = textureRegister.bits | ((unsigned long)4 << 61);
+    textureRegister.bits = (uint64_t)textureBlock | ((uint64_t)tbw << 14) | ((uint64_t)GS_PSMT8 << 20) | ((uint64_t)parser.uLog << 26);
+    textureRegister.bits = textureRegister.bits | ((uint64_t)parser.vLog << 30) | ((uint64_t)1 << 34) | ((uint64_t)clutBlock << 37);
+    uint64_t tex0 = textureRegister.bits | ((uint64_t)4 << 61);
 
     if (GifLoadCnt < PIF_LOAD_QUEUE_SIZE) {
         GifLoads[GifLoadCnt].clut = (char *)parser.pClut;
@@ -3373,10 +3374,10 @@ unsigned long QueuePifLoad(PifHeader *pPif)
 
 // Queues an 8-bit texture and its clut for upload and returns the TEX0 register value that
 // will address it.
-unsigned long QueuePifLoad(int uLog, int vLog, char *clut, char *tex, int clutAddr, int texAddr)
+uint64_t QueuePifLoad(int32_t uLog, int32_t vLog, char *clut, char *tex, int32_t clutAddr, int32_t texAddr)
 {
-    int tbw = uLog - 6;
-    unsigned long tex0;
+    int32_t tbw = uLog - 6;
+    uint64_t tex0;
 
     if (tbw < 0)
         tbw = 0;

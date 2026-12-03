@@ -1,41 +1,43 @@
 #ifndef DRAW_H
 #define DRAW_H
 
+#include "stdint.h"
+
 #include "moby.h"
 
 struct GeometryQuad {
     Vec4 positions[4];
-    unsigned int colors[4];
+    uint32_t colors[4];
     float textureCoordinates[4][2];
-    unsigned long long state[4];
+    uint64_t state[4];
 };
-void FastDrawQuadReal(GeometryQuad *quad, int flags, int mode);
+void FastDrawQuadReal(GeometryQuad *quad, int32_t flags, int32_t mode);
 
-extern int mobyVu1State;
+extern int32_t mobyVu1State;
 void ComposeCameraMatrix(void);
 void CleanAnimationCache(void);
 void DrawMobys(void);
 void SkySpace(void);
 void PatchMobyGifs(void);
-void SetScreenClearColorPacket(int red, int green, int blue, int alpha);
+void SetScreenClearColorPacket(int32_t red, int32_t green, int32_t blue, int32_t alpha);
 
 struct MobyInstance;
 typedef void (*DrawMobyCallback)(MobyInstance *moby);
 
 enum { DRAW_CALLBACK_LIMIT = 64 };
 
-void DrawRoundedRect(int top, int bottom, int left, int right, int rgba);
-void DrawTextShadow(int top, int bot, int left, int right, int alpha);
-void DrawSprite(int sc_x, int sc_y, int sc_w, int sc_h, int tx_u, int tx_v, int tx_w, int tx_h, unsigned long rgba, unsigned long tex0);
+void DrawRoundedRect(int32_t top, int32_t bottom, int32_t left, int32_t right, int32_t rgba);
+void DrawTextShadow(int32_t top, int32_t bot, int32_t left, int32_t right, int32_t alpha);
+void DrawSprite(int32_t sc_x, int32_t sc_y, int32_t sc_w, int32_t sc_h, int32_t tx_u, int32_t tx_v, int32_t tx_w, int32_t tx_h, uint64_t rgba, uint64_t tex0);
 
 // Starts and ends a VU1 frame packet chain.
-void FlipAndExploreTimersVU1(int arg);
+void FlipAndExploreTimersVU1(int32_t arg);
 void FinalizeVU1FramePacketChain(void);
 
 // Frame counter of the GS display.
-extern int gsFrame;
+extern int32_t gsFrame;
 // Nonzero when the console is running in PAL mode.
-extern int videoModePal;
+extern int32_t videoModePal;
 
 extern float screenFade;
 
@@ -53,8 +55,8 @@ enum RenderFlag {
     RENDER_DEBUG = 0x10000,
 };
 
-extern int RenderFlags;
-void FadeToBlack(int frames);
+extern int32_t RenderFlags;
+void FadeToBlack(int32_t frames);
 
 // A world position projected to the GS: x and y in 1/16 pixels, depth scaled to the fog range.
 struct ScreenPoint {
@@ -64,34 +66,34 @@ struct ScreenPoint {
 };
 
 void ScreenPosFromWorldSpace(ScreenPoint *screen, Vec4 *world);
-int vsync_callback(int count);
+int32_t vsync_callback(int32_t count);
 
 // Which scene layers are drawn, and whether their textures are paged into GS memory this frame.
 enum { DRAW_CONFIG_ENABLE_COUNT = 20 };
 
 struct DrawConfig {
     union {
-        int enables[DRAW_CONFIG_ENABLE_COUNT];
+        int32_t enables[DRAW_CONFIG_ENABLE_COUNT];
         struct {
-            int unk_00;
-            int sky_texture_paging;
-            int sky;
-            int tfrag_texture_paging;
-            int tfrag;
-            int tie_texture_paging;
-            int tie;
-            int shrub_texture_paging;
-            int shrub;
-            int moby_texture_paging;
-            int mobys;
-            int gif_texture_paging;
-            int moby_vu1_data;
-            int pre_draws;
-            int particles;
-            int post_draws;
-            int hud;
-            int screen_overlays;
-            int aa_blur;
+            int32_t unk_00;
+            int32_t sky_texture_paging;
+            int32_t sky;
+            int32_t tfrag_texture_paging;
+            int32_t tfrag;
+            int32_t tie_texture_paging;
+            int32_t tie;
+            int32_t shrub_texture_paging;
+            int32_t shrub;
+            int32_t moby_texture_paging;
+            int32_t mobys;
+            int32_t gif_texture_paging;
+            int32_t moby_vu1_data;
+            int32_t pre_draws;
+            int32_t particles;
+            int32_t post_draws;
+            int32_t hud;
+            int32_t screen_overlays;
+            int32_t aa_blur;
         };
     };
 };
@@ -101,11 +103,11 @@ extern DrawConfig drawConfig;
 void InitViewContext(void);
 void UpdateViewContext(void);
 
-int FontLen(char *s, int len);
+int32_t FontLen(char *s, int32_t len);
 
-int FontLenSmall(char *text, int length);
+int32_t FontLenSmall(char *text, int32_t length);
 
-int FontLenLarge(char *text, int length);
+int32_t FontLenLarge(char *text, int32_t length);
 
 void EnableFontColors(void);
 
@@ -113,7 +115,7 @@ void DisableFontColors(void);
 
 void CallDrawOverlayIfNoCutscene(void);
 
-int FontLenWithTable(char *text, int length, unsigned char *metrics);
+int32_t FontLenWithTable(char *text, int32_t length, uint8_t *metrics);
 
 void EndAuxDrawMode(void);
 
@@ -125,9 +127,9 @@ void STUB_00218990(void);
 
 void ResetDebugEnables(void);
 
-void SetupDefaultDrawMovie(int black);
+void SetupDefaultDrawMovie(int32_t black);
 
-void SetUserViewContext(int width, int height, float fov, float nearClip, float farClip, float fogNear, float fogFar);
+void SetUserViewContext(int32_t width, int32_t height, float fov, float nearClip, float farClip, float fogNear, float fogFar);
 
 void DefaultDraw(void);
 
@@ -136,22 +138,22 @@ void ResetLevelCounters(void);
 
 // A full-screen colour wash; DrawScreenInsertEffect sets the alpha register from alpha and fills the screen.
 struct ScreenInsertEffect {
-    int enabled;
-    unsigned int color;
-    unsigned long alpha;
+    int32_t enabled;
+    uint32_t color;
+    uint64_t alpha;
 };
 
 // A full-screen colour wash with two alternating stripes of horizontal lines drawn over it.
 struct ScreenColorEffectStripe {
-    int height;
-    unsigned int color;
-    unsigned long alpha;
+    int32_t height;
+    uint32_t color;
+    uint64_t alpha;
 };
 
 struct ScreenColorEffect {
-    int enabled;
-    unsigned int color;
-    unsigned long alpha;
+    int32_t enabled;
+    uint32_t color;
+    uint64_t alpha;
     ScreenColorEffectStripe stripes[2];
 };
 
@@ -164,12 +166,12 @@ extern ScreenColorEffect *volatile ScreenColorEffectLevel;
 void ResetDrawGlobals(void);
 void UpdateFog(void);
 // 1 switches the frame timing to PAL, 0 to NTSC.
-void SetNtscPalTiming(int pal);
+void SetNtscPalTiming(int32_t pal);
 
 // The level's fog colour, distances and intensities, from the gameplay file.
-extern unsigned char level_FogR;
-extern unsigned char level_FogG;
-extern unsigned char level_FogB;
+extern uint8_t level_FogR;
+extern uint8_t level_FogG;
+extern uint8_t level_FogB;
 extern float level_FogNearDist;
 extern float level_FogFarDist;
 extern float level_FogNearIntensity;
@@ -180,31 +182,31 @@ extern char *OcclGrid;
 void SetupFogColorGsReg(void);
 void ResetGsRegistersPr(void);
 
-void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float quad_height, float angle, int texture_width, int texture_height, long texture_tex0, long z_and_fog, int color, unsigned char flip_u, unsigned char flip_v, float pivot_u, float pivot_v);
+void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float quad_height, float angle, int32_t texture_width, int32_t texture_height, int64_t texture_tex0, int64_t z_and_fog, int32_t color, uint8_t flip_u, uint8_t flip_v, float pivot_u, float pivot_v);
 
-void DrawMobyListProc(MobyInstance *mobys, int count);
+void DrawMobyListProc(MobyInstance *mobys, int32_t count);
 
-extern int MobyFnListCnt;
+extern int32_t MobyFnListCnt;
 extern DrawMobyCallback MobyFnList[];
 extern MobyInstance *MobyFnListArgs[];
 void ExecuteRegisteredMobyFuncs(void);
 
-extern int PreDrawCnt;
+extern int32_t PreDrawCnt;
 extern void (*PreDrawCallbacks[])(void *);
 extern void *PreDrawArgs[];
 void ExecutePreDraws(void);
 
-extern int PostPreDrawCnt;
+extern int32_t PostPreDrawCnt;
 extern void (*PostPreDrawCallbacks[])(void *);
 extern void *PostPreDrawArgs[];
 void ExecutePostPreDraws(void);
 
-extern int PostDrawCnt;
+extern int32_t PostDrawCnt;
 extern DrawMobyCallback PostDrawCallbacks[];
 extern MobyInstance *PostDrawArgs[];
 void ExecutePostDraws(void);
 
-extern unsigned int AlphaPalette[];
+extern uint32_t AlphaPalette[];
 void InitAlphaPal(void);
 
 void Draw_FlushAndPresent(void *destination);
@@ -215,36 +217,36 @@ void ResetGsRegistersPr(void);
 
 // Debug switches for the draw loop.
 struct DrawDebugState {
-    int occlMode;
+    int32_t occlMode;
     char unk_04[0x14];
-    int forceClear;
+    int32_t forceClear;
 };
 
 extern DrawDebugState DrawDebug;
 
-extern unsigned char OcclVisibility[];
+extern uint8_t OcclVisibility[];
 void BuildOcclVisibility(void);
 void UpdateOcclusion(void);
 
 void DmaInit(void);
 void resetVif1Gif(void);
 void SetPalMode(void);
-extern int GSbase;
+extern int32_t GSbase;
 
-void DrawRectOverlay(int top, int bottom, int left, int right, unsigned long color);
+void DrawRectOverlay(int32_t top, int32_t bottom, int32_t left, int32_t right, uint64_t color);
 void DrawScreenInsertEffect(ScreenInsertEffect *effect);
 
-unsigned char *ParseOcclGrid(int x, int y, int z);
-unsigned char *GetOcclGridFromPair(int x0, int y0, int z0, int x1, int y1, int z1, float fraction);
+uint8_t *ParseOcclGrid(int32_t x, int32_t y, int32_t z);
+uint8_t *GetOcclGridFromPair(int32_t x0, int32_t y0, int32_t z0, int32_t x1, int32_t y1, int32_t z1, float fraction);
 
-extern int EffectTableCnt;
+extern int32_t EffectTableCnt;
 extern float WorldEffectDepthBias;
 void FastDrawCulledSet(void);
 void SetupVU1WorldDraw(void);
 void FastDrawMesh_VU(void);
 void DrawWorldEffectsPass(void);
 
-extern unsigned long DrawOverlayStateTag[];
-extern unsigned long DrawOverlayVertexTag[];
+extern uint64_t DrawOverlayStateTag[];
+extern uint64_t DrawOverlayVertexTag[];
 
 #endif

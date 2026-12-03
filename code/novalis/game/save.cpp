@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "fastfunc.h"
 #include "hero.h"
@@ -6,9 +7,9 @@
 #include "sound.h"
 #include "respawn.h"
 
-int FindOrAssignBoltSourceSlot(int level, int uid)
+int32_t FindOrAssignBoltSourceSlot(int32_t level, int32_t uid)
 {
-    int index = -1;
+    int32_t index = -1;
 
     if (uid >= 0) {
         uid++;
@@ -25,33 +26,33 @@ int FindOrAssignBoltSourceSlot(int level, int uid)
 }
 
 struct CheckpointData {
-    int set;
-    unsigned char padding[12];
+    int32_t set;
+    uint8_t padding[12];
     Vec4 position;
     Vec4 rotation;
-    unsigned int color;
-    unsigned int light;
-    int colorManipulator;
-    int reverbDepth;
-    unsigned char reverbType;
-    unsigned char reverbDelay;
-    unsigned char reverbFeedback;
-    unsigned char unk_43;
-    int heroType;
+    uint32_t color;
+    uint32_t light;
+    int32_t colorManipulator;
+    int32_t reverbDepth;
+    uint8_t reverbType;
+    uint8_t reverbDelay;
+    uint8_t reverbFeedback;
+    uint8_t unk_43;
+    int32_t heroType;
     MobyInstance *hero;
-    int heroState;
+    int32_t heroState;
     MobyVarList vars;
-    unsigned char objectState[0x800];
-    int musicTrack;
-    unsigned char trailingPadding[8];
+    uint8_t objectState[0x800];
+    int32_t musicTrack;
+    uint8_t trailingPadding[8];
 };
 
 extern CheckpointData LiveCheckpoint;
 extern CheckpointData CheckpointSet;
-extern unsigned char occlCharTable[][16];
+extern uint8_t occlCharTable[][16];
 extern MobyVarList LiveMobyVars;
 extern MobyVarList SavedMobyVars;
-extern int Level;
+extern int32_t Level;
 
 void ClearCheckpointData(void)
 {
@@ -66,16 +67,16 @@ void SetSpawnPoint(Vec4 *position, Vec4 *rotation)
     MobyVarList *liveVars = &LiveMobyVars;
     FastMemCopy32(savedVars, liveVars, sizeof(MobyVarList));
 
-    int level = Level;
-    unsigned char *source = (unsigned char *)(liveVars + 1);
-    unsigned char *destination = (unsigned char *)(savedVars + 1);
+    int32_t level = Level;
+    uint8_t *source = (uint8_t *)(liveVars + 1);
+    uint8_t *destination = (uint8_t *)(savedVars + 1);
 
-    for (int index = 0; index < 0x7FF; index++, source++) {
-        int state = *source;
-        unsigned char objectState = state;
+    for (int32_t index = 0; index < 0x7FF; index++, source++) {
+        int32_t state = *source;
+        uint8_t objectState = state;
         if (objectState != 0 && (objectState == 1 || occlCharTable[level][objectState - 2] == 0xFF)) {
-            unsigned int mask = 1 << (index & 31);
-            *((unsigned char *)(index + (unsigned int)destination)) = state;
+            uint32_t mask = 1 << (index & 31);
+            *((uint8_t *)(index + (uint32_t)destination)) = state;
             LevelCheckpointBits[level][index >> 5] |= mask;
             CheckpointBits[index >> 5] |= mask;
         }
@@ -106,7 +107,7 @@ void SetSpawnPoint(Vec4 *position, Vec4 *rotation)
 extern MobyInstance *MobyInstances;
 extern MobyInstance *MobyInstancePermEnd;
 void PostUpdateMoby(MobyInstance *moby);
-void SetHeroType(int type, int state, MobyInstance *moby);
+void SetHeroType(int32_t type, int32_t state, MobyInstance *moby);
 void FastEulerToMtx(Mtx4 *transform, Vec4 *rotation);
 void Camera_resetToFollow(void);
 
@@ -132,10 +133,10 @@ void RestoreCheckpoint(void)
     audioState.reverb_feedback = CheckpointSet.reverbFeedback;
     audioState.reverb_commands |= 7;
     musicGlobals.play.track = CheckpointSet.musicTrack;
-    int type = CheckpointSet.heroType;
+    int32_t type = CheckpointSet.heroType;
 
     if (type != 0 && type != 3) {
-        int oClass = 0;
+        int32_t oClass = 0;
         switch (type) {
         case 1:
             oClass = 0x57;
@@ -148,9 +149,9 @@ void RestoreCheckpoint(void)
             break;
         }
 
-        for (int index = 0; &MobyInstances[index] < MobyInstancePermEnd; index++) {
+        for (int32_t index = 0; &MobyInstances[index] < MobyInstancePermEnd; index++) {
             MobyInstance *moby = &MobyInstances[index];
-            if ((short)moby->oClass == oClass) {
+            if ((int16_t)moby->oClass == oClass) {
                 SetHeroType(CheckpointSet.heroType, CheckpointSet.heroState, moby);
                 break;
             }
@@ -164,10 +165,10 @@ void RestoreCheckpoint(void)
 }
 
 
-MobyInstance *FindMobyByUID(int unused, int uid)
+MobyInstance *FindMobyByUID(int32_t unused, int32_t uid)
 {
     for (MobyInstance *moby = MobyInstances; moby != MobyInstancePermEnd; moby++) {
-        if ((short)moby->uid == uid)
+        if ((int16_t)moby->uid == uid)
             return moby;
     }
 
@@ -176,15 +177,15 @@ MobyInstance *FindMobyByUID(int unused, int uid)
 
 void RestoreMobyVarList(MobyVarList *list)
 {
-    for (int index = 0; index < list->count; index++) {
+    for (int32_t index = 0; index < list->count; index++) {
         MobyVarEntry *entry = &list->entries[index];
         MobyInstance *moby = FindMobyByUID(entry->oClass, entry->uid);
         if (moby != 0) {
-            unsigned char *destination;
+            uint8_t *destination;
             if (entry->isMoby == 1)
-                destination = (unsigned char *)(entry->offset + (int)moby);
+                destination = (uint8_t *)(entry->offset + (int32_t)moby);
             else
-                destination = (unsigned char *)(entry->offset + (int)moby->pVar);
+                destination = (uint8_t *)(entry->offset + (int32_t)moby->pVar);
             FastMemCopy32(destination, entry->data, entry->size);
         }
     }
@@ -195,13 +196,13 @@ void LoadData(void)
     RestoreMobyVarList(&SavedMobyVars);
 }
 
-void RegisterSaveData(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list)
+void RegisterSaveData(void *data, int32_t size, MobyInstance *moby, int32_t isMoby, MobyVarList *list)
 {
-    short uid = moby->uid;
-    short oClass = moby->oClass;
-    int offset = (short)(isMoby == 1 ? (unsigned int)data - (unsigned int)moby : (unsigned int)data - (unsigned short)(unsigned int)moby->pVar);
+    int16_t uid = moby->uid;
+    int16_t oClass = moby->oClass;
+    int32_t offset = (int16_t)(isMoby == 1 ? (uint32_t)data - (uint32_t)moby : (uint32_t)data - (uint16_t)(uint32_t)moby->pVar);
 
-    for (int index = 0; index < list->count; index++) {
+    for (int32_t index = 0; index < list->count; index++) {
         MobyVarEntry *entry = &list->entries[index];
         if (entry->offset == offset && entry->size == size && uid == entry->uid && oClass == entry->oClass) {
             // A matching entry can change where a newly appended value will be restored.

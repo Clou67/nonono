@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "draw.h"
 #include "debug.h"
@@ -9,18 +10,18 @@
 #include "mathfunc_inline.h"
 
 char *pPBuf = PrintBuffer;
-int PrintIndex = 0;
+int32_t PrintIndex = 0;
 
 void ResetDebugEnables(void)
 {
-    int enabled = 1;
-    for (int flag = DRAW_CONFIG_ENABLE_COUNT - 1; flag >= 0; --flag)
+    int32_t enabled = 1;
+    for (int32_t flag = DRAW_CONFIG_ENABLE_COUNT - 1; flag >= 0; --flag)
         drawConfig.enables[flag] = enabled;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/db_core", func_00215278);
 
-void DebugFontQueue(int x, int y, unsigned int color, char *text)
+void DebugFontQueue(int32_t x, int32_t y, uint32_t color, char *text)
 {
     DebugFontEntries[PrintIndex].x = x;
     DebugFontEntries[PrintIndex].y = y;
@@ -33,7 +34,7 @@ void DebugFontQueue(int x, int y, unsigned int color, char *text)
 
 void DebugFontFlush(void)
 {
-    for (int entryIndex = 0; entryIndex < PrintIndex; entryIndex++) {
+    for (int32_t entryIndex = 0; entryIndex < PrintIndex; entryIndex++) {
         DebugFontEntry *entry = &DebugFontEntries[entryIndex];
         DebugFontDrawString(entry->x, entry->y, entry->color, entry->text);
     }
@@ -44,13 +45,13 @@ void DebugFontFlush(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/db_core", DebugFontDrawString);
 
-int DebugFontPrintCenter(int x, int y, unsigned int color, char *text)
+int32_t DebugFontPrintCenter(int32_t x, int32_t y, uint32_t color, char *text)
 {
-    int width = 0;
-    unsigned char *cursor = (unsigned char *)text;
+    int32_t width = 0;
+    uint8_t *cursor = (uint8_t *)text;
     while (*cursor) {
-        unsigned char character = *cursor++ - 0x20;
-        int glyph = character;
+        uint8_t character = *cursor++ - 0x20;
+        int32_t glyph = character;
         if (character >= 0x60)
             glyph = 0x20;
 

@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "libc.h"
 #include "fastfunc.h"
@@ -13,8 +14,8 @@ void InitFollower(PathFollower *follower)
     follower->timer = 0.0f;
     follower->path = Splines[follower->splineIdx];
 
-    for (int index = 0; index < follower->path->pointCount; ++index) {
-        int next = (index + 1) % follower->path->pointCount;
+    for (int32_t index = 0; index < follower->path->pointCount; ++index) {
+        int32_t next = (index + 1) % follower->path->pointCount;
         follower->path->points[index].w = FastVec3Dist(&follower->path->points[index], &follower->path->points[next]);
         follower->path->points[index].z += 0.5f;
         follower->path->points[index].z -= 0.5f;
@@ -25,11 +26,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B508);
 
 float FastAbsF(float value);
 
-int PathFindClosestPnt(float distance, Vec4 *position, MobyPath *path)
+int32_t PathFindClosestPnt(float distance, Vec4 *position, MobyPath *path)
 {
-    int closest = 0;
+    int32_t closest = 0;
     float bestDistance = 100000000000.0f;
-    for (int index = 0; index < path->pointCount; ++index) {
+    for (int32_t index = 0; index < path->pointCount; ++index) {
         float pointDistance = FastVec3Dist(&path->points[index], position);
         if (FastAbsF(pointDistance - distance) < bestDistance) {
             bestDistance = pointDistance;
@@ -41,14 +42,14 @@ int PathFindClosestPnt(float distance, Vec4 *position, MobyPath *path)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B5D8);
 
-int Path_PickNextNode(MobyInstance *referenceObject, MobyPath *path, Vec4 *pt, Vec4 *selectedPoint)
+int32_t Path_PickNextNode(MobyInstance *referenceObject, MobyPath *path, Vec4 *pt, Vec4 *selectedPoint)
 {
-    int nearestRefIndex = -1;
-    int nearestEligibleIndex = -1;
+    int32_t nearestRefIndex = -1;
+    int32_t nearestEligibleIndex = -1;
     float best0 = 10000.0f;
     float best1 = 10000.0f;
     float initialDistance = FastVec3Dist(&referenceObject->pos, pt);
-    int pointIndex;
+    int32_t pointIndex;
 
     for (pointIndex = 0; pointIndex < path->pointCount; pointIndex++) {
         float pointDistance = FastVec3Dist(&path->points[pointIndex], pt);
@@ -84,9 +85,9 @@ TEXT_PADDING(0, 0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B780);
 
-Vec4 *PathFollower_GetPntPtr(PathFollower *follower, int index)
+Vec4 *PathFollower_GetPntPtr(PathFollower *follower, int32_t index)
 {
-    int last = follower->pathId < 0 ? 0 : follower->path->pointCount - 1;
+    int32_t last = follower->pathId < 0 ? 0 : follower->path->pointCount - 1;
     MobyPath *path = follower->path;
     if (index < 0)
         return &path->points[last + index + 1];
@@ -95,9 +96,9 @@ Vec4 *PathFollower_GetPntPtr(PathFollower *follower, int index)
     return &path->points[index];
 }
 
-int PathFollower_WrapIdx(PathFollower *follower, int index)
+int32_t PathFollower_WrapIdx(PathFollower *follower, int32_t index)
 {
-    int last = follower->pathId >= 0 ? follower->path->pointCount - 1 : 0;
+    int32_t last = follower->pathId >= 0 ? follower->path->pointCount - 1 : 0;
 
     if (index < 0)
         return last + index;
@@ -106,20 +107,20 @@ int PathFollower_WrapIdx(PathFollower *follower, int index)
     return index;
 }
 
-int PathFollower_Advance(PathFollower *follower)
+int32_t PathFollower_Advance(PathFollower *follower)
 {
-    int last = 0;
+    int32_t last = 0;
     if (follower->pathId >= 0)
         last = follower->path->pointCount - 1;
 
-    int index = follower->index + 1;
+    int32_t index = follower->index + 1;
     if (index > last)
         index %= last + 1;
     follower->index = index;
     return index;
 }
 
-void Spline_CalcTan(Vec4 *out, PathFollower *follower, int offset, float tension, float bias)
+void Spline_CalcTan(Vec4 *out, PathFollower *follower, int32_t offset, float tension, float bias)
 {
     Vec4 *neighbors[3];
     Vec4 incoming;

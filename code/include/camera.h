@@ -1,18 +1,20 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
+#include "stdint.h"
+
 #include "moby.h"
 
 // Camera types from the PS3 project (game/camera.h); RC1 PS2 uses the same layout.
 
 struct CameraControlActivation {
-    int activationType;
+    int32_t activationType;
     float blendSpeed;
-    unsigned char priority;
-    unsigned char activate;
-    short deactivate;
-    short repCam;
-    short orgCam;
+    uint8_t priority;
+    uint8_t activate;
+    int16_t deactivate;
+    int16_t repCam;
+    int16_t orgCam;
 };
 
 struct CameraControlBlock;
@@ -34,13 +36,13 @@ struct UpdateCam {
     Vec3 lPos; // 0x64
     CameraControlBlock *control;
     CameraControlActivation activation;
-    short importCameraIdx;
-    short type;
+    int16_t importCameraIdx;
+    int16_t type;
     char subType;
     char bumped;
-    short bumpOff;
-    short funcIdx;
-    short active;
+    int16_t bumpOff;
+    int16_t funcIdx;
+    int16_t active;
     char unk_90[0x10];
 };
 
@@ -54,10 +56,10 @@ struct PolarSm {
 struct CamBlenderPolarQuat {
     // Where the last camera was, around the hero.
     PolarSm orgPol;
-    int interpFrames;
+    int32_t interpFrames;
     float interpMaxInv;
-    int reqInterpFrames;
-    unsigned char pad18[8];
+    int32_t reqInterpFrames;
+    uint8_t pad18[8];
     // The hero's axes at the start.
     Vec4 fwd;
     Vec4 up;
@@ -77,7 +79,7 @@ struct CamBlenderPosQuat {
     float posInterpFac;
     float posInterpAdd;
     float reqPosInterpAdd;
-    unsigned char pad18[8];
+    uint8_t pad18[8];
     // The last camera's rotation and position.
     Vec4 orgQuat;
     Vec4 orgPos;
@@ -94,12 +96,12 @@ struct CamBlenderData {
 // Blends a camera switch in (GameCamera.blender).
 struct CamBlender {
     // 0 off, 1 starting, 2 starting over a running blend, then running.
-    short state;
+    int16_t state;
     // 0 position/rotation, else polar.
-    unsigned char type;
+    uint8_t type;
     // The next blend's type.
-    unsigned char reqType;
-    unsigned char pad04[12];
+    uint8_t reqType;
+    uint8_t pad04[12];
     CamBlenderData blendData;
 };
 
@@ -116,8 +118,8 @@ struct CamOffsetRec {
     // This frame's offset.
     float adjust;
     // Frames left, and the longest time it was set to.
-    int time;
-    int div;
+    int32_t time;
+    int32_t div;
 };
 
 // The camera's per-frame hero tracking and screen fade state (DL's CameraStatics up to
@@ -127,7 +129,7 @@ struct CameraStatics {
     Vec3 heroNoJump;
     float heroLastZ;
     float heroLastZSpeed;
-    unsigned char pad14[12];
+    uint8_t pad14[12];
     // heroUpActual, smoothed.
     Vec4 heroUp;
     // Minus the hero's gravity direction.
@@ -144,12 +146,12 @@ struct CameraStatics {
     float heroSpeed2D;
     float heroSpeedUp;
     float heroLastRotZ[5];
-    int hotspot;
+    int32_t hotspot;
     // The moby that keeps the hero's collision off the camera.
     MobyInstance *pCamColl;
     float fadeSpeed;
     float fadeIdeal;
-    int fadeTimer;
+    int32_t fadeTimer;
     // The moby the hero stands on (not a train).
     MobyInstance *pGroundMoby;
     float groundMobyZ;
@@ -180,14 +182,14 @@ struct GAMECAMERA {
     CamOffsetRec shakeFwd;
     UpdateCam *pCurrentUpdCam;
     UpdateCam *pLastUpdCam;
-    unsigned char pad188[8];
+    uint8_t pad188[8];
     CameraStatics camStatics;
     CamBlender blender;
     CameraMatrix orientMtx;
     // Run by the follow camera (CamZoomOfs_Update).
     void (*ofsUpdate)(void);
-    unsigned int camUnderWater;
-    unsigned int camTimer;
+    uint32_t camUnderWater;
+    uint32_t camTimer;
 };
 
 extern GAMECAMERA GameCamera;
@@ -208,7 +210,7 @@ void Camera_CopyLastQuatToPolar(void);
 
 void Camera_Polar2Pos(Vec4 *out, PolarSm *polar, Vec4 *origin);
 
-int Camera_Pos2Polar(PolarSm *out, Vec4 *position, Vec4 *origin);
+int32_t Camera_Pos2Polar(PolarSm *out, Vec4 *position, Vec4 *origin);
 
 void Camera_CopyHeroPosition(MobyInstance *target, Vec4 *position);
 
@@ -229,33 +231,33 @@ void BackupCurrentCam(void);
 void Camera_init(void);
 void UpdateCameras(void);
 
-extern int CameraPositionFrozen[1] __attribute__((section(".data")));
-int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit);
+extern int32_t CameraPositionFrozen[1] __attribute__((section(".data")));
+int32_t Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit);
 
-extern int CameraPostUpdateCount;
+extern int32_t CameraPostUpdateCount;
 extern void (*CameraPostUpdateCallbacks[])(void);
 void ExecuteCamPostUpdFuncs(void);
 
-int Camera_GetFuncIdx(int type);
+int32_t Camera_GetFuncIdx(int32_t type);
 
 float Cam_InterpValues(float start, float target, float gain, float damping, float limit, float *speed);
 
 float Cam_InterpAngles(float start, float target, float gain, float damping, float limit, float *speed);
 
-int Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend);
+int32_t Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend);
 void Camera_BlendCams(UpdateCam *camera);
 
 void Camera_InitBlenderPolarHero(void);
 
-void HandleCameraShake(CamOffsetRec *shake, int forward);
+void HandleCameraShake(CamOffsetRec *shake, int32_t forward);
 
 extern UpdateCam LevelCameras[48];
-extern int CameraActivationState[48];
-int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
+extern int32_t CameraActivationState[48];
+int32_t Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
 void Camera_switchtoNewCam(UpdateCam *camera);
-int UpdateAllCameras(void);
+int32_t UpdateAllCameras(void);
 
-UpdateCam *Camera_FindCameraOfType(int cameraType);
+UpdateCam *Camera_FindCameraOfType(int32_t cameraType);
 
 void Camera_UpdateHeroInfo(void);
 void Camera_resetToFollow(void);
@@ -266,11 +268,11 @@ void Camera_InitBlender(Mtx4 *cameraMatrix);
 
 struct CameraActivationVars {
     char unk_00[0xC];
-    int clipVolume;
+    int32_t clipVolume;
     char unk_10[0xD];
-    unsigned char blendKind;
+    uint8_t blendKind;
     char unk_1E[6];
-    int grindPathIndex;
+    int32_t grindPathIndex;
 };
 
 void Camera_UpdateUnderWater(void);
@@ -278,31 +280,31 @@ void Camera_UpdateUnderWater(void);
 struct TargetCrosshair {
     Vec4 position;
     float scale;
-    int color;
-    int font;
+    int32_t color;
+    int32_t font;
     float rotation;
     MobyInstance *moby;
-    short hasPosition;
-    short spriteCount;
+    int16_t hasPosition;
+    int16_t spriteCount;
     float rotationStep;
-    int style;
+    int32_t style;
 };
 
 struct TargetCrosshairQueue {
     TargetCrosshair entries[4];
-    int count;
+    int32_t count;
 };
 
 extern TargetCrosshairQueue TargetCrosshairs;
 
-void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotation, Vec4 *position, int font, int style, float rotationStep);
+void DrawTargetCrosshair(MobyInstance *moby, int32_t color, float scale, float rotation, Vec4 *position, int32_t font, int32_t style, float rotationStep);
 
 void DrawCrosshairSprite(TargetCrosshair *crosshair, float x, float y);
 void TargetCrosshairDraw(void);
 
-extern int CameraCollFlags;
-extern int CameraCollFlagsNoHotspots;
-extern int CameraHeroCollFlags;
+extern int32_t CameraCollFlags;
+extern int32_t CameraCollFlagsNoHotspots;
+extern int32_t CameraHeroCollFlags;
 
 void Camera_SetCollFlags(void);
 
@@ -310,6 +312,6 @@ void Camera_SetCollFlags(void);
 extern CamBlender CameraBlender;
 void Camera_UpdateFog(Vec4 *position);
 
-void FUN_00317070(int mode);
+void FUN_00317070(int32_t mode);
 
 #endif

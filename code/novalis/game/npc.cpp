@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "npc.h"
 #include "fastfunc.h"
@@ -29,14 +30,14 @@
 // Level object state set once a moby's hint has been triggered.
 #define LEVEL_OBJECT_HINT_SEEN 1
 
-int BoltHudHandle = -1;
+int32_t BoltHudHandle = -1;
 
-int InfobotHint_Update(MobyInstance *moby, InfobotHint *hint)
+int32_t InfobotHint_Update(MobyInstance *moby, InfobotHint *hint)
 {
     HeroState *hero = &Hero;
     InfobotHintEntry *entry;
-    int index;
-    int handle;
+    int32_t index;
+    int32_t handle;
 
     if (hero->state == HERO_STATE_VISIBOMB)
         return 0;
@@ -102,7 +103,7 @@ int InfobotHint_Update(MobyInstance *moby, InfobotHint *hint)
         ActiveHint.hint = hint;
 
         if (entry->scene & INFOBOT_HINT_MOVIE) {
-            PlayInfobotMovie((short)(entry->scene ^ INFOBOT_HINT_MOVIE));
+            PlayInfobotMovie((int16_t)(entry->scene ^ INFOBOT_HINT_MOVIE));
             return 1;
         }
 
@@ -128,12 +129,12 @@ int InfobotHint_Update(MobyInstance *moby, InfobotHint *hint)
     return 0;
 }
 
-int InfobotHint_FindEntry(MobyInstance *moby)
+int32_t InfobotHint_FindEntry(MobyInstance *moby)
 {
-    int index;
-    int end;
+    int32_t index;
+    int32_t end;
 
-    if ((unsigned int)Level >= LEVEL_COUNT)
+    if ((uint32_t)Level >= LEVEL_COUNT)
         return 0;
 
     index = LevelObjectStart[Level];
@@ -146,19 +147,19 @@ int InfobotHint_FindEntry(MobyInstance *moby)
     return -1;
 }
 
-void InfobotHint_SetEntryState(MobyInstance *moby, int state)
+void InfobotHint_SetEntryState(MobyInstance *moby, int32_t state)
 {
-    int index;
+    int32_t index;
 
     index = InfobotHint_FindEntry(moby);
     if (index != -1)
         LevelObjectStates[index].state = state;
 }
 
-int InfobotHint_InitInstance(MobyInstance *moby, InfobotHint *hint)
+int32_t InfobotHint_InitInstance(MobyInstance *moby, InfobotHint *hint)
 {
     InfobotHintEntry *entry;
-    int index;
+    int32_t index;
 
     index = InfobotHint_FindEntry(moby);
     if (index == -1)
@@ -183,14 +184,14 @@ int InfobotHint_InitInstance(MobyInstance *moby, InfobotHint *hint)
     return index;
 }
 
-void InfobotHint_SetState(MobyInstance *moby, InfobotHint *hint, int activate)
+void InfobotHint_SetState(MobyInstance *moby, InfobotHint *hint, int32_t activate)
 {
     char text[0x100];
     InfobotHintEntry *entry;
-    unsigned short flags;
-    int met;
-    int next;
-    int cost;
+    uint16_t flags;
+    int32_t met;
+    int32_t next;
+    int32_t cost;
 
     entry = &hint->entries[hint->entry];
     if (hint->entries == 0)
@@ -214,7 +215,7 @@ void InfobotHint_SetState(MobyInstance *moby, InfobotHint *hint, int activate)
                 ActiveHint.hint = hint;
 
                 if (entry->scene & INFOBOT_HINT_MOVIE) {
-                    PlayInfobotMovie((short)(entry->scene ^ INFOBOT_HINT_MOVIE));
+                    PlayInfobotMovie((int16_t)(entry->scene ^ INFOBOT_HINT_MOVIE));
                 } else {
                     Hud_SetEntryIconById(BoltHudHandle);
                     BoltHudHandle = -1;

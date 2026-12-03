@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "memcard.h"
 #include "fastfunc.h"
@@ -14,12 +15,12 @@
 #define CURRENT_CARD g_memcard.memcards[g_memcard.slot]
 
 // Save chunks whose data differed from what was already in memory on the last restore.
-int g_loaderr = 0;
+int32_t g_loaderr = 0;
 
 void memcard_GetName(char *buff)
 {
-    int position;
-    unsigned char region = buff[0x12];
+    int32_t position;
+    uint8_t region = buff[0x12];
 
     if (region == 'E') {
         SAVEGAME_NAME[2] = region;
@@ -50,8 +51,8 @@ TEXT_PADDING(0x27BD0060, 0x00000000);
 void memcard_RestoreGame(char *addr)
 {
     mc_save_header *header = (mc_save_header *)addr;
-    int gameSize = memcard_GetDataSize(mc_gamedata);
-    int levelSize = memcard_GetDataSize(mc_leveldata);
+    int32_t gameSize = memcard_GetDataSize(mc_gamedata);
+    int32_t levelSize = memcard_GetDataSize(mc_leveldata);
 
     if (header->gameSize != gameSize || header->levelSize != levelSize) {
         printf_stub("Out of date save!\n");
@@ -62,15 +63,15 @@ void memcard_RestoreGame(char *addr)
     memcard_RestoreData(addr, 0, mc_gamedata);
     addr += gameSize;
 
-    for (int level = 0; level < MEMCARD_LEVEL_COUNT; level++) {
+    for (int32_t level = 0; level < MEMCARD_LEVEL_COUNT; level++) {
         memcard_RestoreData(addr, level, mc_leveldata);
         addr += levelSize;
     }
 }
 
 struct SaveFileHeader {
-    int unk_00[4];
-    int gameDataOffset;
+    int32_t unk_00[4];
+    int32_t gameDataOffset;
 };
 
 void memcard_ResetGame(void)
@@ -194,7 +195,7 @@ void memcard_Update(void)
         switch (g_memcard.substage) {
         case MC_CHECK_CHDIR_DONE:
             if (g_memcard.res == 0) {
-                int *saveIndexPtr = &CURRENT_CARD.saveslot;
+                int32_t *saveIndexPtr = &CURRENT_CARD.saveslot;
                 if (*saveIndexPtr < 0) {
                     *saveIndexPtr = -1;
                 }
@@ -340,7 +341,7 @@ void memcard_Update(void)
             break;
         case MC_CREATE_LOAD_FILES: {
             mc_resource *chunk;
-            int size;
+            int32_t size;
 
             GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
             music_LoadFile( chunk, bootAssets.savegame.offset, bootAssets.savegame.length);
@@ -382,7 +383,7 @@ void memcard_Update(void)
         case MC_CREATE_WRITE_SLOT:
         case MC_CREATE_WRITE_MAIN: {
             mc_resource *chunk;
-            int size;
+            int32_t size;
 
             if (g_memcard.res >= 0) {
                 if (g_memcard.file < 0) {
@@ -407,7 +408,7 @@ void memcard_Update(void)
                     g_memcard.addr = (char *)&Level;
                     break;
                 case MC_CREATE_WRITE_SLOT: {
-                    int gameDataSize = memcard_GetDataSize(mc_gamedata);
+                    int32_t gameDataSize = memcard_GetDataSize(mc_gamedata);
                     g_memcard.size = gameDataSize + memcard_GetDataSize(mc_leveldata) * 20 + 8;
                     g_memcard.addr = (char *)chunk + chunk->saveDataOffset;
                     break;
@@ -928,7 +929,7 @@ void memcard_Update(void)
 
     case MC_STAGE_READ_BLANK_SAVE: {
         mc_resource *chunk;
-        int size;
+        int32_t size;
 
         GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
         music_LoadFile( chunk, bootAssets.savegame.offset, bootAssets.savegame.length);
@@ -940,7 +941,7 @@ void memcard_Update(void)
     case MC_STAGE_READING_BLANK_SAVE:
         if (CdReadActive[0] == 0) {
             mc_resource *chunk;
-            int size;
+            int32_t size;
 
             GetSaveBuffers(bootAssets.savegame.length << 11, (void **)&chunk, (void **)&size);
             g_memcard.substage = 19;
@@ -977,7 +978,7 @@ void memcard_Update(void)
             break;
         case MC_WRITE_WRITE:
             if (g_memcard.res >= 0) {
-                int dataSize;
+                int32_t dataSize;
 
                 g_memcard.file = g_memcard.res;
                 dataSize = memcard_GetDataSize(mc_gamedata);
@@ -1048,7 +1049,7 @@ void memcard_MakeWholeSave(char *addr)
     addr += sizeof(mc_save_header);
     addr += memcard_PrepData(addr, 0, mc_gamedata);
 
-    for (int level = 0; level < MEMCARD_LEVEL_COUNT; level++) {
+    for (int32_t level = 0; level < MEMCARD_LEVEL_COUNT; level++) {
         addr += memcard_PrepData(addr, level, mc_leveldata);
     }
 }
@@ -1060,9 +1061,9 @@ void memcard_Init(void)
     }
 }
 
-int memcard_GetDataSize(mc_data *mcd)
+int32_t memcard_GetDataSize(mc_data *mcd)
 {
-    int size = 8;
+    int32_t size = 8;
 
     for (; mcd->addr != 0; mcd++) {
         size += 8;
@@ -1073,11 +1074,11 @@ int memcard_GetDataSize(mc_data *mcd)
     return size + 8;
 }
 
-int memcard_Checksum(char *data, int size)
+int32_t memcard_Checksum(char *data, int32_t size)
 {
-    unsigned char *byte = (unsigned char *)data;
-    unsigned char *end;
-    unsigned int crc;
+    uint8_t *byte = (uint8_t *)data;
+    uint8_t *end;
+    uint32_t crc;
 
     if (size > MEMCARD_CHECKSUM_LIMIT) {
         return 0;
@@ -1089,7 +1090,7 @@ int memcard_Checksum(char *data, int size)
     while (byte < end) {
         crc ^= *byte++ << 8;
 
-        for (int bit = 7; bit >= 0; bit--) {
+        for (int32_t bit = 7; bit >= 0; bit--) {
             if (crc & 0x8000) {
                 crc = (crc << 1) ^ 0x1F45;
             } else {
@@ -1101,12 +1102,12 @@ int memcard_Checksum(char *data, int size)
     return crc & 0xFFFF;
 }
 
-int memcard_TestChecksum(char *addr)
+int32_t memcard_TestChecksum(char *addr)
 {
     mc_block_header *header = (mc_block_header *)addr;
-    int checksum = header->checksum;
-    int good = 0;
-    int size = header->size;
+    int32_t checksum = header->checksum;
+    int32_t good = 0;
+    int32_t size = header->size;
 
     if (checksum != 0) {
         good = memcard_Checksum(addr + sizeof(mc_block_header), size) == checksum;
@@ -1115,11 +1116,11 @@ int memcard_TestChecksum(char *addr)
     return good;
 }
 
-int memcard_PrepData(char *addr, int index, mc_data *mcd)
+int32_t memcard_PrepData(char *addr, int32_t index, mc_data *mcd)
 {
     mc_block_header *header = (mc_block_header *)addr;
-    int *cursor = (int *)(addr + 8);
-    int size = 0;
+    int32_t *cursor = (int32_t *)(addr + 8);
+    int32_t size = 0;
 
     if (mcd->addr != 0) {
         mc_data *entry = mcd;
@@ -1133,9 +1134,9 @@ int memcard_PrepData(char *addr, int index, mc_data *mcd)
             cursor += 2;
             FastMemCopy32(cursor, source, entry->size);
 
-            cursor = (int *)((char *)cursor + entry->size);
+            cursor = (int32_t *)((char *)cursor + entry->size);
             size += entry->size;
-            cursor = (int *)(((int)cursor + 3) & ~3);
+            cursor = (int32_t *)(((int32_t)cursor + 3) & ~3);
             size = (size + 3) & ~3;
             entry++;
         } while (entry->addr != 0);
@@ -1151,28 +1152,28 @@ int memcard_PrepData(char *addr, int index, mc_data *mcd)
     return size + 8;
 }
 
-void memcard_RestoreInfo(char *addr, int slot, int index)
+void memcard_RestoreInfo(char *addr, int32_t slot, int32_t index)
 {
     g_memcard.memcards[slot].info[index].bad = !memcard_TestChecksum(addr);
 
     // Each value sits in its own save chunk: 8 bytes of chunk header, then the int.
     addr += 0x10;
-    g_memcard.memcards[slot].info[index].level = *(int *)addr;
+    g_memcard.memcards[slot].info[index].level = *(int32_t *)addr;
     addr += 0xC;
-    g_memcard.memcards[slot].info[index].bolts = *(int *)addr;
+    g_memcard.memcards[slot].info[index].bolts = *(int32_t *)addr;
     addr += 0xC;
-    g_memcard.memcards[slot].info[index].completes = *(int *)addr;
+    g_memcard.memcards[slot].info[index].completes = *(int32_t *)addr;
     addr += 0xC;
-    g_memcard.memcards[slot].info[index].elapsedTime = *(int *)addr;
+    g_memcard.memcards[slot].info[index].elapsedTime = *(int32_t *)addr;
     addr += 0xC;
     g_memcard.memcards[slot].info[index].saveTime = *(sceCdCLOCK *)addr;
 }
 
-int memcard_RestoreData(char *addr, int index, mc_data *mcd)
+int32_t memcard_RestoreData(char *addr, int32_t index, mc_data *mcd)
 {
-    int errors;
-    int restored;
-    int entryIndex;
+    int32_t errors;
+    int32_t restored;
+    int32_t entryIndex;
 
     if (!memcard_TestChecksum(addr)) {
         return 1;
@@ -1204,12 +1205,12 @@ int memcard_RestoreData(char *addr, int index, mc_data *mcd)
             }
         }
 
-        entry = (mc_data *)(entryIndex * (int)sizeof(mc_data) + (int)mcd);
+        entry = (mc_data *)(entryIndex * (int32_t)sizeof(mc_data) + (int32_t)mcd);
 
         if (entry->addr != 0) {
-            int chunkSize = chunk->size;
+            int32_t chunkSize = chunk->size;
             char *destination = (char *)entry->addr + index * entry->size;
-            int size;
+            int32_t size;
 
             if (chunkSize == entry->size) {
                 size = entry->size;
@@ -1245,7 +1246,7 @@ int memcard_RestoreData(char *addr, int index, mc_data *mcd)
     // The terminating chunk is followed by the id of the last block that was saved.
     addr += 8;
 
-    for (entryIndex = 0; mcd[entryIndex].addr != 0 && mcd[entryIndex].iff != *(int *)addr; entryIndex++) {
+    for (entryIndex = 0; mcd[entryIndex].addr != 0 && mcd[entryIndex].iff != *(int32_t *)addr; entryIndex++) {
         if (mcd[entryIndex].mark <= 0) {
             errors++;
         }
@@ -1256,7 +1257,7 @@ int memcard_RestoreData(char *addr, int index, mc_data *mcd)
     return errors;
 }
 
-int memcard_Save(int force, int level)
+int32_t memcard_Save(int32_t force, int32_t level)
 {
     sceCdReadClock(&LastSaveTime);
     sceScfGetLocalTimefromRTC(&LastSaveTime);
@@ -1275,7 +1276,7 @@ int memcard_Save(int force, int level)
         }
 
         if (g_memcard.stage < MC_STAGE_FORMAT && g_memcard.nextstage < 0) {
-            unsigned char visited = 0;
+            uint8_t visited = 0;
 
             g_memcard.level = Level;
 
@@ -1313,5 +1314,5 @@ int memcard_Save(int force, int level)
 }
 
 // The rest of memcard.cpp's small data; nothing decompiled reads it yet.
-int MemcardSdata15FF48 = 0x1C0;
-int MemcardSdata15FF4C = 0x1C;
+int32_t MemcardSdata15FF48 = 0x1C0;
+int32_t MemcardSdata15FF4C = 0x1C;

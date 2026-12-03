@@ -1,6 +1,8 @@
 #ifndef SHRUB_H
 #define SHRUB_H
 
+#include "stdint.h"
+
 #include "moby.h"
 #include "vuchain.h"
 
@@ -10,14 +12,14 @@ struct ShrubInstance {
     float draw_dist;
     char pad[2];
     char flags;
-    unsigned char bboard_dist;
-    short index;
-    unsigned char s_class;
+    uint8_t bboard_dist;
+    int16_t index;
+    uint8_t s_class;
     // Set when no point light is left on it.
     char dir_lights_upd;
-    unsigned short dir_lights;
+    uint16_t dir_lights;
     // Four 4-bit point light slots, 0xF is empty.
-    unsigned short point_lights;
+    uint16_t point_lights;
 };
 
 // Impostor drawn in place of a far shrub.
@@ -26,57 +28,57 @@ struct ShrubBillboard {
     float width;
     float height;
     float z_ofs;
-    unsigned long tex_1[2];
-    unsigned long tex_0[2];
-    unsigned long mip_1[2];
+    uint64_t tex_1[2];
+    uint64_t tex_0[2];
+    uint64_t mip_1[2];
 };
 
 // One DMA packet of a shrub class: data and its size in bytes.
 struct ShrubPacket {
     void *data;
-    int size;
+    int32_t size;
 };
 
 // A shrub class, followed by its packets.
 struct ShrubClass {
     BSphere bSphere;
     float mip_dist;
-    short mode_bits;
-    short instance_cnt;
+    int16_t mode_bits;
+    int16_t instance_cnt;
     ShrubInstance *instances;
     ShrubBillboard *billboard;
     float scale;
-    short o_class;
-    short s_class;
-    short packet_cnt;
-    short pad;
-    int *palette;
-    int pad_i;
-    short drawn_cnt;
-    short scis_cnt;
-    short bboard_cnt;
-    short pad_s[3];
+    int16_t o_class;
+    int16_t s_class;
+    int16_t packet_cnt;
+    int16_t pad;
+    int32_t *palette;
+    int32_t pad_i;
+    int16_t drawn_cnt;
+    int16_t scis_cnt;
+    int16_t bboard_cnt;
+    int16_t pad_s[3];
     ShrubPacket packets[0];
 };
 
 // Header of the draw list in a shrub packet, 0x10 bytes into its data.
 struct ShrubDrawList {
-    int draw_cnt;
+    int32_t draw_cnt;
     // Quadwords between this header and the first draw.
-    int skip_qwords;
-    int pad[2];
+    int32_t skip_qwords;
+    int32_t pad[2];
 };
 
 // A draw in a shrub packet. Its texture is picked by stash_index.
 struct ShrubDraw {
-    unsigned char pad_00[0x13];
-    unsigned char stash_index;
-    unsigned char pad_14[0xC];
+    uint8_t pad_00[0x13];
+    uint8_t stash_index;
+    uint8_t pad_14[0xC];
     // GS texture address bits of the mipmap level and of the base texture.
-    unsigned int mip_tex;
-    unsigned char pad_24[0xC];
-    unsigned int base_tex;
-    unsigned char pad_34[0xC];
+    uint32_t mip_tex;
+    uint8_t pad_24[0xC];
+    uint32_t base_tex;
+    uint8_t pad_34[0xC];
 };
 
 #define SHRUB_CLASS_MAX 96
@@ -89,14 +91,14 @@ extern ShrubInstance *ShrubInstanceEnd;
 extern ShrubClass *ShrubClasses[SHRUB_CLASS_MAX];
 extern GsTextureLoc ShrubGsLocStash[SHRUB_GS_LOC_MAX];
 // Class indices whose GS texture addresses need patching, ended by a negative value.
-extern int ShrubGifRectify[SHRUB_GIF_RECTIFY_MAX];
+extern int32_t ShrubGifRectify[SHRUB_GIF_RECTIFY_MAX];
 extern char ShrubSprStash[0x400];
 // Chain packet that opens the shrub DMA stage.
 extern Vu1ChainCursor ShrubVu1Marker;
-extern int ShrubGsMax;
+extern int32_t ShrubGsMax;
 
 void ShrubProc(void);
-int BuildShrubTextureDma(int gsLocation);
+int32_t BuildShrubTextureDma(int32_t gsLocation);
 void DmaShrubTextures(void);
 void PatchShrubGifs(void);
 void DrawShrub(void);

@@ -1,16 +1,17 @@
+#include "stdint.h"
 #include "common.h"
 #include "pad.h"
 #include "fastfunc.h"
 #include "moby.h"
 
 extern "C" {
-int scePad2LinkDriver(void);
-int scePad2Init(int mode);
-int scePad2CreateSocket(Pad2SocketParam *param, void *buffer);
-int scePad2GetState(int socket);
-int scePad2GetButtonProfile(int socket, unsigned char *profile);
-int scePad2GetActuatorProfile(int socket, unsigned char *profile);
-int scePad2Read(int socket, unsigned char *data);
+int32_t scePad2LinkDriver(void);
+int32_t scePad2Init(int32_t mode);
+int32_t scePad2CreateSocket(Pad2SocketParam *param, void *buffer);
+int32_t scePad2GetState(int32_t socket);
+int32_t scePad2GetButtonProfile(int32_t socket, uint8_t *profile);
+int32_t scePad2GetActuatorProfile(int32_t socket, uint8_t *profile);
+int32_t scePad2Read(int32_t socket, uint8_t *data);
 }
 
 #define PAD2_SOCKET_MODE 2
@@ -54,13 +55,13 @@ void InitPadRing(void)
     pad->ringValidSize = 0;
 }
 
-int PadRingBitsOn(int bits, int frames, int *frame)
+int32_t PadRingBitsOn(int32_t bits, int32_t frames, int32_t *frame)
 {
     PAD *pad = &padState;
-    int limit = pad->ringValidSize < frames ? pad->ringValidSize : frames;
+    int32_t limit = pad->ringValidSize < frames ? pad->ringValidSize : frames;
 
-    for (int age = 1; age < limit + 1; age++) {
-        int *held = &padState.bitsOnRing[(padState.ringIndex - age + PAD_RING_LENGTH) % PAD_RING_LENGTH];
+    for (int32_t age = 1; age < limit + 1; age++) {
+        int32_t *held = &padState.bitsOnRing[(padState.ringIndex - age + PAD_RING_LENGTH) % PAD_RING_LENGTH];
 
         if (*held & bits) {
             if (frame)
@@ -73,10 +74,10 @@ int PadRingBitsOn(int bits, int frames, int *frame)
     return 0;
 }
 
-int PadRingCoincidentBitsOn(int firstBits, int secondBits, int frames, int window)
+int32_t PadRingCoincidentBitsOn(int32_t firstBits, int32_t secondBits, int32_t frames, int32_t window)
 {
-    int frame[2];
-    int coincident = 0;
+    int32_t frame[2];
+    int32_t coincident = 0;
 
     if (PadRingBitsOn(firstBits, frames, &frame[0])) {
         if (PadRingBitsOn(secondBits, frames, &frame[1]))
@@ -86,7 +87,7 @@ int PadRingCoincidentBitsOn(int firstBits, int secondBits, int frames, int windo
     return coincident;
 }
 
-float PadRingAng(int frames)
+float PadRingAng(int32_t frames)
 {
     PAD *pad = &padState;
 
@@ -115,9 +116,9 @@ void pad_Init(void)
 
 void UpdatePadEx(PAD *pad)
 {
-    unsigned char data[0x40];
-    int length;
-    int index;
+    uint8_t data[0x40];
+    int32_t length;
+    int32_t index;
 
     pad->bits = 0;
     pad->bitsPrev = pad->unmaskedBits;
@@ -129,7 +130,7 @@ void UpdatePadEx(PAD *pad)
         switch (pad->phase) {
         case PAD_PHASE_PROFILE:
             length = scePad2GetButtonProfile(pad->socket, data);
-            if (*(unsigned int *)data == PAD_PROFILE_NONE)
+            if (*(uint32_t *)data == PAD_PROFILE_NONE)
                 pad->term_id = PAD_TERM_ID_DUALSHOCK2;
             else
                 pad->term_id = 0;
@@ -179,7 +180,7 @@ void UpdatePadEx(PAD *pad)
 
 void ClearPadInput(PAD *pad)
 {
-    int index;
+    int32_t index;
 
     pad->digitalBits = 0;
     pad->bits = 0;
@@ -204,7 +205,7 @@ static inline bool IsMirrorModeActive(void)
     return CheatsActivated[CHEAT_MIRROR_MODE] != 0;
 }
 
-static inline void MirrorPadBits(int &bits)
+static inline void MirrorPadBits(int32_t &bits)
 {
     if (bits & PAD_LEFT) {
         bits &= ~PAD_LEFT;
@@ -217,14 +218,14 @@ static inline void MirrorPadBits(int &bits)
     }
 }
 
-void ProcessPadInput(PAD *pad, unsigned char *data, int length)
+void ProcessPadInput(PAD *pad, uint8_t *data, int32_t length)
 {
     Vec4 stick;
     float stickLength;
     float stickAngle;
-    int index;
-    int age;
-    int turn;
+    int32_t index;
+    int32_t age;
+    int32_t turn;
 
     pad->bits = (data[0] << 8 | data[1]) ^ 0xFFFF;
     pad->digitalBits = pad->bits;
@@ -234,7 +235,7 @@ void ProcessPadInput(PAD *pad, unsigned char *data, int length)
 
     if (length >= PAD_DATA_STICK_BYTES) {
         for (index = 0; index < PAD_STICK_COUNT; index++) {
-            int deflection = data[index + 2] - PAD_STICK_CENTER;
+            int32_t deflection = data[index + 2] - PAD_STICK_CENTER;
 
             if (deflection < 0)
                 deflection = -deflection;

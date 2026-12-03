@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "freeze.h"
 #include "mcstate.h"
@@ -51,36 +52,36 @@ enum confirm_state {
 };
 
 // Layout values and colors (RGBA, 0xAABBGGRR) of the freeze dialogs.
-int FreezeAnsRow2 = 115;
-int FreezeAnsRow1 = 130;
-int FreezeTextColor = 0x00FFA888;
-int FreezeTextColorBlend = 0x80FFA888;
-int FreezeConfirmBoxCenterX = 256;
-int FreezeConfirmBoxCenterY = 185;
-int FreezeConfirmBoxHalfWidth = 100;
-int FreezeConfirmBoxHalfHeight = 50;
-int FreezeConfirmTextY = 150;
-int FreezeStatsBoxCenterX = 256;
-int FreezeStatsBoxCenterY = 205;
-int FreezeStatsBoxHalfWidth = 100;
-int FreezeStatsBoxHalfHeight = 120;
-int FreezeStatsTextY = 110;
-int FreezePulsePeriod = 180;
-int FreezePulseColor = 0x80E08060;
-int FreezePulseColorBlend = 0x80D06050;
-int FreezeSharedTextColor = 0x00FFC0C0;
-int FreezeSharedTextColorBlend = 0x80FFC0C0;
-int FreezeMatchedTextColor = 0x0060EF60;
-int FreezeMatchedTextColorBlend = 0x8060EF60;
-int FreezeUnmatchedTextColor = 0x006060EF;
-int FreezeUnmatchedTextColorBlend = 0x806060EF;
+int32_t FreezeAnsRow2 = 115;
+int32_t FreezeAnsRow1 = 130;
+int32_t FreezeTextColor = 0x00FFA888;
+int32_t FreezeTextColorBlend = 0x80FFA888;
+int32_t FreezeConfirmBoxCenterX = 256;
+int32_t FreezeConfirmBoxCenterY = 185;
+int32_t FreezeConfirmBoxHalfWidth = 100;
+int32_t FreezeConfirmBoxHalfHeight = 50;
+int32_t FreezeConfirmTextY = 150;
+int32_t FreezeStatsBoxCenterX = 256;
+int32_t FreezeStatsBoxCenterY = 205;
+int32_t FreezeStatsBoxHalfWidth = 100;
+int32_t FreezeStatsBoxHalfHeight = 120;
+int32_t FreezeStatsTextY = 110;
+int32_t FreezePulsePeriod = 180;
+int32_t FreezePulseColor = 0x80E08060;
+int32_t FreezePulseColorBlend = 0x80D06050;
+int32_t FreezeSharedTextColor = 0x00FFC0C0;
+int32_t FreezeSharedTextColorBlend = 0x80FFC0C0;
+int32_t FreezeMatchedTextColor = 0x0060EF60;
+int32_t FreezeMatchedTextColorBlend = 0x8060EF60;
+int32_t FreezeUnmatchedTextColor = 0x006060EF;
+int32_t FreezeUnmatchedTextColorBlend = 0x806060EF;
 
-int GetLastFreezeDialogType(void)
+int32_t GetLastFreezeDialogType(void)
 {
     return Freeze.prevGameMode;
 }
 
-void mode_freezeInit(int dialog, int restorePage)
+void mode_freezeInit(int32_t dialog, int32_t restorePage)
 {
     if (gameMode != GAME_MODE_PAUSE) {
         snd_PauseAllSoundsInGroup(FREEZE_SOUND_GROUP);
@@ -153,18 +154,18 @@ void DrawDialogText(void)
     switch (Freeze.mode) {
     case FREEZE_DIALOG_LOG_HELP: {
         char *cursor;
-        int color;
-        int tint;
-        int mid;
-        int top;
-        int bottom;
+        int32_t color;
+        int32_t tint;
+        int32_t mid;
+        int32_t top;
+        int32_t bottom;
         float alpha;
         float iconY;
         float angle;
         float iconSize;
 
         alpha = 1.0f - (float)Freeze.countdown / (float)FastScaleRoundInt(30);
-        DrawTextShadow(0x50, 0x154, 0x60, 0x1A0, (int)(alpha * 80.0f));
+        DrawTextShadow(0x50, 0x154, 0x60, 0x1A0, (int32_t)(alpha * 80.0f));
 
         box = logWindow;
         color = FastTweenColor(FreezeTextColor, FreezeTextColorBlend, alpha);
@@ -172,14 +173,14 @@ void DrawDialogText(void)
         strncpy((char *)SCRATCHPAD, msg_string(HELP_STR_WHEN_THE_GAME_SHOWS_0x4E2B), 0x400);
         cursor = (char *)SCRATCHPAD;
 
-        while (*(unsigned char *)cursor >= 2) {
+        while (*(uint8_t *)cursor >= 2) {
             cursor++;
         }
 
-        if (*(unsigned char *)cursor == 1) {
+        if (*(uint8_t *)cursor == 1) {
             do {
                 *cursor++ = 0;
-            } while (*(unsigned char *)cursor == 1);
+            } while (*(uint8_t *)cursor == 1);
         }
 
         FontPrintWindow(&box, color, (char *)SCRATCHPAD, -1, FontSet(1), FontNormalMetrics);
@@ -209,12 +210,12 @@ void DrawDialogText(void)
     }
     case FREEZE_DIALOG_SAVE_FAILED: {
         char *text;
-        int left;
-        int right;
-        int mid;
-        int tint;
-        int top;
-        int dialogHeight;
+        int32_t left;
+        int32_t right;
+        int32_t mid;
+        int32_t tint;
+        int32_t top;
+        int32_t dialogHeight;
         float alpha;
 
         text = "";
@@ -337,7 +338,7 @@ void DrawDialogText(void)
         box.win_top = top;
 
         alpha = 1.0f - (float)Freeze.countdown / (float)FastScaleRoundInt(30);
-        DrawTextShadow(box.win_top, box.win_bot, 0x60, 0x1A0, (int)(alpha * 80.0f));
+        DrawTextShadow(box.win_top, box.win_bot, 0x60, 0x1A0, (int32_t)(alpha * 80.0f));
 
         box.flags ^= 4;
         FontPrintWindowMedium(&box, FastTweenColor(FreezeTextColor, FreezeTextColorBlend, alpha), text, -1);
@@ -358,15 +359,15 @@ void DrawDialogText(void)
         break;
     }
     case FREEZE_MODE_VIDEO_MODE_TEST: {
-        int textColor;
-        int buttonColor;
-        int bodyMessage;
+        int32_t textColor;
+        int32_t buttonColor;
+        int32_t bodyMessage;
         float alpha;
 
         box = choiceWindow;
 
         alpha = 1.0f - (float)Freeze.countdown / (float)FastScaleRoundInt(30);
-        DrawTextShadow(0x64, 0x12C, 0x60, 0x1A0, (int)(alpha * 80.0f));
+        DrawTextShadow(0x64, 0x12C, 0x60, 0x1A0, (int32_t)(alpha * 80.0f));
 
         textColor = FastTweenColor(FreezeTextColor, FreezeTextColorBlend, alpha);
         buttonColor = FastTweenColor(0x20FFFF, 0x8020FFFF, alpha);
@@ -400,18 +401,18 @@ void DrawDialogText(void)
     }
     case FREEZE_DIALOG_CONFIRM: {
         char line[0x40];
-        int pulse;
-        int sharedColor;
-        int matchedColor;
-        int unmatchedColor;
-        int best;
-        int scoreReference;
-        int unit;
-        int remainder;
-        int perSecond;
-        int minutes;
-        int seconds;
-        int hundredths;
+        int32_t pulse;
+        int32_t sharedColor;
+        int32_t matchedColor;
+        int32_t unmatchedColor;
+        int32_t best;
+        int32_t scoreReference;
+        int32_t unit;
+        int32_t remainder;
+        int32_t perSecond;
+        int32_t minutes;
+        int32_t seconds;
+        int32_t hundredths;
         float scale;
         float blend;
 
@@ -512,7 +513,7 @@ void DrawDialogText(void)
         break;
     default: {
         freeze_t *dialog = &Freeze;
-        int pulse;
+        int32_t pulse;
 
         pulse = FastTweenColor(FreezePulseColor, FreezePulseColorBlend, FastAngleCosF((float)(gsFrame % FreezePulsePeriod) / FastIntToFloat(FreezePulsePeriod) * 6.28318f - 3.14159f) * 0.5f + 0.5f);
 
@@ -538,8 +539,8 @@ void DrawDialogText(void)
 
 void UpdateModeFreeze(void)
 {
-    int step;
-    int videoMode;
+    int32_t step;
+    int32_t videoMode;
     freeze_t *frozen;
 
     sound_Update();
@@ -849,7 +850,7 @@ void UpdateModeFreeze(void)
         break;
     }
 
-    if ((unsigned int)(gameMode - GAME_MODE_PAUSE) >= 2) {
+    if ((uint32_t)(gameMode - GAME_MODE_PAUSE) >= 2) {
         snd_ContinueAllSoundsInGroup(FREEZE_SOUND_GROUP);
         music_Unpause();
         snd_FlushSoundCommands();

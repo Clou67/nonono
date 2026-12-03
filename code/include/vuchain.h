@@ -1,28 +1,30 @@
 #ifndef VUCHAIN_H
 #define VUCHAIN_H
 
+#include "stdint.h"
+
 #include "moby.h"
 
 #include "sce.h"
 #include "eekernel.h"
 #include "eeregs.h"
 
-void FastSitAndSpin(int cycles);
-void FastMemCopy16(void *destination, void *source, int size);
+void FastSitAndSpin(int32_t cycles);
+void FastMemCopy16(void *destination, void *source, int32_t size);
 void printf_stub(const char *format, ...);
 void printf_stub2(const char *format, ...);
 void printf_stub3(const char *format, ...);
 void ResetFrameBufferForCutscene(void);
 
 // VU1 chain stages still in flight (bits 0-4); cleared by the VIF1 DMA interrupt.
-extern volatile int VifChainFlags;
+extern volatile int32_t VifChainFlags;
 #define VIF_CHAIN_ALL_STAGES 0x1F
 
 // Spins of 0x400 cycles before VU1_syncChain gives up.
 #define VU1_SYNC_TIMEOUT 100000
 
 // Most chain bytes used in one frame.
-extern int vu1_maxUse;
+extern int32_t vu1_maxUse;
 
 // D1_CHCR bits 16-31 hold the upper half of the DMA tag just read.
 #define D_CHCR_TAG_MASK 0x03FF0000
@@ -38,7 +40,7 @@ extern int vu1_maxUse;
 #define VIF_CHAIN_STAGE_4 0x02080000
 
 // Handler ids from AddDmacHandler: VIF1 channel, then bus error.
-extern int _dmacHandle[2];
+extern int32_t _dmacHandle[2];
 
 #define DMA_CHANNEL_VIF1 1
 #define DMA_CHANNEL_BUS_ERROR 15
@@ -46,7 +48,7 @@ extern int _dmacHandle[2];
 #define D_STAT_CIM_VIF1 0x20000
 
 // Current level (core global).
-extern int Level;
+extern int32_t Level;
 
 // Level ids.
 #define LEVEL_VELDIN 0
@@ -68,24 +70,24 @@ extern int Level;
 #define LEVEL_COUNT 19
 
 // Per-level size of a VU1 chain buffer.
-extern int vu1_buf_table[LEVEL_COUNT];
-extern int vu1_bufSize;
+extern int32_t vu1_buf_table[LEVEL_COUNT];
+extern int32_t vu1_bufSize;
 
 // Memory slot table set up by InitMemSlots (RC1 layout; only the fields known so far).
 struct MEMSLOTS {
     void *base;
-    unsigned char *vu1_chain[2];
-    unsigned char *hudHeap;
-    unsigned char *gadgetBuffer;        // 0x10
+    uint8_t *vu1_chain[2];
+    uint8_t *hudHeap;
+    uint8_t *gadgetBuffer;        // 0x10
     // Where the level's core data is decompressed (the header's offsets count from here).
-    unsigned char *levelBase;           // 0x14
+    uint8_t *levelBase;           // 0x14
     // Where the level's objects are built from the gameplay file.
-    unsigned char *levelData;           // 0x18
-    unsigned char *levelEnd;            // 0x1C: end of the level's objects
-    unsigned char *movieBuffer; // 0x20
-    unsigned char *streamBuffer; // 0x24
-    unsigned char *scratchBuffer; // 0x28
-    unsigned char unk_2C[0x34];
+    uint8_t *levelData;           // 0x18
+    uint8_t *levelEnd;            // 0x1C: end of the level's objects
+    uint8_t *movieBuffer; // 0x20
+    uint8_t *streamBuffer; // 0x24
+    uint8_t *scratchBuffer; // 0x28
+    uint8_t unk_2C[0x34];
     Vec4 collisionPoint;
     Vec4 collisionPush;
     Vec4 collisionNormal;
@@ -96,14 +98,14 @@ extern MEMSLOTS MemSlots;
 void InitMemSlots(void);
 
 // The two VU1 DMA chain buffers, built and sent in turn.
-extern unsigned char *vu1_DmaBuffers[];
+extern uint8_t *vu1_DmaBuffers[];
 // Which of vu1_DmaBuffers is being built.
-extern int vu1_bufId;
+extern int32_t vu1_bufId;
 struct DmaTag {
-    unsigned int tag;
-    unsigned int addr;
-    unsigned int vif0;
-    unsigned int vif1;
+    uint32_t tag;
+    uint32_t addr;
+    uint32_t vif0;
+    uint32_t vif1;
 };
 
 // Write position in the VU1 chain buffer being built. DL declares it qword *, but
@@ -111,8 +113,8 @@ struct DmaTag {
 // reproduces (both in vuchain and in the packet builders elsewhere).
 union Vu1ChainCursor {
     DmaTag *tag;
-    unsigned int *words;
-    unsigned char *bytes;
+    uint32_t *words;
+    uint8_t *bytes;
 };
 
 extern Vu1ChainCursor vu1_bufPtr;
@@ -121,19 +123,19 @@ extern Vu1ChainCursor vu1_bufPtr;
 // variables, but RC1's code re-reads them around every packet store as it does vu1_bufPtr.
 #define VU1_CURSOR(pointer) (*(Vu1ChainCursor *)&(pointer))
 // End of the chain built last frame, kept by VU1_swapChain (no DL counterpart).
-extern unsigned char *vu1_lastChainEnd;
+extern uint8_t *vu1_lastChainEnd;
 
 // Scratch memory carved from the top of the chain buffer being built.
-extern unsigned char *EngScratchPad;
-extern int EngScratchPadSize;
-extern unsigned char *SkinVertexCache;
+extern uint8_t *EngScratchPad;
+extern int32_t EngScratchPadSize;
+extern uint8_t *SkinVertexCache;
 
 #define SKIN_VERTEX_CACHE_SIZE 0x2000
 
 // Word at a byte offset from the VU1 chain write position.
 #define VU1_CHAIN_WORD(offset) (vu1_bufPtr.words[(offset) / 4])
 // Doubleword at a byte offset from the VU1 chain write position.
-#define VU1_CHAIN_DWORD(offset) (*(unsigned long *)&vu1_bufPtr.words[(offset) / 4])
+#define VU1_CHAIN_DWORD(offset) (*(uint64_t *)&vu1_bufPtr.words[(offset) / 4])
 
 // DMA tag ids (bits 28-30): payload follows the tag inline (cnt) or sits at the address in word 1 (ref).
 #define DMA_TAG_CNT 0x10000000
@@ -163,63 +165,63 @@ extern unsigned char *SkinVertexCache;
 
 // Where a texture was placed in GS memory this frame; zero when it was not.
 struct GsTextureLoc {
-    short base;
-    short mip;
+    int16_t base;
+    int16_t mip;
 };
 
 // Screen size and the GS-space bounds derived from it (core global; set by InitViewContext).
 struct Screen {
-    int paramX;  // 0x00 draw width, sign-extended
-    int paramY;  // 0x04 draw height, sign-extended
-    int halfX;   // 0x08 paramX >> 1
-    int halfY;   // 0x0C paramY >> 1
-    int minX;    // 0x10 (0x800 - halfX) << 4
-    int minY;    // 0x14 (0x800 - halfY) << 4
-    int maxX;    // 0x18 (halfX + 0x800) << 4
-    int maxY;    // 0x1C (halfY + 0x800) << 4
+    int32_t paramX;  // 0x00 draw width, sign-extended
+    int32_t paramY;  // 0x04 draw height, sign-extended
+    int32_t halfX;   // 0x08 paramX >> 1
+    int32_t halfY;   // 0x0C paramY >> 1
+    int32_t minX;    // 0x10 (0x800 - halfX) << 4
+    int32_t minY;    // 0x14 (0x800 - halfY) << 4
+    int32_t maxX;    // 0x18 (halfX + 0x800) << 4
+    int32_t maxY;    // 0x1C (halfY + 0x800) << 4
 };
 
 extern Screen Scrn;
 
 // GS register blocks streamed to the VU1 by reference.
-extern unsigned int Gif_Tex_Flush[12];
-extern unsigned int vu1GsRegsNormal[12];
-extern unsigned int vu1GsRegsEffects[12];
-extern unsigned int vu1GsRegsFont[44];
-extern unsigned int resetGsRegsFixed[];
+extern uint32_t Gif_Tex_Flush[12];
+extern uint32_t vu1GsRegsNormal[12];
+extern uint32_t vu1GsRegsEffects[12];
+extern uint32_t vu1GsRegsFont[44];
+extern uint32_t resetGsRegsFixed[];
 
 void VU1_setBufSizeByLevel(void);
 void VU1_initChain(void);
 void VU1_swapChain(void);
-void VU1_addDataRef(void *data, int qcnt);
-void VU1_addVIFcode(unsigned int vifcode);
-void VU1_addGSregister(unsigned int reg, unsigned long value);
-void VU1_setScissor(int left, int right, int top, int bot);
+void VU1_addDataRef(void *data, int32_t qcnt);
+void VU1_addVIFcode(uint32_t vifcode);
+void VU1_addGSregister(uint32_t reg, uint64_t value);
+void VU1_setScissor(int32_t left, int32_t right, int32_t top, int32_t bot);
 void VU1_texFlush(void);
 void VU1_gsRegsNormal(void);
 void VU1_gsRegsEffects(void);
 void VU1_gsRegsFont(void);
-void VU0_loadMicroProgram(long *data);
-extern long LightVU0Program[];
+void VU0_loadMicroProgram(int64_t *data);
+extern int64_t LightVU0Program[];
 void VU1_sendChain(void);
-void VU1_syncChain(int sync_flag);
-void VU1_addDataDirect(int addr, void *data, int qcnt);
-void StashGSMem(void *ram, int gs_start, int size);
-void UploadGSMemLinear(void *ram, int gs_loc, int width, int height);
+void VU1_syncChain(int32_t sync_flag);
+void VU1_addDataDirect(int32_t addr, void *data, int32_t qcnt);
+void StashGSMem(void *ram, int32_t gs_start, int32_t size);
+void UploadGSMemLinear(void *ram, int32_t gs_loc, int32_t width, int32_t height);
 void DMAC_VIF1_Enable(void);
 void DMAC_VIF1_Disable(void);
-int DMAC_VIF1_Handler(int ch);
-int DMAC_BEIS_Handler(int ch);
-void Vif1ChainCmd(int cmd);
+int32_t DMAC_VIF1_Handler(int32_t ch);
+int32_t DMAC_BEIS_Handler(int32_t ch);
+void Vif1ChainCmd(int32_t cmd);
 
 struct MobyVu1Header {
-    unsigned short qwc;
-    unsigned char unk_02[14];
+    uint16_t qwc;
+    uint8_t unk_02[14];
 };
 
 extern MobyVu1Header MobyVu1HeaderData __attribute__((section(".data")));
-extern unsigned char MobyVU1Data[];
-extern long MobyVU0Program[];
+extern uint8_t MobyVU1Data[];
+extern int64_t MobyVU0Program[];
 
 extern char LevelProgramEnd[];
 

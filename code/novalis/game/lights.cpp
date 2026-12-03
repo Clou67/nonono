@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "lights.h"
 #include "camera.h"
@@ -32,11 +33,11 @@ void STUB_RET_2525f0(void)
 {
 }
 
-int CreatePointLightRGB(Vec4 &pos, float radius, float backlight, int rgb)
+int32_t CreatePointLightRGB(Vec4 &pos, float radius, float backlight, int32_t rgb)
 {
     PointLight *light;
     PL_Data *data;
-    int index;
+    int32_t index;
 
     if (PerfLoad > POINT_LIGHT_MAX_LOAD)
         return -1;
@@ -66,11 +67,11 @@ int CreatePointLightRGB(Vec4 &pos, float radius, float backlight, int rgb)
     return index;
 }
 
-int CreatePointLight(Vec4 &pos, float radius, float backlight, float r, float g, float b)
+int32_t CreatePointLight(Vec4 &pos, float radius, float backlight, float r, float g, float b)
 {
     PointLight *light;
     PL_Data *data;
-    int index;
+    int32_t index;
 
     if (PerfLoad > POINT_LIGHT_MAX_LOAD)
         return -1;
@@ -100,7 +101,7 @@ int CreatePointLight(Vec4 &pos, float radius, float backlight, float r, float g,
     return index;
 }
 
-void DeletePointLight(int index)
+void DeletePointLight(int32_t index)
 {
     DetachPointLight(index);
 
@@ -111,7 +112,7 @@ void DeletePointLight(int index)
 void UpdatePointLights(void)
 {
     float yaw;
-    int index;
+    int32_t index;
 
     // Grey light from above that turns with the camera.
     DirectionalLights[CAMERA_LIGHT].color1.x = 0.8f;
@@ -145,7 +146,7 @@ void UpdatePointLights(void)
     }
 }
 
-void AttachPointLight(int light)
+void AttachPointLight(int32_t light)
 {
     PointLight *pointLight;
     PL_Data *data;
@@ -153,12 +154,12 @@ void AttachPointLight(int light)
     Tfrag *tfrag;
     ShrubInstance *shrub;
     Vec4 sphere;
-    short *entry;
-    short *end;
-    unsigned int slots;
-    int tieIndex;
-    int tfragIndex;
-    int shrubIndex;
+    int16_t *entry;
+    int16_t *end;
+    uint32_t slots;
+    int32_t tieIndex;
+    int32_t tfragIndex;
+    int32_t shrubIndex;
 
     pointLight = &PointLights[light];
     data = &PointLightData[light];
@@ -262,20 +263,20 @@ void AttachPointLight(int light)
 }
 
 
-void RefreshPointLight(int light)
+void RefreshPointLight(int32_t light)
 {
     DetachPointLight(light);
     AttachPointLight(light);
 }
 
-void DetachPointLight(int index)
+void DetachPointLight(int32_t index)
 {
     PL_Data *data;
-    unsigned short slots;
-    unsigned short slot0;
-    unsigned short slot1;
-    unsigned short slot2;
-    unsigned short slot3;
+    uint16_t slots;
+    uint16_t slot0;
+    uint16_t slot1;
+    uint16_t slot2;
+    uint16_t slot3;
 
     data = &PointLightData[index];
 
@@ -287,8 +288,8 @@ void DetachPointLight(int index)
 
     // Take the light out of its slot and shift the slots above it down.
     {
-        short *entry = data->list + data->tie_offset;
-        short *end = entry + data->tie_count;
+        int16_t *entry = data->list + data->tie_offset;
+        int16_t *end = entry + data->tie_count;
 
         for (; entry != end; entry++) {
             TieInstance *tie = &TieInstances[*entry];
@@ -320,8 +321,8 @@ void DetachPointLight(int index)
     data->tie_count = 0;
 
     {
-        short *entry = data->list + data->tfrag_offset;
-        short *end = entry + data->tfrag_count;
+        int16_t *entry = data->list + data->tfrag_offset;
+        int16_t *end = entry + data->tfrag_count;
 
         for (; entry != end; entry++) {
             Tfrag *tfrag = &Tfrags[*entry];
@@ -353,8 +354,8 @@ void DetachPointLight(int index)
     data->tfrag_count = 0;
 
     {
-        short *entry = data->list + data->shrub_offset;
-        short *end = entry + data->shrub_count;
+        int16_t *entry = data->list + data->shrub_offset;
+        int16_t *end = entry + data->shrub_count;
 
         for (; entry != end; entry++) {
             ShrubInstance *shrub = &ShrubInstances[*entry];

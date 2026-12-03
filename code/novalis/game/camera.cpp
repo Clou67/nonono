@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "vuchain.h"
 #include "draw.h"
@@ -33,7 +34,7 @@ void Cam_CopyRotWrapped(Polar *out, Polar *polar, float yawOffset)
 }
 
 struct CameraControlBlock {
-    unsigned char data[0x280];
+    uint8_t data[0x280];
 };
 
 struct CameraControlBuffers {
@@ -54,12 +55,12 @@ void BackupCurrentCam(void)
 
 void ExecuteCamPostUpdFuncs(void)
 {
-    for (int index = 0; index < CameraPostUpdateCount; index++)
+    for (int32_t index = 0; index < CameraPostUpdateCount; index++)
         CameraPostUpdateCallbacks[index]();
     CameraPostUpdateCount = 0;
 }
 
-UpdateCam *Camera_FindCameraOfType(int cameraType)
+UpdateCam *Camera_FindCameraOfType(int32_t cameraType)
 {
     UpdateCam *camera = LevelCameras;
 
@@ -69,7 +70,7 @@ UpdateCam *Camera_FindCameraOfType(int cameraType)
 
         else
             return camera;
-    } while ((int)camera < (int)(LevelCameras + 48));
+    } while ((int32_t)camera < (int32_t)(LevelCameras + 48));
 
     return 0;
 }
@@ -152,10 +153,10 @@ void Camera_runSetupToNewCam(UpdateCam *pCam)
 void Camera_switchtoNewCam(UpdateCam *camera)
 {
     enum { CAMERA_CUT = 4, CAMERA_BLEND = 2, CAMERA_HANDOFF = 3, CAMERA_HANDOFF_BLEND = 5, BLEND_EASED = 1, BLEND_ORBIT = 5, BLEND_HANDOFF = 3, BLEND_HANDOFF_EASED = 6, BLEND_POLAR_OFFSET = 2, BLENDER_START = 1, BLENDER_RESTART = 2 };
-    int blendKind = 0;
+    int32_t blendKind = 0;
     CameraActivationVars *parameters = (CameraActivationVars *)ImportCameras[camera->importCameraIdx].pVar;
     UpdateCam *previous = GameCamera.pCurrentUpdCam;
-    int previousTransition = previous->activation.deactivate;
+    int32_t previousTransition = previous->activation.deactivate;
 
     if (parameters)
         blendKind = parameters->blendKind;
@@ -257,7 +258,7 @@ void Camera_switchtoNewCam(UpdateCam *camera)
     lastPosition->z = position->z;
 }
 
-int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current)
+int32_t Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current)
 {
     enum { CAMERA_ACTIVATE_PRIORITY = 0, CAMERA_ACTIVATE_REQUEST = 1, CAMERA_ACTIVATE_REQUEST_ALT = 2, CAMERA_ACTIVATE_VOLUME = 4, CAMERA_ACTIVATE_HERO = 7, CAMERA_TYPE_GRIND = 3 };
     CameraControlActivation *activation = &candidate->activation;
@@ -265,7 +266,7 @@ int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current)
     if (!candidate->activation.priority)
         return 0;
 
-    int (*check)(UpdateCam *, UpdateCam *) = cameraupdate_vtbl[candidate->funcIdx].check;
+    int32_t (*check)(UpdateCam *, UpdateCam *) = cameraupdate_vtbl[candidate->funcIdx].check;
 
     if (check) {
         switch (check(candidate, current)) {
@@ -308,7 +309,7 @@ int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current)
 
         case CAMERA_ACTIVATE_HERO: {
             HeroState *hero = &Hero;
-            short cameraType = candidate->type;
+            int16_t cameraType = candidate->type;
 
             if (cameraType != hero->requestedCamType)
                 return 0;
@@ -321,9 +322,9 @@ int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current)
 
             ImportCamera *definition = &ImportCameras[candidate->importCameraIdx];
             CameraActivationVars *parameters = (CameraActivationVars *)definition->pVar;
-            int pathIndex = parameters->grindPathIndex;
+            int32_t pathIndex = parameters->grindPathIndex;
 
-            if (pathIndex < 0 || (hero->grindPath == (int)GrindPaths[pathIndex].data && hero->railOffFrames == 0))
+            if (pathIndex < 0 || (hero->grindPath == (int32_t)GrindPaths[pathIndex].data && hero->railOffFrames == 0))
                 return 1;
 
             break;
@@ -342,17 +343,17 @@ void Camera_Exit(UpdateCam *pCam)
 }
 
 extern UpdateCam LevelCameras[48];
-extern int CameraActivationState[48];
-int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
+extern int32_t CameraActivationState[48];
+int32_t Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
 void Camera_switchtoNewCam(UpdateCam *camera);
 void camera_HandleCollWithHero(UpdateCam *camera);
 void ExecuteCamPostUpdFuncs(void);
-int UpdateAllCameras(void)
+int32_t UpdateAllCameras(void)
 {
     UpdateCam *current = GameCamera.pCurrentUpdCam;
-    int changed = 0;
+    int32_t changed = 0;
     Camera_Exit(current);
-    for (int slot = 0; slot < 48; slot++) {
+    for (int32_t slot = 0; slot < 48; slot++) {
         if (CameraActivationState[slot] && &LevelCameras[slot] != current && Camera_ActivationCheckPriority(&LevelCameras[slot], current)) {
             current = &LevelCameras[slot];
             changed = 1;
@@ -523,7 +524,7 @@ void Camera_InitBlender(Mtx4 *cameraMatrix)
     }
 }
 
-int Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend)
+int32_t Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend)
 {
     Vec4 targetQuaternion;
     Mtx4 rotationMatrix;
@@ -561,7 +562,7 @@ int Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend)
     return 0;
 }
 
-int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
+int32_t Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
 {
     enum {
         CAMERA_TRANSITION_KIND_STORED_FOCUS_ORBIT = 2 };
@@ -674,7 +675,7 @@ int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit)
 void Camera_BlendCams(UpdateCam *camera)
 {
     CamBlender *blender = &GameCamera.blender;
-    int complete;
+    int32_t complete;
     if (!blender->type)
         complete = Camera_BlendCamsPosQuat(camera, &blender->blendData.posData);
 
@@ -697,7 +698,7 @@ void Camera_BlendCams(UpdateCam *camera)
     }
 }
 
-void HandleCameraShake(CamOffsetRec *shake, int forward)
+void HandleCameraShake(CamOffsetRec *shake, int32_t forward)
 {
     Vec4 offset;
     if (GameCamera.pCurrentUpdCam && GameCamera.pCurrentUpdCam->type == 6) {
@@ -737,7 +738,7 @@ void Camera_UpdateUnderWater(void)
     start.z += 0.75f;
     end.z -= 0.75f;
 
-    for (int trace = 0; trace < CAMERA_WATER_TRACE_LIMIT && CollLine(&start, &end, CAMERA_WATER_TRACE_FLAGS, 0, 0); trace++) {
+    for (int32_t trace = 0; trace < CAMERA_WATER_TRACE_LIMIT && CollLine(&start, &end, CAMERA_WATER_TRACE_FLAGS, 0, 0); trace++) {
         if (!CollHotspot()) {
             float waterHeight = CollWaterHeight(&MemSlots.collisionPoint, 0);
 
@@ -863,9 +864,9 @@ void UpdateCameras(void)
         FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.up, &GameCamera.orientMtx.forward);
 }
 
-int Camera_GetFuncIdx(int type)
+int32_t Camera_GetFuncIdx(int32_t type)
 {
-    int index;
+    int32_t index;
     for (index = 0; cameraupdate_vtbl[index].id != -1 && cameraupdate_vtbl[index].id != type; index++)
         ;
     return index;
@@ -922,7 +923,7 @@ void FastSubVec3(Vec4 *out, Vec4 *first, Vec4 *second);
 float FastSubRots(float first, float second);
 float FastVec3Length2(Vec4 *vector);
 
-int Camera_Pos2Polar(PolarSm *out, Vec4 *position, Vec4 *origin)
+int32_t Camera_Pos2Polar(PolarSm *out, Vec4 *position, Vec4 *origin)
 {
     Vec4 delta;
     FastSubVec3(&delta, position, origin);
@@ -942,19 +943,19 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_0020F478);
 struct LensFlareMoby {
     char pad_00[0x10];
     float pos[4];
-    unsigned char flags;
+    uint8_t flags;
 };
 
 // The lens flare: 16 sprites along the line from the flare source's screen
 // position through the screen centre.
 struct LensFlare {
     LensFlareMoby *moby;
-    int state;
+    int32_t state;
     float intensity;
-    int pad_0C;
-    short alpha[16];
-    short tex[16];
-    int color[16];
+    int32_t pad_0C;
+    int16_t alpha[16];
+    int16_t tex[16];
+    int32_t color[16];
     float dist[16];
     float scale[16];
 };
@@ -973,13 +974,13 @@ void Camera_DrawReticule(void)
     float fadeX;
     float fadeY;
     float half;
-    int flareIndex;
-    int textureSize;
-    long tex;
-    int rgba;
-    int quadSize;
-    int x;
-    int y;
+    int32_t flareIndex;
+    int32_t textureSize;
+    int64_t tex;
+    int32_t rgba;
+    int32_t quadSize;
+    int32_t x;
+    int32_t y;
 
     if (LensFlareState.state != 1 || (LensFlareState.moby->flags & 0x80)) {
         LensFlareState.state = 0;
@@ -1036,7 +1037,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", DrawCrosshairSpr
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_0020FB58);
 
-void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotation, Vec4 *position, int font, int style, float rotationStep)
+void DrawTargetCrosshair(MobyInstance *moby, int32_t color, float scale, float rotation, Vec4 *position, int32_t font, int32_t style, float rotationStep)
 {
     enum { CROSSHAIR_DEFAULT_STYLE = -1, CROSSHAIR_ROTATED_STYLE = 2, CROSSHAIR_ROTATED_FONT = 13, CROSSHAIR_WEAPON_FONT_FIRST = 31, CROSSHAIR_WEAPON_FONT_LAST = 39, CROSSHAIR_MAX_COUNT = 3 };
 
@@ -1102,7 +1103,7 @@ void TargetCrosshairDraw(void)
         center.x = FastIntToFloat(Scrn.halfX);
         center.y = FastIntToFloat(Scrn.halfY);
 
-        for (int index = 0; index < TargetCrosshairs.count; index++) {
+        for (int32_t index = 0; index < TargetCrosshairs.count; index++) {
             TargetCrosshair *crosshair = &TargetCrosshairs.entries[index];
 
             if (crosshair->moby && crosshair->moby->state != CROSSHAIR_MOBY_STATE_FE && crosshair->moby->state != CROSSHAIR_MOBY_STATE_FD) {
@@ -1127,26 +1128,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_CollPrimT
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", IsPntInCollPrim);
 
-int GetBlenderAtPnt_Test(Vec4 *position, float *blend, int *index);
+int32_t GetBlenderAtPnt_Test(Vec4 *position, float *blend, int32_t *index);
 
 void Camera_UpdateFog(Vec4 *position)
 {
     float blend;
-    int index;
+    int32_t index;
     Blender *region;
-    unsigned int weight2;
-    unsigned int weight1;
-    int color1;
-    int color2;
+    uint32_t weight2;
+    uint32_t weight1;
+    int32_t color1;
+    int32_t color2;
     float invBlend;
-    unsigned int red;
-    unsigned int green;
-    unsigned int red2;
-    unsigned int red1;
-    unsigned int green2;
-    unsigned int green1;
-    unsigned int blue2;
-    unsigned int blue1;
+    uint32_t red;
+    uint32_t green;
+    uint32_t red2;
+    uint32_t red1;
+    uint32_t green2;
+    uint32_t green1;
+    uint32_t blue2;
+    uint32_t blue1;
 
     if (GetBlenderAtPnt_Test(position, &blend, &index) == 0)
         return;
@@ -1166,9 +1167,9 @@ void Camera_UpdateFog(Vec4 *position)
     red1 = (color1 & 0xFF) * weight1;
     green1 = ((color1 >> 8) & 0xFF) * weight1;
     blue1 = (color1 >> 16) & 0xFF;
-    red = (int)(red2 + red1) >> 8;
-    green = (int)(green2 + green1) >> 8;
-    level_FogB = (int)(blue2 * weight2 + blue1 * weight1) >> 8;
+    red = (int32_t)(red2 + red1) >> 8;
+    green = (int32_t)(green2 + green1) >> 8;
+    level_FogB = (int32_t)(blue2 * weight2 + blue1 * weight1) >> 8;
     level_FogR = red;
     level_FogG = green;
     level_FogNearDist = (region->fogNearDist2 * blend + region->fogNearDist1 * invBlend) * 1024.0f;

@@ -1,17 +1,19 @@
 #ifndef RESPAWN_H
 #define RESPAWN_H
 
+#include "stdint.h"
+
 struct MobyVarEntry {
-    int offset;
-    unsigned char data[4];
-    unsigned short size;
-    short isMoby;
-    short uid;
-    short oClass;
+    int32_t offset;
+    uint8_t data[4];
+    uint16_t size;
+    int16_t isMoby;
+    int16_t uid;
+    int16_t oClass;
 };
 
 struct MobyVarList {
-    int count;
+    int32_t count;
     MobyVarEntry entries[64];
 };
 
@@ -21,23 +23,23 @@ void RestoreCheckpoint(void);
 void SetSpawnPoint(Vec4 *position, Vec4 *rotation);
 
 struct MobyInstance;
-MobyInstance *FindMobyByUID(int unused, int uid);
+MobyInstance *FindMobyByUID(int32_t unused, int32_t uid);
 
 void RestoreMobyVarList(MobyVarList *vars);
 void LoadData(void);
 
-void RegisterSaveData(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list);
+void RegisterSaveData(void *data, int32_t size, MobyInstance *moby, int32_t isMoby, MobyVarList *list);
 
 struct BoltSourceStats {
-    short uid;
-    short bolts;
+    int16_t uid;
+    int16_t bolts;
 };
 extern BoltSourceStats BoltSources[][64];
 
-int FindOrAssignBoltSourceSlot(int level, int uid);
+int32_t FindOrAssignBoltSourceSlot(int32_t level, int32_t uid);
 
 // One bit per moby uid: set at the checkpoint, and per level for every checkpoint reached.
-extern int CheckpointBits[64];
-extern int LevelCheckpointBits[][64];
+extern int32_t CheckpointBits[64];
+extern int32_t LevelCheckpointBits[][64];
 
 #endif

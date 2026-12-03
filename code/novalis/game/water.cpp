@@ -1,10 +1,11 @@
+#include "stdint.h"
 #include "common.h"
 #include "water.h"
 #include "fastfunc.h"
 
-int WaterBufCurrent __attribute__((section(".sdata"))) = 0;
-int WaterBufPrev = 1;
-int WaterBufShown = 2;
+int32_t WaterBufCurrent __attribute__((section(".sdata"))) = 0;
+int32_t WaterBufPrev = 1;
+int32_t WaterBufShown = 2;
 float WaterLerpT = 1.1f;
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_InitAll);
@@ -26,13 +27,13 @@ void WaterWave_ScaleTable(float height)
     float scale = height / WaterWaveTable[WATER_WAVE_REFERENCE_SAMPLE];
     float *sample = WaterWaveTable;
 
-    for (unsigned int index = 0; index < WATER_WAVE_SAMPLE_COUNT; index++)
+    for (uint32_t index = 0; index < WATER_WAVE_SAMPLE_COUNT; index++)
         *sample++ *= scale;
 }
 
-void WaterTile_StepSim(WaterTile *tiles, int count)
+void WaterTile_StepSim(WaterTile *tiles, int32_t count)
 {
-    int tileIndex = 0;
+    int32_t tileIndex = 0;
     if (count > 0) {
     do {
         if (tiles[tileIndex].active) {
@@ -42,12 +43,12 @@ void WaterTile_StepSim(WaterTile *tiles, int count)
         tileIndex++;
     } while (tileIndex < count);
     }
-    int oldCurrent = WaterBufCurrent;
+    int32_t oldCurrent = WaterBufCurrent;
     WaterBufCurrent = WaterBufPrev;
     WaterBufPrev = oldCurrent;
 }
 
-void WaterTile_UpdateWaves(WaterTile *tiles, int count)
+void WaterTile_UpdateWaves(WaterTile *tiles, int32_t count)
 {
     if (WaterLerpT >= 1.0f - WaterGrid.simStep) {
         WaterLerpT = WaterGrid.simStep;
@@ -57,7 +58,7 @@ void WaterTile_UpdateWaves(WaterTile *tiles, int count)
         WaterBufShown = 2;
         if (count > 0) {
             WaterTile *tile = tiles;
-            int remaining = count;
+            int32_t remaining = count;
             do {
                 if (tile->active)
                     WaterTileBufLerp(&tile->buffers[WaterBufShown], &tile->buffers[WaterBufPrev], &tile->buffers[WaterBufCurrent], WaterLerpT);
@@ -92,7 +93,7 @@ void WaterTile_UpdateUVs(WaterTile *tile)
     float firstV = tile->scrollV + FastAngleCosF(tile->uvAngle0) * tile->uvAmplitude;
     float secondU = tile->scrollU + FastAngleSinF(tile->uvAngle1) * tile->uvAmplitude;
     float secondV = tile->scrollV + FastAngleCosF(tile->uvAngle1) * tile->uvAmplitude;
-    for (int index = 0; index < WATER_WAVE_SAMPLE_COUNT; index += 2) {
+    for (int32_t index = 0; index < WATER_WAVE_SAMPLE_COUNT; index += 2) {
         if (WaterUVSelectors[index >> 1] == 0) {
             WaterWaveTable[index] = WaterBaseUVs[index] + firstU;
             WaterWaveTable[index + 1] = WaterBaseUVs[index + 1] + firstV;
@@ -106,7 +107,7 @@ void WaterTile_UpdateUVs(WaterTile *tile)
 }
 
 
-void WaterTile_PutDropThunk(WaterTile *tile, int tiles, float x, float y, float radius, float height)
+void WaterTile_PutDropThunk(WaterTile *tile, int32_t tiles, float x, float y, float radius, float height)
 {
     WaterTile_PutDrop(tile, tiles, x, y, radius, height, 0);
 }
@@ -120,12 +121,12 @@ void WaterTile_BuildVertexGrid(Vec4 *position)
     // The VU consumes these packed xyz vertices from PS2 scratchpad RAM.
     float y = position->y + WaterGrid.offsetY;
     volatile float *out = (volatile float *)0x70002000;
-    int row = 0;
+    int32_t row = 0;
     do {
-        int nextRow = row + 1;
+        int32_t nextRow = row + 1;
         float x = position->x + WaterGrid.offsetX;
         float *height = (float *)0x70000010 + nextRow * 24;
-        for (int col = 16; col >= 0; col--) {
+        for (int32_t col = 16; col >= 0; col--) {
             *out++ = x;
             *out++ = y;
             *out++ = *height++ + position->z;

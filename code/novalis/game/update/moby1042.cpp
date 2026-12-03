@@ -1,22 +1,23 @@
+#include "stdint.h"
 #include "common.h"
 #include "vtbl.h"
 
-int Sucking(MobyInstance *moby)
+int32_t Sucking(MobyInstance *moby)
 {
     return 0;
 }
 
-int Sucked(MobyInstance *moby)
+int32_t Sucked(MobyInstance *moby)
 {
     return 0;
 }
 
-int Blown(MobyInstance *moby, int damageKind, int flags, float amount)
+int32_t Blown(MobyInstance *moby, int32_t damageKind, int32_t flags, float amount)
 {
     return 0;
 }
 
-int AbortSuck(MobyInstance *moby)
+int32_t AbortSuck(MobyInstance *moby)
 {
     return 0;
 }
@@ -28,7 +29,7 @@ void DeleteMoby_Thunk(MobyInstance *moby)
     DeleteMoby(moby);
 }
 
-int FUN_003040f8(MobyInstance *moby)
+int32_t FUN_003040f8(MobyInstance *moby)
 {
     return 0;
 }

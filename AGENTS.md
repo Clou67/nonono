@@ -17,11 +17,13 @@ The goal is C++ source that compiles to the original bytes and is also good code
 
 ## Toolchain
 
-- Compiler: EE GCC 2.95.2 (`tools/cc/bin/ee-gcc.exe`, run through Wine), always with exactly:
+- Compiler: SN Systems GCC 2.95.3 (SN BUILD 1.14) (`tools/cc/bin/ee-gcc.exe` with the backend in `tools/cc/lib/gcc-lib/ee/2.95.3/`, run through Wine), always with exactly:
   ```
   -G16 -O2 -fno-exceptions -snas
   ```
-- Assembler for compiled C++: SN `ps2eeas` 1.9.6.516 (`make setup-snas` installs it into `tools/cc/lib/gcc-lib/ee/2.95.2/`). Other ps2eeas builds pad DIV instructions differently and do not reproduce the original.
+  `make setup` installs it (`tools/install_compiler.py`) from the decompme `ee-gcc2.95.3-114` archive and checks every file's SHA-256. This is the compiler retail was built with: functions that never matched on the old GCC 2.95.2 (SN BUILD v2.73a) match on it as written (`ResetParticles`), and every earlier match still matches. Do not use the 2.95.2 backend.
+- Assembler for compiled C++: SN `ps2eeas` 1.9.6.516, from the same archive. Other ps2eeas builds pad DIV instructions differently and do not reproduce the original.
+- The toolchain ships no compiler headers. The few standard headers the code needs live in `code/include` (`stddef.h`).
 - Generated `.s` files (data, handwritten asm files) are assembled with GNU as: `-EL -march=r5900 -mabi=eabi -no-pad-sections -Icode/include`.
 - What these choices imply for your code:
   - ps2eeas commits to an addressing mode at the first reference. A small extern global is loaded with `lui`/`lw`; a global defined earlier in the same file (with an initializer) is loaded `$gp`-relative. Inside delay slots the compiler itself emits `$gp`-relative stores. So where retail uses `$gp` for a load, the global is probably defined in that file.
@@ -30,6 +32,8 @@ The goal is C++ source that compiles to the original bytes and is also good code
   - Globals shared with interrupt handlers are `volatile` (stores stay out of delay slots).
   - `-O2` reorders and schedules instructions, including delay slots. Statement order matters less than data flow, but it still matters.
   - `-fno-exceptions`: no try/catch, no destructors that need unwinding.
+  - **`long long` is 128 bits on this compiler** (size and alignment 16, it is the EE quadword). Use `long` / `unsigned long` for 64-bit values (GS registers, `sd`/`ld` data): `long` is 64 bits. A `long long` in a struct shifts every field after it, and arithmetic on it fails with "unsupported wide integer operation". For a real 128-bit quadword use `Vec4Quad` (`mode(TI)`).
+  - Scheduling on 2.95.3 is sensitive to how a value is reached, not just to statement order. When only the order of a few instructions is off, try a different but equivalent expression for the same memory, e.g. indexing through the struct (`header->scenes[i]`) instead of a pointer copied out of it (`sceneOffsets[i]`). `SpaceTransition_LoadWad` needed exactly that. Statement reordering alone usually changes nothing.
 - Sony SDK functions (libdma, libgraph, kernel) are C: declare them `extern "C"` in their SDK header (`sce.h`). SDK macros such as `ExitHandler()` live in their own headers (`eekernel.h`).
 
 ## Workflow for one function
@@ -40,7 +44,7 @@ The goal is C++ source that compiles to the original bytes and is also good code
    - Ghidra project: decompile, callers, xrefs, struct types (`/DL` types are PS2 layouts).
    - PS3 decomp (`NPEA00385`): usually has the real variable names, struct field names and control flow. Field offsets differ from PS2, so use it for names and logic, not offsets.
    - Deadlocked (DL) symbols: real names, real prototypes (mangled names in `all_funcs.tsv`) and PS2 struct layouts.
-3. **Write the prototype first.** It needs real parameter names and real types (struct pointers, not `int`). The prototype decides the mangled name, so it has to be right before the body matters.
+3. **Write the prototype first.** It needs real parameter names and real types (struct pointers, not `int32_t`). The prototype decides the mangled name, so it has to be right before the body matters.
 4. **Write the body.** Write clean code (see "Code style"), then iterate on the source until the bytes match.
 5. **Verify** (see below).
 6. **Update shared state.** Put new structs and fields in headers and give globals their names. Fix prototypes and symbol names everywhere they are used.
@@ -57,7 +61,7 @@ int  memcard_Update(void)                        -> memcard_Update__Fv
 
 The parts of a v2 name:
 - **Prefix:** `name__F` for a free function.
-- **Base types:** `v` (void, only for an empty list), `c` (char), `Uc`, `s`, `Us`, `i`, `Ui`, `l`, `Ul`, `x` (long long), `Ux`, `f`, `d`, `b` (bool).
+- **Base types:** `v` (void, only for an empty list), `c` (char), `Uc`, `s`, `Us`, `i`, `Ui`, `l` (long, 64-bit), `Ul`, `x` (long long, 128-bit; not used), `Ux`, `f`, `d`, `b` (bool).
 - **Pointers and qualifiers:** `P` (pointer), `R` (reference), `C` (const).
 - **Named types:** `<length><Name>`, e.g. `9UpdateCam`.
 - **Repeats:** `T<n>` repeats parameter n (1-based), and `N<count><n>` repeats parameter n count times. Get these right, because they are where hand mangling usually goes wrong.
@@ -73,6 +77,7 @@ Rules:
 - **Names:** real, descriptive names everywhere: functions, parameters, locals, struct fields, globals. No one- or two-character names (`i`, `p`, `v`, `fp`, `t1`). Loop counters too: use `moby_index`, `slot`, `channel`. Take names from PS3 or DL when they exist. Otherwise describe the role (`targetMoby`, `fadeTimer`).
 - **Structs:** use real structs, never raw offsets. No `*(int *)(moby + 0x20)`; write `moby->state`. If a field is missing, add it to the struct with a name and a correct offset comment. Unknown fields get `unk_<offset>` names until their meaning is known. Never leave magic offsets in code.
 - **Globals:** every global you touch gets a real name and a correct type in a header, plus its address in `symbols.txt`. No `D_0015F40C` left in finished code.
+- **Integer types:** use the fixed-width names from `stdint.h`: `int8_t`, `uint8_t`, `int16_t`, `uint16_t`, `int32_t`, `uint32_t`, `int64_t`, `uint64_t`. Don't write `int`, `unsigned int`, `short`, `unsigned char` or `long`. Keep plain `char` for text and strings. Each name is a typedef for the exact type it replaces, so mangled names and code don't change (`uint64_t` is `unsigned long`, mangled `Ul`). `float` stays `float`.
 - **Constants:** use enums and `#define`s for oClasses, states, flags and button masks. Don't write `if (state == 7)`.
 - **Spacing:** separate each logical step of a function with a blank line, e.g. setup, the loop, the result. Code should read top to bottom in short paragraphs:
   ```cpp

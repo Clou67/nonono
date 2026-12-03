@@ -1,8 +1,9 @@
+#include "stdint.h"
 #include "common.h"
 #include "vtbl.h"
 #include "moby.h"
 
-int M806_IsActive(MobyInstance *moby)
+int32_t M806_IsActive(MobyInstance *moby)
 {
     return moby->state == 1;
 }

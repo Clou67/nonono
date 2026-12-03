@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "camera.h"
 #include "fastfunc.h"
@@ -23,7 +24,7 @@ void sound_CamOfs(Vec4 *position)
     }
 }
 
-int sound_Occl(SoundVoice *voice, Vec4 *listenerPosition)
+int32_t sound_Occl(SoundVoice *voice, Vec4 *listenerPosition)
 {
     Vec4 testPosition;
     FastSubVec3(&testPosition, &voice->pos, &GameCamera.position);
@@ -33,9 +34,9 @@ int sound_Occl(SoundVoice *voice, Vec4 *listenerPosition)
     return CollLine(listenerPosition, &testPosition, SOUND_OCCLUSION_QUERY, voice->pMoby, 0);
 }
 
-int sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRange)
+int32_t sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRange)
 {
-    int result;
+    int32_t result;
     if (sound->flags & SOUND_DEF_SQUARED_FADE) {
         if (distance <= nearRange)
             result = sound->maxVolume;
@@ -61,16 +62,16 @@ int sound_GetFade(SoundDef *sound, float distance, float nearRange, float farRan
     return result;
 }
 
-int sound_GetFade(SoundDef *definition, float distance, float nearDistance, float farDistance);
+int32_t sound_GetFade(SoundDef *definition, float distance, float nearDistance, float farDistance);
 
-int sound_GetFadeChannel(SoundVoice *channel, Vec4 *position)
+int32_t sound_GetFadeChannel(SoundVoice *channel, Vec4 *position)
 {
     float distance = FastVec3Dist(position, &GameCamera.position);
     SoundDef *definition = channel->pSoundDef;
     return sound_GetFade(definition, distance, definition->minRange, definition->maxRange);
 }
 
-int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix)
+int32_t sound_GetPan(int32_t channel, Vec4 *position, Mtx4 *listenerMatrix)
 {
     Vec4 relativePosition;
     FastSubVec3(&relativePosition, position, &GameCamera.position);
@@ -82,13 +83,13 @@ int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix)
 
 void sound_Init(void)
 {
-    for (int index = 0; index < 4; index++)
+    for (int32_t index = 0; index < 4; index++)
         ZeroVec4Inline(&audioState.cam_history[index]);
 
     audioState.cam_history_pos = 0;
     audioState.load_busy = 0;
-    int voice = (int)&audioState;
-    int end = voice + sizeof(SoundVoice) * 30;
+    int32_t voice = (int32_t)&audioState;
+    int32_t end = voice + sizeof(SoundVoice) * 30;
     do {
         SoundVoiceWindow *window = (SoundVoiceWindow *)voice;
         window->voice.handle = 0;
@@ -103,7 +104,7 @@ void sound_Init(void)
     snd_SetGroupVoiceRange(1, 0x18, 0x2F);
     snd_SetGroupVoiceRange(2, 0x18, 0x2F);
     snd_SetGroupVoiceRange(4, 0x18, 0x2F);
-    int volume = SoundVolumeSetting;
+    int32_t volume = SoundVolumeSetting;
     audioState.group_volume[0] = volume * 8 / 10;
     audioState.group_volume[1] = MusicVolumeSetting;
     audioState.group_volume[2] = volume * 8 / 10;
@@ -121,10 +122,10 @@ void sound_Init(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Update);
 
-int sound_IsHandlePlaying(MobyInstance *moby, int channel)
+int32_t sound_IsHandlePlaying(MobyInstance *moby, int32_t channel)
 {
     if (channel >= 0 && audioState.voices[channel].pMoby == moby) {
-        unsigned int status = audioState.voices[channel].status;
+        uint32_t status = audioState.voices[channel].status;
         if (status - 1 < 2)
             return 1;
     }
@@ -135,13 +136,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1338);
 
 enum { SOUND_VOICE_FREE = 0, SOUND_VOICE_STOP_REQUESTED = 4, SOUND_VOICE_STOP_PENDING = 6, SOUND_VOICE_START_QUEUED = 7 };
 
-void sound_KillChannel(int handle)
+void sound_KillChannel(int32_t handle)
 {
     if (handle < 0)
         return;
 
-    SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
-    unsigned char status = window->voice.status;
+    SoundVoiceWindow *window = (SoundVoiceWindow *)((uint8_t *)&audioState + handle * sizeof(SoundVoice));
+    uint8_t status = window->voice.status;
     if (status == SOUND_VOICE_START_QUEUED) {
         window->voice.pMoby = 0;
         window->voice.ownerContext = 0;
@@ -155,7 +156,7 @@ void sound_KillChannel(int handle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Play);
 
-int sound_PlayMobySound(int sound, int flags, MobyInstance *moby)
+int32_t sound_PlayMobySound(int32_t sound, int32_t flags, MobyInstance *moby)
 {
     if (moby == 0)
         return -1;
@@ -173,9 +174,9 @@ int sound_PlayMobySound(int sound, int flags, MobyInstance *moby)
     if (sound >= mobyClass->soundCount)
         return -1;
 
-    int handle = sound_Play(&soundDefs[sound], flags, moby, 0, 0x400);
+    int32_t handle = sound_Play(&soundDefs[sound], flags, moby, 0, 0x400);
     if (handle >= 0) {
-        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((uint8_t *)&audioState + handle * sizeof(SoundVoice));
         window->voice.pMoby = moby;
         window->voice.soundId = sound;
     }
@@ -183,18 +184,18 @@ int sound_PlayMobySound(int sound, int flags, MobyInstance *moby)
     return handle;
 }
 
-int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass)
+int32_t sound_MobyPlayByClass(int32_t sound, int32_t flags, MobyInstance *moby, int32_t oClass)
 {
-    MobyClass *mobyClass = MobyClasses[(unsigned char)MobyClassLookup[oClass]];
+    MobyClass *mobyClass = MobyClasses[(uint8_t)MobyClassLookup[oClass]];
     if (!mobyClass)
         return -1;
 
     if (sound >= mobyClass->soundCount)
         return -1;
 
-    int handle = sound_Play(&mobyClass->soundDefs[sound], flags, moby, 0, 0x400);
+    int32_t handle = sound_Play(&mobyClass->soundDefs[sound], flags, moby, 0, 0x400);
     if (handle >= 0) {
-        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((uint8_t *)&audioState + handle * sizeof(SoundVoice));
         window->voice.pMoby = moby;
         window->voice.soundId = sound;
     }
@@ -202,14 +203,14 @@ int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass)
     return handle;
 }
 
-int sound_LevelPlay(int entry, int flags, int owner)
+int32_t sound_LevelPlay(int32_t entry, int32_t flags, int32_t owner)
 {
     if (entry >= LevelSoundCount)
         return -1;
 
-    int handle = sound_Play(&LevelSounds[entry], flags, (MobyInstance *)owner, 0, 0x400);
+    int32_t handle = sound_Play(&LevelSounds[entry], flags, (MobyInstance *)owner, 0, 0x400);
     if (handle >= 0) {
-        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((uint8_t *)&audioState + handle * sizeof(SoundVoice));
         window->voice.pMoby = (MobyInstance *)owner;
         window->voice.soundId = entry;
     }
@@ -219,30 +220,30 @@ int sound_LevelPlay(int entry, int flags, int owner)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1800);
 
-int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume)
+int32_t sound_AmbientPlay(int32_t entry, int32_t flags, SoundInstance *sound, int32_t volume)
 {
     if (entry >= LevelSoundCnt)
         return -1;
 
-    int handle = sound_Play(&LevelSounds[entry], flags, 0, &sound->cuboid.pos, volume);
+    int32_t handle = sound_Play(&LevelSounds[entry], flags, 0, &sound->cuboid.pos, volume);
     if (handle >= 0) {
-        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
-        window->voice.ownerContext = (int)sound;
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((uint8_t *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.ownerContext = (int32_t)sound;
         window->voice.soundId = entry;
     }
 
     return handle;
 }
 
-int sound_FootstepPlay(int surface, int foot, int variant, int flags, MobyInstance *moby)
+int32_t sound_FootstepPlay(int32_t surface, int32_t foot, int32_t variant, int32_t flags, MobyInstance *moby)
 {
-    int sound = FootstepLevelOffsets[Level] + surface * 4 + foot * 2 + variant + LevelSoundCount;
+    int32_t sound = FootstepLevelOffsets[Level] + surface * 4 + foot * 2 + variant + LevelSoundCount;
     if (sound >= LevelSoundCnt)
         return -1;
 
-    int handle = sound_Play(&LevelSounds[sound], flags, moby, 0, 0x400);
+    int32_t handle = sound_Play(&LevelSounds[sound], flags, moby, 0, 0x400);
     if (handle >= 0) {
-        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((uint8_t *)&audioState + handle * sizeof(SoundVoice));
         window->voice.pMoby = moby;
         window->voice.soundId = sound;
     }
@@ -252,25 +253,25 @@ int sound_FootstepPlay(int surface, int foot, int variant, int flags, MobyInstan
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1960);
 
-int sound_SetVol(int handle, int volume)
+int32_t sound_SetVol(int32_t handle, int32_t volume)
 {
-    unsigned int offset = handle * sizeof(SoundVoice);
-    SoundVoiceWindow *window = (SoundVoiceWindow *)(offset + (unsigned int)&audioState);
+    uint32_t offset = handle * sizeof(SoundVoice);
+    SoundVoiceWindow *window = (SoundVoiceWindow *)(offset + (uint32_t)&audioState);
     window->voice.volume = volume;
     return 1;
 }
 
-int sound_SetPitch(int handle, int pitch)
+int32_t sound_SetPitch(int32_t handle, int32_t pitch)
 {
-    unsigned int offset = handle * sizeof(SoundVoice);
-    SoundVoiceWindow *window = (SoundVoiceWindow *)(offset + (unsigned int)&audioState);
+    uint32_t offset = handle * sizeof(SoundVoice);
+    SoundVoiceWindow *window = (SoundVoiceWindow *)(offset + (uint32_t)&audioState);
     window->voice.pitch_bend = pitch;
     return 1;
 }
 
 void sound_SetupAmbientFunctions(SoundInstance *sound)
 {
-    int handler;
+    int32_t handler;
     for (handler = 0; soundupdate_vtbl[handler].oClass != -1 && soundupdate_vtbl[handler].oClass != sound->oClass; handler++) {}
 
     sound->mClass = handler;
@@ -279,8 +280,8 @@ void sound_SetupAmbientFunctions(SoundInstance *sound)
 
 void sound_UpdateAmbient(void)
 {
-    for (int soundIndex = 0; soundIndex < audioState.soundInstanceCnt; soundIndex++) {
-        SoundInstance *sound = (SoundInstance *)(soundIndex * sizeof(SoundInstance) + (int)audioState.soundInstances);
+    for (int32_t soundIndex = 0; soundIndex < audioState.soundInstanceCnt; soundIndex++) {
+        SoundInstance *sound = (SoundInstance *)(soundIndex * sizeof(SoundInstance) + (int32_t)audioState.soundInstances);
         if (sound->pUpdate)
             sound->pUpdate(sound);
     }
@@ -288,7 +289,7 @@ void sound_UpdateAmbient(void)
 
 enum { REVERB_TYPE = 1, REVERB_DELAY_FEEDBACK = 2, REVERB_DEPTH = 4 };
 
-void sound_SetReverb(int owner, int type, int depth, int delay, int feedback)
+void sound_SetReverb(int32_t owner, int32_t type, int32_t depth, int32_t delay, int32_t feedback)
 {
     audioState.reverb_owner = owner;
     if (audioState.reverb_type != type) {
@@ -316,12 +317,12 @@ void sound_StopAllSounds(void)
 
     while (snd_FlushSoundCommands()) {}
 
-    for (int history = 0; history < 4; history++)
+    for (int32_t history = 0; history < 4; history++)
         ClearVec4Inline(&audioState.cam_history[history]);
 
     audioState.cam_history_pos = 0;
 
-    for (int voice = 0; voice < 30; voice++) {
+    for (int32_t voice = 0; voice < 30; voice++) {
         audioState.voices[voice].handle = 0;
         audioState.voices[voice].status = 0;
     }

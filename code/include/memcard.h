@@ -1,6 +1,8 @@
 #ifndef MEMCARD_H
 #define MEMCARD_H
 
+#include "stdint.h"
+
 #include "sce.h"
 #include "libmc.h"
 
@@ -9,76 +11,76 @@
 // What the save menu shows for one save slot (DL memcard_saveinfo, without
 // savedDifficultyLevel).
 struct memcard_saveinfo {
-    int level;
-    int bolts;
-    int completes;
-    int elapsedTime;
+    int32_t level;
+    int32_t bolts;
+    int32_t completes;
+    int32_t elapsedTime;
     sceCdCLOCK saveTime;
-    int bad;
+    int32_t bad;
 };
 
 // One memory card port (DL memcard_data, cut down for RC1).
 struct memcard_data {
-    int port;
-    int slot;
-    int type;
-    int free;
-    int format;
-    int saveslot;
-    int curslot;     // save slot being scanned for the load menu
-    int result;     // last sceMcGetInfo result: 0 same card, -1 new formatted card, -2 unformatted
+    int32_t port;
+    int32_t slot;
+    int32_t type;
+    int32_t free;
+    int32_t format;
+    int32_t saveslot;
+    int32_t curslot;     // save slot being scanned for the load menu
+    int32_t result;     // last sceMcGetInfo result: 0 same card, -1 new formatted card, -2 unformatted
     memcard_saveinfo info[MEMCARD_SAVE_SLOTS];
-    int oldsave;    // number of save chunks that didn't match the current layout
-    int gamesize;   // from the save file header
-    int levelsize;
+    int32_t oldsave;    // number of save chunks that didn't match the current layout
+    int32_t gamesize;   // from the save file header
+    int32_t levelsize;
 };
 
 // One block of game state that goes into a save, listed in mc_gamedata and
 // mc_leveldata. A table ends with a null addr.
 struct mc_data {
     void *addr;
-    int size;
-    int iff;        // chunk id written in front of the data
-    int mark;       // set by memcard_RestoreData: 1 same size, -1 shorter, -2 longer
+    int32_t size;
+    int32_t iff;        // chunk id written in front of the data
+    int32_t mark;       // set by memcard_RestoreData: 1 same size, -1 shorter, -2 longer
 };
 
 // Whole-save payload: block sizes followed by game data and per-level blocks.
 struct mc_save_header {
-    int gameSize;
-    int levelSize;
+    int32_t gameSize;
+    int32_t levelSize;
 };
 
 // Header enclosing a checksummed sequence of mc_chunk records.
 struct mc_block_header {
-    int size;
-    int checksum;
+    int32_t size;
+    int32_t checksum;
 };
 
 // One chunk in a save block: its id, size, then the data.
 struct mc_chunk {
-    int iff;
-    int size;
+    int32_t iff;
+    int32_t size;
 };
 
 // Field names follow DL's memcard_globals.
 struct memcard_globals {
     memcard_data memcards[1];
-    int cmd;
-    int res;
-    int useslot;
-    int slot;
-    int level;
-    int sync;
-    int file;
-    int stage;
-    int substage;
-    int nextstage;
-    int nextslot;
-    int err;
-    int errslot;
+    int32_t cmd;
+    int32_t res;
+    int32_t useslot;
+    int32_t slot;
+    int32_t level;
+    int32_t sync;
+    int32_t file;
+    int32_t stage;
+    int32_t substage;
+    int32_t nextstage;
+    int32_t nextslot;
+    int32_t err;
+    int32_t errslot;
     char *addr;
-    int size;
-    int autosave;
+    int32_t size;
+    int32_t autosave;
 };
 
 // Values of sceMcGetInfo's result, kept in memcard_data::result.
@@ -198,16 +200,16 @@ enum mc_write_step {
 extern memcard_globals g_memcard;
 extern mc_data mc_gamedata[];
 extern mc_data mc_leveldata[];
-extern int g_loaderr;
+extern int32_t g_loaderr;
 
 // What GetSaveBuffers hands back for the boot WAD's memory card file: the
 // icon.sys, the static icon and a blank whole save, each found by offset.
 struct mc_resource {
-    int iconSysOffset;
-    int unk_4;
-    int staticIconOffset;
-    int staticIconSize;
-    int saveDataOffset;
+    int32_t iconSysOffset;
+    int32_t unk_4;
+    int32_t staticIconOffset;
+    int32_t staticIconSize;
+    int32_t saveDataOffset;
 };
 
 // Sizes of mc_gameprepbuff and mc_levelprepbuff.
@@ -224,10 +226,10 @@ extern char mc_levelprepbuff[];
 
 // Game state that goes into a save slot's summary.
 extern sceCdCLOCK LastSaveTime;
-extern unsigned char LevelVisited[];
-extern int HeroBolts;
-extern int ElapsedTime;
-extern int ChallengeMode;
+extern uint8_t LevelVisited[];
+extern int32_t HeroBolts;
+extern int32_t ElapsedTime;
+extern int32_t ChallengeMode;
 
 // Memory card paths, patched with the disc's product code by memcard_GetName.
 extern char SAVEGAME_NAME[];
@@ -249,12 +251,12 @@ void memcard_ResetGame(void);
 void memcard_Update(void);
 void memcard_MakeWholeSave(char *addr);
 void memcard_Init(void);
-int memcard_GetDataSize(mc_data *mcd);
-int memcard_Checksum(char *data, int size);
-int memcard_TestChecksum(char *addr);
-int memcard_PrepData(char *addr, int index, mc_data *mcd);
-void memcard_RestoreInfo(char *addr, int slot, int index);
-int memcard_RestoreData(char *addr, int index, mc_data *mcd);
-int memcard_Save(int flags, int slot);
+int32_t memcard_GetDataSize(mc_data *mcd);
+int32_t memcard_Checksum(char *data, int32_t size);
+int32_t memcard_TestChecksum(char *addr);
+int32_t memcard_PrepData(char *addr, int32_t index, mc_data *mcd);
+void memcard_RestoreInfo(char *addr, int32_t slot, int32_t index);
+int32_t memcard_RestoreData(char *addr, int32_t index, mc_data *mcd);
+int32_t memcard_Save(int32_t flags, int32_t slot);
 
 #endif

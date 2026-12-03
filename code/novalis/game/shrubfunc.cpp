@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "shrub.h"
 #include "draw.h"
@@ -21,13 +22,13 @@ void DmaShrubTextures(void)
     DmaTag *start = vu1_bufPtr.tag++;
 
     ShrubVu1Marker.tag->tag = DMA_TAG_NEXT;
-    ShrubVu1Marker.tag->addr = (unsigned int)vu1_bufPtr.tag;
+    ShrubVu1Marker.tag->addr = (uint32_t)vu1_bufPtr.tag;
     ShrubVu1Marker.tag->vif0 = 0;
     ShrubVu1Marker.tag->vif1 = 0;
 
     if (drawConfig.shrub) {
         if (drawConfig.shrub_texture_paging) {
-            int gsEnd = BuildShrubTextureDma(GSloc);
+            int32_t gsEnd = BuildShrubTextureDma(GSloc);
 
             VU1_texFlush();
 
@@ -41,24 +42,24 @@ void DmaShrubTextures(void)
 
     // Return from the texture uploads to the packets after the opening marker.
     vu1_bufPtr.tag->tag = DMA_TAG_NEXT;
-    vu1_bufPtr.tag->addr = (unsigned int)(ShrubVu1Marker.tag + 1);
+    vu1_bufPtr.tag->addr = (uint32_t)(ShrubVu1Marker.tag + 1);
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0;
     vu1_bufPtr.tag++;
 
     // The first link jumps over the uploads to this point.
     start->tag = DMA_TAG_NEXT;
-    start->addr = (unsigned int)vu1_bufPtr.tag;
+    start->addr = (uint32_t)vu1_bufPtr.tag;
     start->vif0 = 0;
     start->vif1 = 0;
 }
 
 void PatchShrubGifs(void)
 {
-    int *rectify;
+    int32_t *rectify;
     ShrubClass *shrubClass;
-    int packetIndex;
-    int drawIndex;
+    int32_t packetIndex;
+    int32_t drawIndex;
     ShrubDrawList *list;
     ShrubDraw *draw;
     GsTextureLoc *location;

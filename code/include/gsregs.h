@@ -1,22 +1,24 @@
 #ifndef GSREGS_H
 #define GSREGS_H
 
+#include "stdint.h"
+
 // TEX0 texture descriptor, exposed as a register word or individual GS fields.
 union GsTex0 {
-    unsigned long bits;
+    uint64_t bits;
     struct {
-        unsigned long tbp0 : 14;
-        unsigned long tbw : 6;
-        unsigned long psm : 6;
-        unsigned long tw : 4;
-        unsigned long th : 4;
-        unsigned long tcc : 1;
-        unsigned long tfx : 2;
-        unsigned long cbp : 14;
-        unsigned long cpsm : 4;
-        unsigned long csm : 1;
-        unsigned long csa : 5;
-        unsigned long cld : 3;
+        uint64_t tbp0 : 14;
+        uint64_t tbw : 6;
+        uint64_t psm : 6;
+        uint64_t tw : 4;
+        uint64_t th : 4;
+        uint64_t tcc : 1;
+        uint64_t tfx : 2;
+        uint64_t cbp : 14;
+        uint64_t cpsm : 4;
+        uint64_t csm : 1;
+        uint64_t csa : 5;
+        uint64_t cld : 3;
     } fields;
 };
 
@@ -46,15 +48,15 @@ union GsTex0 {
 #define GS_CLAMP_REPEAT 0
 #define GS_CLAMP_CLAMP 5
 
-struct GsDisplaySettings { unsigned long smode2; unsigned long dispfb; unsigned long display; };
+struct GsDisplaySettings { uint64_t smode2; uint64_t dispfb; uint64_t display; };
 extern GsDisplaySettings gsDisplaySettings;
-#define GS_PMODE (*(volatile unsigned long *)0x12000000)
-#define GS_SMODE2 (*(volatile unsigned long *)0x12000020)
-#define GS_DISPFB1 (*(volatile unsigned long *)0x12000070)
-#define GS_DISPLAY1 (*(volatile unsigned long *)0x12000080)
-#define GS_DISPFB2 (*(volatile unsigned long *)0x12000090)
-#define GS_DISPLAY2 (*(volatile unsigned long *)0x120000A0)
-#define GS_EXTWRITE (*(volatile unsigned long *)0x120000D0)
-#define GS_BGCOLOR (*(volatile unsigned long *)0x120000E0)
+#define GS_PMODE (*(volatile uint64_t *)0x12000000)
+#define GS_SMODE2 (*(volatile uint64_t *)0x12000020)
+#define GS_DISPFB1 (*(volatile uint64_t *)0x12000070)
+#define GS_DISPLAY1 (*(volatile uint64_t *)0x12000080)
+#define GS_DISPFB2 (*(volatile uint64_t *)0x12000090)
+#define GS_DISPLAY2 (*(volatile uint64_t *)0x120000A0)
+#define GS_EXTWRITE (*(volatile uint64_t *)0x120000D0)
+#define GS_BGCOLOR (*(volatile uint64_t *)0x120000E0)
 
 #endif

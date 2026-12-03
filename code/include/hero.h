@@ -1,6 +1,8 @@
 #ifndef HERO_H
 #define HERO_H
 
+#include "stdint.h"
+
 #include "moby.h"
 #include "mobyutil.h"
 
@@ -14,10 +16,10 @@ enum { HERO_TYPE_RATCHET = 0, HERO_TYPE_CLANK = 1, HERO_TYPE_GIANT_CLANK = 2, HE
 enum { HERO_SOUND_QUEUE_COUNT = 8 };
 
 struct HeroQueuedSound {
-    short active;
-    short soundId;
-    short timer;
-    short flags;
+    int16_t active;
+    int16_t soundId;
+    int16_t timer;
+    int16_t flags;
 };
 
 // One key of a jump's vertical velocity curve, played between velocityKeysStartFrame and EndFrame.
@@ -26,28 +28,28 @@ struct HeroQueuedSound {
 struct HeroVelocityKey {
     float value;
     float delta;
-    int frames;
+    int32_t frames;
 };
 
 // Timer that fires after a random number of frames; a range of 0 holds it off.
 struct HeroRandTimer {
-    int fired;
-    int deadline;
-    int range;
+    int32_t fired;
+    int32_t deadline;
+    int32_t range;
 };
 
 // One of the hero's item slots. Slot 0 is the equipped gadget.
 // An item moby blending toward the hero joint it is held at.
 struct HeroEase {
     char unk00[0xA0];
-    short attachJoint;
+    int16_t attachJoint;
     char unkA2[0xE];
 };
 
 // Cleared by Hero_ClearBlock; only the first two words are touched.
 struct HeroBlockEntry {
-    int first;
-    int second;
+    int32_t first;
+    int32_t second;
     char unk8[0x8];
 };
 
@@ -56,37 +58,37 @@ struct HeroItemSlot {
     MobyInstance *moby2;        // 0x04: second item moby
     char unk8[0x4];
     MobyInstance *moby3;        // 0x0C: third item moby
-    int buttonMask;             // 0x10: pad buttons that hold the gadget states
-    int respawnFrame;           // 0x14: set on release
+    int32_t buttonMask;             // 0x10: pad buttons that hold the gadget states
+    int32_t respawnFrame;           // 0x14: set on release
     // Counts down; a slot change waits for 0.
-    short timer;                // 0x18
-    unsigned char thrown;       // 0x1A: cleared on a slot change
-    unsigned char releasedFrames; // 0x1B: counts releases
-    unsigned char switchLock;   // 0x1C: 2 blocks a slot change, 1 reloads timer
-    unsigned char timerReload;  // 0x1D: timer reload value
+    int16_t timer;                // 0x18
+    uint8_t thrown;       // 0x1A: cleared on a slot change
+    uint8_t releasedFrames; // 0x1B: counts releases
+    uint8_t switchLock;   // 0x1C: 2 blocks a slot change, 1 reloads timer
+    uint8_t timerReload;  // 0x1D: timer reload value
     char unk1E[0x2];
-    int readyFrames;            // 0x20
+    int32_t readyFrames;            // 0x20
     // 0 empty, 2 ready, 3 released.
-    int state;                  // 0x24
+    int32_t state;                  // 0x24
     // The item in the slot.
-    int itemId;                 // 0x28
+    int32_t itemId;                 // 0x28
     float glowPhase;            // 0x2C: phase of the item moby's colour pulse
     float effectRandomBase;     // 0x30
     float effectRandomHalfRange; // 0x34
-    int effectUpdatesLeft;      // 0x38
-    short effectCountPerPoint;  // 0x3C
-    unsigned short effectFlags; // 0x3E
-    int lockedOn;               // 0x40: on slot 6, nonzero makes the Ryno aim along lockYaw
+    int32_t effectUpdatesLeft;      // 0x38
+    int16_t effectCountPerPoint;  // 0x3C
+    uint16_t effectFlags; // 0x3E
+    int32_t lockedOn;               // 0x40: on slot 6, nonzero makes the Ryno aim along lockYaw
     char unk44[0x4];
     MobyInstance *lockTarget;   // 0x48: on slot 6, the moby the weapons lock on to
     float lockYaw;              // 0x4C
 };
 
 // The hero. Field names from the PS3 project's hero globals (same layout), plus RC1-only fields.
-extern int WeaponAmmo[];
+extern int32_t WeaponAmmo[];
 
 struct HeroJointSelection {
-    int joints[9];
+    int32_t joints[9];
 };
 
 struct HeroState {
@@ -122,38 +124,38 @@ struct HeroState {
     char unk18C[4];
     float idealSpeed;
     float storedNeutralSpeed;
-    int stateTimer;
-    int controlModeTimer;
-    int stepFrames;
-    int animSeqFrames;
+    int32_t stateTimer;
+    int32_t controlModeTimer;
+    int32_t stepFrames;
+    int32_t animSeqFrames;
     char unk1A8[0x8];
-    short noLedge;
-    short allowQuickSelect;
-    int wallJumpOk;
-    int longJumpLockout;
-    int weaponReadyTimer; // 0x1BC
-    int postHitInvinc;
-    int moveLockTimer;
+    int16_t noLedge;
+    int16_t allowQuickSelect;
+    int32_t wallJumpOk;
+    int32_t longJumpLockout;
+    int32_t weaponReadyTimer; // 0x1BC
+    int32_t postHitInvinc;
+    int32_t moveLockTimer;
     char unk1C8[0x4];
-    int ghostFrames;
-    int idleReturnDelay;
-    int jumpBufferLockout;
-    short noWaterJump;
-    short gadgetSwitchTimer; // 0x1DA
-    short faceExpressionTimer;
-    short noWaterDive;
-    short sinkingFloorHold;
-    short stillFrames;
+    int32_t ghostFrames;
+    int32_t idleReturnDelay;
+    int32_t jumpBufferLockout;
+    int16_t noWaterJump;
+    int16_t gadgetSwitchTimer; // 0x1DA
+    int16_t faceExpressionTimer;
+    int16_t noWaterDive;
+    int16_t sinkingFloorHold;
+    int16_t stillFrames;
     char unk1E4[0x2];
-    short swingshotReleasedTimer;
-    short fidgetCooldown;
+    int16_t swingshotReleasedTimer;
+    int16_t fidgetCooldown;
     char unk1EA[0x4];
-    short screenFlashRed;
+    int16_t screenFlashRed;
     char unk1F0[0x2];
-    short noJumps;
-    short edgeStop;
-    short splineWallHitTimer;
-    short magnetWalkTimer;
+    int16_t noJumps;
+    int16_t edgeStop;
+    int16_t splineWallHitTimer;
+    int16_t magnetWalkTimer;
     char unk1FA[0x6];
     Vec4 wallContactNormal;
     char unk210[0x10];
@@ -168,10 +170,10 @@ struct HeroState {
     char unk240[8];
     float wallProbeDistance;
     char unk24C[0xB];
-    unsigned char wallHit;
+    uint8_t wallHit;
     float forwardDropDistance;
     float forwardDropClearance;
-    int forwardDropDetected;
+    int32_t forwardDropDetected;
     char unk264[0xC];
     Vec4 groundNormal;
     Vec4 waterNormal;
@@ -190,30 +192,30 @@ struct HeroState {
     float groundAngZ;
     float waterHeight;
     float sinkHeight;            // 0x2F4: surface height of sinking ground
-    int inWaterFrames;
+    int32_t inWaterFrames;
     MobyInstance *standingOnMoby;
-    int framesGroundedCnt;
+    int32_t framesGroundedCnt;
     float groundSpringVelocity;
-    short onMagnerail;
-    short onFlaggedGroundMoby;
-    short framesOffGround;
-    short framesNotGrounded;
+    int16_t onMagnerail;
+    int16_t onFlaggedGroundMoby;
+    int16_t framesOffGround;
+    int16_t framesNotGrounded;
     char unk310[0x50];
-    int unk360;
-    int unk364Flags;
+    int32_t unk360;
+    int32_t unk364Flags;
     char unk368[0x50];
-    short moveAlongStick;
+    int16_t moveAlongStick;
     char unk3BA[0x2];
-    short runStartBlending;
-    short sharpTurn;
+    int16_t runStartBlending;
+    int16_t sharpTurn;
     char unk3C0[0x10];
-    int velocityKeysStartFrame;
-    int velocityKeysEndFrame;
+    int32_t velocityKeysStartFrame;
+    int32_t velocityKeysEndFrame;
     float keyedMoveTargetFrame;
     float unk3DC;
-    int keyedAnimTargetFrame;
+    int32_t keyedAnimTargetFrame;
     HeroVelocityKey *velocityKeys;
-    int velocityKeyIndex;
+    int32_t velocityKeyIndex;
     char unk3EC[0x8];
     float longJumpSpeed;
     float fallGravity;
@@ -221,10 +223,10 @@ struct HeroState {
     Vec4 takeoffPos;
     float smoothedGroundZ;
     float airTurnRate;
-    int dustHoverState;
-    short velocityKeysActive;
-    short pastJumpApex;
-    int takeoffFrame;
+    int32_t dustHoverState;
+    int16_t velocityKeysActive;
+    int16_t pastJumpApex;
+    int32_t takeoffFrame;
     float airStickSpeed;
     float pendingJumpImpulse;
     float jumpImpulseTotal;
@@ -235,8 +237,8 @@ struct HeroState {
     float apexAnimFrame;
     float targetAnimFrame;
     float jumpLandAnimFrame;
-    int framesToLand;
-    int jumpStickDirection;
+    int32_t framesToLand;
+    int32_t jumpStickDirection;
     float airTargetSpeed;
     float highJumpDriftSpeed;
     float ledgeJumpSpeed;
@@ -248,46 +250,46 @@ struct HeroState {
     float jumpHeightTarget;
     float fallStartDistance;
     float jumpAnimRetimeScale;
-    short jumpRampFrames;
-    short jumpMaxFrames;
+    int16_t jumpRampFrames;
+    int16_t jumpMaxFrames;
     char unk49C[0x4];
     float jumpGravity;
-    short jumpBlockedAhead;
-    short packGlideDelay;
-    short tookOffFromIce;
-    short fallDelayFrames;
-    short canUseItemInJump;
-    unsigned char canChainHighJump;
-    unsigned char canDoubleJump;
+    int16_t jumpBlockedAhead;
+    int16_t packGlideDelay;
+    int16_t tookOffFromIce;
+    int16_t fallDelayFrames;
+    int16_t canUseItemInJump;
+    uint8_t canChainHighJump;
+    uint8_t canDoubleJump;
     float riseFallGravity;
     char unk4B4[0x4];
     float pastApex;
-    int predictedLandFrames;
+    int32_t predictedLandFrames;
     float riseFallTargetFrame;
-    int riseFallLandFrames;
+    int32_t riseFallLandFrames;
     char unk4C8[0x8];
     Vec4 ledgeGrabPos;
     char unk4E0[0x4];
     float ledgeWallAngZ;
-    int ledgeFound;
+    int32_t ledgeFound;
     float ledgeGravity;
     float smoothedAirZ;
     char unk4F4[0x4];
     MobyInstance *ledgeMoby;
     char unk4FC[0x64];
     // The data of the grind path the hero is on.
-    int grindPath;
+    int32_t grindPath;
     char unk564[0xC];
-    int railOffFrames;
+    int32_t railOffFrames;
     char unk574[0x38];
-    int grindSpeedBoost;
+    int32_t grindSpeedBoost;
     float grindBaseSpeed;
     char unk5B4[0x18];
     float grindRecoverySpeed;
     char unk5D0[0xC0];
     float swimBobOffset;
     float swimBobVelocity;
-    int swimStrokeTimer;
+    int32_t swimStrokeTimer;
     float swimWaterLevel;
     float swimWaterLevelVelocity;
     MobyInstance *sinkEffectMoby;
@@ -298,42 +300,42 @@ struct HeroState {
     char unk6B8[0x1B4];
     MobyInstance *boardMoby;
     char unk870[0x10];
-    int trickHudHandle;
+    int32_t trickHudHandle;
     char unk884[0xC];
-    unsigned char *raceMoby;
-    int raceTime;
-    short racePathNode;
-    short raceLap;
+    uint8_t *raceMoby;
+    int32_t raceTime;
+    int16_t racePathNode;
+    int16_t raceLap;
     char unk89C[0xC];
-    int raceScore;
+    int32_t raceScore;
     char unk8AC[0x2];
     // Counts up while going the wrong way.
-    unsigned char wrongWayFrames;
+    uint8_t wrongWayFrames;
     char unk8AF[0xD];
-    short boardAirborne; // 0x8BC
+    int16_t boardAirborne; // 0x8BC
     char unk8BE[2];
     // Finishing place, 1 is first.
-    int racePlace;
+    int32_t racePlace;
     char unk8C4[0x1C];
-    int swimEntryFrames;
+    int32_t swimEntryFrames;
     float swimPitchSpeed;
     float swimBankSpeed;
     float swimYawSpeed;
-    int swimBubbleTimer;
-    int swimThrustTimer;
-    short packParticleTimer;
+    int32_t swimBubbleTimer;
+    int32_t swimThrustTimer;
+    int16_t packParticleTimer;
     char unk8FA[0x2];
     float drownSinkSpeed;
-    short cwTurnFrames;
-    short swimSquareHoldFrames;
-    short waterRingTimer; // 0x904: frames since the last water ring burst
-    short waterDropTimer; // 0x906: frames since the last burst of water drops
-    short waterWakeTimer; // 0x908: frames since the last bow wave
-    short splashEffectTimer;
-    short swimHardPressFrames;
-    short jumpButtonFrames;
-    int swimCrossTapCount;
-    int lastCrossPressFrame;
+    int16_t cwTurnFrames;
+    int16_t swimSquareHoldFrames;
+    int16_t waterRingTimer; // 0x904: frames since the last water ring burst
+    int16_t waterDropTimer; // 0x906: frames since the last burst of water drops
+    int16_t waterWakeTimer; // 0x908: frames since the last bow wave
+    int16_t splashEffectTimer;
+    int16_t swimHardPressFrames;
+    int16_t jumpButtonFrames;
+    int32_t swimCrossTapCount;
+    int32_t lastCrossPressFrame;
     char unk918[0x8];
     Vec4 moveImpulse;
     float pushLength;
@@ -347,7 +349,7 @@ struct HeroState {
     float pivotRotXTarget;
     float fatalFallTumbleTargetY;
     char unk958[0x46];
-    short nearSwingshot;
+    int16_t nearSwingshot;
     char unk9A0[0x34];
     float railRidePitch;
     char unk9D8[0xC];
@@ -356,36 +358,36 @@ struct HeroState {
     char unk9EC[0x64];
     MobyInstance *throwTarget;
     MobyInstance *meleeTarget;
-    int headingLocked;
+    int32_t headingLocked;
     float attackTargetYaw;
-    int attackRecord;
-    int meleeHit;
+    int32_t attackRecord;
+    int32_t meleeHit;
     float pushbackYaw;
     float speedScale;
     float slamDescending;
     char unkA74[0x8];
-    int crouchSwingToggle;
+    int32_t crouchSwingToggle;
     MobyInstance *lastLandedMoby; // 0xA80
     MobyInstance *hiddenMoby; // 0xA84
     MobyInstance *ratchetMoby;
     MobyInstance *transformMoby; // 0xA8C
     float animSpeed;
     float animFrameRate;
-    int animFlags;
-    int animChanging;
-    int animBlendCurve;
-    int animBlendStep;
+    int32_t animFlags;
+    int32_t animChanging;
+    int32_t animBlendCurve;
+    int32_t animBlendStep;
     float animFrame;
     float animFrameWindow;
-    int nextAnimation;
-    int nextAnimationFrame;
-    int queuedFrameRequest;
+    int32_t nextAnimation;
+    int32_t nextAnimationFrame;
+    int32_t queuedFrameRequest;
     char unkABC[4];
     Mtx4 jointMatrices[9];
     AnimLayer *gadgetAnimLayers[2]; // 0xD00: arm layers that follow the held gadget
     AnimLayer *heldItemAnimLayer[2];
     char unkD10[0x4];
-    int armLayerFade;
+    int32_t armLayerFade;
     char unkD18[0x2D8];
     // Random-interval timer; range 0 holds it off.
     HeroRandTimer randTimer;
@@ -393,7 +395,7 @@ struct HeroState {
     float idlePitchTarget;
     float idleYawTarget;
     char unk100C[4];
-    int headLookTimer;
+    int32_t headLookTimer;
     float idleLookEaseRate;
     float idleLookDamping;
     char unk101C[0x8];
@@ -402,33 +404,33 @@ struct HeroState {
     // Item slots; slot 0 is the equipped gadget.
     HeroItemSlot items[7];
     char unk12C0[0x20];
-    short groundType;
-    unsigned char onIceGround;
-    unsigned char selector4;
+    int16_t groundType;
+    uint8_t onIceGround;
+    uint8_t selector4;
     // The hero is in water.
-    unsigned char hotSpotWater;
-    unsigned char hotSpotLava;
-    unsigned char hotSpotQuickSand;
-    unsigned char onMagnetGround;
+    uint8_t hotSpotWater;
+    uint8_t hotSpotLava;
+    uint8_t hotSpotQuickSand;
+    uint8_t onMagnetGround;
     char unk12E8[0x2];
-    unsigned char onSlipGround;
-    unsigned char hotSpotDeathSand;
-    unsigned char hotSpotIceWater;
-    unsigned char groundSoundClass;
+    uint8_t onSlipGround;
+    uint8_t hotSpotDeathSand;
+    uint8_t hotSpotIceWater;
+    uint8_t groundSoundClass;
     char unk12EE[0x321];
-    unsigned char shipFlags;
+    uint8_t shipFlags;
     char unk1610[0x4];
     MobyInstance *fidgetPropMoby;
     char unk1618[0xC];
     MobyInstance *clankGlowMoby; // 0x1624
     float bodyGlowPhase;         // 0x1628: phase of the hero moby's colour pulse
     char unk162C[4];
-    int giantClankHealth;
+    int32_t giantClankHealth;
     char unk1634[2];
-    short unk1636; // nonzero shows the icon of the hud text box
+    int16_t unk1636; // nonzero shows the icon of the hud text box
     char unk1638[8];
     Vec4 targetPose;
-    int stateEntryOption;
+    int32_t stateEntryOption;
     char unk1654[0x1C];
     // Translucent copies that follow the hero.
     MotionBlur trail;
@@ -439,98 +441,98 @@ struct HeroState {
     float padStick[3];
     char unk1D2C[0xA4];
     Vec4 glowPos[8];
-    unsigned int glowRgba[8];
+    uint32_t glowRgba[8];
     float glowScale[8];
     float glowFade[8];
-    short glowCount;
-    short glowDrawRegistered;
+    int16_t glowCount;
+    int16_t glowDrawRegistered;
     char unk1EB4[0x141];
     char launchDrones;
-    unsigned char dronesLaunched;
-    unsigned char droneCount;
+    uint8_t dronesLaunched;
+    uint8_t droneCount;
     char unk1FF8[0x50];
-    unsigned char metalDetectorSpotIsClose;
+    uint8_t metalDetectorSpotIsClose;
     char unk2049[0x37];
     MobyInstance *moby;
     // A HeroStateId value.
-    int state;
-    int subState;
-    int stateType;
-    int prevState;
-    int prevStateType;
-    int prevStateTimer;
-    int prev2State;
-    int prev2StateType;
-    unsigned char type;
-    unsigned char invisible;
-    unsigned char forceFirstGadget; // 0x20A6: set while the type change rebuilds the gadget slots
-    unsigned char itemSelectBlocked;
-    unsigned char itemAnimActive;
-    unsigned char wading;
-    unsigned char weaponUp;
-    unsigned char heldItemAnimations; // 0x20AB: animations of the held item
-    unsigned char itemUseLocked;
-    unsigned char tiltDisabled;
-    unsigned char inSpecialMoveState; // 0x20AE: set while a special movement state is active
-    unsigned char handItemHidden;
+    int32_t state;
+    int32_t subState;
+    int32_t stateType;
+    int32_t prevState;
+    int32_t prevStateType;
+    int32_t prevStateTimer;
+    int32_t prev2State;
+    int32_t prev2StateType;
+    uint8_t type;
+    uint8_t invisible;
+    uint8_t forceFirstGadget; // 0x20A6: set while the type change rebuilds the gadget slots
+    uint8_t itemSelectBlocked;
+    uint8_t itemAnimActive;
+    uint8_t wading;
+    uint8_t weaponUp;
+    uint8_t heldItemAnimations; // 0x20AB: animations of the held item
+    uint8_t itemUseLocked;
+    uint8_t tiltDisabled;
+    uint8_t inSpecialMoveState; // 0x20AE: set while a special movement state is active
+    uint8_t handItemHidden;
     char unk20B0[0x1];
-    unsigned char outOfBounds;
-    unsigned char onHoverboard;
-    unsigned char gravityMode;
+    uint8_t outOfBounds;
+    uint8_t onHoverboard;
+    uint8_t gravityMode;
     char unk20B4[0x4];
-    int pendingItem[7];
-    int selectedItem[7];         // 0x20D4: item each slot switches to, 0 = the equipped one
-    int savedItem[7];
-    int restoreItem[7];
+    int32_t pendingItem[7];
+    int32_t selectedItem[7];         // 0x20D4: item each slot switches to, 0 = the equipped one
+    int32_t savedItem[7];
+    int32_t restoreItem[7];
     float rotZHistory[32];
-    int rotZHistoryIdx;
-    int rotZHistoryCount;
-    int posHistoryIdx;
-    int posHistoryCount;
+    int32_t rotZHistoryIdx;
+    int32_t rotZHistoryCount;
+    int32_t posHistoryIdx;
+    int32_t posHistoryCount;
     char unk21B8[0x20];
     union {
-        short queuedSounds;
+        int16_t queuedSounds;
         HeroQueuedSound soundQueue[HERO_SOUND_QUEUE_COUNT];
     };
-    int loopSounds[8];
+    int32_t loopSounds[8];
     MobyInstance *loopSoundMobys[8];
     char unk2258[0x18];
-    int fidgetIndex;
+    int32_t fidgetIndex;
     MobyInstance *trackedTargetMoby;
     MobyInstance *animLinkMoby;
-    int animLinkTable;
+    int32_t animLinkTable;
     MobyInstance *lastDamager; // 0x2280: the moby that last hurt the hero
-    int requestedCamType;
+    int32_t requestedCamType;
     char unk2288[0x8];
     float skidDecel;
-    int itemHoldAnim;
-    int itemAnimItemId;
+    int32_t itemHoldAnim;
+    int32_t itemAnimItemId;
     float padMagnitude;
-    int oxygen;
+    int32_t oxygen;
     float waterDepth;
-    int health;
-    int clankMaxNanotech;
-    short vehicleSavedHealth; // 0x22B0: health to restore after the vehicle form
-    short fallVoiceSlot;
-    int wallJumped;
+    int32_t health;
+    int32_t clankMaxNanotech;
+    int16_t vehicleSavedHealth; // 0x22B0: health to restore after the vehicle form
+    int16_t fallVoiceSlot;
+    int32_t wallJumped;
     char unk22B8[0x8];
     // The command picked on the Clank command ring.
-    int clankCommand;
-    int slot3AnimTimer;
-    short weaponLowered;
-    unsigned char hoverLatch;
-    unsigned char ventUpdraft;
-    short requestedState;
-    short faceExpression;
+    int32_t clankCommand;
+    int32_t slot3AnimTimer;
+    int16_t weaponLowered;
+    uint8_t hoverLatch;
+    uint8_t ventUpdraft;
+    int16_t requestedState;
+    int16_t faceExpression;
     char unk22D0[2];
-    short itemSelectorTimer;
-    short quickSwapTapTimer;
-    short quickSwapTapWindow;
-    short hasClank;
-    short splineWall;
-    short scalePulseStep;
-    short vehicleToggleTimer;
-    short glowPulseLevel;
+    int16_t itemSelectorTimer;
+    int16_t quickSwapTapTimer;
+    int16_t quickSwapTapWindow;
+    int16_t hasClank;
+    int16_t splineWall;
+    int16_t scalePulseStep;
+    int16_t vehicleToggleTimer;
+    int16_t glowPulseLevel;
     char unk22E2[0x2E];
 };
 
@@ -797,9 +799,9 @@ enum HeroStateId {
 // One usage counter. Every user bumps count (saturating at 0xFFFF), raises latestTimeBucket
 // to the play time in 10 second units, and sets bit 31 plus its level's bit in levelMask.
 struct UsageStat {
-    unsigned short count;
-    unsigned short latestTimeBucket;
-    int levelMask;
+    uint16_t count;
+    uint16_t latestTimeBucket;
+    int32_t levelMask;
 };
 
 #define USAGE_STAT_USED 0x80000000 // levelMask bit 31: the record has been used at least once
@@ -828,37 +830,37 @@ enum HeroGravityMode { HERO_GRAVITY_WORLD_DOWN = 0, HERO_GRAVITY_GROUND_NORMAL =
 
 // One row of HeroAttackTable, indexed by HeroState::attackRecord.
 struct HeroAttackRow {
-    int comboEnds;          // 1: this is the finishing recovery animation
-    int kind;
-    int chainBeforeFrame;   // a wrench press before this animation frame chains to the next record
-    int baseFrame;          // subtracted from the animation frame to time the forward motion
-    int followUpFrame;      // frame from which a follow-up move may start
-    int interruptFrame;     // once past this frame the swing can be cut short
-    int endFrame;           // once past this frame the swing is over
-    int hitStartFrame;      // the wrench hits between hitStartFrame and hitEndFrame
-    int hitEndFrame;
+    int32_t comboEnds;          // 1: this is the finishing recovery animation
+    int32_t kind;
+    int32_t chainBeforeFrame;   // a wrench press before this animation frame chains to the next record
+    int32_t baseFrame;          // subtracted from the animation frame to time the forward motion
+    int32_t followUpFrame;      // frame from which a follow-up move may start
+    int32_t interruptFrame;     // once past this frame the swing can be cut short
+    int32_t endFrame;           // once past this frame the swing is over
+    int32_t hitStartFrame;      // the wrench hits between hitStartFrame and hitEndFrame
+    int32_t hitEndFrame;
     char pad24[0x8];
 };
 
 // One of the five idle fidget animations the hero picks between while standing still.
 struct HeroIdleFidget {
     char pad00[0x44];
-    int useSpecialState; // nonzero: enter the fidget state instead of playing the animation directly
-    int animation;
+    int32_t useSpecialState; // nonzero: enter the fidget state instead of playing the animation directly
+    int32_t animation;
     char pad4C[0x4];
-    int itemId;          // only picked while this item is held, -1 for any
+    int32_t itemId;          // only picked while this item is held, -1 for any
     char pad54[0x4];
     float interval;      // seconds between picks, 0 means never picked
     float duration;      // seconds
-    int durationFrames;
+    int32_t durationFrames;
     char pad64[0xC];
 };
 
 // One row of a backpack animation table, the table ends at a row whose animation is -1.
 struct HeroBackpackAnim {
-    short animation;
-    unsigned char key;
-    unsigned char unk3;
+    int16_t animation;
+    uint8_t key;
+    uint8_t unk3;
 };
 
 // Speed thresholds the grounded jump transitions compare against.
@@ -875,12 +877,12 @@ extern HeroIdleFidget HeroIdleFidgets[5];
 extern HeroBackpackAnim HeroBackpackAnimsHeli[];
 extern HeroBackpackAnim HeroBackpackAnimsThruster[];
 extern float HeroAnimBlendCurves[][25];
-extern unsigned char HeroRunJumpAnims[];
+extern uint8_t HeroRunJumpAnims[];
 extern HeroVelocityKey HeroTrailJumpKeys[];
 extern HeroVelocityKey HeroWaterJumpKeys[];
 
 extern HeroState Hero;
-int Hero_InitBodyState(int state, int animMode);
+int32_t Hero_InitBodyState(int32_t state, int32_t animMode);
 void Hero_MakeInvisible(void);
 
 // Gadget ids (weapons, gadgets and upgrades), under the names the developers used.
@@ -928,24 +930,24 @@ enum gadget_id {
 };
 
 // Items the hero has, and items picked up at least once (picking one up again shows a different message).
-extern unsigned char UnlockableItems[TOTAL_GADGETS];
+extern uint8_t UnlockableItems[TOTAL_GADGETS];
 
 // Death statistics: per level, per level and damager's levelFlagIdx, per damager's levelFlagIdx.
-extern int LevelDeathCounts[];
-extern int TotalDeathCount;
-extern int DeathsByLevelAndDamager[][16];
-extern int LevelUnkVars[16];
-extern int KilledByLevel15BossFlag;
-extern unsigned char ObtainedItems[TOTAL_GADGETS];
+extern int32_t LevelDeathCounts[];
+extern int32_t TotalDeathCount;
+extern int32_t DeathsByLevelAndDamager[][16];
+extern int32_t LevelUnkVars[16];
+extern int32_t KilledByLevel15BossFlag;
+extern uint8_t ObtainedItems[TOTAL_GADGETS];
 
 // The equipped item first, then the items equipped before it.
-extern int EquippedItems[];
+extern int32_t EquippedItems[];
 
 #define QUICK_SELECT_SLOT_COUNT 8
-extern int QuickSelectItems[QUICK_SELECT_SLOT_COUNT];
+extern int32_t QuickSelectItems[QUICK_SELECT_SLOT_COUNT];
 
 void Hero_RevertToRatchet(void);
-void Hero_Warp(float *position, float *rotation, int flags, int snap);
+void Hero_Warp(float *position, float *rotation, int32_t flags, int32_t snap);
 
 void Hero_SubGravity(float amount, float *out, float *in);
 
@@ -959,25 +961,25 @@ void Hero_ZeroThrustVars(void);
 
 void Hero_ClearBoardMoby(void);
 
-int Hero_IsWeaponGroupA(int slot);
+int32_t Hero_IsWeaponGroupA(int32_t slot);
 
-int Hero_IsWearingBoots(int slot);
+int32_t Hero_IsWearingBoots(int32_t slot);
 
 void Hero_UpdateAnimLayers(void);
 
-int Hero_isMobyWrench(MobyInstance *moby);
+int32_t Hero_isMobyWrench(MobyInstance *moby);
 
-void Hero_SnapAnim(int animation, int frame);
+void Hero_SnapAnim(int32_t animation, int32_t frame);
 
-int Hero_GetSpecialStateKind(void);
+int32_t Hero_GetSpecialStateKind(void);
 
-void Hero_SetNextAnimBlend(int frames);
+void Hero_SetNextAnimBlend(int32_t frames);
 
-int Hero_IsInSpecialMovementState(void);
+int32_t Hero_IsInSpecialMovementState(void);
 
 void Hero_TransitionToDefault(void);
 
-void Hero_NormalizeThrust(Vec4 *direction, float horizontal, float vertical, int scaleComponents);
+void Hero_NormalizeThrust(Vec4 *direction, float horizontal, float vertical, int32_t scaleComponents);
 
 void Hero_ResetIfTypeThree(void);
 
@@ -991,37 +993,37 @@ void Hero_GetHeroRelativePos(Vec4 *out, float x, float y, float z);
 
 void Hero_GetPolarOffset(Vec4 *out, float x, float y, float z);
 
-int Hero_AnimFrameInWindow(float frame);
+int32_t Hero_AnimFrameInWindow(float frame);
 
 void Hero_ApplyRootMotion(float x, float y, float z);
 
-int Hero_GetJumpHoldTime(void);
+int32_t Hero_GetJumpHoldTime(void);
 
-int Hero_GetAnim(int animation);
+int32_t Hero_GetAnim(int32_t animation);
 
-int Hero_GetWeaponAmmo(int item);
+int32_t Hero_GetWeaponAmmo(int32_t item);
 
-int Hero_GetOverlayAnimId(int overlay);
+int32_t Hero_GetOverlayAnimId(int32_t overlay);
 
-int Hero_IsWeaponGroupB(int slot);
+int32_t Hero_IsWeaponGroupB(int32_t slot);
 
 void Hero_RegisterGlowDraw(void);
 
 void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle);
 
-int Hero_DefaultByteIfFF(MobyInstance *moby, int animation);
+int32_t Hero_DefaultByteIfFF(MobyInstance *moby, int32_t animation);
 
-void Hero_Turn(float gain, float damping, float limit, int direction);
+void Hero_Turn(float gain, float damping, float limit, int32_t direction);
 
-float Hero_GetRotationHistory(int framesAgo);
+float Hero_GetRotationHistory(int32_t framesAgo);
 
 void Hero_AlignToVec(Vec4 *direction, Vec4 *out);
 
 void Hero_CollideSplineWall(void);
 
-void Hero_SetNextAnimFrame(int animation, int frame);
+void Hero_SetNextAnimFrame(int32_t animation, int32_t frame);
 
-void Hero_PlayLoopSound(int slot, MobyInstance *moby, int soundId);
+void Hero_PlayLoopSound(int32_t slot, MobyInstance *moby, int32_t soundId);
 
 // One joint tweak: the manipulator eases rot toward target at speed, trans toward transTarget.
 struct HeroTweaker {
@@ -1032,8 +1034,8 @@ struct HeroTweaker {
     Vec4 trans;
     Vec4 transSpeed;
     Vec4 transTarget;
-    short joint;
-    short whichMoby;
+    int16_t joint;
+    int16_t whichMoby;
     float gain;
     float damp;
     float scale;
@@ -1049,18 +1051,18 @@ void Hero_SetTweaker2(float gain, float damp);
 
 void Hero_SetTweaker3(float gain, float damp);
 
-void Hero_PlayFootStep(int groundType, int whichFoot, int playSound);
+void Hero_PlayFootStep(int32_t groundType, int32_t whichFoot, int32_t playSound);
 
-void TakeDamage(int damage);
+void TakeDamage(int32_t damage);
 
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
 void Hero_UpdateCollisionSize(void);
 void Hero_UpdateScaleEffect(void);
-void SetHeroType(int type, int state, MobyInstance *moby);
+void SetHeroType(int32_t type, int32_t state, MobyInstance *moby);
 void Hero_MakeVisible(void);
-void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount);
-void FUN_002bdb18(Vec4 *position, int count);
+void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int32_t hitCount);
+void FUN_002bdb18(Vec4 *position, int32_t count);
 void EquipItem(void);
 void Hero_UpdateGadgetGlows(void);
 void Hero_UpdateGadgetMobys(void);
@@ -1069,7 +1071,7 @@ void Hero_UpdateManipulatorSpin(void);
 
 extern Vec4 HeroPosition __attribute__((section(".data")));
 
-extern int HeroBolts;
+extern int32_t HeroBolts;
 
 void Hero_SetBankTwistSway(void);
 
@@ -1085,13 +1087,13 @@ void Hero_GetGroundInfo(void);
 void Hero_SnapToGround(void);
 void Hero_ApplyMotion(void);
 
-int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw);
+int32_t Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw);
 
 extern float HeroItemScale __attribute__((section(".sdata")));
 extern float HeroHeadScale;
 void Hero_UpdateCheatTweaks(void);
 
-MobyInstance *Hero_GetTweakerMoby(int which);
+MobyInstance *Hero_GetTweakerMoby(int32_t which);
 
 void Hero_ScaleMotion(float scale);
 
@@ -1100,51 +1102,51 @@ void Hero_CleanupAttachedMobys(void);
 
 void Hero_SyncBackpackAnimSpeed(void);
 
-int Hero_CanSwitchGadget(void);
+int32_t Hero_CanSwitchGadget(void);
 
-int Hero_GetGadgetMoby(int slot);
-int Hero_GetIdleAnim(int allowFiring);
+int32_t Hero_GetGadgetMoby(int32_t slot);
+int32_t Hero_GetIdleAnim(int32_t allowFiring);
 
 void Hero_RotEffects(void);
 
-void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade);
+void Hero_SetGadgetColor(Vec4 *position, int32_t color, float scale, float fade);
 
-int Hero_RegisterHealthHud(void);
+int32_t Hero_RegisterHealthHud(void);
 
-int Hero_FindHudEntry(int id);
-void Hero_KillGadget(int slot, int instant);
+int32_t Hero_FindHudEntry(int32_t id);
+void Hero_KillGadget(int32_t slot, int32_t instant);
 void Hero_SetLightsFromMoby(MobyInstance *moby, MobyInstance *source);
 
-void Hero_QueueSound(int sound, int delay, int flags);
+void Hero_QueueSound(int32_t sound, int32_t delay, int32_t flags);
 
-void Hero_StartHit(Vec4 *position, int option, float rotation);
+void Hero_StartHit(Vec4 *position, int32_t option, float rotation);
 
-int hero_GiveAmmo(int item, int count);
+int32_t hero_GiveAmmo(int32_t item, int32_t count);
 
-extern unsigned char GoldSuckCannon __attribute__((section(".data")));
+extern uint8_t GoldSuckCannon __attribute__((section(".data")));
 
-extern unsigned char UnlockableItems[];
+extern uint8_t UnlockableItems[];
 
-void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags);
+void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, int16_t updates, uint8_t count, uint8_t setFlags, uint8_t clearFlags);
 
 void Hero_InitStuff(void);
 void Hero_MakeVisible(void);
-extern int HeroRespawnOverride __attribute__((section(".data")));
+extern int32_t HeroRespawnOverride __attribute__((section(".data")));
 
-int Hero_GetGadgetAnimBlend(int animation, float *pitch);
+int32_t Hero_GetGadgetAnimBlend(int32_t animation, float *pitch);
 
 void Hero_GetJoint9Mtx(MobyInstance *moby);
 extern const HeroJointSelection HeroJoint9Selection;
 
 enum { HERO_FACE_WEAPON_READY = 3 };
-void Hero_SetGadgetSwitchTimerA(int itemId);
+void Hero_SetGadgetSwitchTimerA(int32_t itemId);
 
-int Hero_PlaySound(int sound, int flags);
+int32_t Hero_PlaySound(int32_t sound, int32_t flags);
 void Hero_UpdateQueuedSounds(void);
 
 void Hero_GunTurnWalk(void);
 
-void Hero_TransAnim(int animation, int frame, float blend);
+void Hero_TransAnim(int32_t animation, int32_t frame, float blend);
 void Hero_PlayBackpackIdle(void);
 
 void hero_SetManipulator(HeroTweaker *tweaker);
@@ -1161,7 +1163,7 @@ float Hero_RelativeXYLength(Vec4 *vector);
 float Hero_RelativeZComponent(Vec4 *vector);
 
 float Mtx3_AbsDiffSum(Mtx3 *reference, Mtx3 *matrix);
-void Hero_SetGadgetSwitchTimerB(int itemId);
+void Hero_SetGadgetSwitchTimerB(int32_t itemId);
 
 void HandleHeroDeath(void);
 
@@ -1171,20 +1173,20 @@ void Hero_ToWorldVector(Vec4 *out, Vec4 *position, float distance);
 void Hero_ApplyFriction(float friction);
 void Hero_SyncBoardAnimFrame(void);
 
-int Hero_GetBackpackAnim(int animation, int *first, int *second);
+int32_t Hero_GetBackpackAnim(int32_t animation, int32_t *first, int32_t *second);
 void Hero_PlayBackpackIdleAnim(void);
 
-float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *frames, float gravity);
+float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int32_t *frames, float gravity);
 
-extern int WeaponAmmoConsumed[];
-int hero_ConsumeAmmo(int item, int count);
+extern int32_t WeaponAmmoConsumed[];
+int32_t hero_ConsumeAmmo(int32_t item, int32_t count);
 
-int Hero_GetBoardAnim(int animation, int *boardAnimation);
-void Hero_TransBoardAnim(int animation, int frame, float blend);
+int32_t Hero_GetBoardAnim(int32_t animation, int32_t *boardAnimation);
+void Hero_TransBoardAnim(int32_t animation, int32_t frame, float blend);
 
 void SetPositionAfterMovie(void);
 
-int Hero_ProbeLineHit(float *distance, float height, float length);
+int32_t Hero_ProbeLineHit(float *distance, float height, float length);
 
 void Hero_ResetTweakers(void);
 void Hero_KillLoopingSounds(void);
@@ -1192,23 +1194,23 @@ void Hero_RevertToRatchet(void);
 
 void Hero_UpdateScreenFadeInOut(void);
 
-int Hero_JumpCheckHeld(int frames, int requireFlip);
+int32_t Hero_JumpCheckHeld(int32_t frames, int32_t requireFlip);
 
-int Hero_IdleCycleFiringTransition(void);
+int32_t Hero_IdleCycleFiringTransition(void);
 
 void Hero_ThrustToMotionFwd(float angle);
 
-float Hero_GetLoopedAnimFrame(float *frames, int count);
+float Hero_GetLoopedAnimFrame(float *frames, int32_t count);
 
 void Hero_ApplyRootMotionDelta(Vec4 *source, float pitch, float yaw, float roll);
 
-void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int relative, float below, float above);
+void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int32_t relative, float below, float above);
 
-int Hero_ResolveCollision(int attempt);
+int32_t Hero_ResolveCollision(int32_t attempt);
 
 void Hero_MakeVisible(void);
 
-extern int HeroGadgetLayerSlots[2];
+extern int32_t HeroGadgetLayerSlots[2];
 void Hero_PlayFiringAnim(void);
 
 #endif

@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "tfrag.h"
 #include "camera.h"
@@ -65,13 +66,13 @@ void DmaTfragTextures(void)
     DmaTag *start = vu1_bufPtr.tag++;
 
     TfragVu1Marker.tag->tag = DMA_TAG_NEXT;
-    TfragVu1Marker.tag->addr = (unsigned int)vu1_bufPtr.tag;
+    TfragVu1Marker.tag->addr = (uint32_t)vu1_bufPtr.tag;
     TfragVu1Marker.tag->vif0 = 0;
     TfragVu1Marker.tag->vif1 = 0;
 
     if (drawConfig.tfrag) {
         if (drawConfig.tfrag_texture_paging) {
-            int gsEnd;
+            int32_t gsEnd;
 
             ComputeTfragTextureUsage();
             gsEnd = BuildTfragTextureDma(GSloc);
@@ -88,14 +89,14 @@ void DmaTfragTextures(void)
 
     // Return from the texture uploads to the packets after the opening marker.
     vu1_bufPtr.tag->tag = DMA_TAG_NEXT;
-    vu1_bufPtr.tag->addr = (unsigned int)(TfragVu1Marker.tag + 1);
+    vu1_bufPtr.tag->addr = (uint32_t)(TfragVu1Marker.tag + 1);
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0;
     vu1_bufPtr.tag++;
 
     // The first link jumps over the uploads to this point.
     start->tag = DMA_TAG_NEXT;
-    start->addr = (unsigned int)vu1_bufPtr.tag;
+    start->addr = (uint32_t)vu1_bufPtr.tag;
     start->vif0 = 0;
     start->vif1 = 0;
 }
@@ -105,8 +106,8 @@ void PatchTfragGifs(void)
     TfragGifGroup *group;
     TfragDraw *draw;
     GsTextureLoc *location;
-    int drawIndex;
-    int count;
+    int32_t drawIndex;
+    int32_t count;
 
     for (group = TfragGifRectify; group->draws != 0; group++) {
         draw = group->draws;

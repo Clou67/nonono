@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "galaxymap.h"
 #include "draw.h"
@@ -38,9 +39,9 @@ enum map_level_state {
     MAP_LEVEL_VISITED
 };
 
-int MediumFontHeight = 17;
+int32_t MediumFontHeight = 17;
 
-int GetSaveBuffers(unsigned int size, void **first, void **second)
+int32_t GetSaveBuffers(uint32_t size, void **first, void **second)
 {
     if (size > SAVE_DIALOG_MAX_SIZE) {
         *first = 0;
@@ -54,25 +55,25 @@ int GetSaveBuffers(unsigned int size, void **first, void **second)
     return 0;
 }
 
-void DrawGalaxyMap(int left, int right, int top, int bottom)
+void DrawGalaxyMap(int32_t left, int32_t right, int32_t top, int32_t bottom)
 {
     float labelDirection[4];
-    int level;
-    int frame;
-    int availability;
-    int width;
-    int height;
-    int markerX;
-    int markerY;
-    int labelX;
-    int labelY;
-    int lineStartX;
-    int lineStartY;
-    int directionLength;
-    int lineFraction;
-    int textWidth;
-    int lineEndX;
-    int textX;
+    int32_t level;
+    int32_t frame;
+    int32_t availability;
+    int32_t width;
+    int32_t height;
+    int32_t markerX;
+    int32_t markerY;
+    int32_t labelX;
+    int32_t labelY;
+    int32_t lineStartX;
+    int32_t lineStartY;
+    int32_t directionLength;
+    int32_t lineFraction;
+    int32_t textWidth;
+    int32_t lineEndX;
+    int32_t textX;
     char *label;
 
     FlipAndExploreTimersVU1(0);
