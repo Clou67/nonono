@@ -58,7 +58,7 @@ struct MapIconLink {
     int16_t kind1;
     int32_t value1;
     int16_t kind2;
-    char unk0A[2];
+    char unk_0A[2];
     int32_t value2;
     uint16_t flags; // 0x10
     int16_t base;
@@ -70,7 +70,7 @@ struct MapIconLink {
 };
 
 struct MapMissionLinks {
-    char unk00[0xC];
+    char unk_00[0xC];
     int32_t available;
     MapIconLink *links;
 };
@@ -106,8 +106,10 @@ uint64_t QueuePifLoad(int32_t width, int32_t height, char *palette, char *pixels
 
 void Map_DecompressMapImage_Raw(uint8_t *out, uint8_t *data);
 
-#endif
+
 
 enum { MISSION_STATE_UNAVAILABLE = 0, MISSION_STATE_AVAILABLE = 1, MISSION_STATE_COMPLETE = 2 };
 enum { MISSION_HIDE_WHEN_DONE = 1, MISSION_UNCOUNTED = 2, MISSION_NEEDS_VISIT = 4, MISSION_COMPLETE_TEXT = 0x523E };
 int32_t CheckMission(int32_t *missionIds, int32_t *completedMask, int32_t *numbers, int32_t useSelectedIds);
+
+#endif

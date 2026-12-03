@@ -363,7 +363,7 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
 
 float MB_BlendAnimFrame(MobyInstance *moby);
 int32_t MB_UpdateKick(MobyInstance *moby, KickVars *motion);
-void MB_MistDeathEffect(MobyInstance *moby, Vec4 *velocity, int32_t primitiveMask);
+void MB_MistDeathEffect(MobyInstance *pMoby, Vec4 *velocity, int32_t primitiveMask);
 void M775_SpawnSplash(Vec4 *position, float scale);
 void OrganicDeltAngSpeed(MobyInstance *moby, float *speed, float target, float gain, float damping, float limit);
 int32_t CollHotspot(void);
@@ -395,7 +395,7 @@ void MB_SpawnGridParticles(Vec4 *position);
 
 struct MobyPath;
 void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int32_t *node, float *remaining, Vec4 *out);
-void MB_DamageMobyList(MobyInstance *damager, Vec4 *center, MobyInstance **list, int32_t count, MobyInstance *skip, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight);
+void MB_DamageMobyList(MobyInstance *pMoby, Vec4 *pCenter, MobyInstance **mobyList, int32_t mobyCount, MobyInstance *pSkipMoby, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight);
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *matrix);
 
@@ -499,6 +499,8 @@ AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int32_t joint);
 void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
 void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int32_t sequence, int32_t frame, int32_t blendFrames, int32_t update);
 
-#endif
+
 
 void CollDamageMobyDirect(MobyInstance *target, COLL_DAM_IN damage);
+
+#endif

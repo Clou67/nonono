@@ -900,31 +900,33 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleDamag
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026F868);
 
 // Damages every moby of the list except skip, pushing each one away from the center.
-void MB_DamageMobyList(MobyInstance *damager, Vec4 *center, MobyInstance **list, int32_t count, MobyInstance *skip, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight)
+void MB_DamageMobyList(MobyInstance *pMoby, Vec4 *pCenter, MobyInstance **mobyList, int32_t mobyCount, MobyInstance *pSkipMoby, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight)
 {
-    Vec4 origin = *center;
+    Vec4 origin = *pCenter;
     COLL_DAM_IN damage;
     float *originPtr = (float *)&origin;
 
-    for (int32_t index = 0; index < count; index++) {
-        MobyInstance *target = list[index];
-        if (target == skip)
+    for (int32_t index = 0; index < mobyCount; index++) {
+        MobyInstance *pTargetMoby = mobyList[index];
+        if (pTargetMoby == pSkipMoby)
             continue;
 
-        damage.pMoby = damager;
-        damage.damageIndex = damager->oClass;
+        damage.pMoby = pMoby;
+        damage.damageIndex = pMoby->oClass;
         damage.damageFlags = flags;
         damage.damageHp = damageHp;
         damage.flags = flags;
         damage.damageClass = damageClass;
         damage.damageStrength = damageStrength;
 
-        float angle = FastArcTan(target->pos.x - originPtr[0], target->pos.y - originPtr[1]);
+        float angle = FastArcTan(pTargetMoby->pos.x - originPtr[0], pTargetMoby->pos.y - originPtr[1]);
+
         damage.momentum.x = FastAngleSinF(angle) * pushSpeed;
         damage.momentum.y = FastAngleCosF(angle) * pushSpeed;
         damage.momentum.z = pushHeight;
         damage.momentum.w = 5627.925f;
-        CollDamageMobyDirect(list[index], damage);
+
+        CollDamageMobyDirect(mobyList[index], damage);
     }
 }
 
@@ -1458,33 +1460,36 @@ ReactVars *MB_GetReactVars(MobyInstance *moby)
     return 0;
 }
 
-void MB_MistDeathEffect(MobyInstance *source_object, Vec4 *base_vector,  int32_t point_source_mask) {
-    Vec4    generated_points[20];
-    Vec4 randomized_vector;
-    int32_t   point_count, pointIndex;
+void MB_MistDeathEffect(MobyInstance *pMoby, Vec4 *pVelocity, int32_t primitiveMask)
+{
+    Vec4 points[20];
+    Vec4 velocity;
+    int32_t pointCount, pointIndex;
 
-    point_count = MB_randPrimPoints( source_object, 14.0f, 20, generated_points, point_source_mask);
-    if (point_count == 0)
+    pointCount = MB_randPrimPoints(pMoby, 14.0f, 20, points, primitiveMask);
+    if (pointCount == 0)
         return;
-    for (pointIndex = 0; pointIndex < point_count; pointIndex++) {
-        float          azimuth = MB_randRot();
-        float          elevation = MB_randRot();
-        uint8_t *flag = GoldWeaponFlags;
-        int32_t            randomized_frame_count, randomized_record_value;
 
-        MB_SphericalToVector(&randomized_vector, frameTime * 1.8f, azimuth, elevation);
-        FastVec3Add(&randomized_vector, &randomized_vector, base_vector);
-        randomized_vector.z += frameTime * 0.9f;
-        if (flag[GADGET_PYROCITOR]) {
-            randomized_frame_count = FastScaleRoundInt(MB_randRange(20, 35));
-            randomized_record_value = MB_randRange(40, 60);
-            SpawnPart_004(&generated_points[pointIndex], &randomized_vector, 0x7000FFA0, 0xFF00, randomized_frame_count, 30, randomized_record_value, 1);
+    for (pointIndex = 0; pointIndex < pointCount; pointIndex++) {
+        float azimuth = MB_randRot();
+        float elevation = MB_randRot();
+        uint8_t *goldWeaponFlags = GoldWeaponFlags;
+        int32_t lifeFrames, maxScale;
+
+        MB_SphericalToVector(&velocity, frameTime * 1.8f, azimuth, elevation);
+        FastVec3Add(&velocity, &velocity, pVelocity);
+        velocity.z += frameTime * 0.9f;
+
+        if (goldWeaponFlags[GADGET_PYROCITOR]) {
+            lifeFrames = FastScaleRoundInt(MB_randRange(20, 35));
+            maxScale = MB_randRange(40, 60);
+            SpawnPart_004(&points[pointIndex], &velocity, 0x7000FFA0, 0xFF00, lifeFrames, 30, maxScale, 1);
         }
 
         else {
-            randomized_frame_count = FastScaleRoundInt(MB_randRange(20, 35));
-            randomized_record_value = MB_randRange(40, 60);
-            SpawnPart_004(&generated_points[pointIndex], &randomized_vector, 0x7000A0FF, 0xFF, randomized_frame_count, 30, randomized_record_value, 1);
+            lifeFrames = FastScaleRoundInt(MB_randRange(20, 35));
+            maxScale = MB_randRange(40, 60);
+            SpawnPart_004(&points[pointIndex], &velocity, 0x7000A0FF, 0xFF, lifeFrames, 30, maxScale, 1);
         }
     }
 }

@@ -453,14 +453,14 @@ void OxygenHud_Update(HudEntry *entry)
     HudEntry_UpdateCounter(entry);
 
     OxygenBubble *bubble = &OxygenBubbles[gsFrame % 2];
-    int32_t index = gsFrame % 2;
+    int32_t bubbleIndex = gsFrame % 2;
 
-    for (; index < OXYGEN_BUBBLE_COUNT; index += 2, bubble += 2) {
+    for (; bubbleIndex < OXYGEN_BUBBLE_COUNT; bubbleIndex += 2, bubble += 2) {
         float size;
-        if (index < 10)
+        if (bubbleIndex < 10)
             size = OxygenBubbleSizeLarge;
 
-        else if (index < 30)
+        else if (bubbleIndex < 30)
             size = OxygenBubbleSizeMedium;
 
         else
@@ -672,7 +672,7 @@ int32_t DrawOxygenMeter(HudEntry *entry)
 
 void HudBubbles_Init(HudEntry *entry)
 {
-    int32_t index;
+    int32_t bubbleIndex;
     float margin;
     float low;
     float band;
@@ -680,26 +680,26 @@ void HudBubbles_Init(HudEntry *entry)
     int32_t bands;
 
     HudEntry_InitCounter(entry);
-    for (index = 0; index < OXYGEN_BUBBLE_COUNT; index++) {
+    for (bubbleIndex = 0; bubbleIndex < OXYGEN_BUBBLE_COUNT; bubbleIndex++) {
         margin = OxygenBubbleSizeLarge;
-        if (index >= 10) {
+        if (bubbleIndex >= 10) {
             margin = OxygenBubbleSizeMedium;
-            if (index >= 20)
+            if (bubbleIndex >= 20)
                 margin = OxygenBubbleSizeSmall;
         }
 
         bands = OxygenBubbleBands;
         band = (232.0f - (margin + margin)) / (float)bands;
-        low = (margin - 116.0f) + (float)(index % bands) * band;
+        low = (margin - 116.0f) + (float)(bubbleIndex % bands) * band;
         high = low + band;
-        OxygenBubbles[index].x = MB_randRangeFloat(margin - 17.0f, 17.0f - margin);
-        OxygenBubbles[index].y = MB_randRangeFloat(low, high);
-        OxygenBubbles[index].velocityX = MB_randRangeFloat(-0.4f, 0.4f);
-        OxygenBubbles[index].velocityY = MB_randRangeFloat(-0.6f, 0.6f);
-        OxygenBubbles[index].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
-        OxygenBubbles[index].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
-        OxygenBubbles[index].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
-        OxygenBubbles[index].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
+        OxygenBubbles[bubbleIndex].x = MB_randRangeFloat(margin - 17.0f, 17.0f - margin);
+        OxygenBubbles[bubbleIndex].y = MB_randRangeFloat(low, high);
+        OxygenBubbles[bubbleIndex].velocityX = MB_randRangeFloat(-0.4f, 0.4f);
+        OxygenBubbles[bubbleIndex].velocityY = MB_randRangeFloat(-0.6f, 0.6f);
+        OxygenBubbles[bubbleIndex].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
+        OxygenBubbles[bubbleIndex].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
+        OxygenBubbles[bubbleIndex].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
+        OxygenBubbles[bubbleIndex].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
     }
 }
 
@@ -1558,7 +1558,7 @@ int32_t HudTex_GetFrame(int32_t texture, int32_t frame)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_Bind);
 
-void Hud_DrawTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha)
+void Hud_DrawTexQuad(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha)
 {
     HudStateData *hud = &Hud;
     HudTexPage *image;
@@ -1569,10 +1569,12 @@ void Hud_DrawTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t
     image = &hud->imagePages[hud->frameRefs[frame].imageIndex];
     textureWidth = 1 << image->widthLog2;
     textureHeight = 1 << image->heightLog2;
+
     vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
+
     packet = (uint64_t *)++vu1_bufPtr.tag;
     packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
     packet[1] = 0x5353106;
@@ -1580,22 +1582,25 @@ void Hud_DrawTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t
     packet[3] = 0x156;
     packet[4] = (uint64_t)alpha << 24 | 0x7F7F7F;
     packet[5] = 0;
-    packet[6] = ((x << 4) + Scrn.minX - 8) | ((uint64_t)((y << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[6] = ((xPos << 4) + Scrn.minX - 8) | ((uint64_t)((yPos << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[7] = (textureHeight << 20) + (textureWidth << 4);
-    packet[8] = (((x + width) << 4) + Scrn.minX - 8) | ((uint64_t)(((y + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[8] = (((xPos + width) << 4) + Scrn.minX - 8) | ((uint64_t)(((yPos + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[9] = 0;
+
     vu1_bufPtr.tag += 5;
 }
 
 
-void Hud_DrawFlatOverlay(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha)
+void Hud_DrawFlatOverlay(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha)
 {
     uint64_t *packet;
+
 
     vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
+
     packet = (uint64_t *)++vu1_bufPtr.tag;
     packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
     packet[1] = 0x5353106;
@@ -1604,15 +1609,16 @@ void Hud_DrawFlatOverlay(int32_t frame, int32_t x, int32_t y, int32_t width, int
     packet[4] = (uint64_t)alpha << 24 | 0x7F7F7F;
     packet[5] = 0;
     HudStateData *hud = &Hud;
-    packet[6] = ((x << 4) + Scrn.minX - 8) | ((uint64_t)((y << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[6] = ((xPos << 4) + Scrn.minX - 8) | ((uint64_t)((yPos << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[7] = (height << 20) + (width << 4);
-    packet[8] = (((x + width) << 4) + Scrn.minX - 8) | ((uint64_t)(((y + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[8] = (((xPos + width) << 4) + Scrn.minX - 8) | ((uint64_t)(((yPos + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[9] = 0;
+
     vu1_bufPtr.tag += 5;
 }
 
 
-void Hud_DrawTexHeaderQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha)
+void Hud_DrawTexHeaderQuad(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha)
 {
     HudTexPage *image;
     int32_t textureWidth;
@@ -1622,10 +1628,12 @@ void Hud_DrawTexHeaderQuad(int32_t frame, int32_t x, int32_t y, int32_t width, i
     image = &Hud.imagePages[Hud.frameRefs[frame].imageIndex];
     textureWidth = 1 << image->widthLog2;
     textureHeight = 1 << image->heightLog2;
+
     vu1_bufPtr.tag->tag = DMA_TAG_CNT | 7;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 7;
+
     packet = (uint64_t *)++vu1_bufPtr.tag;
     packet[0] = (uint64_t)0xB400 << 48 | 0x8001;
     packet[1] = (uint64_t)0x535 << 32 | 0x35353106;
@@ -1633,21 +1641,22 @@ void Hud_DrawTexHeaderQuad(int32_t frame, int32_t x, int32_t y, int32_t width, i
     packet[3] = 0x154;
     packet[4] = (uint64_t)alpha << 24 | 0x7F7F7F;
     packet[5] = textureWidth << 4;
-    packet[6] = ((x << 4) + Scrn.minX - 8) | ((uint64_t)(((y + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[6] = ((xPos << 4) + Scrn.minX - 8) | ((uint64_t)(((yPos + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
     packet[7] = (textureHeight << 20) + (textureWidth << 4);
-    packet[8] = ((x << 4) + Scrn.minX - 8) | ((uint64_t)((y << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[8] = ((xPos << 4) + Scrn.minX - 8) | ((uint64_t)((yPos << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
     packet[9] = 0;
-    packet[10] = (((x + width) << 4) + Scrn.minX - 8) | ((uint64_t)(((y + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[10] = (((xPos + width) << 4) + Scrn.minX - 8) | ((uint64_t)(((yPos + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
     packet[11] = textureHeight << 20;
-    packet[12] = (((x + width) << 4) + Scrn.minX - 8) | ((uint64_t)((y << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[12] = (((xPos + width) << 4) + Scrn.minX - 8) | ((uint64_t)((yPos << 4) + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
     packet[13] = 0;
+
     vu1_bufPtr.tag += 7;
 }
 
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawEffectTexQuad);
 
-void Hud_DrawTexQuadUV(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha)
+void Hud_DrawTexQuadUV(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha)
 {
     HudStateData *hud = &Hud;
     HudTexPage *image;
@@ -1658,10 +1667,12 @@ void Hud_DrawTexQuadUV(int32_t frame, int32_t x, int32_t y, int32_t width, int32
     image = &hud->imagePages[hud->frameRefs[frame].imageIndex];
     textureWidth = 1 << image->widthLog2;
     textureHeight = 1 << image->heightLog2;
+
     vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
+
     packet = (uint64_t *)++vu1_bufPtr.tag;
     packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
     packet[1] = 0x5353106;
@@ -1669,15 +1680,16 @@ void Hud_DrawTexQuadUV(int32_t frame, int32_t x, int32_t y, int32_t width, int32
     packet[3] = 0x156;
     packet[4] = (uint64_t)alpha << 24 | 0x7F7F7F;
     packet[5] = 0;
-    packet[6] = (x + Scrn.minX - 8) | ((uint64_t)(y + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[6] = (xPos + Scrn.minX - 8) | ((uint64_t)(yPos + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[7] = (textureHeight << 20) + (textureWidth << 4);
-    packet[8] = (x + width + Scrn.minX - 8) | ((uint64_t)(y + height + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[8] = (xPos + width + Scrn.minX - 8) | ((uint64_t)(yPos + height + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[9] = 0;
+
     vu1_bufPtr.tag += 5;
 }
 
 
-void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha)
+void Hud_DrawTexQuadF(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha)
 {
     HudStateData *hud = &Hud;
     HudTexPage *image;
@@ -1688,10 +1700,12 @@ void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_
     image = &hud->imagePages[hud->frameRefs[frame].imageIndex];
     textureWidth = 1 << (image->widthLog2 + 4);
     textureHeight = 1 << (image->heightLog2 + 4);
+
     vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
+
     packet = (uint64_t *)++vu1_bufPtr.tag;
     packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
     packet[1] = 0x5353106;
@@ -1699,24 +1713,27 @@ void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_
     packet[3] = 0x156;
     packet[4] = (uint64_t)alpha << 24 | 0x7F7F7F;
     packet[5] = minU | ((uint64_t)minV << 16);
-    packet[6] = (x + Scrn.minX - 8) | ((uint64_t)(y + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[6] = (xPos + Scrn.minX - 8) | ((uint64_t)(yPos + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[7] = (minU + textureWidth) | ((uint64_t)(minV + textureHeight) << 16);
-    packet[8] = (x + width + Scrn.minX - 8) | ((uint64_t)(y + height + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[8] = (xPos + width + Scrn.minX - 8) | ((uint64_t)(yPos + height + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
     packet[9] = 0;
+
     vu1_bufPtr.tag += 5;
 }
 
 
-void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t x, int32_t y, int32_t widthLog2, int32_t heightLog2, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha)
+void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t xPos, int32_t yPos, int32_t widthLog2, int32_t heightLog2, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha)
 {
     uint64_t *packet;
     int64_t firstUV;
+
 
     vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
     firstUV = minU | ((int64_t)minV << 16);
+
     packet = (uint64_t *)++vu1_bufPtr.tag;
     packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
     packet[1] = 0x5353106;
@@ -1724,10 +1741,11 @@ void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t x, int32_t y, int32_t widthLog
     packet[4] = (int64_t)alpha << 24 | 0x7F7F7F;
     packet[3] = 0x156;
     packet[5] = firstUV;
-    packet[6] = (x + Scrn.minX - 8) | ((int64_t)(y + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[6] = (xPos + Scrn.minX - 8) | ((int64_t)(yPos + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
     packet[7] = (minU + (1 << (widthLog2 + 4))) | ((int64_t)(minV + (1 << (heightLog2 + 4))) << 16);
-    packet[8] = (x + width + Scrn.minX - 8) | ((int64_t)(y + height + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[8] = (xPos + width + Scrn.minX - 8) | ((int64_t)(yPos + height + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
     packet[9] = 0;
+
     vu1_bufPtr.tag += 5;
 }
 
@@ -1738,10 +1756,12 @@ void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t r
 {
     uint64_t *packet;
 
+
     vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
+
     packet = (uint64_t *)++vu1_bufPtr.tag;
     packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
     packet[1] = 0x5353106;
@@ -1753,6 +1773,7 @@ void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t r
     packet[7] = maxU | ((uint64_t)maxV << 16);
     packet[8] = (right + Scrn.minX - 8) | ((uint64_t)(bottom + Scrn.minY - 8) << 16) | ((uint64_t)Hud.depth << 32);
     packet[9] = 0;
+
     vu1_bufPtr.tag += 5;
 }
 

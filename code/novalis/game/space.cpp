@@ -472,29 +472,33 @@ void TransitionDraw_Space(void)
     PatchMobyGifs();
 }
 
-void Space_SpawnShipParticles(MobyInstance *source_object, float zVelocity) {
-    Vec4 randomized_spark_vector;
-    Vec4 scalar_adjusted_spark_vector;
-    Vec4 spark_spawn_position;
-    int32_t  sparkIndex;
-    int32_t  frame_count;
-    int32_t  second_frame_count;
-    int32_t  third_frame_base_count;
+void Space_SpawnShipParticles(MobyInstance *pMoby, float zVelocity)
+{
+    Vec4 initialVelocity;
+    Vec4 finalVelocity;
+    Vec4 position;
+    int32_t sparkIndex;
+    int32_t shootFrames;
+    int32_t slowFrames;
+    int32_t fadeFramesBase;
 
     for (sparkIndex = 0; sparkIndex < 6; sparkIndex++) {
-        randomized_spark_vector.x = MB_randRangeFloat(-frameTime, frameTime);
-        randomized_spark_vector.y = MB_randRangeFloat(-frameTime, frameTime);
-        randomized_spark_vector.z = zVelocity + MB_randRangeFloat(frameTime * -0.25f, frameTime * 0.25f);
-        randomized_spark_vector.w = 0.4f;
-        CopyVec4Inline(&scalar_adjusted_spark_vector, &randomized_spark_vector);
-        scalar_adjusted_spark_vector.w = 0.6f;
-        CopyVec4Inline(&spark_spawn_position, &ShipSparkPositions[bootSpaceTransitionState.shipVariant][sparkIndex]);
-        FastVecMtx3Mult( &spark_spawn_position, &spark_spawn_position, &source_object->transform);
-        FastVec3Add(&spark_spawn_position, &spark_spawn_position, &source_object->pos);
-        frame_count = FastScaleRoundInt(4);
-        second_frame_count = FastScaleRoundInt(4);
-        third_frame_base_count = FastScaleRoundInt(4);
-        SpawnPart_002(&spark_spawn_position, &randomized_spark_vector, &scalar_adjusted_spark_vector, 0x24C0C0C0, 0x14C0C0C0, frame_count, second_frame_count, third_frame_base_count + MB_randInt(FastScaleRoundInt(4)), -1);
+        initialVelocity.x = MB_randRangeFloat(-frameTime, frameTime);
+        initialVelocity.y = MB_randRangeFloat(-frameTime, frameTime);
+        initialVelocity.z = zVelocity + MB_randRangeFloat(frameTime * -0.25f, frameTime * 0.25f);
+        initialVelocity.w = 0.4f;
+        CopyVec4Inline(&finalVelocity, &initialVelocity);
+        finalVelocity.w = 0.6f;
+        CopyVec4Inline(&position, &ShipSparkPositions[bootSpaceTransitionState.shipVariant][sparkIndex]);
+
+        FastVecMtx3Mult(&position, &position, &pMoby->transform);
+        FastVec3Add(&position, &position, &pMoby->pos);
+
+        shootFrames = FastScaleRoundInt(4);
+        slowFrames = FastScaleRoundInt(4);
+        fadeFramesBase = FastScaleRoundInt(4);
+
+        SpawnPart_002(&position, &initialVelocity, &finalVelocity, 0x24C0C0C0, 0x14C0C0C0, shootFrames, slowFrames, fadeFramesBase + MB_randInt(FastScaleRoundInt(4)), -1);
     }
 }
 

@@ -165,7 +165,7 @@ extern int32_t HudMobyBank;
 void Hud_SwapMobyBank(int32_t bank);
 void HudEntry_GetSlideOffset(HudEntry *entry, int32_t *x, int32_t *y, int32_t slide, int32_t step);
 void Hud_DrawEffectTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
-void Hud_DrawTexQuadUV(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
+void Hud_DrawTexQuadUV(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
 
 enum { OXYGEN_FULL = 10000, OXYGEN_BUBBLE_COUNT = 100 };
 
@@ -178,8 +178,8 @@ extern float OxygenMeterScaleX;
 extern float OxygenMeterScaleY;
 void Hud_DrawFlatRect(int32_t left, int32_t top, int32_t right, int32_t bottom, uint64_t rgba, int32_t mode);
 void Hud_DrawFlatRectFixed(int32_t left, int32_t top, int32_t right, int32_t bottom, uint64_t rgba, int32_t mode);
-void Hud_DrawTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
-void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t u, int32_t v, int32_t alpha);
+void Hud_DrawTexQuad(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
+void Hud_DrawTexQuadF(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t u, int32_t v, int32_t alpha);
 uint64_t HudTex_Bind(int32_t frame);
 void Hud_DrawRotatedSprite16(float cx, float cy, float width, float height, float theta, int32_t texW, int32_t texH, uint64_t tex0);
 void Hud_SetEntryValueById(int32_t id, int32_t value);
@@ -302,7 +302,7 @@ void Moby849Hud_Update(HudEntry *entry);
 void Hud_DrawTextBoxFrame(int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
 void Hud_DrawTextBoxCentered(int32_t x, int32_t y, int32_t color, char *text);
 
-void Hud_DrawTexHeaderQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
+void Hud_DrawTexHeaderQuad(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
 void Hud_DrawTextBoxFrame(int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
 
 void Hud_ClearBank(int32_t bank);
@@ -320,15 +320,15 @@ void HudEntry_UpdateCounterSlide(HudEntry *entry);
 extern float HudSlideInCurve[24];
 extern float HudSlideOutCurve[24];
 
-#endif
+
 
 void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t minU, int32_t minV, int32_t maxU, int32_t maxV, int32_t alpha);
 
-void Hud_DrawFlatOverlay(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
+void Hud_DrawFlatOverlay(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
 
-void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t x, int32_t y, int32_t widthLog2, int32_t heightLog2, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);
+void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t xPos, int32_t yPos, int32_t widthLog2, int32_t heightLog2, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);
 
-void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);
+void Hud_DrawTexQuadF(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);
 
 struct OxygenBubble {
     float x;
@@ -343,3 +343,8 @@ extern OxygenBubble OxygenBubbles[OXYGEN_BUBBLE_COUNT];
 void OxygenHud_Update(HudEntry *entry);
 
 void HudBubbles_Init(HudEntry *entry);
+
+extern int32_t OxygenBubbleBands;
+extern int32_t HudNanotechFadeLimit;
+
+#endif
