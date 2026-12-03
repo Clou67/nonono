@@ -32,7 +32,7 @@ int32_t Map_GetFreeCacheSlotCompact(void);
 
 void Map_WorldToMapCoords(float x, float y, float *outU, float *outV, int32_t level);
 
-void Map_DecompressMapImage(uint8_t *out, uint8_t *data, int32_t layer);
+void Map_DecompressMapImage(uint8_t *destination, uint8_t *controlStream, uint8_t *spanStream);
 
 struct MapIcon {
     int16_t id;
@@ -111,5 +111,7 @@ void Map_DecompressMapImage_Raw(uint8_t *out, uint8_t *data);
 enum { MISSION_STATE_UNAVAILABLE = 0, MISSION_STATE_AVAILABLE = 1, MISSION_STATE_COMPLETE = 2 };
 enum { MISSION_HIDE_WHEN_DONE = 1, MISSION_UNCOUNTED = 2, MISSION_NEEDS_VISIT = 4, MISSION_COMPLETE_TEXT = 0x523E };
 int32_t CheckMission(int32_t *missionIds, int32_t *completedMask, int32_t *numbers, int32_t useSelectedIds);
+
+void Map_DecompressMapImage_Rle(uint8_t *destination, uint8_t *controlStream, uint8_t *spanStream);
 
 #endif

@@ -378,7 +378,6 @@ MB_CollideSplineWall__FifP4Vec4T2 = 0x00276CB8;
 
 MapWorldToMap = 0x00182EF0;
 
-Map_DecompressMapImage_Rle__FPUcT0i = 0x0025DFD8;
 
 Map_DecompressMapImage_Raw__FPUcT0 = 0x0025E208;
 

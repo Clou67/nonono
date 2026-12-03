@@ -1138,7 +1138,7 @@ int32_t MapPage_Update(MenuScreen *screen)
 
             else {
                 if (LevelVisited[Map.level] != 0)
-                    Map_DecompressMapImage(maskBuffer, (uint8_t *)MapRevealMasks + (Map.level << 11), (int32_t)(headerBase + header->coverageOffset));
+                    Map_DecompressMapImage(maskBuffer, (uint8_t *)MapRevealMasks + (Map.level << 11), (uint8_t *)(headerBase + header->coverageOffset));
 
                 else
                     Map_DecodeLayer(maskBuffer, maskData, maskData, headerBase);
