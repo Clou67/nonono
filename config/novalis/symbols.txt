@@ -187,7 +187,7 @@ Camera_HandleScreenFade__Fv = 0x0020EC60; // type:func size:0x48
 UpdateCameras__Fv = 0x0020ECA8; // type:func size:0x188
 Camera_GetFuncIdx__Fi = 0x0020EE30; // type:func size:0x4C
 Camera_resetToFollow__Fv = 0x0020EE80; // type:func size:0xD4
-InitCameras = 0x0020EF58; // type:func size:0x228
+Camera_init = 0x0020EF58; // type:func size:0x228
 Camera_Polar2Pos__FP4Vec4P7PolarSmT0 = 0x0020F180; // type:func size:0xB0
 Camera_Pos2Polar__FP7PolarSmP4Vec4T1 = 0x0020F230; // type:func size:0x78
 Camera_CollSphereBump = 0x0020F2A8; // type:func size:0x1C8
@@ -1418,8 +1418,8 @@ SetSpawnPoint__FP4Vec4T0 = 0x0029AC10; // type:func size:0x1B8
 RestoreCheckpoint__Fv = 0x0029ADC8; // type:func size:0x1B4
 FindMobyByUID__Fii = 0x0029AF80; // type:func size:0x44
 RestoreMobyVarList__FP11MobyVarList = 0x0029AFC8; // type:func size:0xB4
-RestoreSavedMobyVars__Fv = 0x0029B080; // type:func size:0x20
-SaveCheckpointMobyVar__FPviP12MobyInstanceiP11MobyVarList = 0x0029B0A0; // type:func size:0x120
+LoadData__Fv = 0x0029B080; // type:func size:0x20
+RegisterSaveData__FPviP12MobyInstanceiP11MobyVarList = 0x0029B0A0; // type:func size:0x120
 ShadowCalcBasis = 0x0029B1C0; // type:func size:0x130
 ShadowClipTest__FP16ShadowClipRecord = 0x0029B2F0; // type:func size:0x54
 ShadowVisibleTest = 0x0029B348; // type:func size:0x90
@@ -1700,7 +1700,7 @@ FUN_002d2d08 = 0x002D2D08; // type:func size:0xBB0
 FUN_002d3ce0 = 0x002D3CE0; // type:func size:0x5D8
 FUN_002d42b8 = 0x002D42B8; // type:func size:0x240
 FUN_002d44f8 = 0x002D44F8; // type:func size:0x220
-FUN_002d4718 = 0x002D4718; // type:func size:0xE0
+MB_CheckCollPill = 0x002D4718; // type:func size:0xE0
 FUN_002d47f8 = 0x002D47F8; // type:func size:0x34
 FUN_002d4830 = 0x002D4830; // type:func size:0x34
 FUN_002d4868 = 0x002D4868; // type:func size:0x44
@@ -2175,7 +2175,7 @@ MemSlots = 0x00174280; // size:0xE4
 vu1_maxUse = 0x001611D4; // size:0x4
 vu1_bufLimit = 0x001611C8; // size:0x4
 MediumFontHeight = 0x0015F650; // size:0x4
-MapPage = 0x00184670;
+Map = 0x00184670;
 LevelSelectTexts = 0x001C22C0; // size:0xE4
 LevelMapMarkers = 0x001C23A8; // size:0x140
 Help = 0x00179890; // size:0x40
@@ -2656,11 +2656,11 @@ UnlockableItems = 0x0013D4C0;
 
 DebugFontEntries = 0x0016ACC0;
 
-DebugFontText = 0x0016A4C0;
+PrintBuffer = 0x0016A4C0;
 
-DebugFontTextCursor = 0x0015EFC0;
+pPBuf = 0x0015EFC0;
 
-DebugFontEntryCount = 0x0015EFC4;
+PrintIndex = 0x0015EFC4;
 
 OcclVisibility = 0x00174180;
 

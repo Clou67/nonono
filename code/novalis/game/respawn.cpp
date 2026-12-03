@@ -160,7 +160,7 @@ void RestoreCheckpoint(void)
     PostUpdateMoby(Hero.moby);
     FastEulerToMtx(&Hero.moby->transform, &Hero.rotation);
     Camera_resetToFollow();
-    RestoreSavedMobyVars();
+    LoadData();
 }
 
 
@@ -190,12 +190,12 @@ void RestoreMobyVarList(MobyVarList *list)
     }
 }
 
-void RestoreSavedMobyVars(void)
+void LoadData(void)
 {
     RestoreMobyVarList(&SavedMobyVars);
 }
 
-void SaveCheckpointMobyVar(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list)
+void RegisterSaveData(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list)
 {
     short uid = moby->uid;
     short oClass = moby->oClass;

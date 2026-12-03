@@ -515,7 +515,7 @@ struct MapPageState {
 
 enum { MAP_CACHE_KEEP_IN_SLOT = 0x1000 };
 
-extern MapPageState MapPage;
+extern MapPageState Map;
 extern int pauseActionList[];
 
 int MenuText_OnEnterResetBuffers(void);

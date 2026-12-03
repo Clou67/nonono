@@ -110,15 +110,15 @@ void UpdateMissionDisplay(int level, int flag)
     int iconIndex;
 
     if (level < 19 && LevelVisited[level] != 0) {
-        MapPage.icons = MapIconsByLevel[level];
+        Map.icons = MapIconsByLevel[level];
     } else {
-        MapPage.icons = 0;
+        Map.icons = 0;
     }
 
     if (Hero.position.z != 0.0f && level == Level && flag) {
         Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &mapX, &mapY, MapUseAlternateLayer ? level + 100 : level);
-        MapPage.panX[level] = (int)(mapX * 4096.0f) << 16;
-        MapPage.panY[level] = (int)(mapY * 4096.0f) << 16;
+        Map.panX[level] = (int)(mapX * 4096.0f) << 16;
+        Map.panY[level] = (int)(mapY * 4096.0f) << 16;
     } else {
         
         int *panResetBase = MapPanReset;
@@ -128,14 +128,14 @@ void UpdateMissionDisplay(int level, int flag)
         }
     }
 
-    if (MapPage.icons == 0) {
+    if (Map.icons == 0) {
         return;
     }
 
-    if (!(MapPage.icons->flags & 4)) {
+    if (!(Map.icons->flags & 4)) {
         iconIndex = 0;
         do {
-            icon = &MapPage.icons[iconIndex];
+            icon = &Map.icons[iconIndex];
             if (icon->id == -1) {
                 icon->x = 0.234375f;
                 icon->y = 0.30078125f;
@@ -164,19 +164,19 @@ void UpdateMissionDisplay(int level, int flag)
                 if (level == Level) {
                     if (LevelObjectMobys[icon->id] != 0) {
                         Map_WorldToMapCoords(LevelObjectMobys[icon->id]->pos.x, LevelObjectMobys[icon->id]->pos.y, &icon->x, &icon->y, level);
-                        MapPage.icons[iconIndex].angle = LevelObjectMobys[icon->id]->rotation.z;
+                        Map.icons[iconIndex].angle = LevelObjectMobys[icon->id]->rotation.z;
                     }
                 } else {
                     Map_WorldToMapCoords(LevelObjectStates[icon->id].x, LevelObjectStates[icon->id].y, &icon->x, &icon->y, level);
-                    MapPage.icons[iconIndex].angle = LevelObjectStates[icon->id].z;
+                    Map.icons[iconIndex].angle = LevelObjectStates[icon->id].z;
                 }
             }
             iconIndex++;
-        } while (!(MapPage.icons[iconIndex].flags & 4));
+        } while (!(Map.icons[iconIndex].flags & 4));
     }
 
-    for (iconIndex = 0; !(MapPage.icons[iconIndex].flags & 4); iconIndex++) {
-        icon = &MapPage.icons[iconIndex];
+    for (iconIndex = 0; !(Map.icons[iconIndex].flags & 4); iconIndex++) {
+        icon = &Map.icons[iconIndex];
         icon->flags &= ~0x10;
         icon->active = 0;
         if (icon->link == -1) {
@@ -187,11 +187,11 @@ void UpdateMissionDisplay(int level, int flag)
         if ((icon->flags & 0x1000) && (LevelObjectStates[icon->id].state ^ 1) & 1) {
             icon->active = 0;
         }
-        if (MapPage.icons[iconIndex].labelTextId != 0) {
+        if (Map.icons[iconIndex].labelTextId != 0) {
             int labelHeight_changed = 0;
             short previous_labelHeight;
 
-            MapPage.icons[iconIndex].flags |= 0x10;
+            Map.icons[iconIndex].flags |= 0x10;
             Map_GetIconLabel(iconIndex, labelText);
             {
                 FontWindow textWindow = {

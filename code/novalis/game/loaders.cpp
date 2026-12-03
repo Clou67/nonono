@@ -426,7 +426,7 @@ void LoadHudBanks(void)
     HudStateData *hud;
     MEMSLOTS *slots;
 
-    bankSize = (unsigned int *)HudState.bankSizes;
+    bankSize = (unsigned int *)Hud.bankSizes;
     wadBankSize = &wad->hudBanks[0].size;
     for (bank = 0; bank < 5; bank++) {
         *bankSize++ = ALIGN_64(*wadBankSize);
@@ -436,7 +436,7 @@ void LoadHudBanks(void)
     size = ALIGN_64(wad->hudHeader.size);
     slots = &MemSlots;
     header = (HudBankHeader *)HUD_HEAP_ALLOC(size, 570);
-    hud = &HudState;
+    hud = &Hud;
     FastMemCopy16(header, (void *)(wad->hudHeader.offset + (int)wad), size);
     hud->header = header;
     hud->icons = (HudIconTableEntry *)((char *)header + header->icons);
@@ -486,7 +486,7 @@ void LoadCompressedHudBank(int bank, char *destination)
     if (aligned)
         WadDecompress((void *)(((LevelWadHeader *)levelRoot)->hudBanks[bank].offset + (int)levelRoot), aligned);
 
-    HudState.header->bankData[bank] = 0;
+    Hud.header->bankData[bank] = 0;
 }
 
 // Writes a class texture's TEX1, CLAMP, TEX0 and MIPTBP1 register words into a GIF packet
@@ -2539,7 +2539,7 @@ char *ResetLevelData(int reload)
     ResetDrawGlobals();
     Hero_ResetHero();
     Hero_InitStuff();
-    InitCameras();
+    Camera_init();
     UpdateCameras();
     InitPadRing();
     EnableFontColors();

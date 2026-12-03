@@ -8,8 +8,8 @@
 #include "mobyutil.h"
 #include "mathfunc_inline.h"
 
-char *DebugFontTextCursor = DebugFontText;
-int DebugFontEntryCount = 0;
+char *pPBuf = PrintBuffer;
+int PrintIndex = 0;
 
 void ResetDebugEnables(void)
 {
@@ -22,24 +22,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", func_00215278);
 
 void DebugFontQueue(int x, int y, unsigned int color, char *text)
 {
-    DebugFontEntries[DebugFontEntryCount].x = x;
-    DebugFontEntries[DebugFontEntryCount].y = y;
-    DebugFontEntries[DebugFontEntryCount].color = color;
-    DebugFontEntries[DebugFontEntryCount].text = DebugFontTextCursor;
-    DebugFontEntryCount++;
+    DebugFontEntries[PrintIndex].x = x;
+    DebugFontEntries[PrintIndex].y = y;
+    DebugFontEntries[PrintIndex].color = color;
+    DebugFontEntries[PrintIndex].text = pPBuf;
+    PrintIndex++;
 
-    DebugFontTextCursor += sprintf(DebugFontTextCursor, "%s", text) + 1;
+    pPBuf += sprintf(pPBuf, "%s", text) + 1;
 }
 
 void DebugFontFlush(void)
 {
-    for (int entryIndex = 0; entryIndex < DebugFontEntryCount; entryIndex++) {
+    for (int entryIndex = 0; entryIndex < PrintIndex; entryIndex++) {
         DebugFontEntry *entry = &DebugFontEntries[entryIndex];
         DebugFontDrawString(entry->x, entry->y, entry->color, entry->text);
     }
 
-    DebugFontEntryCount = 0;
-    DebugFontTextCursor = DebugFontText;
+    PrintIndex = 0;
+    pPBuf = PrintBuffer;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugFontDrawString);

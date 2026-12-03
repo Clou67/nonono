@@ -10088,7 +10088,7 @@ int Hero_RegisterHealthHud(void)
 int Hero_FindHudEntry(int id)
 {
     int index;
-    for (index = 0; HudState.icons[index].id != 0xffff && HudState.icons[index].id != id; index++)
+    for (index = 0; Hud.icons[index].id != 0xffff && Hud.icons[index].id != id; index++)
         ;
     return index;
 }

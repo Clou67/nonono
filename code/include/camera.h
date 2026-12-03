@@ -226,7 +226,7 @@ void FUN_0030f600(UpdateCam *camera, void *work);
 
 void BackupCurrentCam(void);
 
-void InitCameras(void);
+void Camera_init(void);
 void UpdateCameras(void);
 
 extern int CameraPositionFrozen[1] __attribute__((section(".data")));

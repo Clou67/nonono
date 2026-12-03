@@ -57,7 +57,7 @@ int Map_FindFreeCacheSlot(int fromTop)
 {
     for (int index = 0; index < MAP_CACHE_SLOT_COUNT; ++index) {
         int slot = fromTop ? MAP_CACHE_SLOT_COUNT - 1 - index : index;
-        if (MapPage.cacheBuffers[slot] && MapPage.cacheIds[slot] == -1)
+        if (Map.cacheBuffers[slot] && Map.cacheIds[slot] == -1)
             return slot;
     }
     return -1;
@@ -70,7 +70,7 @@ int Map_GetFreeCacheSlotCompact(void)
         return slot;
 
     for (slot = 1; slot < MAP_CACHE_SLOT_COUNT; ++slot) {
-        if (!(MapPage.cacheIds[slot] & MAP_CACHE_KEEP_IN_SLOT) && MapPage.cacheBuffers[slot])
+        if (!(Map.cacheIds[slot] & MAP_CACHE_KEEP_IN_SLOT) && Map.cacheBuffers[slot])
             break;
     }
 
@@ -80,16 +80,16 @@ int Map_GetFreeCacheSlotCompact(void)
 
 void Map_MoveCacheSlot(int destination, int source)
 {
-    FastMemCopy16(MapPage.cacheBuffers[destination], MapPage.cacheBuffers[source], MapPage.cacheSizes[source] * 16);
-    MapPage.cacheIds[destination] = MapPage.cacheIds[source];
-    MapPage.cacheSizes[destination] = MapPage.cacheSizes[source];
-    MapPage.cacheIds[source] = -1;
+    FastMemCopy16(Map.cacheBuffers[destination], Map.cacheBuffers[source], Map.cacheSizes[source] * 16);
+    Map.cacheIds[destination] = Map.cacheIds[source];
+    Map.cacheSizes[destination] = Map.cacheSizes[source];
+    Map.cacheIds[source] = -1;
 }
 
 int Map_FindCacheSlotById(int id)
 {
     for (int slot = 0; slot < MAP_CACHE_SLOT_COUNT; ++slot) {
-        if (MapPage.cacheBuffers[slot] && MapPage.cacheIds[slot] == id)
+        if (Map.cacheBuffers[slot] && Map.cacheIds[slot] == id)
             return slot;
     }
     return -1;
@@ -104,13 +104,13 @@ int Map_GetNextMapToPrefetch(void)
 {
     int shift = UnlockableItems[ITEM_MAP_O_MATIC] ? 0x100 : 0;
 
-    int id = MapPage.level + shift;
+    int id = Map.level + shift;
     if (Map_FindCacheSlotById(id) == -1)
         return id;
 
     int index = 0;
-    if (MapPage.level < GALACTIC_MAP_LEVEL_COUNT) {
-        while (GalacticMapIds[index] != MapPage.level)
+    if (Map.level < GALACTIC_MAP_LEVEL_COUNT) {
+        while (GalacticMapIds[index] != Map.level)
             index++;
     }
 
@@ -145,20 +145,20 @@ int Map_ChooseCacheSlotToEvict(void)
 {
     int farthest = 0;
     int best = -1;
-    if (MapPage.level == 0) {
+    if (Map.level == 0) {
         for (int slot = MAP_CACHE_SLOT_COUNT - 1; slot >= 0; slot--) {
-            if (MapPage.cacheBuffers[slot] != 0 && slot != MapPage.loadingSlot && MapPage.cacheIds[slot] == -1)
+            if (Map.cacheBuffers[slot] != 0 && slot != Map.loadingSlot && Map.cacheIds[slot] == -1)
                 return slot;
         }
     }
 
-    int currentIndex = Map_GetGalacticMapIndex(MapPage.level);
+    int currentIndex = Map_GetGalacticMapIndex(Map.level);
     if (currentIndex == -1)
         return 1;
 
     for (int slot = 0; slot < MAP_CACHE_SLOT_COUNT; slot++) {
-        if (MapPage.cacheBuffers[slot] != 0 && slot != MapPage.loadingSlot) {
-            int id = MapPage.cacheIds[slot];
+        if (Map.cacheBuffers[slot] != 0 && slot != Map.loadingSlot) {
+            int id = Map.cacheIds[slot];
             if (id == -1)
                 return slot;
 
@@ -172,7 +172,7 @@ int Map_ChooseCacheSlotToEvict(void)
 
     if (best == -1)
         best = 0;
-    MapPage.cacheIds[best] = -1;
+    Map.cacheIds[best] = -1;
     return best;
 }
 
@@ -213,7 +213,7 @@ struct MapIconBounds {
     int y1;
 };
 
-#define MAP_ICON_AT(offset) ((MapIcon *)((offset) + (unsigned int)MapPage.icons))
+#define MAP_ICON_AT(offset) ((MapIcon *)((offset) + (unsigned int)Map.icons))
 
 extern unsigned short occlCamParam1[];
 extern unsigned char MapMirrored;
@@ -254,7 +254,7 @@ void DrawMapFrame(void)
     int labelX, labelY;
     int tileLimit;
 
-    if (MapPage.mapReady == 0) {
+    if (Map.mapReady == 0) {
         char *text = MapNotAvailableText;
 
         FlipAndExploreTimersVU1(0);
@@ -263,17 +263,17 @@ void DrawMapFrame(void)
         return;
     }
 
-    if (MapPage.shownLevel < 0)
+    if (Map.shownLevel < 0)
         return;
 
     mapLeft = 0x1000;
     FlipAndExploreTimersVU1(0);
     mapTop = 0x800;
     mirrorSign = MapMirrored ? -1 : 1;
-    zoom = MapPage.zoom[MapPage.shownLevel];
-    panY = zoom * (float)(MapPage.panY[MapPage.shownLevel] >> 15);
+    zoom = Map.zoom[Map.shownLevel];
+    panY = zoom * (float)(Map.panY[Map.shownLevel] >> 15);
     mapExtent = zoom * 8192.0f;
-    panX = zoom * (float)(MapPage.panX[MapPage.shownLevel] >> 15);
+    panX = zoom * (float)(Map.panX[Map.shownLevel] >> 15);
     tileSize = zoom * 512.0f;
     tileLimit = tileSize + 0x2000;
     mapLeft -= panX * mirrorSign;
@@ -298,7 +298,7 @@ void DrawMapFrame(void)
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0x50000005;
     vu1_bufPtr.tag++;
-    backgroundTex0 = HudTex_Bind(HudTex_GetFrame(0xE999, MapPage.shownLevel));
+    backgroundTex0 = HudTex_Bind(HudTex_GetFrame(0xE999, Map.shownLevel));
     packetWords = (unsigned long *)vu1_bufPtr.tag;
     packetWords[0] = 0x7400000000008001;
     packetWords[1] = 0x5353106;
@@ -306,9 +306,9 @@ void DrawMapFrame(void)
     packetWords[3] = 0x156;
     packetWords[4] = 0x80808080;
     packetWords[5] = 0;
-    packetWords[6] = ((backgroundLeft + Scrn.minX) - 8) | ((unsigned long)((backgroundTop + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[6] = ((backgroundLeft + Scrn.minX) - 8) | ((unsigned long)((backgroundTop + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
     packetWords[7] = backgroundU | ((unsigned long)backgroundV << 16);
-    packetWords[8] = ((backgroundRight + Scrn.minX) - 8) | ((unsigned long)((backgroundBottom + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[8] = ((backgroundRight + Scrn.minX) - 8) | ((unsigned long)((backgroundBottom + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
     packetWords[9] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x50);
     VU1_addGSregister(8, 5);
@@ -319,7 +319,7 @@ void DrawMapFrame(void)
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0x50000005;
-    mapTex0 = (unsigned long)((MapPage.imageVram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) | ((unsigned long)9 << 30) | ((unsigned long)1 << 34) | ((unsigned long)paletteBlock << 37) | ((long)0x8000000000000000ULL);
+    mapTex0 = (unsigned long)((Map.imageVram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) | ((unsigned long)9 << 30) | ((unsigned long)1 << 34) | ((unsigned long)paletteBlock << 37) | ((long)0x8000000000000000ULL);
     tag = vu1_bufPtr.tag;
     vu1_bufPtr.tag = tag + 1;
     packetWords = (unsigned long *)(tag + 1);
@@ -329,19 +329,19 @@ void DrawMapFrame(void)
     packetWords[3] = 0x156;
     packetWords[4] = 0x80808080;
     packetWords[5] = 0;
-    packetWords[6] = ((mapLeft + Scrn.minX) - 8) | ((unsigned long)((mapTop + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[6] = ((mapLeft + Scrn.minX) - 8) | ((unsigned long)((mapTop + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
     packetWords[7] = 0x20002000;
-    packetWords[8] = ((mapRight + Scrn.minX) - 8) | ((unsigned long)((mapBottom + Scrn.minY) - 8) << 16) | ((unsigned long)MapPage.z << 32);
+    packetWords[8] = ((mapRight + Scrn.minX) - 8) | ((unsigned long)((mapBottom + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
     packetWords[9] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x50);
     VU1_addGSregister(0x47, 0x360B);
 
-    if (MapPage.highlight != 0 && MapPage.scratch != 0) {
+    if (Map.highlight != 0 && Map.scratch != 0) {
         mapWidth = mapRight - mapLeft;
         mapHeight = mapBottom - mapTop;
 
         for (iconIndex = 0; iconIndex < 8; iconIndex++) {
-            cell = MapPage.highlighted[iconIndex].cell;
+            cell = Map.highlighted[iconIndex].cell;
 
             if (cell >= 0) {
                 cellX = cell % 16;
@@ -351,11 +351,11 @@ void DrawMapFrame(void)
         }
     }
 
-    if (MapPage.icons != 0) {
+    if (Map.icons != 0) {
         iconBounds = (MapIconBounds *)0x70000000;
-        iconScale = (MapPage.zoom[MapPage.shownLevel] * 2.0f + 5.0f) / 13.0f;
+        iconScale = (Map.zoom[Map.shownLevel] * 2.0f + 5.0f) / 13.0f;
 
-        if (!(MapPage.icons[0].flags & 4)) {
+        if (!(Map.icons[0].flags & 4)) {
             int iconIndex;
             float iconSizeMultiplier;
             int imageIndex;
@@ -367,18 +367,18 @@ void DrawMapFrame(void)
             iconIndex = 0;
 
             do {
-                if (MapPage.icons[iconIndex].active != 0 && (textureId = MapPage.icons[iconIndex].textureId) != 0 && (MapPage.icons[iconIndex].flags & 1) == 0) {
+                if (Map.icons[iconIndex].active != 0 && (textureId = Map.icons[iconIndex].textureId) != 0 && (Map.icons[iconIndex].flags & 1) == 0) {
                     iconSizeMultiplier = 1.0f;
 
-                    if (MapPage.icons[iconIndex].flags & 0x80)
+                    if (Map.icons[iconIndex].flags & 0x80)
                         iconSizeMultiplier = 1.5f;
-                    imageIndex = HudTex_GetFrame(textureId, MapPage.icons[iconIndex].frameIndex);
-                    iconCenterX = (float)mapLeft + MapPage.icons[iconIndex].x * (float)(mapRight - mapLeft);
-                    iconCenterY = (float)mapTop + MapPage.icons[iconIndex].y * (float)(mapBottom - mapTop);
-                    textureInfo = &HudState.imagePages[HudState.frameRefs[imageIndex].imageIndex];
+                    imageIndex = HudTex_GetFrame(textureId, Map.icons[iconIndex].frameIndex);
+                    iconCenterX = (float)mapLeft + Map.icons[iconIndex].x * (float)(mapRight - mapLeft);
+                    iconCenterY = (float)mapTop + Map.icons[iconIndex].y * (float)(mapBottom - mapTop);
+                    textureInfo = &Hud.imagePages[Hud.frameRefs[imageIndex].imageIndex];
 
-                    if (MapPage.icons[iconIndex].flags & 0x200)
-                        scale = MapPage.zoom[MapPage.shownLevel];
+                    if (Map.icons[iconIndex].flags & 0x200)
+                        scale = Map.zoom[Map.shownLevel];
 
                     else
                         scale = iconScale;
@@ -389,7 +389,7 @@ void DrawMapFrame(void)
                 }
 
                 iconIndex++;
-            } while (!(MapPage.icons[iconIndex].flags & 4));
+            } while (!(Map.icons[iconIndex].flags & 4));
         }
 
         {
@@ -407,7 +407,7 @@ void DrawMapFrame(void)
                positive edge distance for each pair. */
             iconIndex = 0;
 
-            if (!(MapPage.icons[1].flags & 4)) {
+            if (!(Map.icons[1].flags & 4)) {
                 /* Fakematch: the strides in variables keep retail's address arithmetic. */
                 outerStride = sizeof(MapIcon);
                 innerStride = sizeof(MapIcon);
@@ -492,43 +492,43 @@ void DrawMapFrame(void)
 
             iconIndex = 0;
 
-            if (!(MapPage.icons[0].flags & 4)) {
+            if (!(Map.icons[0].flags & 4)) {
                 do {
-                    if (MapPage.icons[iconIndex].active != 0 && (MapPage.icons[iconIndex].flags & 1) == 0 && ((iconTextureId = MapPage.icons[iconIndex].textureId), (frameIndex = MapPage.icons[iconIndex].frameIndex), iconTextureId != 0)) {
-                        if (MapPage.icons[iconIndex].flags & 0x40)
+                    if (Map.icons[iconIndex].active != 0 && (Map.icons[iconIndex].flags & 1) == 0 && ((iconTextureId = Map.icons[iconIndex].textureId), (frameIndex = Map.icons[iconIndex].frameIndex), iconTextureId != 0)) {
+                        if (Map.icons[iconIndex].flags & 0x40)
                             Hud_DrawFlatRectFixed(iconBounds[iconIndex].x0 - 0x20, iconBounds[iconIndex].y0 - 0x20, iconBounds[iconIndex].x1 + 0x20, iconBounds[iconIndex].y1 + 0x20, 0x80000000, 1);
-                        if (MapPage.icons[iconIndex].flags & 0x200)
-                            scale = MapPage.zoom[MapPage.shownLevel];
+                        if (Map.icons[iconIndex].flags & 0x200)
+                            scale = Map.zoom[Map.shownLevel];
 
                         else
                             scale = iconScale;
-                        if (MapPage.icons[iconIndex].flags & 0x100) {
-                            angle = MapPage.icons[iconIndex].angle;
+                        if (Map.icons[iconIndex].flags & 0x100) {
+                            angle = Map.icons[iconIndex].angle;
                             textureWidth = 0x20;
                             spriteHeight = scale * 256.0f;
                             spriteWidth = spriteHeight;
 
-                            if (MapPage.icons[iconIndex].flags & 0x400) {
+                            if (Map.icons[iconIndex].flags & 0x400) {
                                 angle = FastAddRots(angle, 1.5707964f);
                                 textureWidth = 0x40;
                                 spriteWidth = scale * MapVehicleIconWidth;
                                 spriteHeight = scale * MapVehicleIconHeight;
 
-                                if (LevelObjectStates[MapPage.icons[iconIndex].id].state & 2)
+                                if (LevelObjectStates[Map.icons[iconIndex].id].state & 2)
                                     frameIndex++;
                             }
 
-                            if (MapPage.icons[iconIndex].flags & 0x800) {
+                            if (Map.icons[iconIndex].flags & 0x800) {
                                 angle = FastAddRots(angle, 1.5707964f);
                                 textureWidth = 0x40;
                                 spriteWidth = scale * MapShipIconWidth;
                                 spriteHeight = scale * MapShipIconHeight;
 
-                                if (LevelObjectStates[MapPage.icons[iconIndex].id].state & 2)
+                                if (LevelObjectStates[Map.icons[iconIndex].id].state & 2)
                                     frameIndex++;
                             }
 
-                            if (MapPage.icons[iconIndex].flags & 0x1000) {
+                            if (Map.icons[iconIndex].flags & 0x1000) {
                                 angle = FastAddRots(angle, 1.5707964f);
                                 spriteWidth = scale * MapWideIconWidth;
                                 spriteHeight = scale * MapWideIconHeight;
@@ -541,11 +541,11 @@ void DrawMapFrame(void)
 
                         else
                             Hud_DrawTexQuadUV(HudTex_GetFrame(iconTextureId, frameIndex), iconBounds[iconIndex].x0, iconBounds[iconIndex].y0, iconBounds[iconIndex].x1 - iconBounds[iconIndex].x0, iconBounds[iconIndex].y1 - iconBounds[iconIndex].y0, 0x80);
-                        if (MapPage.icons[iconIndex].flags & 0x10) {
-                            labelWidth = MapPage.icons[iconIndex].labelWidth;
-                            labelOffsetX = MapPage.icons[iconIndex].labelOffsetX;
-                            labelHeight = (short)MapPage.icons[iconIndex].labelHeight;
-                            labelOffsetY = MapPage.icons[iconIndex].labelOffsetY;
+                        if (Map.icons[iconIndex].flags & 0x10) {
+                            labelWidth = Map.icons[iconIndex].labelWidth;
+                            labelOffsetX = Map.icons[iconIndex].labelOffsetX;
+                            labelHeight = (short)Map.icons[iconIndex].labelHeight;
+                            labelOffsetY = Map.icons[iconIndex].labelOffsetY;
 
                             if (labelOffsetX == 0)
                                 labelX = ((iconBounds[iconIndex].x0 + iconBounds[iconIndex].x1) >> 5) - labelWidth / 2;
@@ -585,13 +585,13 @@ void DrawMapFrame(void)
                     }
 
                     iconIndex++;
-                } while (!(MapPage.icons[iconIndex].flags & 4));
+                } while (!(Map.icons[iconIndex].flags & 4));
             }
         }
     }
 
     {
-        MapPageState *mapState = &MapPage;
+        MapPageState *mapState = &Map;
 
         if (Level == mapState->shownLevel) {
             int imageIndex;
@@ -628,7 +628,7 @@ void DrawMapFrame(void)
 
     FinalizeVU1FramePacketChain();
 
-    if (MapPage.markers != 0) {
+    if (Map.markers != 0) {
         FlipAndExploreTimersVU1(0);
         Map_DrawIcon(mapLeft, mapTop, mapRight, mapBottom);
         FinalizeVU1FramePacketChain();
@@ -892,13 +892,13 @@ void map_SaveRevealMask(char *mask)
 {
     map_stub();
 
-    if (MapPage.available == 0) {
+    if (Map.available == 0) {
         FastMemSet(mask, 0, MAP_REVEAL_MASK_SIZE);
 
         return;
     }
 
-    int scanned = FastCharScan(mask, MAP_REVEAL_MASK_SIZE, MapPage.scanLength, MapPage.mask);
+    int scanned = FastCharScan(mask, MAP_REVEAL_MASK_SIZE, Map.scanLength, Map.mask);
 
     if (scanned == -1)
         Map_RevealAroundPos(mask);
@@ -914,7 +914,7 @@ void Map_DecompressMapImage_Raw(unsigned char *out, unsigned char *data);
 void Map_DecompressMapImage(unsigned char *out, unsigned char *data, int layer)
 {
     map_stub();
-    if (MapPage.available) {
+    if (Map.available) {
         if (*data & MAP_IMAGE_RLE)
             Map_DecompressMapImage_Rle(out, data, layer);
         else
@@ -933,7 +933,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RevealAroundPos
 void Map_GetIconLabel(int index, char *text)
 {
     char buffer[16];
-    unsigned char *message = (unsigned char *)msg_string(MapPage.icons[index].labelTextId);
+    unsigned char *message = (unsigned char *)msg_string(Map.icons[index].labelTextId);
     unsigned char *cursor = (unsigned char *)buffer;
     if (message != 0) {
         while (*message != 0 && *message != '%')
@@ -944,7 +944,7 @@ void Map_GetIconLabel(int index, char *text)
         } else {
             message++;
             if (*message == 'b')
-                sprintf(buffer, MapIconLabelFormat, VendorPrices[MapPage.icons[index].labelItem].bolts);
+                sprintf(buffer, MapIconLabelFormat, VendorPrices[Map.icons[index].labelItem].bolts);
             else
                 sprintf(buffer, MapIconLabelError);
 

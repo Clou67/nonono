@@ -71,44 +71,44 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_LoadBankData);
 
 void Hud_SetupBank(int bank, void *data)
 {
-    if (!HudState.header->bankData[bank]) {
+    if (!Hud.header->bankData[bank]) {
         data = (void *)(((int)data + 15) & 0xFFFFFFF0);
-        HudState.header->bankData[bank] = data;
-        int first = bank ? HudState.header->paletteEnds[bank - 1] : 0;
-        int last = HudState.header->paletteEnds[bank];
+        Hud.header->bankData[bank] = data;
+        int first = bank ? Hud.header->paletteEnds[bank - 1] : 0;
+        int last = Hud.header->paletteEnds[bank];
         for (int page = first; page < last; page++) {
-            HudState.palettePages[page].sourceAddress &= 0x7FFFFFFF;
-            HudState.palettePages[page].sourceAddress += (int)data;
+            Hud.palettePages[page].sourceAddress &= 0x7FFFFFFF;
+            Hud.palettePages[page].sourceAddress += (int)data;
         }
-        first = bank ? HudState.header->imageEnds[bank - 1] : 0;
-        last = HudState.header->imageEnds[bank];
+        first = bank ? Hud.header->imageEnds[bank - 1] : 0;
+        last = Hud.header->imageEnds[bank];
         for (int page = first; page < last; page++) {
-            HudState.imagePages[page].sourceAddress &= 0x7FFFFFFF;
-            HudState.imagePages[page].sourceAddress += (int)data;
+            Hud.imagePages[page].sourceAddress &= 0x7FFFFFFF;
+            Hud.imagePages[page].sourceAddress += (int)data;
         }
     }
 }
 
 void Hud_ClearBank(int bank)
 {
-    int base = (int)HudState.header->bankData[bank];
+    int base = (int)Hud.header->bankData[bank];
     if (!bank) {
-        for (int page = 0; page < HudState.header->imageEnds[0]; page++)
-            HudState.imagePages[page].gsBlockOffset = 0;
+        for (int page = 0; page < Hud.header->imageEnds[0]; page++)
+            Hud.imagePages[page].gsBlockOffset = 0;
     }
-    int first = bank ? HudState.header->paletteEnds[bank - 1] : 0;
-    int last = HudState.header->paletteEnds[bank];
+    int first = bank ? Hud.header->paletteEnds[bank - 1] : 0;
+    int last = Hud.header->paletteEnds[bank];
     for (int page = first; page < last; page++) {
-        HudState.palettePages[page].sourceAddress -= base;
-        HudState.palettePages[page].sourceAddress |= 0x80000000;
+        Hud.palettePages[page].sourceAddress -= base;
+        Hud.palettePages[page].sourceAddress |= 0x80000000;
     }
-    first = bank ? HudState.header->imageEnds[bank - 1] : 0;
-    last = HudState.header->imageEnds[bank];
+    first = bank ? Hud.header->imageEnds[bank - 1] : 0;
+    last = Hud.header->imageEnds[bank];
     for (int page = first; page < last; page++) {
-        HudState.imagePages[page].sourceAddress -= base;
-        HudState.imagePages[page].sourceAddress |= 0x80000000;
+        Hud.imagePages[page].sourceAddress -= base;
+        Hud.imagePages[page].sourceAddress |= 0x80000000;
     }
-    HudState.header->bankData[bank] = 0;
+    Hud.header->bankData[bank] = 0;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_UploadBankIcons);
@@ -117,22 +117,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_UploadBankIcons
 void HudHeap_Reset(void)
 {
     unsigned char *base = MemSlots.hudHeap;
-    HudState.heapCursor = base;
-    HudState.heapEnd = base + HUD_HEAP_SIZE;
+    Hud.heapCursor = base;
+    Hud.heapEnd = base + HUD_HEAP_SIZE;
 }
 
 void *HudHeap_Alloc(int size)
 {
-    if (!HudState.heapCursor)
+    if (!Hud.heapCursor)
         HudHeap_Reset();
 
-    unsigned char *end = HudState.heapEnd;
-    unsigned char *allocation = HudState.heapCursor;
+    unsigned char *end = Hud.heapEnd;
+    unsigned char *allocation = Hud.heapCursor;
     if (end - allocation < size)
         return 0;
 
     size = (size + 15) & ~15u;
-    HudState.heapCursor = allocation + size;
+    Hud.heapCursor = allocation + size;
     return allocation;
 }
 
@@ -173,7 +173,7 @@ int RegisterHUDCallback(int type, int texture, HudFunction init, HudFunction upd
 
     if (entry->registeredValue != value || entry->registeredMaximum != maximum || entry->registeredIcon != texture || entry->registeredFlags != flags || entry->registeredInit != init || entry->registeredUpdate != update || entry->registeredDraw != draw) {
         entry->registeredValue = value;
-        entry->id = HudState.nextEntryHandle++;
+        entry->id = Hud.nextEntryHandle++;
         entry->registeredMaximum = maximum;
         entry->registeredIcon = texture;
         entry->registeredInit = init;
@@ -238,12 +238,12 @@ int Hero_FindHudEntry(int id);
 void HudEntry_SetIcon(HudEntry *entry, unsigned int id)
 {
     int index = Hero_FindHudEntry(id);
-    unsigned short iconId = HudState.icons[index].id;
+    unsigned short iconId = Hud.icons[index].id;
 
     entry->iconTableIndex = index;
     entry->iconId = iconId;
-    entry->iconBaseIndex = HudState.icons[index].baseIndex;
-    entry->iconVariantCount = HudState.icons[index].variantCount;
+    entry->iconBaseIndex = Hud.icons[index].baseIndex;
+    entry->iconVariantCount = Hud.icons[index].variantCount;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B088);
@@ -1265,7 +1265,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024F6A0);
 int HudIcon_GetAnimFrame(HudIconState *icon)
 {
     enum { HUD_ICON_NONE = 0xFFFF, HUD_ICON_STATIC = 0, HUD_ICON_LOOP = 1, HUD_ICON_PING_PONG = 2, HUD_ICON_RANDOM_PAUSE = 3 };
-    HudIconTableEntry *entry = &HudState.icons[icon->tableIndex];
+    HudIconTableEntry *entry = &Hud.icons[icon->tableIndex];
     int frame = 0;
 
     if (entry->id != HUD_ICON_NONE) {
@@ -1328,7 +1328,7 @@ int Hud_ResetAllEntries(int runUpdates)
     Hud_RegisterGameplayEntries();
     for (int slot = 0; slot < HUD_ENTRY_COUNT; slot++) {
         HudEntry *entry = &HudEntries[slot];
-        if ((entry->flags & 0x10) || HudState.forceVisible) {
+        if ((entry->flags & 0x10) || Hud.forceVisible) {
             if (entry->timer < FastScaleRoundInt(10))
                 entry->timer = FastScaleRoundInt(10);
         }
@@ -1369,7 +1369,7 @@ void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int flags, 
     if (frame >= 0) {
         x += entry->offsetX;
         y += entry->offsetY;
-        HudTexPage *page = &HudState.imagePages[HudState.frameRefs[frame].imageIndex];
+        HudTexPage *page = &Hud.imagePages[Hud.frameRefs[frame].imageIndex];
         int fullWidth = 1 << page->widthLog2;
         int fullHeight = 1 << page->heightLog2;
         int width = fullWidth;
@@ -1398,18 +1398,18 @@ int HudTex_GetFrame(int texture, int frame)
 {
     int icon = Hero_FindHudEntry(texture);
 
-    if (HudState.icons[icon].id == 0xFFFF)
+    if (Hud.icons[icon].id == 0xFFFF)
         return 0;
 
-    if (frame >= HudState.icons[icon].frameCount)
+    if (frame >= Hud.icons[icon].frameCount)
         return 0;
 
-    int frameIndex = HudState.icons[icon].variantCount + frame;
+    int frameIndex = Hud.icons[icon].variantCount + frame;
 
-    if (HudState.palettePages[HudState.frameRefs[frameIndex].paletteIndex].sourceAddress & 0x80000000)
+    if (Hud.palettePages[Hud.frameRefs[frameIndex].paletteIndex].sourceAddress & 0x80000000)
         return 0;
 
-    if (HudState.imagePages[HudState.frameRefs[frameIndex].imageIndex].sourceAddress & 0x80000000)
+    if (Hud.imagePages[Hud.frameRefs[frameIndex].imageIndex].sourceAddress & 0x80000000)
         return 0;
 
     return frameIndex;

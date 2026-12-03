@@ -4,7 +4,7 @@
 struct HudIconTableEntry {
     unsigned short id;
     unsigned short frameCount;
-    // Also the index of the first frame in HudState.frameRefs.
+    // Also the index of the first frame in Hud.frameRefs.
     unsigned short variantCount;
     unsigned char baseIndex;
     unsigned char frameDelay;
@@ -256,7 +256,7 @@ struct HudStateData {
     char unk_2C[0xC];
     int bankSizes[5];           // 0x38: of the level WAD's HUD banks, rounded up to 0x40
 };
-extern HudStateData HudState;
+extern HudStateData Hud;
 
 void HudEntry_InitNanotech(HudEntry *entry);
 void HudEntry_CalcNumberSize(HudEntry *entry);

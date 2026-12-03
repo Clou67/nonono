@@ -906,7 +906,7 @@ void Camera_resetToFollow(void)
     heroPosition->z = HeroPosition.z;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", InitCameras);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_init);
 
 void Camera_Polar2Pos(Vec4 *out, PolarSm *polar, Vec4 *origin)
 {

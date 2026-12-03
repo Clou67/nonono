@@ -365,7 +365,7 @@ GalacticMapIds = 0x001602A0;
 
 
 
-HudState = 0x0017E958;
+Hud = 0x0017E958;
 
 
 
@@ -521,7 +521,7 @@ UpdateMoby_Spaceship__FP12MobyInstance = 0x002A1C40;
 ResetDrawGlobals__Fv = 0x00219FD0;
 Hero_ResetHero__Fv = 0x00226B70;
 Hero_InitStuff__Fv = 0x00226E90;
-InitCameras__Fv = 0x0020EF58;
+Camera_init__Fv = 0x0020EF58;
 UpdateCameras__Fv = 0x0020ECA8;
 sound_SetupAmbientFunctions__FP13SoundInstance = 0x002A19A8;
 MobyIndexRemap = 0x001ACC00;

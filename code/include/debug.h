@@ -51,9 +51,9 @@ struct DebugFontEntry {
     char *text;
 };
 extern DebugFontEntry DebugFontEntries[];
-extern int DebugFontEntryCount;
-extern char DebugFontText[];
-extern char *DebugFontTextCursor;
+extern int PrintIndex;
+extern char PrintBuffer[];
+extern char *pPBuf;
 void DebugFontDrawString(int x, int y, unsigned int color, char *text);
 void DebugFontFlush(void);
 
