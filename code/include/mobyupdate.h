@@ -32,4 +32,7 @@ struct MobyUpdateTable {
 
 extern const MobyUpdateTable mobyupdate_vtbl;
 
+void FUN_00309bf8(MobyInstance *moby);
+void UpdateMoby_1225(MobyInstance *moby);
+
 #endif

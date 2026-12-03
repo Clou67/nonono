@@ -919,3 +919,5 @@ Hero_ResolveCollision__Fi = 0x00233940;
 HudIcon_GetAnimFrame__FP12HudIconState = 0x0024F6B0;
 
 FastVectorToPackedChars__FP4Vec4 = 0x00221650;
+
+FUN_00309bf8__FP12MobyInstance = 0x00309BF8;
