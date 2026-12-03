@@ -2380,7 +2380,34 @@ void CreateMotionBlur(MobyInstance *pMoby, MotionBlur *blur)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", AddMotionBlurElem);
+void AddMotionBlurElem(MotionBlur *blur, int alpha, int delay)
+{
+    if (blur->count == 4)
+        return;
+
+    if (delay >= 9)
+        return;
+
+    MobyInstance *copy = CreateMoby((short)blur->pMoby->oClass);
+    if (!copy)
+        return;
+
+    copy->drawDistance = blur->pMoby->drawDistance;
+    copy->lights = blur->pMoby->lights;
+    copy->drawn = 1;
+    copy->modeBits = 0x80A;
+    copy->updateDistance = 0;
+    copy->collision = 0;
+
+    if ((short)copy->oClass == 0)
+        copy->lodTransition = 0;
+
+    copy->alpha = alpha;
+    blur->delay[blur->count] = delay;
+    blur->alpha[blur->count] = alpha;
+    blur->copies[blur->count] = copy;
+    blur->count++;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", UpdateMotionBlur);
 

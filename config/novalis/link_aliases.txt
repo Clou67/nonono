@@ -550,7 +550,6 @@ LevelUnkVars = 0x0014EE90;
 UpdateMobysInitial__Fv = 0x002792D0;
 Hud_SetupBank__FiPv = 0x0024A848;
 Hud_UploadBankIcons__FiPci = 0x0024AB28;
-AddMotionBlurElem__FP10MotionBlurii = 0x00277428;
 Hero_CheckGadgetReady__Fv = 0x00242858;
 Hero_GetIdealThrustFromPad__Ffi = 0x00231F70;
 Hero_GetIdleAnim__Fi = 0x00226F10;
