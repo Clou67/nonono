@@ -2240,7 +2240,35 @@ int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *
     return 1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformLocalToWorld);
+int MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+{
+    Mtx4 platformMatrix;
+    Mtx4 objectMatrix;
+    Vec4 adjustment;
+    TrackVars *track = MB_GetTrackVars(platform);
+    if (!track)
+        return 0;
+
+    FastVecMtx3Mult(outPosition, position, &platform->transform);
+    FastVec3Add(outPosition, outPosition, &platform->pos);
+    FastEulerToMtx1(&objectMatrix, rotation);
+    FastMtx3x4Copy(&platformMatrix, &platform->transform);
+    FastMtxTransform(&objectMatrix, &platformMatrix, &objectMatrix);
+    MB_GetOrientationMtx(&objectMatrix, outRotation);
+    if (track->flags & 4) {
+        FastVec3Add(outPosition, outPosition, &track->disp);
+        MB_PlatformWorldToLocal(moby, platform, outPosition, outRotation, position, rotation);
+        return 1;
+    }
+
+    if (moby->mClass != 0 && moby->mClass < platform->mClass) {
+        CopyVec4Inline(&adjustment, &track->disp);
+        ClampVec3Magnitude(&adjustment, 1.0f);
+        FastVec3Add(outPosition, outPosition, &adjustment);
+    }
+
+    return 1;
+}
 
 int MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
