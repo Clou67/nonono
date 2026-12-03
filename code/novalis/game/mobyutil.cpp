@@ -2541,7 +2541,22 @@ void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleGameplayHud);
+void MB_HandleGameplayHud(void)
+{
+    if (PersistentMessageState != 0) {
+        if (--PersistentMessageState == 0)
+            ItemSelectorDisabled = 0;
+    }
+
+    if (ItemSelectorDisabled == 0 || PersistentMessageTextId == 0)
+        PersistentMessageHudHandle = -1;
+
+    else if (PersistentMessageHudHandle == -1)
+        PersistentMessageHudHandle = RegisterHUDCallback(12, 0, HudEntry_InitCounterSlide, HudEntry_UpdateCounterWrap, Draw_PromptMsg, 0, 0);
+
+    else
+        Hud_SetEntryMinValueById(PersistentMessageHudHandle, 10);
+}
 
 int MB_ShowPersistentMessage(int selector, int messageId)
 {
