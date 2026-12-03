@@ -8,6 +8,7 @@
 #include "moby.h"
 #include "mobyclasses.h"
 #include "pause.h"
+#include "framebuf.h"
 #include "camera.h"
 #include "lights.h"
 #include "viewcontext.h"
@@ -1474,7 +1475,15 @@ void DrawFlatOverlay(int x, int y, int selected)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_Draw);
+int ImageWidget_Draw(ImageWidget *widget)
+{
+    if (widget->image < 2)
+        return 0;
+
+    DrawSprite(0, 0, aaBuff.auxW, aaBuff.auxH, 0, 0, widget->width, widget->height, 0x80808080, MapPage.textures[0]);
+
+    return 0x10;
+}
 
 int ImageWidget_OnEnter(ImageWidget *widget)
 {
