@@ -247,7 +247,8 @@ enum { HUD_HEAP_SIZE = 0x64000 };
 struct HudStateData {
     int32_t nextEntryHandle; // 0x00: the id given to the next registered HUD entry
     int32_t forceVisible; // 0x04
-    char unk_08[8];
+    char unk_08[4];
+    int32_t depth; // 0x0C
     uint8_t *heapCursor;
     uint8_t *heapEnd;
     HudBankHeader *header;
@@ -306,3 +307,5 @@ extern float HudSlideInCurve[24];
 extern float HudSlideOutCurve[24];
 
 #endif
+
+void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t minU, int32_t minV, int32_t maxU, int32_t maxV, int32_t alpha);
