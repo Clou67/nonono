@@ -570,7 +570,63 @@ void DrawMapFrame(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DecodeLayer);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DecodeLayerRow);
+void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compressedData, short *rowEnds)
+{
+    unsigned char *out = decodedRow;
+    int halfFilled = 0;
+    unsigned char *rowStart;
+
+    if (row != 0)
+        rowStart = compressedData + rowEnds[row - 1];
+
+    else
+        rowStart = compressedData + 0x200;
+
+    int runCount = ((compressedData + rowEnds[row]) - rowStart) * 2 / 3;
+
+    for (int run = 0; run < runCount; run++) {
+        int bitOffset = run * 3;
+        unsigned char *source = rowStart + (bitOffset >> 1);
+        unsigned int value = source[0];
+        unsigned int length = source[1];
+
+        if (bitOffset & 1) {
+            value = value >> 4;
+        }
+
+        else {
+            length = ((length << 4) | (value >> 4)) & 0xFF;
+            value = value & 0xF;
+        }
+
+        int nibbles = 0x100;
+
+        if (length != 0)
+            nibbles = length;
+
+        unsigned int pair = (value | (value << 4)) & 0xFF;
+
+        if (halfFilled) {
+            *out = *out | (value << 4);
+            halfFilled = 0;
+            nibbles--;
+            out++;
+        }
+
+        if (nibbles != 0) {
+            do {
+                *out++ = pair;
+                nibbles -= 2;
+            } while (nibbles > 0);
+
+            if (nibbles != 0) {
+                out--;
+                halfFilled = 1;
+                *out = value;
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", DrawMapFrame_Part2);
 
