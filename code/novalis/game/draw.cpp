@@ -1117,7 +1117,19 @@ void DrawTextShadow(int top, int bottom, int left, int right, int alpha)
     DrawRectOverlay(top, bottom, rightTop, right + 4, color);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawRoundedRect);
+void DrawRoundedRect(int top, int bottom, int left, int right, int color)
+{
+    int fill = (color & 0xFF000000) | 4;
+    DrawRectOverlay(top, bottom, left, right, fill);
+    DrawRectOverlay(top - 1, top + 1, left + 3, right + 5, color);
+    DrawRectOverlay(top - 3, top - 5, left - 1, right - 3, color);
+    DrawRectOverlay(top - 5, bottom - 3, left - 1, left + 1, color);
+    DrawRectOverlay(top + 3, bottom + 1, left - 3, left - 5, color);
+    DrawRectOverlay(bottom - 1, bottom + 1, left - 3, right - 3, color);
+    DrawRectOverlay(bottom + 3, bottom + 5, left + 3, right + 1, color);
+    DrawRectOverlay(top + 3, bottom + 3, right - 1, right + 1, color);
+    DrawRectOverlay(top + 1, bottom - 3, right + 3, right + 5, color);
+}
 
 extern int FontColorsEnabled;
 

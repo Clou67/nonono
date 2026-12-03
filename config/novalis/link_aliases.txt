@@ -181,7 +181,6 @@ FastTweenColor__Fiif = 0x002221A8;
 FontPrintWindow__FP10FontWindowUlPciUlPv = 0x0021DB48;
 HudTex_Bind__Fi = 0x0024FEC0;
 Hud_DrawRotatedSprite16__FfffffiiUl = 0x00250EA8;
-DrawRoundedRect__Fiiiii = 0x0021CAA0;
 memset = 0x001153FC;
 MB_UnlockItem__Fic = 0x00275760;
 InitMemSlots__Fv = 0x00252128;
