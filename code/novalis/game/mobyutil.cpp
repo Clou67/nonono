@@ -2625,7 +2625,25 @@ float MB_SampleByteGrid(Vec4 *position)
     return (byteGridMax - byteGridMin) * (1.0f - (byteGridData + byteGridStride * row)[column] / 255.0f) + byteGridMin;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnGridParticles);
+extern void SpawnPart_001(Vec4 *, int);
+void MB_SpawnGridParticles(Vec4 *position)
+{
+    float step = (byteGridMax - byteGridMin) * 0.00390625f;
+    Vec4 start;
+    CopyVec4(&start, position);
+    start.z = MB_SampleByteGrid(&start) + step;
+    if (start.z < GameCamera.position.z + 5.0f) {
+        Vec4 end;
+        CopyVec4(&end, &start);
+        end.z -= step + step;
+        if (CollLine(&start, &end, 0x12, 0, 0)) {
+            Vec4 delta;
+            FastSubVec3(&delta, &MemSlots.collisionPoint, &GameCamera.position);
+            unsigned char alpha = (int)(FastVec3Length(&delta.x) / 60.0f * 191.0f + 64.0f);
+            SpawnPart_001(&MemSlots.collisionPoint, alpha);
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DrawGlowFX);
 

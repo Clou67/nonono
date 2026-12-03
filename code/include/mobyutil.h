@@ -462,4 +462,6 @@ void MB_compressVector(Vec4 *vector, unsigned int *packed);
 
 void MB_StartKick(MobyInstance *moby, KickVars *kick, int animation, int flags, int frame, float direction);
 
+void MB_SpawnGridParticles(Vec4 *position);
+
 #endif

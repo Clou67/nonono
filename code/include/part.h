@@ -1548,4 +1548,6 @@ extern float PartLiteralFifteen;
 
 void UpdatePart_054(PartInstance *particle);
 
+void SpawnPart_001(Vec4 *position, int alpha);
+
 #endif
