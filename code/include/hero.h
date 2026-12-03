@@ -198,7 +198,10 @@ struct HeroState {
     short onFlaggedGroundMoby;
     short framesOffGround;
     short framesNotGrounded;
-    char unk310[0xA8];
+    char unk310[0x50];
+    int unk360;
+    int unk364Flags;
+    char unk368[0x50];
     short moveAlongStick;
     char unk3BA[0x2];
     short runStartBlending;

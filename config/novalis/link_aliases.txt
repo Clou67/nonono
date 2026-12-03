@@ -170,7 +170,6 @@ FadeToBlack__Fi = 0x0021B438;
 Hud_SetEntryValueById__Fii = 0x0024B090;
 HudStub__Fv = 0x0024FB38;
 Hero_RevertToRatchet__Fv = 0x00231450;
-Hero_Warp__FPfT0ii = 0x002368E0;
 sound_Update__Fv = 0x002A0638;
 snd_ContinueAllSoundsInGroup__Fi = 0x0012E418;
 snd_FlushSoundCommands__Fv = 0x0012DC80;

@@ -98,6 +98,7 @@ extern MobyInstance *ActiveMobies[];
 
 void CreateMotionBlur(MobyInstance *pMoby, MotionBlur *blur);
 void DeleteMotionBlur(MotionBlur *blur);
+void MB_SetVarsFromEnvSample(MobyInstance *moby);
 void SetMobyLightFromBlender(MobyInstance *moby);
 void MB_ToastMessage(int message, int time);
 void MB_ToggleManipulator(MobyInstance *moby, int animJoint, Manipulator *manipulator, float scale);

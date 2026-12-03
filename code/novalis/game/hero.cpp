@@ -2901,7 +2901,54 @@ void Hero_UpdateQueuedSounds(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_Warp);
+void Hero_Warp(float *position, float *rotation, int requestedState, int resetCamera)
+{
+    Vec4 *heroPosition = &HeroPosition;
+    Vec4 *heroRotation;
+
+    CopyVec4Inline(heroPosition, (Vec4 *)position);
+    HeroState *hero = (HeroState *)((Mtx4 *)heroPosition - 2);
+    CopyVec4Inline(&hero->moby->pos, (Vec4 *)position);
+    heroRotation = heroPosition + 1;
+    CopyVec4Inline(heroRotation, (Vec4 *)rotation);
+    FastEulerToMtx1(&hero->mtx, heroRotation);
+    FastEulerToMtx(&hero->moby->transform, heroRotation);
+    Hero_ZeroThrustVars();
+    DeleteMotionBlur(&hero->trail);
+    hero->framesNotGrounded = 1;
+    hero->unk364Flags &= ~1;
+    hero->unk364Flags &= ~2;
+    hero->unk360 = 0;
+    FastVecZero(&hero->platformDelta);
+    FastVecZero(&hero->velocity);
+    FastVecZero(&hero->displacement);
+    FastVecZero(&hero->resolvedVelocity);
+    FastVecZero(&hero->resolvedVelocityZ);
+    FastVecZero(&hero->externalMomentum);
+    FastVecZero((Vec4 *)&hero->tiltSpeedX);
+    hero->turnSpeed = 0.0f;
+    hero->hoverLatch = 0;
+    InitPadRing();
+    Hero_PlayBackpackIdle();
+    Hero_ResetTweakers();
+
+    if (requestedState != -1)
+        Hero_InitBodyState(requestedState, 1);
+
+    Hero_SnapAnim(hero->moby->animationId, hero->moby->animationFrame);
+
+    if (hero->stateType == HERO_STATE_TYPE_SWIM)
+        GameCamera.camUnderWater = 1;
+    else
+        GameCamera.camUnderWater = 0;
+
+    Hero_GetGroundInfo();
+
+    if (resetCamera)
+        Camera_resetToFollow();
+
+    MB_SetVarsFromEnvSample(Hero.moby);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_EdgeStop);
 
