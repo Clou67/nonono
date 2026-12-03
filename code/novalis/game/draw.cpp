@@ -12,6 +12,7 @@
 #include "lights.h"
 #include "update.h"
 #include "help.h"
+#include "hud.h"
 #include "camera.h"
 #include "loaders.h"
 #include "vuchain.h"
@@ -1292,7 +1293,34 @@ void InitAlphaPal(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FontPrintCenterScaled);
+void FontPrintCenterScaled(int x, int y, int alignment, float scale, float alpha, char *text)
+{
+    int width = FontLen(text, -1) * scale;
+    int left = x;
+    int right = left;
+    switch (alignment) {
+    case 0:
+        left -= width >> 1;
+        right = x + (width >> 1);
+        break;
+
+    case 1:
+        left -= width;
+        break;
+
+    case -1:
+        right = left + width;
+        break;
+    }
+
+    Hud_DrawTextBoxFrame(left - 0x20, y - 0xE, right - left + 0x40, 0x1C, FastFloatToInt(scale * 112.0f));
+    DisableFontColors();
+    unsigned int shadow = (int)(alpha * 128.0f) << 24;
+    int color = shadow + 0xE0E0E0;
+    FontPrintMediumLeft(left + 1, y - 7, shadow, text, -1);
+    FontPrintMediumLeft(left, y - 8, color, text, -1);
+    EnableFontColors();
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawTimedHelpMsg);
 
