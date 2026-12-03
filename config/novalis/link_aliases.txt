@@ -583,7 +583,6 @@ Hero_ToWorldPos__FP4Vec4T0f = 0x00248EA8;
 Hero_ToWorldVector__FP4Vec4T0f = 0x00248DA0;
 Hero_UpdateLedge__Fv = 0x0022C9A0;
 SpawnPart_034__FP4Vec4T0ff = 0x002840E0;
-UpdateMotionBlur__FP10MotionBluri = 0x00277508;
 Hero_SubGravity__FfP4Vec4T1 = 0x00248D80;
 jtbl_00208C50 = 0x00208C50;
 jtbl_00208CA0 = 0x00208CA0;

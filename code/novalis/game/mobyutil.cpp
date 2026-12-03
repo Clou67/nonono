@@ -3281,7 +3281,67 @@ void AddMotionBlurElem(MotionBlur *blur, int32_t alpha, int32_t delay)
     blur->count++;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", UpdateMotionBlur);
+void UpdateMotionBlur(MotionBlur *blur, int32_t fadeStep)
+{
+    MobyInstance *pMoby;
+    MobyInstance *pCopy;
+    int32_t writeIndex, copyIndex, historyIndex, allFaded;
+
+    if (!blur->active)
+        return;
+
+    pMoby = blur->pMoby;
+    if (!pMoby || pMoby->state == MOBY_STATE_DELETED_DYNAMIC || pMoby->state == MOBY_STATE_DELETED_PERMANENT) {
+        DeleteMotionBlur(blur);
+        return;
+    }
+
+    writeIndex = blur->head;
+    CopyVec4Inline(&blur->posHistory[writeIndex], &pMoby->pos);
+    CopyVec4Inline(&blur->rotHistory[writeIndex], &pMoby->rotation);
+    blur->head = (writeIndex + 1) % 8;
+    if (++blur->filled > 8)
+        blur->filled = 8;
+
+    for (copyIndex = 0; copyIndex < blur->count; copyIndex++) {
+        int32_t delay;
+        if (blur->filled >= (delay = blur->delay[copyIndex])) {
+            pCopy = blur->copies[copyIndex];
+            historyIndex = (blur->head - delay + 8) % 8;
+            pCopy->updateId = blur->pMoby->updateId;
+            pCopy->animationId = blur->pMoby->animationId;
+            pCopy->previousAnimationFrame = blur->pMoby->previousAnimationFrame;
+            pCopy->animationFrame = blur->pMoby->animationFrame;
+            pCopy->animationBlend = blur->pMoby->animationBlend;
+            UpdateMobyFrameData(pCopy);
+            CopyVec4Inline(&pCopy->pos, &blur->posHistory[historyIndex]);
+            CopyVec4Inline(&pCopy->rotation, &blur->rotHistory[historyIndex]);
+            PostUpdateMoby(pCopy);
+        }
+    }
+
+    if (fadeStep) {
+        allFaded = 1;
+        for (copyIndex = 0; copyIndex < blur->count; copyIndex++) {
+            MobyInstance *pBlurMoby = blur->copies[copyIndex];
+            if (pBlurMoby) {
+                int32_t decrement = pBlurMoby->alpha;
+                int32_t alpha = decrement;
+                if (fadeStep < decrement)
+                    decrement = fadeStep;
+
+                alpha -= decrement;
+                pBlurMoby->alpha = alpha;
+                if ((uint8_t)alpha)
+                    allFaded = 0;
+            }
+        }
+
+        if (allFaded)
+            DeleteMotionBlur(blur);
+    }
+}
+
 
 void DeleteMotionBlur(MotionBlur *blur)
 {
