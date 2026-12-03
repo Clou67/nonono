@@ -106,4 +106,6 @@ int Vendor_FormatBolts(char *text, int bolts);
 
 void Vendor_ParseMobySeqs(void);
 
+void Vendor_RestoreHero(int exitCutsceneCompleted);
+
 #endif

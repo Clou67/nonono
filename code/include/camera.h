@@ -310,4 +310,6 @@ void Camera_SetCollFlags(void);
 extern CamBlender CameraBlender;
 void Camera_UpdateFog(Vec4 *position);
 
+void FUN_00317070(int mode);
+
 #endif

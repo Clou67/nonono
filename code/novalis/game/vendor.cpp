@@ -30,7 +30,7 @@
 
 // vendor.cpp's small data, in retail order.
 Vec4 VendorCameraEyeOffset __attribute__((section(".sdata"))) = {3.8f, 0.0f, 1.5f, 0.0f};
-Vec4 VendorSdata161070 __attribute__((section(".sdata"))) = {3.5f, 0.0f, 0.0f, 0.0f};
+Vec4 VendorCloseHeroOffset __attribute__((section(".sdata"))) = {3.5f, 0.0f, 0.0f, 0.0f};
 Vec4 VendorDudeOffset __attribute__((section(".sdata"))) = {-0.5f, -1.8f, 0.2f, 0.0f};
 Vec4 VendorSdata161090 __attribute__((section(".sdata"))) = {0.0f, -1.6f, 1.5f, 0.0f};
 Vec4 VendorItemDisplayOffset __attribute__((section(".sdata"))) = {-1.0f, 0.05f, 1.3f, 0.0f};
@@ -69,7 +69,59 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", LoadVendorItems)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Spawn_Moby11_Vendor);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_RestoreHero);
+void Vendor_RestoreHero(int exitCutsceneCompleted)
+{
+    enum { VENDOR_ACTIVE = 1, CAMERA_RESET_VENDOR = 2, VENDOR_SOUND_GROUP = 0x1D };
+    Vec4 position;
+    Vec4 rotation;
+    VendorMenuState *menu = &VendorMenu;
+
+    if (menu->titleText != -1)
+        Hud_SetEntryValueById(menu->titleText, 0);
+
+    if (menu->itemText != -1)
+        Hud_SetEntryValueById(menu->itemText, 0);
+
+    menu->titleText = -1;
+    menu->itemText = -1;
+    HudStub();
+    CutscenePlaying = 1;
+    gameMode = GAME_MODE_NORMAL;
+    Hero_InitBodyState(HERO_STATE_IDLE, 1);
+    Hero.invisible = 0;
+    Hero_MakeVisible();
+
+    if (!menu->ammoDiscount) {
+        FastVecMtx3Mult(&position, &VendorCloseHeroOffset, &menu->vendorMoby->transform);
+        FastVec3Add(&position, &position, &menu->vendorMoby->pos);
+        MobyInstance *vendorMoby = menu->vendorMoby;
+        rotation.x = 0.0f;
+        rotation.y = 0.0f;
+        rotation.z = FastAddRots(vendorMoby->rotation.z, 3.1415927f);
+        if (!exitCutsceneCompleted) {
+            Hero_Warp((float *)&position, (float *)&rotation, 0, 0);
+            FUN_00317070(CAMERA_RESET_VENDOR);
+        }
+
+        else
+            Hero_Warp((float *)&position, (float *)&rotation, 0, 1);
+    }
+
+    {
+        VendorMenuState *state = &VendorMenu;
+        state->vendorMoby->state = VENDOR_ACTIVE;
+        if ((unsigned short)(musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
+            musicGlobals.speech.status = MUSIC_STATE_STOPPING;
+    
+        if (state->ammoDiscount)
+            DeleteMoby(state->vendorMoby);
+    
+    }
+    snd_ContinueAllSoundsInGroup(VENDOR_SOUND_GROUP);
+    music_Unpause();
+    snd_FlushSoundCommands();
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_EndWeaponCutscene);
 
