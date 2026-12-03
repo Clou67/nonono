@@ -467,6 +467,8 @@ struct MapPageState {
     int cacheSizes[MAP_CACHE_SLOT_COUNT];
 };
 
+enum { MAP_CACHE_KEEP_IN_SLOT = 0x1000 };
+
 extern MapPageState MapPage;
 extern int pauseActionList[];
 

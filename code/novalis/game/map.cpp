@@ -60,8 +60,6 @@ int Map_FindFreeCacheSlot(int fromTop)
     return -1;
 }
 
-enum { MAP_CACHE_KEEP_IN_SLOT = 0x1000 };
-
 int Map_GetFreeCacheSlotCompact(void)
 {
     int slot = Map_FindFreeCacheSlot(1);

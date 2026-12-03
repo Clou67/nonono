@@ -944,7 +944,27 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuButton_Update
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028F7A0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapPage_OnExit);
+int MapPage_OnExit(void)
+{
+    if (musicGlobals.read_state == 0) {
+        if (MapPage.loadingSlot != -1) {
+            PauseMenu.pendingBuffer = 0;
+            MapPage.cacheIds[MapPage.loadingSlot] ^= MAP_CACHE_KEEP_IN_SLOT;
+            MapPage.loadingSlot = -1;
+        }
+    }
+
+    if (musicGlobals.read_state != 0) {
+        if (PauseMenu.pendingBuffer != 0) {
+            music_StopLoad();
+            PauseMenu.pendingBuffer = 0;
+            MapPage.cacheIds[MapPage.loadingSlot] = -1;
+            MapPage.loadingSlot = -1;
+        }
+    }
+
+    return 0;
+}
 
 // Disc archives of the level maps, and of their shifted versions shown with the Map-o-matic.
 extern WadEntry MapArchives[];
