@@ -30,6 +30,10 @@ extern float animationSpeed;
 // Seconds the last frame took, as a fraction of a 60Hz frame.
 extern float frameTime;
 extern float frameTimeSq;
+extern float frameTimeCube;
+// 5 at 60Hz, 6 at 50Hz.
+extern int BlinkFrames;
+extern float frameSeconds;
 extern float FrameLoad;
 extern float PerfLoad;
 

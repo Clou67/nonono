@@ -533,7 +533,6 @@ Hero_ResetHero__Fv = 0x00226B70;
 Hero_InitStuff__Fv = 0x00226E90;
 InitCameras__Fv = 0x0020EF58;
 UpdateCameras__Fv = 0x0020ECA8;
-SetNtscPalTiming__Fi = 0x00276258;
 sound_SetupAmbientFunctions__FP13SoundInstance = 0x002A19A8;
 MobyIndexRemap = 0x001ACC00;
 levelBuffers = 0x0015EE4C;

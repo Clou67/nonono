@@ -15,6 +15,7 @@
 #include "hud.h"
 #include "libc.h"
 #include "gameglobals.h"
+#include "draw.h"
 #include "memcard.h"
 #include "movie.h"
 #include "loaders.h"
@@ -2380,7 +2381,32 @@ void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned i
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", SetNtscPalTiming);
+void SetNtscPalTiming(int pal)
+{
+    if (pal == 0) {
+        videoModePal = 0;
+        transStepScale = 1.0f;
+        transStepScaleSq = 1.0f;
+        animationSpeed = 1.0f;
+        frameTime = 0.016666668f;
+        frameTimeSq = 0.00027777778f;
+        frameTimeCube = 0.0000046296295f;
+        BlinkFrames = 5;
+        frameSeconds = 0.016666668f;
+
+        return;
+    }
+
+    videoModePal = 1;
+    transStepScale = 1.2f;
+    transStepScaleSq = 1.44f;
+    animationSpeed = 0.8333333f;
+    frameTime = 0.020000001f;
+    frameTimeSq = 0.00040000002f;
+    frameTimeCube = 0.000008f;
+    BlinkFrames = 6;
+    frameSeconds = 0.02f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276378);
 
