@@ -700,7 +700,35 @@ void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int dam
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EBE0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollLineMulti);
+// Sweeps a line segment from its start to its end in the given number of steps, testing each
+// step against the collision world; returns 1 on the first hit.
+int MB_CollLineMulti(Vec4 *endA, Vec4 *endB, Vec4 *startA, Vec4 *startB, MobyInstance *ignore, COLL_DAM_IN *damage, int steps)
+{
+    Vec4 deltaA;
+    Vec4 deltaB;
+    Vec4 lineA;
+    Vec4 lineB;
+    int index = 0;
+
+    float step = 1.0f / FastIntToFloat(steps);
+    FastSubVec3(&deltaA, endA, startA);
+    FastSubVec3(&deltaB, endB, startB);
+
+    float fraction = step;
+    for (; index < steps; index++) {
+        FastVec3Scale(&lineA, &deltaA, fraction);
+        FastVec3Scale(&lineB, &deltaB, fraction);
+        FastVec3Add(&lineA, &lineA, startA);
+        FastVec3Add(&lineB, &lineB, startB);
+
+        if (CollLine(&lineA, &lineB, 0, ignore, damage))
+            return 1;
+
+        fraction += step;
+    }
+
+    return 0;
+}
 
 float CollWaterHeight(Vec4 *point, Vec4 *normal)
 {
