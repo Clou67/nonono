@@ -65,7 +65,7 @@ segments:
     align: 4
     subsegments:
     - [0x1000, lit4]
-    - [0x10c0, .sdata, game/debug]
+    - [0x10c0, .sdata, game/db_core]
     - [0x10d0, lit4]
     - [0x13f0, .sdata, game/draw]  # draw state and DefaultDraw timer labels
     - [0x1568, lit4]
@@ -213,7 +213,8 @@ segments:
     - [0xaedb0, cpp, game/camera]
     - [0xb2558, asm, game/cmecpu]
     - [0xb38d0, asm, game/collproc]
-    - [0xb7338, cpp, game/debug]
+    - [0xb7338, cpp, game/db_core]
+    - [0xb8298, cpp, game/debug]
     - [0xba938, cpp, game/draw]
     - [0xc0c90, asm, game/drawquad]
     - [0xc2f20, asm, game/fastfunc]
@@ -223,8 +224,7 @@ segments:
     - [0xc7890, cpp, game/help]
     - [0xc8c70, cpp, game/hero1]
     - [0xec630, cpp, game/hud]
-    - [0xf3d30, cpp, game/initlevel]
-    - [0xf4170, cpp, game/initonce]
+    - [0xf3d30, cpp, game/init]
     - [0xf4670, cpp, game/initsky]
     - [0xf46f0, cpp, game/lights]
     - [0xf51f0, cpp, game/loaders]
