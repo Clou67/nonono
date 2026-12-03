@@ -119,7 +119,24 @@ void Hero_UpdateTweakers(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetTweakers);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateBlinkTimer);
+void Hero_UpdateBlinkTimer(void)
+{
+    HeroState *hero = &Hero;
+
+    if (hero->randTimer.fired == 0) {
+        if (hero->randTimer.range == 0)
+            hero->randTimer.deadline = worldUpdateTime + FastScaleRoundInt(30);
+
+        else if (worldUpdateTime > hero->randTimer.deadline) {
+            hero->randTimer.fired = 1;
+
+            int baseDelay = FastScaleRoundInt(20);
+            int firstDelay = MB_randInt(hero->randTimer.range);
+            int secondDelay = MB_randInt(hero->randTimer.range);
+            hero->randTimer.deadline = worldUpdateTime + baseDelay + firstDelay + secondDelay;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", hero_SetEyeManipulator);
 
