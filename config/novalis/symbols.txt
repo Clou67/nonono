@@ -1420,7 +1420,7 @@ FindMobyByUID__Fii = 0x0029AF80; // type:func size:0x44
 RestoreMobyVarList__FP11MobyVarList = 0x0029AFC8; // type:func size:0xB4
 LoadData__Fv = 0x0029B080; // type:func size:0x20
 RegisterSaveData__FPviP12MobyInstanceiP11MobyVarList = 0x0029B0A0; // type:func size:0x120
-ShadowCalcBasis = 0x0029B1C0; // type:func size:0x130
+ShadowCalcBasis__FP4Vec4f = 0x0029B1C0; // type:func size:0x130
 ShadowClipTest__FP16ShadowClipRecord = 0x0029B2F0; // type:func size:0x54
 ShadowVisibleTest = 0x0029B348; // type:func size:0x90
 ShadowSetupGsState = 0x0029B3D8; // type:func size:0x1A8
@@ -2829,3 +2829,7 @@ GoldWeaponDescriptionTexts = 0x001BA800;
 SpaceQuadStripUVs = 0x001BDD30; // size:0x20
 SpaceQuadStripCorners = 0x001BDFD0; // size:0x40
 SpaceQuadStripScales = 0x001BE010; // size:0x4C
+
+ShadowDirection = 0x00160430;
+ShadowSide = 0x00160440;
+ShadowDirectionScaled = 0x00160450;
