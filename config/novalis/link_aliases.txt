@@ -898,3 +898,5 @@ GetBlenderAtPnt_Test__FP4Vec4PfPi = 0x0026BBC0;
 FUN_00317070__Fi = 0x00317070;
 
 ShadowRasterizeTri__Fii = 0x0029C7A0;
+
+Lerp_vec4__FP4Vec4N20f = 0x002705B8;
