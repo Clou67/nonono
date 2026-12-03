@@ -513,7 +513,46 @@ TEXT_PADDING(0, 0, 0, 0, 0, 0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetFirstMobyInGroup);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetNextMobyInGroup);
+int MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int includeNegative, int requireNegative)
+{
+    *next = 0;
+    if (target != MobyGroupCurMoby) {
+        if (MobySdata15FFF4 < target->group)
+            goto fail;
+
+        MobyGroupCurMoby = 0;
+        MobyGroupCurEntry = MobyGroupEntries[target->group];
+        if (MobyGroupCurEntry == 0) {
+        fail:
+            return -1;
+        }
+
+        MobyGroupCurEntry--;
+        do {
+            MobyGroupCurEntry++;
+            MobyGroupCurIndex = (unsigned short)*MobyGroupCurEntry & 0x7FFF;
+            MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
+            if (*MobyGroupCurEntry < 0)
+                return -1;
+        } while (target != MobyGroupCurMoby);
+    } else if (*MobyGroupCurEntry < 0) {
+        goto fail;
+    }
+
+    do {
+        MobyGroupCurEntry++;
+        MobyGroupCurIndex = (unsigned short)*MobyGroupCurEntry & 0x7FFF;
+        MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
+        *next = MobyGroupCurMoby;
+        int negative = (signed char)MobyGroupCurMoby->state < 0;
+        if ((includeNegative == 0 && requireNegative == 0 && negative == 0) ||
+            (includeNegative != 0 && (requireNegative == 0 || negative != 0)))
+            return 0;
+    } while (*MobyGroupCurEntry >= 0);
+
+    *next = 0;
+    return -1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E3A0);
 

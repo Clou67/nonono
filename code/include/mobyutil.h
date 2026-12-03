@@ -88,6 +88,11 @@ void AttachManipulator(MobyInstance *pMoby, int animJoint, Manipulator *pManip);
 void DetachManipulator(MobyInstance *pMoby, Manipulator *pManip);
 void MB_ToastMessageByIndex(int level);
 extern MobyInstance *MobyInstances;
+// The moby group walk MB_GetFirstMobyInGroup and MB_GetNextMobyInGroup share: where it is in the group.
+extern MobyInstance *MobyGroupCurMoby;
+extern short *MobyGroupCurEntry;
+extern short MobyGroupCurIndex;
+int MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int includeNegative, int requireNegative);
 // The mobys that are near enough to update this frame, ended by a null entry.
 extern MobyInstance *ActiveMobies[];
 
