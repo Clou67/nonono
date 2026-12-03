@@ -1,3 +1,10 @@
 #include "common.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby607", UpdateMoby_607);
+#include "hero.h"
+#include "mobyutil.h"
+#include "fastfunc.h"
+void UpdateMoby_607(MobyInstance *moby)
+{
+    if (Hero.state == 8 && moby->animationId != 6)
+        MB_SetAnimation(moby, 6, 0, FastScaleRoundInt(10));
+}
