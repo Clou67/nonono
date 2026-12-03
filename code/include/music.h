@@ -135,4 +135,9 @@ void music_PlayTrackCB(unsigned int result, unsigned long long data);
 
 void music_TimeRemainingCB(unsigned int result, unsigned long long data);
 
+// One scene speech row spans 148 words in the resident table.
+enum { MUSIC_SCENE_SPEECH_WORDS = 148 };
+extern int SceneSpeechSectors[][MUSIC_SCENE_SPEECH_WORDS];
+void music_StartSpeech(int speech, int flags, int volume);
+
 #endif

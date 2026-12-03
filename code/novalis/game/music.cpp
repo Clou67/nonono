@@ -137,7 +137,43 @@ void music_StartSpeech_Vendor(int speech, int flags, int volume)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_StartSpeech);
+void music_StartSpeech(int speech, int flags, int volume)
+{
+    if (speech >= MUSIC_HELPGIRL_SPEECH_BASE)
+        music_StartSpeech_Helpgirl(speech, flags, volume);
+
+    else if (speech >= MUSIC_QWARK_SPEECH_BASE)
+        music_StartSpeech_Qwark(speech, flags, volume);
+
+    else if (speech >= MUSIC_SPACE_SPEECH_BASE)
+        music_StartSpeech_Space(speech, flags, volume);
+
+    else if (speech >= MUSIC_SPEECH_ID_BASE)
+        music_StartSpeech_Help(speech, flags, volume);
+
+    else if (speech >= MUSIC_BINDATA_SPEECH_BASE)
+        music_StartSpeech_Bindata(speech, flags, volume);
+
+    else if (speech >= MUSIC_VENDOR_SPEECH_BASE)
+        music_StartSpeech_Vendor(speech, flags, volume);
+
+    else {
+        int byteOffset = speech * (int)sizeof(SceneSpeechSectors[0]) + gameLanguage * (int)sizeof(int);
+        int sector = *(int *)((unsigned char *)SceneSpeechSectors + byteOffset);
+        if (sector && !musicGlobals.speech.handle) {
+            musicGlobals.speech.handle = MUSIC_PENDING_HANDLE;
+            musicGlobals.speech.status = MUSIC_PRESEEK_PENDING;
+            musicGlobals.speech.track = speech;
+            musicGlobals.speech.flags = flags;
+            musicGlobals.speech.queuelen = MUSIC_STREAM_POLL_FRAMES;
+            musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
+            musicGlobals.speech.volume = volume;
+            musicGlobals.speech.transition = 0;
+            snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, (short)volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+        }
+    }
+}
+
 
 enum { MUSIC_STATE_PLAYING = 4 };
 
@@ -261,7 +297,6 @@ void music_StartTrack(int track, int flags, int volume);
 void music_StartTrackBody(int track, int flags, int volume);
 int music_Transition(int track, int transitionTrack, int flags, int volume);
 void music_UpdateStream(MusicPlaying *stream);
-void music_StartSpeech(int track, int flags, int volume);
 void music_PreseekTrack(int track, int flags, int volume);
 void music_StopCB(unsigned int result, unsigned long long data);
 int snd_StreamSafeCdSync(int wait);
@@ -469,7 +504,6 @@ void music_FreshenCB(unsigned int result, unsigned long long data)
     }
 }
 
-void music_StartSpeech(int track, int flags, int volume);
 
 void music_SpeechPreseekCB(unsigned int result, unsigned long long data)
 {
