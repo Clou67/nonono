@@ -8802,7 +8802,17 @@ void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short upd
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetThrustRelativeToGravity);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetSpecialPadState);
+int Hero_GetSpecialPadState(void)
+{
+    HeroState *hero = &Hero;
+    int state = hero->state;
+    int onMagnerail = hero->onMagnerail;
+
+    if (state == HERO_STATE_MAGNE_WALK || state == HERO_STATE_MAGNE_JUMP || state == HERO_STATE_MAGNE_ATTACK || (hero->onMagnetGround != 0 && UnlockableItems[ITEM_MAGNEBOOTS] != 0 && state == 0 && hero->framesNotGrounded < FastScaleRoundInt(4)))
+        onMagnerail = 1;
+
+    return onMagnerail;
+}
 
 void Hero_AddGravity(Vec4 *out, Vec4 *vector, float scale)
 {
