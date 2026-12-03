@@ -1919,7 +1919,23 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawTVTextures);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SpawnHeroInMenu);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", UpdateAfterEquipGadget);
+int UpdateAfterEquipGadget(MenuHeroState *hero)
+{
+    for (int slot = 0; slot < 24; slot++)
+        hero->mobys[slot] = Menu_DeleteMoby(hero->mobys[slot]);
+
+    PauseMenu.streamBuffers[0] = Menu_FreeStreamBuffer(PauseMenu.streamBuffers[0]);
+    PauseMenu.streamBuffers[1] = Menu_FreeStreamBuffer(PauseMenu.streamBuffers[1]);
+    PauseMenu.loadedAnimation[0] = 0xFF;
+    PauseMenu.loadedAnimation[1] = 0xFF;
+    PauseMenu.readBufferIndex = 0;
+    MenuHero_SetupMobyList();
+
+    for (int slot = 0; slot < 3; slot++)
+        PauseMenu.previewBuffers[slot] = Menu_FreeStreamBuffer(PauseMenu.previewBuffers[slot]);
+
+    return 0;
+}
 
 int MenuHero_Update(MenuHeroState *hero)
 {

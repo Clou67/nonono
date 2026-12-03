@@ -205,7 +205,8 @@ struct PauseMenuState {
     Vec4 savedCameraAngles;         // 0x050
     char unk_060[0x40];
     void *streamBuffers[2];         // 0x0A0
-    char unk_0A8[0x14];
+    char unk_0A8[8];
+    void *previewBuffers[3];        // 0x0B0
     int readOffset;                 // 0x0BC: where the archive sits inside the stream buffer
     char unk_0C0[8];
     unsigned char loadedAnimation[2]; // 0x0C8: animation held by each stream buffer
@@ -538,6 +539,10 @@ int HelpControls_Draw(ImageWidget *widget);
 
 MobyInstance *Menu_DeleteMoby(MobyInstance *moby);
 void *Menu_FreeStreamBuffer(void *buffer);
+
+int UpdateAfterEquipGadget(MenuHeroState *hero);
+
+void MenuHero_SetupMobyList(void);
 int GameComplete_OnExit(GameCompleteWidget *widget);
 
 void *Menu_AllocStreamBuffer(int large);
