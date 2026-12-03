@@ -27,7 +27,9 @@ struct BootAssets {
     WadEntry controlsHelpRight[6];  // 0x02F8
     char unk_328[0x4F8 - 0x328];
     WadEntry frontbin;              // 0x04F8
-    char unk_500[0xF00 - 0x500];
+    char unk_500[0x8B8 - 0x500];
+    WadEntry mapArchivesShifted[19]; // 0x08B8: per level, the images with the map-o-matic overlay
+    char unk_950[0xF00 - 0x950];
     int qwarkSpeech[40][6]; // 0x0F00
     WadEntry startupArchive; // 0x12C0
     WadEntry spaceships[4];         // 0x12C8

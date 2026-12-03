@@ -13,6 +13,9 @@
 #include "hero.h"
 #include "mathfunc_inline.h"
 #include "fastfunc.h"
+#include "wad.h"
+#include "stash.h"
+#include "music.h"
 
 // map.cpp's small data, in retail order.
 char MapLevelTimerLabel0[] __attribute__((section(".sdata"))) = "map level 0";
@@ -51,7 +54,63 @@ extern char MapIconLabelError[];
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_LoadPlanetMap);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_OnPauseMenuOpen);
+void Map_OnPauseMenuOpen(void)
+{
+    map_stub();
+    UpdateMissionDisplay(Map.level, 1);
+
+    int firstBuffer = (int)PauseMenu.firstBufferEnd;
+    int secondBuffer = (int)PauseMenu.secondBufferEnd;
+    unsigned char *mapBuffer = (unsigned char *)(firstBuffer + 0x9A800);
+
+    PauseMenu.firstBufferEnd = mapBuffer + 0x48000;
+
+    Map.header = (MapImageHeader *)firstBuffer;
+    Map.cacheBuffers[0] = 0;
+    Map.cacheBuffers[1] = mapBuffer;
+    Map.cacheBuffers[2] = (void *)secondBuffer;
+    PauseMenu.secondBufferEnd = (void *)(secondBuffer + 0x48000);
+    Map.cacheBuffers[3] = 0;
+    Map.cacheBuffers[4] = 0;
+    Map.cacheIds[0] = -1;
+    Map.cacheIds[1] = -1;
+    Map.cacheIds[2] = -1;
+    Map.cacheIds[3] = -1;
+    Map.cacheIds[4] = -1;
+    Map.loadingSlot = -1;
+
+    if (Map.currentMapData != -1) {
+        if (Map.currentMapShifted == 0 && UnlockableItems[GADGET_MAPOMATIC] != 0) {
+            int level = Map.level;
+            int size = bootAssets.mapArchivesShifted[level].length << 7;
+
+            music_LoadFile(mapBuffer, bootAssets.mapArchivesShifted[level].offset, bootAssets.mapArchivesShifted[level].length);
+            music_Sync(1);
+
+            Map.currentMapShifted = 1;
+            Map.currentMapSize = size;
+            Stash_Upload(Map.cacheBuffers[1], Map.currentMapData, 0, size);
+
+            Map.cacheIds[1] = Level + 0x100;
+            Map.cacheSizes[1] = size;
+            Map.mapReady = 1;
+            Map.shownLevel = -2;
+            return;
+        }
+
+        if (Map.currentMapData != -1) {
+            Map.cacheSizes[1] = Map.currentMapSize;
+            Stash_Copy(Map.cacheBuffers[1], Map.currentMapData, 0, Map.currentMapSize, 0);
+
+            Map.cacheIds[1] = UnlockableItems[GADGET_MAPOMATIC] ? Level + 0x100 : Level;
+            Map.mapReady = 1;
+            Map.shownLevel = -2;
+            return;
+        }
+    }
+
+    Map.mapReady = 0;
+}
 
 int Map_FindFreeCacheSlot(int fromTop)
 {

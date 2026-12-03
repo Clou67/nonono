@@ -1189,7 +1189,7 @@ int MapPage_Update(MenuScreen *screen)
                 currentId = (Level + Map.currentMapShifted == 0) ? 0 : 0x100;
 
                 if (currentId == nextMap) {
-                    Stash_Copy(Map.cacheBuffers[freeSlot], (unsigned int)Map.currentMapData, 0, Map.currentMapSize, 0);
+                    Stash_Copy(Map.cacheBuffers[freeSlot], Map.currentMapData, 0, Map.currentMapSize, 0);
                     Map.cacheSizes[freeSlot] = Map.currentMapSize;
                 }
 

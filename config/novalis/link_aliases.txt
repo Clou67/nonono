@@ -826,7 +826,6 @@ UpdateOptionsMenus = 0x002937D0;
 FrontEnd_UpdateMenu = 0x0028C128;
 Hud_ClearBank__Fi = 0x0024A9A8;
 Hud_LoadBankData__Fi = 0x0024A668;
-Map_OnPauseMenuOpen__Fv = 0x0025A8D0;
 MapPage_Update = 0x0028F868;
 Map_UpdateZoomPan__Fv = 0x0025AFC0;
 RefreshLevelMissionStatus__Fv = 0x00262760;

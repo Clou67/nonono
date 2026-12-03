@@ -508,7 +508,7 @@ struct MapPageState {
     char unk1A4[0x80];
     int level;
     int shownLevel;        // 0x228: level whose map is shown, -1 = none
-    void *currentMapData;  // 0x22C: stash slot of the current level's map
+    int currentMapData;    // 0x22C: stash slot of the current level's map
     int currentMapShifted; // 0x230
     int currentMapSize;    // 0x234
     char unk238[4];
