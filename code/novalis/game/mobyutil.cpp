@@ -1315,6 +1315,9 @@ float OrganicDeltAng(float *value, float target, float *velocity, float accelera
 }
 
 
+// Retail alignment words after OrganicDeltAng.
+TEXT_PADDING(0x00000000, 0x00000000);
+
 unsigned int Float_To_RGBA(float r, float g, float b, float alpha)
 {
     int redByte = FastFloatToInt(r * 255.0f) & 0xFF;
