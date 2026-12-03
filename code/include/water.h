@@ -45,7 +45,16 @@ struct WaterTileBuffer { float samples[368]; };
 struct WaterTile {
     char unk00[0x1E];
     unsigned short active;
-    char unk20[0x30];
+    float scrollU; // 0x20
+    float scrollV;
+    float scrollSpeedU;
+    float scrollSpeedV;
+    float uvAngle0;
+    float uvAngle1;
+    float uvAngularSpeed0;
+    float uvAngularSpeed1;
+    float uvAmplitude; // 0x40
+    char unk44[0xC];
     WaterTileBuffer buffers[3];
 };
 
@@ -58,5 +67,11 @@ void WaterTileBufLerp(WaterTileBuffer *out, WaterTileBuffer *previous, WaterTile
 
 
 void WaterTile_UpdateWaves(WaterTile *tiles, int count);
+
+enum { WATER_WAVE_REFERENCE_SAMPLE = 16, WATER_WAVE_SAMPLE_COUNT = 92 };
+extern float WaterWaveTable[WATER_WAVE_SAMPLE_COUNT];
+extern float WaterBaseUVs[];
+extern int WaterUVSelectors[];
+void WaterTile_UpdateUVs(WaterTile *tile);
 
 #endif

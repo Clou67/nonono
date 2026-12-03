@@ -20,8 +20,6 @@ void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_LookupTile);
 
-enum { WATER_WAVE_REFERENCE_SAMPLE = 16, WATER_WAVE_SAMPLE_COUNT = 92 };
-extern float WaterWaveTable[WATER_WAVE_SAMPLE_COUNT];
 
 void WaterWave_ScaleTable(float height)
 {
@@ -70,7 +68,43 @@ void WaterTile_UpdateWaves(WaterTile *tiles, int count)
     WaterLerpT += WaterGrid.simStep;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_UpdateUVs);
+void WaterTile_UpdateUVs(WaterTile *tile)
+{
+    float offset = tile->scrollU + tile->scrollSpeedU;
+    tile->scrollU = offset;
+    if (1.0f < offset)
+        tile->scrollU = offset - 1.0f;
+
+    if (tile->scrollU < 0.0f)
+        tile->scrollU += 1.0f;
+
+    offset = tile->scrollV + tile->scrollSpeedV;
+    tile->scrollV = offset;
+    if (1.0f < offset)
+        tile->scrollV = offset - 1.0f;
+
+    if (tile->scrollV < 0.0f)
+        tile->scrollV += 1.0f;
+
+    tile->uvAngle0 = FastAddRots(tile->uvAngle0, tile->uvAngularSpeed0);
+    tile->uvAngle1 = FastAddRots(tile->uvAngle1, tile->uvAngularSpeed1);
+    float firstU = tile->scrollU + FastAngleSinF(tile->uvAngle0) * tile->uvAmplitude;
+    float firstV = tile->scrollV + FastAngleCosF(tile->uvAngle0) * tile->uvAmplitude;
+    float secondU = tile->scrollU + FastAngleSinF(tile->uvAngle1) * tile->uvAmplitude;
+    float secondV = tile->scrollV + FastAngleCosF(tile->uvAngle1) * tile->uvAmplitude;
+    for (int index = 0; index < WATER_WAVE_SAMPLE_COUNT; index += 2) {
+        if (WaterUVSelectors[index >> 1] == 0) {
+            WaterWaveTable[index] = WaterBaseUVs[index] + firstU;
+            WaterWaveTable[index + 1] = WaterBaseUVs[index + 1] + firstV;
+        }
+
+        else {
+            WaterWaveTable[index] = WaterBaseUVs[index] + secondU;
+            WaterWaveTable[index + 1] = WaterBaseUVs[index + 1] + secondV;
+        }
+    }
+}
+
 
 void WaterTile_PutDropThunk(WaterTile *tile, int tiles, float x, float y, float radius, float height)
 {

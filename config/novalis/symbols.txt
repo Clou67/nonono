@@ -1602,7 +1602,7 @@ WaterTile_LookupTile = 0x002B7D28; // type:func size:0x1C4
 WaterWave_ScaleTable__Ff = 0x002B7EF0; // type:func size:0x3C
 WaterTile_StepSim__FP9WaterTilei = 0x002B7F30; // type:func size:0xAC
 WaterTile_UpdateWaves__FP9WaterTilei = 0x002B7FE0; // type:func size:0xEC
-WaterTile_UpdateUVs = 0x002B80D0; // type:func size:0x1B4
+WaterTile_UpdateUVs__FP9WaterTile = 0x002B80D0; // type:func size:0x1B4
 WaterTile_PutDropThunk__FP9WaterTileiffff = 0x002B8288; // type:func size:0x1C
 WaterTile_PutDrop = 0x002B82A8; // type:func size:0x664
 WaterTile_GetHeight = 0x002B8910; // type:func size:0x2F4
@@ -2839,3 +2839,6 @@ SceneSpeechSectors = 0x0013A664;
 SpacePlateGifTag = 0x00160910;
 
 ShadowDepthTestPackets = 0x001BC310;
+
+WaterBaseUVs = 0x001CAFE0;
+WaterUVSelectors = 0x001CB1B0;
