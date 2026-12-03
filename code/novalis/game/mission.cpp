@@ -72,7 +72,52 @@ int32_t MissionCond(int16_t kind, int32_t operand)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", CheckMission);
+int32_t CheckMission(int32_t *missionIds, int32_t *completedMask, int32_t *numbers, int32_t useSelectedIds)
+{
+    MapIconLink *mission = MapLinks.links;
+    int32_t missionCount = 0;
+    int32_t allCompleted = 1;
+
+    *missionIds = 0;
+    if (completedMask != 0)
+        *completedMask = 0;
+
+    if (numbers != 0)
+        *numbers = -1;
+
+    if (mission == 0)
+        return 0;
+
+    while (mission->id != 0) {
+        uint16_t flags = mission->flags;
+        int16_t state = mission->active;
+
+        if (state != MISSION_STATE_COMPLETE && !(flags & MISSION_UNCOUNTED))
+            allCompleted = 0;
+
+        if (!(flags & MISSION_UNCOUNTED) && state != MISSION_STATE_UNAVAILABLE && ((flags & MISSION_HIDE_WHEN_DONE) == 0 || state != MISSION_STATE_COMPLETE)) {
+            missionIds[missionCount] = mission->id;
+            if (useSelectedIds != 0)
+                missionIds[missionCount] = mission->active == MISSION_STATE_COMPLETE ? MISSION_COMPLETE_TEXT : mission->textIds[mission->result];
+
+            if (completedMask != 0 && mission->active == MISSION_STATE_COMPLETE)
+                *completedMask |= 1 << missionCount;
+
+            if (numbers != 0)
+                *numbers++ = mission->base + mission->result;
+
+            missionCount++;
+        }
+
+        mission++;
+    }
+
+    if (completedMask != 0 && allCompleted != 0)
+        *completedMask |= 0x80000000;
+
+    return missionCount;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262B40);
 
