@@ -168,6 +168,28 @@ struct MenuScreen {
 };
 
 // Shared pause-menu state and stream-loading status.
+// A queued request to play a preview animation, filled by MenuHero_FreeResources.
+struct MenuPreviewRequest {
+    int status;
+    int animation;
+    int triggerMode;
+    int delayFrames;
+    int itemIndex;
+    int itemAnimation;
+    int attachment0Class;
+    int attachment0Animation;
+    int attachment1Class;
+    int attachment1Animation;
+    int attachment2Class;
+    int attachment2Animation;
+    int firstResource;
+    int resourceCount;
+};
+
+enum { MENU_PREVIEW_REQUEST_COUNT = 8 };
+
+extern MenuPreviewRequest MenuPreviewRequests[];
+
 struct PauseMenuState {
     int state;                      // 0x000
     MenuPage *current;               // 0x004

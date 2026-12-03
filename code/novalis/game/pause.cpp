@@ -2339,7 +2339,33 @@ int Menu_UnlockStreamBuffer(void *data)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadMenuRatchetModel);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_FreeResources);
+int MenuHero_FreeResources(int animation, int triggerMode, int delayFrames, int itemIndex, int itemAnimation, int attachment0Class, int attachment0Animation, int attachment1Class, int attachment1Animation, int attachment2Class, int attachment2Animation, int firstResource, int resourceCount)
+{
+    int slot = MenuStreamLoadTimer;
+
+    if (slot >= MENU_PREVIEW_REQUEST_COUNT)
+        return -1;
+
+    MenuStreamLoadTimer = slot + 1;
+
+    MenuPreviewRequest *request = &MenuPreviewRequests[slot];
+    request->status = 0;
+    request->animation = animation;
+    request->triggerMode = triggerMode;
+    request->delayFrames = delayFrames;
+    request->itemIndex = itemIndex;
+    request->itemAnimation = itemAnimation;
+    request->attachment0Class = attachment0Class;
+    request->attachment0Animation = attachment0Animation;
+    request->attachment1Class = attachment1Class;
+    request->attachment1Animation = attachment1Animation;
+    request->attachment2Class = attachment2Class;
+    request->attachment2Animation = attachment2Animation;
+    request->firstResource = firstResource;
+    request->resourceCount = resourceCount;
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_LoadAnimSet);
 

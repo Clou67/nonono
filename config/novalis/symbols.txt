@@ -103,6 +103,7 @@ AnimationCacheRegistry = 0x00197140; // size:0x4
 MobyClasses = 0x00197780; // size:0x380
 MobyClassUpdate = 0x00197B00; // size:0x380
 MobyClassLookup = 0x00198040; // size:0x800
+MenuPreviewRequests = 0x001BA440;
 MobyTexLocs = 0x00199F00; // size:0x4
 MobyGsLocStash = 0x0019A300; // size:0x2
 MobyMipDists = 0x0019A700; // size:0xE0
