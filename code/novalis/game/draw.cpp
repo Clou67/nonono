@@ -17,6 +17,7 @@
 #include "shrub.h"
 #include "tie.h"
 #include "sky.h"
+#include "freeze.h"
 #include "mathfunc_inline.h"
 #include "tfrag.h"
 
@@ -724,10 +725,27 @@ void SetupDefaultDrawMovie(int black)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupDefaultDrawFreeze);
+void FrontEnd_DrawMenu(int mode);
+
+void SetupDefaultDrawFreeze(void)
+{
+    if (CutscenePlaying)
+        return;
+
+    if (GetLastFreezeDialogType() == 0) {
+        ((void (*)(void))ClearDrawBufferLarge)(); // retail passes no argument
+        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS | RENDER_HUD | RENDER_DEBUG;
+        DefaultDraw();
+    }
+
+    else if (GetLastFreezeDialogType() == 3)
+        FrontEnd_DrawMenu(1);
+
+    SetScreenClearColorPacket(0, 0, 0, 0x40);
+    DrawDialogText();
+}
 
 extern int CutscenePlaying;
-void FrontEnd_DrawMenu(int mode);
 
 void CallDrawOverlayIfNoCutscene(void)
 {

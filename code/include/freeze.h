@@ -52,6 +52,7 @@ extern int g_newlevelnum;
 void ChangeLevel(int level);
 
 int GetLastFreezeDialogType(void);
+void DrawDialogText(void);
 void mode_freezeInit(int dialog, int restorePage);
 
 #endif
