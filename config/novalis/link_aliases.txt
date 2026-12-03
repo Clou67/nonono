@@ -583,7 +583,6 @@ Hero_JumpThrustGrav__Fv = 0x002345F0;
 Hero_JumpTranslation__Ff = 0x00234358;
 Hero_JumpTurnTrans__Fv = 0x00234B40;
 Hero_KneeBumpMotion__Fi = 0x00232978;
-Hero_SetBackpackSway__Fv = 0x00235E60;
 Hero_SetBankTwistSway__Fv = 0x00235638;
 Hero_SetRelativeZ__FP4Vec4T0f = 0x00249238;
 Hero_SinCosDot__FP4Vec4 = 0x002338E8;

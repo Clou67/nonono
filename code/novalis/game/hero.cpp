@@ -2727,7 +2727,41 @@ void Hero_SetBankTwistSway(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetBackpackSway);
+void Hero_SetBackpackSway(void)
+{
+    if (Hero.items[3].moby2 == 0)
+        return;
+
+    if (CheatsActivated[3] != 0)
+        HeroTweaks[18].scale = HeroItemScale;
+
+    float scale = 1024.0f / Hero.items[3].moby2->scale;
+    if (Hero.state == HERO_STATE_WALK) {
+        float turn = Hero.turnDelta;
+        HeroTweaks[18].gain = 0.02f;
+        HeroTweaks[18].damp = 0.35f;
+        if (turn > 1.4f)
+            turn = 1.4f;
+
+        else if (turn < -1.4f)
+            turn = -1.4f;
+
+        float lean = -turn * 1.2f;
+        if (lean > 1.3089969f)
+            lean = 1.3089969f;
+
+        else if (lean < -1.3089969f)
+            lean = -1.3089969f;
+
+        HeroTweaks[18].target.z = lean;
+        float sway = 0.1f;
+        sway = FastAbsF(turn) * sway + sway;
+        if (sway > 0.07f)
+            sway = 0.07f;
+
+        HeroTweaks[18].transTarget.z = sway * scale;
+    }
+}
 
 void FastMtx3Transpose(Mtx4 *out, Mtx4 *matrix);
 void FastTransformVec4(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
