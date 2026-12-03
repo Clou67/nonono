@@ -23,7 +23,7 @@ int QuickSelectWidth = 210;
 int QuickSelectHeight = 200;
 int QuickSelectCenterX = 105;
 int QuickSelectCenterY = 100;
-int HudSdata15F728 = 0;
+int HudMobyBank = 0;
 
 int HudSelectorMode = 0;
 
@@ -136,7 +136,31 @@ void *HudHeap_Alloc(int size)
     return allocation;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SwapMobyBank);
+void Hud_SwapMobyBank(int bank)
+{
+    if (bank == HudMobyBank)
+        return;
+
+    int previousBank = HudMobyBank ^ 1;
+    MobyInstance *current = MobyInstances;
+    MobyInstance *bankedInstances = HudBankedMobyInstances;
+    HudBankedMobyInstances = current;
+    current = MobyInstancePermEnd;
+    MobyInstance *bankedPermEnd = HudBankedMobyPermEnd;
+    HudBankedMobyPermEnd = current;
+    current = MobyInstanceEnd;
+    MobyInstance *bankedEnd = HudBankedMobyEnd;
+    char *vars = mobyVars;
+    char *bankedVars = HudBankedMobyVars;
+
+    HudMobyBank = previousBank;
+    MobyInstances = bankedInstances;
+    MobyInstancePermEnd = bankedPermEnd;
+    MobyInstanceEnd = bankedEnd;
+    HudBankedMobyEnd = current;
+    mobyVars = bankedVars;
+    HudBankedMobyVars = vars;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", RegisterHUDCallback);
 
