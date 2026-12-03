@@ -15,7 +15,22 @@ void update_stub(void)
 {
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", ResetGameCounters);
+extern int HudSelectorSuppressed[];
+extern int DrawSdata15F2F0;
+extern int DrawSdata15F2F4;
+extern int LameShadowCount;
+
+void ResetGameCounters(void)
+{
+    MobyFnListCnt = 0;
+    HudSelectorSuppressed[0] = 0;
+    PostDrawCnt = 0;
+    PostPreDrawCnt = 0;
+    PreDrawCnt = 0;
+    LameShadowCount = 0;
+    DrawSdata15F2F0 = 0;
+    DrawSdata15F2F4 = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateGameCounters);
 

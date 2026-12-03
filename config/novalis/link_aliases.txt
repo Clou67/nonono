@@ -633,7 +633,6 @@ Hero_UpdateInScene__FP12MobyInstance = 0x0024A1D0;
 MB_PathEvalSpline__FP8MobyPathiP4Vec4T2if = 0x00277D40;
 MB_SetZBoundsFromFloorCeil__FP12MobyInstance = 0x0026F0E0;
 OrganicDelt__FPfT0ffff = 0x00270830;
-ResetGameCounters__Fv = 0x002AB920;
 SetPositionAfterMovie__Fv = 0x0024A3D8;
 Space_DrawLoadingBanner__FP12MobyInstance = 0x002A2130;
 Space_DrawShipEffects__FP12MobyInstance = 0x002A2D28;

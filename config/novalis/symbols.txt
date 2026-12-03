@@ -1522,7 +1522,7 @@ TieProc = 0x002A9A90; // type:func size:0x14D4
 BuildTieTextureDma = 0x002AAF68; // type:func size:0x2AC
 LightTies = 0x002AB218; // type:func size:0x6FC
 update_stub__Fv = 0x002AB918; // type:func size:0x8
-ResetGameCounters = 0x002AB920; // type:func size:0x40
+ResetGameCounters__Fv = 0x002AB920; // type:func size:0x40
 UpdateGameCounters = 0x002AB960; // type:func size:0x104
 UpdateGameplay = 0x002ABA68; // type:func size:0x8C4
 mode_movieUnInit = 0x002AC330; // type:func size:0x2D8
@@ -2807,3 +2807,4 @@ HudSlideOutCurve = 0x0017E880;
 MenuAnimationResources = 0x001B9F58;
 
 LameShadows = 0x0016E500;
+HudSelectorSuppressed = 0x0017E984; // size:0x4
