@@ -2387,7 +2387,20 @@ int MenuHero_FreeResources(int animation, int triggerMode, int delayFrames, int 
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_LoadAnimSet);
+int MenuHero_LoadAnimSet(void)
+{
+    // Pops the first request by shifting the queue down.
+    int slot = 1;
+
+    do {
+        MenuPreviewRequests[slot - 1] = MenuPreviewRequests[slot];
+        slot++;
+    } while (slot < MENU_PREVIEW_REQUEST_COUNT);
+
+    MenuStreamLoadTimer--;
+
+    return 0;
+}
 
 int Menu_StopStreamLoad(void)
 {
