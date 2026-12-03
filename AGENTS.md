@@ -17,11 +17,13 @@ The goal is C++ source that compiles to the original bytes and is also good code
 
 ## Toolchain
 
-- Compiler: EE GCC 2.95.2 (`tools/cc/bin/ee-gcc.exe`, run through Wine), always with exactly:
+- Compiler: SN Systems GCC 2.95.3 (SN BUILD 1.14) (`tools/cc/bin/ee-gcc.exe` with the backend in `tools/cc/lib/gcc-lib/ee/2.95.3/`, run through Wine), always with exactly:
   ```
   -G16 -O2 -fno-exceptions -snas
   ```
-- Assembler for compiled C++: SN `ps2eeas` 1.9.6.516 (`make setup-snas` installs it into `tools/cc/lib/gcc-lib/ee/2.95.2/`). Other ps2eeas builds pad DIV instructions differently and do not reproduce the original.
+  `make setup` installs it (`tools/install_compiler.py`) from the decompme `ee-gcc2.95.3-114` archive and checks every file's SHA-256. This is the compiler retail was built with: functions that never matched on the old GCC 2.95.2 (SN BUILD v2.73a) match on it as written (`ResetParticles`), and every earlier match still matches. Do not use the 2.95.2 backend.
+- Assembler for compiled C++: SN `ps2eeas` 1.9.6.516, from the same archive. Other ps2eeas builds pad DIV instructions differently and do not reproduce the original.
+- The toolchain ships no compiler headers. The few standard headers the code needs live in `code/include` (`stddef.h`).
 - Generated `.s` files (data, handwritten asm files) are assembled with GNU as: `-EL -march=r5900 -mabi=eabi -no-pad-sections -Icode/include`.
 - What these choices imply for your code:
   - ps2eeas commits to an addressing mode at the first reference. A small extern global is loaded with `lui`/`lw`; a global defined earlier in the same file (with an initializer) is loaded `$gp`-relative. Inside delay slots the compiler itself emits `$gp`-relative stores. So where retail uses `$gp` for a load, the global is probably defined in that file.
@@ -30,6 +32,8 @@ The goal is C++ source that compiles to the original bytes and is also good code
   - Globals shared with interrupt handlers are `volatile` (stores stay out of delay slots).
   - `-O2` reorders and schedules instructions, including delay slots. Statement order matters less than data flow, but it still matters.
   - `-fno-exceptions`: no try/catch, no destructors that need unwinding.
+  - **`long long` is 128 bits on this compiler** (size and alignment 16, it is the EE quadword). Use `long` / `unsigned long` for 64-bit values (GS registers, `sd`/`ld` data): `long` is 64 bits. A `long long` in a struct shifts every field after it, and arithmetic on it fails with "unsupported wide integer operation". For a real 128-bit quadword use `Vec4Quad` (`mode(TI)`).
+  - Scheduling on 2.95.3 is sensitive to how a value is reached, not just to statement order. When only the order of a few instructions is off, try a different but equivalent expression for the same memory, e.g. indexing through the struct (`header->scenes[i]`) instead of a pointer copied out of it (`sceneOffsets[i]`). `SpaceTransition_LoadWad` needed exactly that. Statement reordering alone usually changes nothing.
 - Sony SDK functions (libdma, libgraph, kernel) are C: declare them `extern "C"` in their SDK header (`sce.h`). SDK macros such as `ExitHandler()` live in their own headers (`eekernel.h`).
 
 ## Workflow for one function
@@ -57,7 +61,7 @@ int  memcard_Update(void)                        -> memcard_Update__Fv
 
 The parts of a v2 name:
 - **Prefix:** `name__F` for a free function.
-- **Base types:** `v` (void, only for an empty list), `c` (char), `Uc`, `s`, `Us`, `i`, `Ui`, `l`, `Ul`, `x` (long long), `Ux`, `f`, `d`, `b` (bool).
+- **Base types:** `v` (void, only for an empty list), `c` (char), `Uc`, `s`, `Us`, `i`, `Ui`, `l` (long, 64-bit), `Ul`, `x` (long long, 128-bit; not used), `Ux`, `f`, `d`, `b` (bool).
 - **Pointers and qualifiers:** `P` (pointer), `R` (reference), `C` (const).
 - **Named types:** `<length><Name>`, e.g. `9UpdateCam`.
 - **Repeats:** `T<n>` repeats parameter n (1-based), and `N<count><n>` repeats parameter n count times. Get these right, because they are where hand mangling usually goes wrong.
