@@ -19,7 +19,31 @@ void walk_ResetLegTwist(w_2legData *walker)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/walk", walk_SolveStepTiming__FP12MobyInstanceP10w_2legData);
+float walk_SolveStepTiming(MobyInstance *moby, w_2legData *walker)
+{
+    float gravity = walker->grav;
+    float height = moby->pos.z - walker->jumpPos.z;
+    float velocity = walker->zVel + gravity * 0.5f;
+    float discriminant = velocity * velocity + (gravity + gravity) * height;
+    float timing;
+
+    if (discriminant > 0.0f) {
+        discriminant = FastFSqrt(discriminant);
+        if (discriminant <= velocity)
+            timing = velocity - discriminant;
+
+        else
+            timing = velocity + discriminant;
+
+        timing /= walker->grav;
+    }
+
+    else
+        timing = 100000.0f;
+
+    return timing;
+}
+
 
 // Runs the walker's gait state machine once a frame: picks the next walk, run, hill, jump or landing
 // animation from the speed, heading and which feet are planted (contacts, WalkContact bits).
