@@ -960,7 +960,6 @@ struct LensFlare {
 };
 
 extern LensFlare LensFlareState;
-void ScreenPosFromWorldSpace(float *out, float *position);
 
 void Camera_DrawReticule(void)
 {
@@ -992,7 +991,7 @@ void Camera_DrawReticule(void)
     dist = FastVec3Dist((Vec4 *)&GameCamera.position, (Vec4 *)LensFlareState.moby->pos);
     ctr[0] = FastIntToFloat(Scrn.halfX);
     ctr[1] = FastIntToFloat(Scrn.halfY);
-    ScreenPosFromWorldSpace(scr, LensFlareState.moby->pos);
+    ScreenPosFromWorldSpace((ScreenPoint *)scr, (Vec4 *)LensFlareState.moby->pos);
     scr[0] = (scr[0] - FastIntToFloat(Scrn.minX)) * 0.0625f;
     scr[1] = (scr[1] - FastIntToFloat(Scrn.minY)) * 0.0625f;
     screenCenterDelta[0] = ctr[0] - scr[0];
@@ -1108,7 +1107,7 @@ void TargetCrosshairDraw(void)
 
             if (crosshair->moby && crosshair->moby->state != CROSSHAIR_MOBY_STATE_FE && crosshair->moby->state != CROSSHAIR_MOBY_STATE_FD) {
                 if (crosshair->hasPosition) {
-                    ScreenPosFromWorldSpace(&screenPosition.x, &crosshair->position.x);
+                    ScreenPosFromWorldSpace((ScreenPoint *)&screenPosition, &crosshair->position);
                     screenPosition.x = (screenPosition.x - FastIntToFloat(Scrn.minX)) * 0.0625f;
                     screenPosition.y = (screenPosition.y - FastIntToFloat(Scrn.minY)) * 0.0625f;
                 }
