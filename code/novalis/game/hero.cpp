@@ -994,7 +994,33 @@ float Hero_GetRotationHistory(int framesAgo)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ComputeTargetScore);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetAutoTargetMoby);
+float Hero_ComputeTargetScore(MobyInstance *moby, float heading, float range, float coneAngle, float elevationLimit, int *rejected);
+
+MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle, float elevationLimit)
+{
+    MobyInstance *best = 0;
+    float bestScore = 1.0e8f;
+    int index = 0;
+    MobyInstance *candidate;
+
+    while ((candidate = ActiveMobies[index]) != 0) {
+        TargetVars *targetVars = MB_GetTargetVars(candidate);
+
+        if (targetVars != 0 && targetVars->hitPoints != 0.0f && (candidate->modeBits & CAN_BE_AUTO_TARGETED)) {
+            int rejected;
+            float score = Hero_ComputeTargetScore(candidate, heading, range, coneAngle, elevationLimit, &rejected);
+
+            if (rejected == 0 && score < bestScore) {
+                bestScore = score;
+                best = candidate;
+            }
+        }
+
+        index++;
+    }
+
+    return best;
+}
 
 int Hero_GetOverlayAnimId(int overlay)
 {

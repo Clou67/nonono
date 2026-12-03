@@ -88,6 +88,8 @@ void AttachManipulator(MobyInstance *pMoby, int animJoint, Manipulator *pManip);
 void DetachManipulator(MobyInstance *pMoby, Manipulator *pManip);
 void MB_ToastMessageByIndex(int level);
 extern MobyInstance *MobyInstances;
+// The mobys that are near enough to update this frame, ended by a null entry.
+extern MobyInstance *ActiveMobies[];
 
 void CreateMotionBlur(MobyInstance *pMoby, MotionBlur *blur);
 void DeleteMotionBlur(MotionBlur *blur);
