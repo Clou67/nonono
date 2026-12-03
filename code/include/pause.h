@@ -171,6 +171,7 @@ struct MenuScreen {
     int32_t height;
     char unk_28[8];
     union {
+        struct { int32_t flags; int32_t textId; } label;
         MenuTextListData list;
         WeaponMenuListData weapons;
         MenuGridData grid;
@@ -693,3 +694,7 @@ extern MenuScreen GoldWeaponsScreen;
 int32_t GoldWeapons_OnEnter(void);
 
 #endif
+struct MissionsWidget { char unk00[0x30]; int32_t slots[19]; int32_t count; };
+extern MenuScreen MissionDescriptionScreen;
+extern MenuScreen MissionPictureScreen;
+int32_t Missions_OnEnter(MissionsWidget *widget);

@@ -1310,7 +1310,7 @@ GetMenuFadeColor__Fiii = 0x0028F0E0; // type:func size:0xD0
 MenuButton_Update = 0x0028F260; // type:func size:0x53C
 MapPage_OnExit__Fv = 0x0028F7A8; // type:func size:0xBC
 MapPage_Update__FP10MenuScreen = 0x0028F868; // type:func size:0x5BC
-Missions_OnEnter = 0x0028FE28; // type:func size:0x9C
+Missions_OnEnter__FP14MissionsWidget = 0x0028FE28; // type:func size:0x9C
 Missions_Update = 0x0028FEC8; // type:func size:0x2E0
 SlotConfig_Update = 0x002901A8; // type:func size:0x228
 MenuText_OnEnterResetBuffers__Fv = 0x002904E8; // type:func size:0x20
@@ -2848,3 +2848,6 @@ DrawOverlayVertexTag = 0x001608F0;
 Credits = 0x0015F620; // size:0x10
 
 MissionListsByLevel = 0x001870F0; // size:0x50
+
+MissionDescriptionScreen = 0x001B3DC0; // size:0x58
+MissionPictureScreen = 0x001B3C80; // size:0x68

@@ -1222,7 +1222,22 @@ int32_t MapPage_Update(MenuScreen *screen)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Missions_OnEnter);
+int32_t Missions_OnEnter(MissionsWidget *widget)
+{
+    int32_t *slot;
+
+    RefreshLevelMissionStatus();
+    widget->count = CheckMission((int32_t *)0x70000000, 0, (int32_t *)0x70000100, 1);
+    slot = widget->slots;
+    slot += SelectedLevel[0];
+    if (*slot != -1) {
+        MissionDescriptionScreen.data.label.textId = ((int32_t *)0x70000000)[*slot];
+        MissionPictureScreen.data.stream.fixedEntry = ((int32_t *)0x70000100)[*slot];
+    }
+
+    return 0;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Missions_Update);
 
