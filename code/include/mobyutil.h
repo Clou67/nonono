@@ -452,4 +452,6 @@ void InterpolateAnimation(MobyInstance *moby, int flags);
 extern Vec4 AnimationCachePositions[16];
 void MB_SetAnimationFrame(MobyInstance *moby, int animation, int frame, int blend, int flags);
 
+void MB_ClampVecToPlanes(Vec4 &start, Vec4 *end);
+
 #endif

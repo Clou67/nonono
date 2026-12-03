@@ -911,3 +911,5 @@ MB_GetLightColor__FP12MobyInstanceP4Vec4 = 0x002651A0;
 Hero_UpdateCollisionSize__Fv = 0x00231AE0;
 Hero_UpdateScaleEffect__Fv = 0x00229158;
 SetMobyLightFromBlender__FP12MobyInstance = 0x0026BE04;
+
+MB_ClampVecToPlanes__FR4Vec4P4Vec4 = 0x002720F8;

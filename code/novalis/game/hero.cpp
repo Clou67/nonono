@@ -1835,7 +1835,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_WallSloopMoti
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KneeBumpMotion);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetGroundRay);
+void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int relative, float below, float above)
+{
+    Vec4 offset;
+    if (relative) {
+        FastVec3Normalize(&offset, &Hero.gravityDir, -above);
+        FastVec3Add(start, &Hero.position, &offset);
+        FastVec3Normalize(&offset, &Hero.gravityDir, -below);
+        FastVec3Add(end, &Hero.position, &offset);
+        Vec4 clipped;
+        CopyVec4(&clipped, end);
+        MB_ClampVecToPlanes(clipped, start);
+    } else {
+        CopyVec4Inline(&offset, &HeroPosition);
+        CopyVec4Inline(start, &offset);
+        start->z += above;
+        if (start->z < 0.0f) start->z = 0.0f;
+        CopyVec4Inline(end, &offset);
+        end->z += below;
+    }
+}
 
 void Hero_GetGroundRay(Vec4 *start, Vec4 *end, int alongGravity, float startOffset, float length);
 
