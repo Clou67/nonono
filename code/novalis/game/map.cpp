@@ -92,10 +92,41 @@ int Map_FindCacheSlotById(int id)
     return -1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_GetNextMapToPrefetch);
-
 enum { GALACTIC_MAP_LEVEL_COUNT = 20 };
 extern int *GalacticMapIds;
+
+// Picks the next map to load into the cache: the current level's map, then the neighbouring
+// levels of the galactic map, nearest first. Returns -1 once they are all cached.
+int Map_GetNextMapToPrefetch(void)
+{
+    int shift = UnlockableItems[ITEM_MAP_O_MATIC] ? 0x100 : 0;
+
+    int id = MapPage.level + shift;
+    if (Map_FindCacheSlotById(id) == -1)
+        return id;
+
+    int index = 0;
+    if (MapPage.level < GALACTIC_MAP_LEVEL_COUNT) {
+        while (GalacticMapIds[index] != MapPage.level)
+            index++;
+    }
+
+    int step = 1;
+    do {
+        int neighbour = index + step;
+        if (neighbour >= 0) {
+            if (neighbour < GALACTIC_MAP_LEVEL_COUNT && GalacticMapIds[neighbour] != 0) {
+                id = GalacticMapIds[neighbour] + shift;
+                if (Map_FindCacheSlotById(id) == -1)
+                    return id;
+            }
+        }
+
+        step = step > 0 ? -step : 1 - step;
+    } while (step != 4);
+
+    return -1;
+}
 
 int Map_GetGalacticMapIndex(int id)
 {

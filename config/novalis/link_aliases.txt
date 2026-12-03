@@ -847,7 +847,6 @@ Map_OnPauseMenuOpen__Fv = 0x0025A8D0;
 MapPage_Update = 0x0028F868;
 Map_UpdateZoomPan__Fv = 0x0025AFC0;
 Map_ChooseCacheSlotToEvict__Fv = 0x0025ADF8;
-Map_GetNextMapToPrefetch__Fv = 0x0025AC68;
 Map_DecodeLayer__FPUcN30 = 0x0025C290;
 RefreshLevelMissionStatus__Fv = 0x00262760;
 UpdatePauseMenu = 0x0028E600;
