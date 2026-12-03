@@ -6,6 +6,7 @@
 #include "mobyutil.h"
 #include "fastfunc.h"
 #include "hero.h"
+#include "lights.h"
 #include "initlevel.h"
 #include "part.h"
 #include "gameglobals.h"
@@ -207,7 +208,22 @@ void Hero_SyncGadgetColors(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetLightsFromMoby);
+void Hero_SetLightsFromMoby(MobyInstance *moby, MobyInstance *source)
+{
+    unsigned char *sourceRgb = (unsigned char *)&source->lights;
+    int brightness = sourceRgb[4] + sourceRgb[5] + sourceRgb[6];
+    Vec4 lightColor;
+
+    SetMobyLights(moby, brightness * 4 / 10 + ((brightness * 3 / 10) << 8), 12, 12, 0);
+    MB_GetLightDirection(source, &DirectionalLights[12].direction1);
+    MB_GetLightColor(source, &lightColor);
+
+    float total = lightColor.x + lightColor.y + lightColor.z;
+    DirectionalLights[12].color1.x = total * 0.5f;
+    DirectionalLights[12].color1.y = total * 0.4f;
+    DirectionalLights[12].color1.z = total * 0.0f;
+    DirectionalLights[12].color1.w = -0.3f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AddPulsingMobyGlow);
 

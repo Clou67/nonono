@@ -383,6 +383,7 @@ struct AnimLayer {
 void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer);
 extern Vec4 LightDirection __attribute__((section(".data")));
 void MB_GetLightDirection(MobyInstance *moby, Vec4 *out);
+void MB_GetLightColor(MobyInstance *moby, Vec4 *out);
 void MB_UpdateLightAngle(void);
 
 void MobyComputeJointMtxs(MobyInstance *moby, int count, Mtx4 *out);
