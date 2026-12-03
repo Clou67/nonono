@@ -481,4 +481,6 @@ extern LameShadow LameShadows[];
 extern int LameShadowCount;
 void MB_RegisterLameShadow(MobyInstance *moby, float radius);
 
+float OrganicDeltAng(float *value, float target, float *velocity, float acceleration, float braking, float maximumSpeed);
+
 #endif

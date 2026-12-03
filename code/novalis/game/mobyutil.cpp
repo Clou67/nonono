@@ -1272,7 +1272,48 @@ float AccelDeltAng(float &val, float target, float &speed, float gain, float dam
     return remaining;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDeltAng);
+float OrganicDeltAng(float *value, float target, float *velocity, float acceleration, float braking, float maximumSpeed)
+{
+    float distance = FastSubRots(target, *value);
+    float stoppingDistance;
+    float desiredSpeed;
+    float remainingDistance;
+
+    if (*velocity * distance >= 0.0f && distance != 0.0f) {
+        stoppingDistance = *velocity * *velocity / braking * 0.5f;
+        if (FastAbsF(distance) < stoppingDistance) {
+            if (stoppingDistance < FastAbsF(distance) + FastAbsF(*velocity))
+                Delt(*velocity, 0.0f, braking);
+
+            else
+                Delt(*velocity, 0.0f, braking * 1.1f);
+        }
+
+        else {
+            desiredSpeed = FastFSqrt(2.0f * braking * distance);
+            if (maximumSpeed < desiredSpeed)
+                desiredSpeed = maximumSpeed;
+
+            if (distance < 0.0f)
+                DeltAng(*velocity, -desiredSpeed, acceleration, 0);
+
+            else
+                DeltAng(*velocity, desiredSpeed, acceleration, 0);
+        }
+        remainingDistance = FastAbsF(distance);
+        if (FastAbsF(*velocity) < remainingDistance) {
+            *value = FastAddRots(*velocity, *value);
+            return *velocity;
+        }
+        *value = target;
+        return distance;
+    }
+
+    DeltAng(*velocity, 0.0f, braking, 0);
+    *value = FastAddRots(*velocity, *value);
+    return *velocity;
+}
+
 
 unsigned int Float_To_RGBA(float r, float g, float b, float alpha)
 {
