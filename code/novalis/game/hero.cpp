@@ -1569,7 +1569,30 @@ void Hero_ZeroThrustVars(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetIdealThrustFromPad);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetIdealThrustForWalk);
+extern HeroJumpSpeedTweaks HeroJumpSpeeds;
+void Hero_GetIdealThrustFromPad(float scale, int mode);
+
+void Hero_GetIdealThrustForWalk(void)
+{
+    Hero_GetIdealThrustFromPad(1.0f, 0);
+
+    if (0.0f < Hero.idealSpeed) {
+        if (Hero.idealSpeed < HeroJumpSpeeds.minRunSpeed)
+            Hero.idealSpeed = HeroJumpSpeeds.lowStepSpeed * frameTime;
+
+        else
+            Hero.idealSpeed = HeroJumpSpeeds.stepSpeed * frameTime;
+    }
+
+    if (Hero.state == HERO_STATE_WADE) {
+        float scaledSpeed = Hero.idealSpeed * 0.8f;
+        float minimumSpeed = frameTime * 2.5f;
+        Hero.idealSpeed = scaledSpeed;
+
+        if (scaledSpeed < minimumSpeed)
+            Hero.idealSpeed = minimumSpeed;
+    }
+}
 
 void FastEulerToMtx1(Mtx4 *out, Vec4 *angles);
 void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *out);
