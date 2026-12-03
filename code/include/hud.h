@@ -309,3 +309,5 @@ extern float HudSlideOutCurve[24];
 #endif
 
 void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t minU, int32_t minV, int32_t maxU, int32_t maxV, int32_t alpha);
+
+void Hud_DrawFlatOverlay(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);

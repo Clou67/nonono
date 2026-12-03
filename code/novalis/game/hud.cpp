@@ -1448,7 +1448,29 @@ void Hud_DrawTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawFlatOverlay);
+void Hud_DrawFlatOverlay(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha)
+{
+    uint64_t *packet;
+
+    vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
+    packet = (uint64_t *)++vu1_bufPtr.tag;
+    packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
+    packet[1] = 0x5353106;
+    packet[2] = HudTex_Bind(frame);
+    packet[3] = 0x156;
+    packet[4] = (uint64_t)alpha << 24 | 0x7F7F7F;
+    packet[5] = 0;
+    HudStateData *hud = &Hud;
+    packet[6] = ((x << 4) + Scrn.minX - 8) | ((uint64_t)((y << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[7] = (height << 20) + (width << 4);
+    packet[8] = (((x + width) << 4) + Scrn.minX - 8) | ((uint64_t)(((y + height) << 4) + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[9] = 0;
+    vu1_bufPtr.tag += 5;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTexHeaderQuad);
 
