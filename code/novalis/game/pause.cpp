@@ -1416,7 +1416,30 @@ int ItemView_OnExit(ItemViewWidget *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ItemView_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ItemView_Draw);
+int ItemView_Draw(MenuScreen *screen)
+{
+    MenuScreen *grid = PauseMenu.current->focus;
+    if (UnlockableItems[grid->data.grid.cells[grid->data.grid.selectedCell].itemId] == 0)
+        return 0;
+
+    if (screen->data.preview.moby != 0) {
+        DrawMobyListProc(screen->data.preview.moby, 1);
+
+        if (screen->data.preview.secondMoby != 0)
+            DrawMobyListProc(screen->data.preview.secondMoby, 1);
+
+        return 8;
+    }
+
+    FontWindow window;
+    FlipAndExploreTimersVU1(0);
+    Menu_InitSpriteRect(&window, (MenuClipWidget *)screen);
+    window.line_spacing = 16;
+    window.flags = 3;
+    FontPrintWindowMedium(&window, 0x80FFA888UL, msg_string(0x4F4D), -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
 
 void ItemView_SpinMobyUpdate(MobyInstance *moby)
 {

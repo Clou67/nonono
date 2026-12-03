@@ -82,7 +82,8 @@ struct WeaponMenuListData {
 
 // A grid of cells; each cell can name the resource to stream while it is selected.
 struct MenuGridCell {
-    char unk00[8];
+    char unk00[6];
+    short itemId;
     short resource;
 };
 
@@ -160,6 +161,11 @@ struct MenuScreen {
         MenuGridData grid;
         MenuSaveSlotData save;
         MenuStreamData stream;
+        struct {
+            char unk00[0x14];
+            MobyInstance *moby;
+            MobyInstance *secondMoby;
+        } preview;
         struct {
             int unk00;
             int flags;
@@ -540,6 +546,7 @@ void *Menu_AllocStreamBuffer(int flags);
 int MessageBox_OnEnter(MessageBoxWidget *widget);
 
 void Menu_InitStreamBuffers(int mode);
+int ItemView_Draw(MenuScreen *screen);
 int MusicWidget_OnEnter(MusicWidget *widget);
 int MusicWidget_OnExit(MusicWidget *widget);
 
