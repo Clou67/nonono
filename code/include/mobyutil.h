@@ -500,3 +500,5 @@ void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
 void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int32_t sequence, int32_t frame, int32_t blendFrames, int32_t update);
 
 #endif
+
+void CollDamageMobyDirect(MobyInstance *target, COLL_DAM_IN damage);

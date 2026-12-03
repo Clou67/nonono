@@ -899,7 +899,35 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleDamag
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026F868);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DamageMobyList);
+// Damages every moby of the list except skip, pushing each one away from the center.
+void MB_DamageMobyList(MobyInstance *damager, Vec4 *center, MobyInstance **list, int32_t count, MobyInstance *skip, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight)
+{
+    Vec4 origin = *center;
+    COLL_DAM_IN damage;
+    float *originPtr = (float *)&origin;
+
+    for (int32_t index = 0; index < count; index++) {
+        MobyInstance *target = list[index];
+        if (target == skip)
+            continue;
+
+        damage.pMoby = damager;
+        damage.damageIndex = damager->oClass;
+        damage.damageFlags = flags;
+        damage.damageHp = damageHp;
+        damage.flags = flags;
+        damage.damageClass = damageClass;
+        damage.damageStrength = damageStrength;
+
+        float angle = FastArcTan(target->pos.x - originPtr[0], target->pos.y - originPtr[1]);
+        damage.momentum.x = FastAngleSinF(angle) * pushSpeed;
+        damage.momentum.y = FastAngleCosF(angle) * pushSpeed;
+        damage.momentum.z = pushHeight;
+        damage.momentum.w = 5627.925f;
+        CollDamageMobyDirect(list[index], damage);
+    }
+}
+
 
 static const float DAMAGE_PUSH_TAG = 5627.9248046875f;
 
