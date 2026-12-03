@@ -907,3 +907,4 @@ Vendor_DrawScrollText__FPciif = 0x002B1838;
 Hero_ComputeTargetScore__FP12MobyInstanceffffPi = 0x0022DFF0;
 Hud_DrawFlatOverlay__Fiiiiii = 0x002502C8;
 PrepareChallengeModeSave__Fi = 0x0029A710;
+Hero_AlignToGravityInAir__Fv = 0x00236358;

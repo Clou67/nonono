@@ -95,7 +95,9 @@ struct HeroState {
     Vec4 position;
     // z is the yaw.
     Vec4 rotation;
-    char unkA0[0x10];
+    float tiltSpeedX;            // 0xA0: spring speeds of the rotation.x and .y
+    float tiltSpeedY;
+    char unkA8[8];
     Vec4 gravityPoint;           // 0xB0: the point gravity pulls toward in HERO_GRAVITY_TO_POINT
     // The point enemies aim at.
     Vec4 aimPos;
@@ -151,7 +153,8 @@ struct HeroState {
     short noJumps;
     short edgeStop;
     short splineWallHitTimer;
-    char unk1F8[0x28];
+    short magnetWalkTimer;
+    char unk1FA[0x26];
     float collTop;
     float collBottom;
     float collTopTarget;

@@ -2617,7 +2617,44 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_Turn3D_XYZ);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AlignToGravityInAir);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AlignToGravity);
+void Hero_AlignToGravityInAir(void);
+
+// Tilts the hero back to upright when gravity is normal; with gravity changes or magnet walking, tilts
+// to the gravity direction.
+void Hero_AlignToGravity(void)
+{
+    int mode = Hero.gravityMode;
+    if (Hero.magnetWalkTimer)
+        mode = 1;
+
+    switch (mode) {
+        case 0: {
+            float tiltTargets[2];
+            int state = Hero.state;
+
+            if ((unsigned int)(state - HERO_STATE_GRAPPLE_PULL) < 2)
+                return;
+
+            int type = Hero.stateType;
+            if (type == 0x11 || type == 0x15 || type == 0x16)
+                return;
+
+            if (state == HERO_STATE_DEATH_FALL || state == HERO_STATE_SLIDE || state == HERO_STATE_SWING_FALL || state == HERO_STATE_SWING)
+                return;
+
+            tiltTargets[0] = 0.0f;
+            tiltTargets[1] = 0.0f;
+            AccelDeltAng(Hero.rotation.x, -tiltTargets[0], Hero.tiltSpeedX, transStepScaleSq * 0.015f, transStepScaleSq * 0.3f, frameTime * 5.2359877f, 0);
+            AccelDeltAng(Hero.rotation.y, -tiltTargets[1], Hero.tiltSpeedY, transStepScaleSq * 0.015f, transStepScaleSq * 0.3f, frameTime * 5.2359877f, 0);
+            break;
+        }
+
+        case 1:
+        case 2:
+            Hero_AlignToGravityInAir();
+            break;
+    }
+}
 
 void Hero_ApplyFriction(float friction)
 {
