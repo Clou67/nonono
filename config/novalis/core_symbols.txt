@@ -714,3 +714,4 @@ PartSpinSizeBoost = 0x0013E530; // size:0x1
 HeroHeadScale = 0x0015EE14;
 HeroItemScale = 0x0015EE18;
 sceVu0Normalize = 0x00125180;
+BoardAnimTable = 0x001415CC;

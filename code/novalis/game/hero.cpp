@@ -8606,7 +8606,35 @@ void Hero_ClearBoardMoby(void)
     Hero.animLinkTable = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBoardAnim);
+// Pairs of (animation, board animation), terminated by an animation of -1.
+extern short *BoardAnimTable[];
+
+int Hero_GetBoardAnim(int animation, int *boardAnimation)
+{
+    short *table = BoardAnimTable[0];
+    short *pair;
+
+    if (table == 0)
+        return 0;
+
+    if (table[0] != -1) {
+        pair = table;
+
+        do {
+            if (animation == pair[0]) {
+                *boardAnimation = pair[1];
+
+                return 1;
+            }
+
+            pair += 2;
+        } while (pair[0] != -1);
+    }
+
+    *boardAnimation = 0;
+
+    return 0;
+}
 
 void Hero_TransBoardAnim(int animation, int frame, float blend)
 {
