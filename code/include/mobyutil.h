@@ -464,4 +464,12 @@ void MB_StartKick(MobyInstance *moby, KickVars *kick, int animation, int flags, 
 
 void MB_SpawnGridParticles(Vec4 *position);
 
+struct LameShadow {
+    Vec4 position;
+    Vec4 normal;
+};
+extern LameShadow LameShadows[];
+extern int LameShadowCount;
+void MB_RegisterLameShadow(MobyInstance *moby, float radius);
+
 #endif

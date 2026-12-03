@@ -704,7 +704,26 @@ void MB_QuatToEuler(Vec4 *out, Vec4 *angles)
     FastQuaternionMult(out, out, &zRotation);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_RegisterLameShadow);
+void MB_RegisterLameShadow(MobyInstance *moby, float radius)
+{
+    if (!moby->drawn || LameShadowCount >= 32)
+        return;
+
+    CopyVec4Inline(&LameShadows[LameShadowCount].position, &moby->pos);
+    float height = MB_CollLineDown(&moby->pos, 0.5f, 0);
+    if (!CollHotspot())
+        return;
+
+    LameShadows[LameShadowCount].position.z = height + 0.025f;
+    CopyVec4Inline(&LameShadows[LameShadowCount].normal, &MemSlots.collisionNormal);
+    float fade = (8.0f - FastAbsF(moby->pos.z - height)) * 0.125f;
+    if (fade < 0.25f)
+        fade = 0.25f;
+
+    LameShadow *shadow = &LameShadows[LameShadowCount];
+    LameShadowCount++;
+    shadow->position.w = radius * fade;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EFF0);
 

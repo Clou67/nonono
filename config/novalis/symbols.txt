@@ -980,7 +980,7 @@ CollDamageMobyDirect_2 = 0x0026EAA8; // type:func size:0x138
 MB_CollLineMulti = 0x0026EBE8; // type:func size:0x14C
 CollWaterHeight__FP4Vec4T0 = 0x0026ED38; // type:func size:0xF8
 MB_QuatToEuler__FP4Vec4T0 = 0x0026EE30; // type:func size:0x94
-MB_RegisterLameShadow = 0x0026EEC8; // type:func size:0x128
+MB_RegisterLameShadow__FP12MobyInstancef = 0x0026EEC8; // type:func size:0x128
 MB_SetZBoundsFromPos__FP12MobyInstancef = 0x0026EFF8; // type:func size:0x24
 MB_SetZBoundsFromGround__FP12MobyInstance = 0x0026F020; // type:func size:0xC0
 MB_SetZBoundsFromFloorCeil = 0x0026F0E0; // type:func size:0x220
@@ -2318,7 +2318,7 @@ DrawSdata15F410 = 0x0015F410; // size:0x4
 DrawSdata15F414 = 0x0015F414; // size:0x4
 EffectTexCnt = 0x0015F41C; // size:0x4
 EffectTextureData = 0x0015F420; // size:0x4
-DrawSdata15F434 = 0x0015F434; // size:0x4
+LameShadowCount = 0x0015F434; // size:0x4
 EffectTableCnt = 0x0015F438; // size:0x4
 EffectTableEntries = 0x0015F43C; // size:0x4
 EffectTableOffsets = 0x0015F440; // size:0x4
@@ -2805,3 +2805,5 @@ HudSlideInCurve = 0x0017E820;
 HudSlideOutCurve = 0x0017E880;
 
 MenuAnimationResources = 0x001B9F58;
+
+LameShadows = 0x0016E500;
