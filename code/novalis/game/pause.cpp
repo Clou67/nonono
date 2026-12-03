@@ -2447,7 +2447,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_SetupMob
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_StashImage);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SaveGame_SaveMapState);
+void SaveGame_SaveMapState(char *buffer, int slot)
+{
+    memcard_globals *card = &g_memcard;
+    int saving = 1;
+
+    sceCdReadClock(&LastSaveTime);
+    sceScfGetLocalTimefromRTC(&LastSaveTime);
+    map_SaveLevelObjectState();
+    map_SaveRevealMask(&MapRevealMasks[Level * MAP_REVEAL_MASK_SIZE]);
+    memcard_MakeWholeSave(buffer);
+    card->autosave = saving;
+    card->addr = buffer;
+    card->memcards[0].saveslot = slot;
+    card->useslot = 0;
+
+    if (card->nextstage < 0) {
+        card->nextslot = 0;
+        card->nextstage = MC_STAGE_WRITE_WHOLE_SAVE;
+    }
+}
 
 void SaveGame_Write(char *buffer, int slot)
 {
