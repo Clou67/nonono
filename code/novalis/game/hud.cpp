@@ -448,18 +448,57 @@ void HudEntry_UpdateCounterSlide(HudEntry *entry)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B8F8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", OxygenHud_Update);
+void OxygenHud_Update(HudEntry *entry)
+{
+    HudEntry_UpdateCounter(entry);
+
+    OxygenBubble *bubble = &OxygenBubbles[gsFrame % 2];
+    int32_t index = gsFrame % 2;
+
+    for (; index < OXYGEN_BUBBLE_COUNT; index += 2, bubble += 2) {
+        float size;
+        if (index < 10)
+            size = OxygenBubbleSizeLarge;
+
+        else if (index < 30)
+            size = OxygenBubbleSizeMedium;
+
+        else
+            size = OxygenBubbleSizeSmall;
+
+        float limitX = size - 17.0f;
+        float limitY = size - 116.0f;
+        float negativeLimitX = -limitX;
+        float negativeLimitY = -limitY;
+
+        bubble->x += bubble->velocityX;
+        bubble->y += bubble->velocityY;
+
+        if (bubble->x < limitX) {
+            bubble->x = limitX;
+            bubble->velocityX = -bubble->velocityX;
+        }
+
+        if (negativeLimitX < bubble->x) {
+            bubble->x = negativeLimitX;
+            bubble->velocityX = -bubble->velocityX;
+        }
+
+        if (bubble->y < limitY) {
+            bubble->y = limitY;
+            bubble->velocityY = -bubble->velocityY;
+        }
+
+        if (negativeLimitY < bubble->y) {
+            bubble->y = negativeLimitY;
+            bubble->velocityY = -bubble->velocityY;
+        }
+    }
+}
+
+
 
 // The oxygen meter's bubbles; they drift inside the meter, and y is also the air level that shows them.
-struct OxygenBubble {
-    float x;
-    float y;
-    float velocityX;
-    float velocityY;
-};
-
-extern OxygenBubble OxygenBubbles[OXYGEN_BUBBLE_COUNT];
-
 int32_t DrawOxygenMeter(HudEntry *entry)
 {
     int32_t x;
