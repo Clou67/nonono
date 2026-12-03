@@ -1045,7 +1045,33 @@ void Sprite_DrawRotated(float centerX, float centerY, float quadWidth, float qua
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021C950);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawTextShadow);
+// Draws the darkened text box backdrop: the full rectangle and a stepped edge on both sides.
+void DrawTextShadow(int top, int bottom, int left, int right, int alpha)
+{
+    int color = (alpha << 24) | 0x40404;
+
+    int topIn = top + 1;
+    int leftOut = left - 2;
+    DrawRectOverlay(top, bottom, left, right, color);
+
+    int topOut = top + 2;
+    int bottomIn = bottom - 1;
+    int leftTop = left - 3;
+    DrawRectOverlay(topIn, bottomIn, leftOut, left, color);
+
+    int bottomOut = bottom - 2;
+    DrawRectOverlay(topOut, bottomOut, leftTop, leftOut, color);
+
+    top += 4;
+    bottom -= 4;
+    DrawRectOverlay(top, bottom, left - 4, leftTop, color);
+
+    int rightOut = right + 2;
+    int rightTop = right + 3;
+    DrawRectOverlay(topIn, bottomIn, right, rightOut, color);
+    DrawRectOverlay(topOut, bottomOut, rightOut, rightTop, color);
+    DrawRectOverlay(top, bottom, rightTop, right + 4, color);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawRoundedRect);
 

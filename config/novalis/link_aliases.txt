@@ -162,7 +162,6 @@ Hud_DrawTexQuad__Fiiiiii = 0x002500E0;
 Hud_DrawTexQuadF__Fiiiiiiii = 0x00250B00;
 Hud_DrawFlatRect__FiiiiUli = 0x00251528;
 Hud_DrawFlatRectFixed__FiiiiUli = 0x002516B0;
-DrawTextShadow__Fiiiii = 0x0021C958;
 DrawSprite__FiiiiiiiiUlUl = 0x0021BE90;
 FontSet__Fi = 0x0021AE98;
 MB_RequestHelpMessage__Fii = 0x00279000;
