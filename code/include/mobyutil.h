@@ -454,4 +454,6 @@ void MB_SetAnimationFrame(MobyInstance *moby, int animation, int frame, int blen
 
 void MB_ClampVecToPlanes(Vec4 &start, Vec4 *end);
 
+float MB_DeltAngSpeed(float current, float target, float *speed, float acceleration, float drag, float maximumSpeed);
+
 #endif

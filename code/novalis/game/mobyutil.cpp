@@ -230,7 +230,35 @@ void MB_CosineInterpolateAngVec(float fraction, Vec4 *out, Vec4 *from, Vec4 *to)
     out->z = FastAddRots(from->z, FastSubRots(to->z, from->z) * weight);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DeltAngSpeed);
+float MB_DeltAngSpeed(float current, float target, float *speed, float acceleration, float drag, float maximumSpeed)
+{
+    float difference = FastSubRots(target, current);
+    float steering = difference / 0.15707964f;
+
+    if (steering > 1.0f)
+        steering = 1.0f;
+
+    else if (steering < -1.0f)
+        steering = -1.0f;
+
+    *speed += acceleration * steering - drag * *speed;
+
+    if (maximumSpeed != 0.0f) {
+        if (*speed > maximumSpeed)
+            *speed = maximumSpeed;
+
+        else if (*speed < -maximumSpeed)
+            *speed = -maximumSpeed;
+    }
+
+    if (*speed > FastAbsF(difference))
+        *speed = FastAbsF(difference);
+
+    else if (*speed < -FastAbsF(difference))
+        *speed = -FastAbsF(difference);
+
+    return FastAddRots(current, *speed);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDeltAngSpeed);
 
