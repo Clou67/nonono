@@ -515,4 +515,7 @@ void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScal
 extern int32_t QuaternionNextAxes[];
 void MB_MtxToQuat(Vec4 *quaternion, Mtx4 *matrix);
 
+uint32_t MB_SplineCrossCheck(int32_t *splineIds, int32_t count, float radius, int32_t spline, Vec4 *position);
+int32_t MB_SplineFindRouteNode(int32_t *splineIds, int32_t splineCount, int32_t pathIndex, float radius, Vec4 *start, Vec4 *target, Vec4 *goal);
+
 #endif

@@ -3122,7 +3122,76 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276CB0)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollideSplineWall);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineFindRouteNode);
+int32_t MB_SplineFindRouteNode(int32_t *splineIds, int32_t splineCount, int32_t pathIndex, float radius, Vec4 *start, Vec4 *target, Vec4 *goal)
+{
+    Vec4 side;
+    Vec4 left;
+    Vec4 right;
+    MobyPath *path;
+    int32_t blocked = 0;
+    int32_t mask;
+    int32_t nearestPoint;
+    int32_t pointIndex;
+    int32_t splineIndex;
+    float nearest;
+    float sideX;
+    int32_t fromMask, toMask;
+
+    for (splineIndex = 0; splineIndex < splineCount; splineIndex++) {
+        if (radius != 0.0f) {
+            FastSubVec3(&side, start, target);
+            FastVec3Normalize(&side, &side, radius);
+            sideX = side.x;
+            side.w = sideX;
+            side.x = side.y;
+            side.y = -sideX;
+            FastSubVec3(&left, start, &side);
+            FastVec3Add(&right, start, &side);
+            if (MB_LineCrossesSpline(splineIds[splineIndex], &left, target))
+                blocked = 1;
+
+            else if (MB_LineCrossesSpline(splineIds[splineIndex], &right, target))
+                blocked = 1;
+        }
+
+        else if (MB_LineCrossesSpline(splineIds[splineIndex], start, target))
+            blocked = 1;
+
+        if (blocked)
+            break;
+    }
+
+    if (blocked) {
+        path = Splines[pathIndex];
+        fromMask = MB_SplineCrossCheck(splineIds, splineCount, radius, pathIndex, start);
+        toMask = MB_SplineCrossCheck(splineIds, splineCount, radius, pathIndex, target);
+        mask = MB_SplineSegmentsReachable(pathIndex, fromMask, toMask);
+        if (mask != 0) {
+            nearest = 10000.0f;
+            nearestPoint = -1;
+            for (pointIndex = 0; pointIndex < path->pointCount; pointIndex++) {
+                if ((mask >> pointIndex) & 1) {
+                    float distance = FastVec3DistLen(&path->points[pointIndex], target);
+                    if (distance < nearest) {
+                        nearest = distance;
+                        nearestPoint = pointIndex;
+                    }
+                }
+            }
+
+            if (nearestPoint >= 0) {
+                CopyVec4Inline(goal, &path->points[nearestPoint]);
+                return 1;
+            }
+        }
+
+        return 0;
+    }
+
+    CopyVec4Inline(goal, target);
+    return 1;
+}
+
 
 void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int32_t *node, float *remaining, Vec4 *out)
 {

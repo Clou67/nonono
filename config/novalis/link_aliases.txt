@@ -881,3 +881,4 @@ ShadowRasterizeTri__Fii = 0x0029C7A0;
 
 Lerp_vec4__FP4Vec4N20f = 0x002705B8;
 CollDamageMobyDirect__FP12MobyInstanceG11COLL_DAM_IN = 0x0026E968;
+MB_SplineCrossCheck__FPiifiP4Vec4 = 0x00276A48;
