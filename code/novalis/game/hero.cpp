@@ -7241,7 +7241,33 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpLandTrans
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CrouchJumpTransitions);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ProbeCollAlongVelocity);
+int Hero_ProbeCollAlongVelocity(void)
+{
+    HeroState *hero = &Hero;
+    Vec4 lineStart, lineEnd;
+    float heightDelta;
+
+    if (hero->flatSpeed < hero->collRadius / (float)FastScaleRoundInt(20))
+        return 0;
+
+    if (0.52359879f < FastDiffRots(FastArcTan(hero->displacement.x, hero->displacement.y), hero->rotation.z))
+        return 0;
+
+    CopyVec4Inline(&lineStart, &hero->position);
+    lineStart.x += FastAngleSinF(hero->rotation.z) * hero->collRadius * 0.75f;
+    lineStart.y += FastAngleCosF(hero->rotation.z) * hero->collRadius * 0.75f;
+    CopyVec4Inline(&lineEnd, &lineStart);
+    lineStart.z += 0.47f;
+    lineEnd.z -= 1.0f;
+
+    if (CollLine(&lineStart, &lineEnd, 2, hero->moby, 0)) {
+        heightDelta = MemSlots.collisionPoint.z - hero->position.z;
+        if (heightDelta < 0.37f && -1.0f < heightDelta)
+            return 1;
+    }
+
+    return 0;
+}
 
 int Hero_CheckGadgetReady(void)
 {
