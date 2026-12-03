@@ -67,6 +67,16 @@ struct MenuTextListData {
     int scroll;
 };
 
+// A vertical list of icons; the list scrolls to keep the cursor in view.
+struct MenuIconListData {
+    char unk00[0xC];
+    int cursor;
+    int count;
+    char unk14[0x18];
+    int firstY;     // 0x2C: y of the first icon row
+    int firstShown; // 0x30: first icon row that is visible
+};
+
 struct WeaponMenuItem {
     short icon;
     short frame;
@@ -164,6 +174,7 @@ struct MenuScreen {
         MenuGridData grid;
         MenuSaveSlotData save;
         MenuStreamData stream;
+        MenuIconListData icons;
         struct {
             char unk00[0x14];
             MobyInstance *moby;

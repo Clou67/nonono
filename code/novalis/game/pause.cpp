@@ -575,7 +575,62 @@ int HudTableHandleExit(MenuScreen *screen)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", IconList_Update);
+int IconList_Update(MenuScreen *screen)
+{
+    int buttons;
+    int previousCursor;
+    int listHeight;
+    int visibleRows;
+    int lastRowOffset;
+
+    if ((padState.hudBitsOn & (PAD_START | PAD_SELECT | PAD_R3)) && !PauseMenu.closeLocked)
+        return 1;
+
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        MenuPage *previousPage = PauseMenu.current->back;
+        if (previousPage)
+            PauseMenu.next = previousPage;
+
+        else if (!PauseMenu.closeLocked)
+            return -1;
+    }
+
+    buttons = padState.hudBitsOn;
+    previousCursor = screen->data.icons.cursor;
+
+    if ((buttons & PAD_UP) && previousCursor != 0)
+        screen->data.icons.cursor--;
+
+    if (buttons & PAD_DOWN) {
+        if (screen->data.icons.cursor + 1 < screen->data.icons.count)
+            screen->data.icons.cursor++;
+    }
+
+    if (screen->data.icons.cursor != previousCursor)
+        sound_PlayMobySound(1, 0x11, screen->moby);
+
+    listHeight = screen->height * 16;
+
+    if (listHeight / 0x260 >= screen->data.icons.count) {
+        screen->data.icons.firstY = 0x60;
+    } else {
+        visibleRows = (listHeight - 0x28) / 0x260;
+
+        if (screen->data.icons.firstShown >= screen->data.icons.cursor) {
+            screen->data.icons.firstShown = screen->data.icons.cursor - 1;
+            if (screen->data.icons.firstShown < 0)
+                screen->data.icons.firstShown = 0;
+        }
+
+        lastRowOffset = visibleRows - 2;
+        if (screen->data.icons.firstShown < screen->data.icons.cursor - lastRowOffset)
+            screen->data.icons.firstShown = screen->data.icons.cursor - lastRowOffset;
+
+        screen->data.icons.firstY = 0x190 - screen->data.icons.firstShown * 0x260;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", IconList_Draw);
 
