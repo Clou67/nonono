@@ -598,7 +598,8 @@ struct GadgetModelEntry {
     int readyAnimation;         // 0x28: the animation the arms play while the item is ready
     char unk_2C[0xC];
     unsigned short icon;        // 0x38
-    char unk_3A[6];
+    short previewOClass;        // 0x3A: the moby the pause menu shows for the item, -1 for none
+    char unk_3C[4];
     short weaponNameText;       // 0x40
     char unk_42[2];
     short weaponDescriptionText; // 0x44

@@ -1456,7 +1456,48 @@ int ItemView_OnExit(ItemViewWidget *widget)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ItemView_Update);
+int ItemView_Update(MenuScreen *screen)
+{
+    MenuScreen *grid = PauseMenu.current->focus;
+    int item = grid->data.grid.cells[grid->data.grid.selectedCell].itemId;
+    short currentClass;
+    if (screen->data.preview.moby != 0)
+        currentClass = screen->data.preview.moby->oClass;
+    else
+        currentClass = -1;
+
+    short wanted = Gadgets[item].previewOClass;
+    if (wanted != -1 && currentClass == -1) {
+        MobyInstance *moby = Menu_CreateMoby(wanted);
+        if (moby != 0) {
+            screen->data.preview.moby = moby;
+            moby->modeBits = 0;
+            moby->pos.x = GameCamera.posX + 6.0f;
+            moby->pos.y = GameCamera.posY;
+            moby->pos.z = GameCamera.posZ - 0.3f;
+            moby->rotation.z = 3.1415927f;
+            moby->pUpdate = ItemView_SpinMobyUpdate;
+            *(MenuScreen **)moby->pVar = screen;
+        }
+    } else if (wanted == -1) {
+        screen->data.preview.moby = Menu_DeleteMoby(screen->data.preview.moby);
+    } else if (currentClass != wanted) {
+        MobyInstance *moby = Menu_CreateMoby(wanted);
+        if (moby != 0) {
+            moby->modeBits = 0;
+            MobyInstance *old = screen->data.preview.moby;
+            CopyVec4Inline(&moby->pos, &old->pos);
+            CopyVec4Inline(&moby->rotation, &old->rotation);
+            moby->pUpdate = old->pUpdate;
+            *(MenuScreen **)moby->pVar = screen;
+        }
+
+        Menu_DeleteMoby(screen->data.preview.moby);
+        screen->data.preview.moby = moby;
+    }
+
+    return 0;
+}
 
 int ItemView_Draw(MenuScreen *screen)
 {
