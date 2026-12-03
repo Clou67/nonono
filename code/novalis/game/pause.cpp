@@ -2334,7 +2334,38 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpda
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateC);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateD);
+void MenuHero_MobyUpdateD(MobyInstance *moby)
+{
+    MenuHeroVars *vars = (MenuHeroVars *)moby->pVar;
+    MobyInstance *source = vars->hero->sourceMoby;
+    Mtx4 bone;
+
+    if (moby->animationFlags & MOBY_ANIMATION_ENDED) {
+        if ((short)moby->oClass == 0x25F) {
+            if (moby->updateId == 6) {
+                if (--moby->state == 0) {
+                    if (moby->animationId != 1)
+                        MB_SetAnimation(moby, 1, 0, 10);
+                }
+
+                else if (moby->animationId != 6)
+                    MB_SetAnimation(moby, 6, 0, 0);
+            }
+
+            else if (moby->animationId != 1)
+                MB_SetAnimation(moby, 1, 0, 0);
+        }
+
+        else if (moby->animationId != 1)
+            MB_SetAnimation(moby, 1, 0, 0);
+    }
+
+    MB_GetBoneTransformation(source, 5, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    FastMtx4Copy(&moby->transform, &bone);
+    MB_NormalizeMtx3Columns(&moby->transform);
+    PostUpdateMobyBsphere(moby);
+}
 
 void MenuHero_MobyUpdateE(MobyInstance *moby)
 {

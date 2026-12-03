@@ -826,7 +826,6 @@ MenuHero_Update = 0x00297D70;
 MenuHero_MobyUpdateA__FP12MobyInstance = 0x00298578;
 MenuHero_MobyUpdateB__FP12MobyInstance = 0x00298730;
 MenuHero_MobyUpdateC__FP12MobyInstance = 0x00298820;
-MenuHero_MobyUpdateD__FP12MobyInstance = 0x002989C8;
 MenuHero_MobyUpdateF__FP12MobyInstance = 0x00298B88;
 LoadMenuRatchetModel__FP12MobyInstanceN20PP12MobyInstanceN23 = 0x00299A78;
 Vendor_HudUpdate = 0x002B3130;
