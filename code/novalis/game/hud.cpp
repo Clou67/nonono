@@ -725,7 +725,7 @@ void Moby849Hud_Update(HudEntry *entry)
         entry->maximum = 10;
     else
         entry->maximum = 5;
-    if (Hero.items[0].itemId == ITEM_SUCK_CANNON && !Hero.type)
+    if (Hero.items[0].itemId == GADGET_SUCK_CANNON && !Hero.type)
         entry->timer = FastScaleRoundInt(120) + 30;
     else if (entry->timer > 30)
         entry->timer = 30;
@@ -898,7 +898,7 @@ void UpdateQuickSelect(HudEntry *entry)
 
             ActionUsageStats[USAGE_QUICK_SELECT].levelMask = ActionUsageStats[USAGE_QUICK_SELECT].levelMask | (1 << Level) | USAGE_STAT_USED;
 
-            if (itemId == ITEM_DRONE_DEVICE)
+            if (itemId == GADGET_DEFENSE_DROIDS)
                 Hero.launchDrones = 1;
 
             else

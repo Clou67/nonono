@@ -178,7 +178,7 @@ void PurchaseHandler(void)
         }
 
         else {
-            int price = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+            int price = UnlockableItems[GADGET_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
 
             if (HeroBolts < price)
                 sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
@@ -283,7 +283,7 @@ void PurchaseHandler(void)
             if (VendorMenu.rows[VendorMenu.cursor].isAmmo == VendorPurchaseConfirmed)
                 requiredBolts = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice * VendorAmmoQuantity : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice * VendorAmmoQuantity;
 
-            else if (UnlockableItems[ITEM_PERSUADER])
+            else if (UnlockableItems[GADGET_PERSUADER])
                 requiredBolts = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts;
 
             else
@@ -327,7 +327,7 @@ void PurchaseHandler(void)
             }
 
             else {
-                purchaseCost = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+                purchaseCost = UnlockableItems[GADGET_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
 
                 if (HeroBolts >= purchaseCost) {
                     Vendor_PlayDudeSpeech(2);
@@ -570,7 +570,7 @@ void vendor_PreUpdate(void)
         }
 
         if (VendorMenu.frames <= FastScaleRoundInt(36))
-            RegisterPreDraw(Vendor_DrawMobyHighlight, VendorMenu.vendorMoby);
+            RegisterPostDraw(Vendor_DrawMobyHighlight, VendorMenu.vendorMoby);
 
         if (VendorMenu.ammoDiscount == 0) {
             FUN_00316dd0(&VendorMenu.eye);
@@ -1048,7 +1048,7 @@ message:
     FontPrintWindowSmall(&box, 0x80F0F0F0L, msg_string(messageId), -1);
     return;
 purchase:
-    cost = UnlockableItems[ITEM_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+    cost = UnlockableItems[GADGET_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
     if (HeroBolts >= cost) {
         FontPrintSmallLeft(6, 6, 0x80F0F0F0L, msg_string(HELP_STR_PURCHASE), -1);
         FontPrintSmallLeft(2, 0x20, 0x80F0F0F0L, msg_string(HELP_STR_YES_2), -1);

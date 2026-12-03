@@ -1052,7 +1052,7 @@ int MapPage_Update(MenuScreen *screen)
 
     mapId = Map.level;
 
-    if (UnlockableItems[ITEM_MAP_O_MATIC] != 0)
+    if (UnlockableItems[GADGET_MAPOMATIC] != 0)
         mapId += 0x100;
 
     slot = Map_FindCacheSlotById(mapId);
@@ -2364,7 +2364,7 @@ int MenuHero_Update(MenuHeroState *hero)
             moby->pUpdate = MenuHero_MobyUpdateA;
             moby->modeBits = NO_POST_UPDATE;
 
-            if (loadedItem == ITEM_WALLOPER) {
+            if (loadedItem == GADGET_WALLOPER) {
                 AttachManipulator(hero->sourceMoby, 0, &MenuItemManipulator);
                 MenuItemManipulator.scale.x = 0;
                 MenuItemManipulator.scale.y = 0;
@@ -2468,7 +2468,7 @@ int MenuHero_Update(MenuHeroState *hero)
 
     moby = hero->persuaderMoby;
     previousPersuaderClass = (moby != 0) ? (short)moby->oClass : -1;
-    requestedClass = UnlockableItems[ITEM_PERSUADER] ? OCLASS_PERSUADER_407 : -1;
+    requestedClass = UnlockableItems[GADGET_PERSUADER] ? OCLASS_PERSUADER_407 : -1;
 
     if (previousPersuaderClass != requestedClass) {
         moby = Menu_DeleteMoby(moby);
@@ -2488,7 +2488,7 @@ int MenuHero_Update(MenuHeroState *hero)
 
     moby = hero->mapperMoby;
     previousMapperClass = (moby != 0) ? (short)moby->oClass : -1;
-    requestedClass = UnlockableItems[ITEM_MAP_O_MATIC] ? OCLASS_MAPPER : -1;
+    requestedClass = UnlockableItems[GADGET_MAPOMATIC] ? OCLASS_MAPPER : -1;
 
     if (previousMapperClass != requestedClass) {
         moby = Menu_DeleteMoby(moby);
@@ -2508,7 +2508,7 @@ int MenuHero_Update(MenuHeroState *hero)
 
     moby = hero->magnetizerMoby;
     previousClass = (moby != 0) ? (short)moby->oClass : -1;
-    requestedClass = UnlockableItems[ITEM_BOLT_GRABBER] ? OCLASS_ARMOR_MAGNETIZER : -1;
+    requestedClass = UnlockableItems[GADGET_BOLT_GRABBER] ? OCLASS_ARMOR_MAGNETIZER : -1;
 
     if (previousClass != requestedClass) {
         moby = Menu_DeleteMoby(moby);

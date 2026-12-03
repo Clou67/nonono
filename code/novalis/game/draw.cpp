@@ -836,7 +836,7 @@ extern int PreDrawCnt;
 extern DrawMobyCallback PreDrawCallbacks[];
 extern MobyInstance *PreDrawArgs[];
 
-void RegisterPreDraw(DrawMobyCallback draw, MobyInstance *moby)
+void RegisterPostDraw(DrawMobyCallback draw, MobyInstance *moby)
 {
     int slot = PreDrawCnt;
 

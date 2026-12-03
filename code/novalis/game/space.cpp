@@ -224,7 +224,7 @@ void space_PlayCutscene(int cutscene)
         shipVariant = bootSpaceTransitionState.shipVariant;
         sceneIndex = shipVariant + 1;
         speechTrack = shipVariant + 6;
-        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[ITEM_O2_MASK] == 0) {
+        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[GADGET_O2_MASK] == 0) {
             sceneIndex = 0;
             speechTrack = 11;
         }
@@ -244,7 +244,7 @@ void space_PlayCutscene(int cutscene)
         if (arrivalPending)
             speechTrack = shipVariant;
         arrivalScene = shipVariant + 5;
-        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[ITEM_O2_MASK] == 0) {
+        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[GADGET_O2_MASK] == 0) {
             speechTrack = 10;
             if (arrivalPending)
                 speechTrack = 9;
@@ -661,7 +661,7 @@ void UpdateSpace(void)
 
             if ((short)playbackObject->oClass == OCLASS_RATCHET) {
                 if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_TAKEOFF) {
-                    if (Level == LEVEL_ORXON && UnlockableItems[ITEM_O2_MASK] == 0)
+                    if (Level == LEVEL_ORXON && UnlockableItems[GADGET_O2_MASK] == 0)
                         playbackObject->shadow = 0;
 
                     else if (SceneLoad.sceneFrame <= FastScaleRoundInt(0x3E))
@@ -672,7 +672,7 @@ void UpdateSpace(void)
                 }
 
                 else if (FastScaleRoundInt(360) < SceneLoad.sceneFrame) {
-                    if (Level == LEVEL_ORXON && UnlockableItems[ITEM_O2_MASK] == 0)
+                    if (Level == LEVEL_ORXON && UnlockableItems[GADGET_O2_MASK] == 0)
                         playbackObject->shadow = 0;
 
                     else
@@ -708,7 +708,7 @@ void UpdateSpace(void)
             if ((short)playbackObject->oClass == OCLASS_RATCHET) {
                 Hero_UpdateInScene(playbackObject);
 
-                if ((Level == LEVEL_ORXON && UnlockableItems[ITEM_O2_MASK] != 0) || Level == LEVEL_GEMLIK) {
+                if ((Level == LEVEL_ORXON && UnlockableItems[GADGET_O2_MASK] != 0) || Level == LEVEL_GEMLIK) {
                     if (bootSpaceTransitionState.o2Mask == 0) {
                         bootSpaceTransitionState.o2Mask = CreateMoby(OCLASS_O2_MASK);
                         bootSpaceTransitionState.o2Mask->drawDistance = 0x40;
@@ -724,7 +724,7 @@ void UpdateSpace(void)
             }
 
             if ((unsigned short)(short)playbackObject->oClass - OCLASS_GREEN_SHIP_531 < 3U) {
-                RegisterPreDraw(Space_DrawTransitionOverlay, playbackObject);
+                RegisterPostDraw(Space_DrawTransitionOverlay, playbackObject);
                 RegisterMobyDraw(Space_DrawLoadingBanner, playbackObject);
 
                 if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_TAKEOFF) {

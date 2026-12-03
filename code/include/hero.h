@@ -882,48 +882,52 @@ extern HeroState Hero;
 int Hero_InitBodyState(int state, int animMode);
 void Hero_MakeInvisible(void);
 
-// Item ids (weapons, gadgets and upgrades).
-enum item_id {
-    ITEM_HELI_PACK = 2,
-    ITEM_THRUSTER_PACK,
-    ITEM_HYDRO_PACK,
-    ITEM_SONIC_SUMMONER,
-    ITEM_O2_MASK,
-    ITEM_PILOTS_HELMET,
-    ITEM_WRENCH,
-    ITEM_SUCK_CANNON,
-    ITEM_BOMB_GLOVE,
-    ITEM_DEVASTATOR,
-    ITEM_SWINGSHOT,
-    ITEM_VISIBOMB_GUN,
-    ITEM_TAUNTER,
-    ITEM_BLASTER,
-    ITEM_PYROCITOR,
-    ITEM_MINE_GLOVE,
-    ITEM_WALLOPER,
-    ITEM_TESLA_CLAW,
-    ITEM_GLOVE_OF_DOOM,
-    ITEM_MORPH_O_RAY,
-    ITEM_HYDRODISPLACER,
-    ITEM_RYNO,
-    ITEM_DRONE_DEVICE,
-    ITEM_DECOY_GLOVE,
-    ITEM_TRESPASSER,
-    ITEM_METAL_DETECTOR,
-    ITEM_MAGNEBOOTS,
-    ITEM_GRINDBOOTS,
-    ITEM_HOVERBOARD,
-    ITEM_HOLOGUISE,
-    ITEM_PDA,
-    ITEM_MAP_O_MATIC,
-    ITEM_BOLT_GRABBER,
-    ITEM_PERSUADER,
+// Gadget ids (weapons, gadgets and upgrades), under the names the developers used.
+enum gadget_id {
+    GADGET_UNDEFINED = 0,
+    GADGET_CORE_PACK = 1,
+    GADGET_HELI_PACK = 2,
+    GADGET_ROCKET_PACK,
+    GADGET_HYDRO_PACK,
+    GADGET_SONIC_SUMMONER,
+    GADGET_O2_MASK,
+    GADGET_PILOT_HELMET,
+    GADGET_WRENCH,
+    GADGET_SUCK_CANNON,
+    GADGET_BOMB_GLOVE,
+    GADGET_DEVASTATOR,
+    GADGET_GRAPPLING_HOOK,
+    GADGET_VISIBOMB_GUN,
+    GADGET_TAUNTER,
+    GADGET_BOLT_GUN,
+    GADGET_PYROCITOR,
+    GADGET_MINE_GLOVE,
+    GADGET_WALLOPER,
+    GADGET_TESLA_CLAW,
+    GADGET_GLOVE_OF_DOOM,
+    GADGET_MORPHA_RAY,
+    GADGET_HYDRODISPLACER,
+    GADGET_RYNO,
+    GADGET_DEFENSE_DROIDS,
+    GADGET_INFLATO_RATCHET,
+    GADGET_TRESPASSER,
+    GADGET_METAL_DETECTOR,
+    GADGET_MAGNE_BOOTS,
+    GADGET_GRIND_BOOTS,
+    GADGET_HOVERBOARD,
+    GADGET_HOLO_GUISE,
+    GADGET_PDA,
+    GADGET_MAPOMATIC,
+    GADGET_BOLT_GRABBER,
+    GADGET_PERSUADER,
+    GADGET_HOVER_ROCKETS,
 
-    ITEM_COUNT = 37
+    // The early build asserted gadgetid < TOTAL_GADGETS with 32 here; PDA onwards came later.
+    TOTAL_GADGETS = 37
 };
 
 // Items the hero has, and items picked up at least once (picking one up again shows a different message).
-extern unsigned char UnlockableItems[ITEM_COUNT];
+extern unsigned char UnlockableItems[TOTAL_GADGETS];
 
 // Death statistics: per level, per level and damager's levelFlagIdx, per damager's levelFlagIdx.
 extern int LevelDeathCounts[];
@@ -931,7 +935,7 @@ extern int TotalDeathCount;
 extern int DeathsByLevelAndDamager[][16];
 extern int LevelUnkVars[16];
 extern int KilledByLevel15BossFlag;
-extern unsigned char ObtainedItems[ITEM_COUNT];
+extern unsigned char ObtainedItems[TOTAL_GADGETS];
 
 // The equipped item first, then the items equipped before it.
 extern int EquippedItems[];

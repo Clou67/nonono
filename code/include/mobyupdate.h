@@ -7,10 +7,10 @@ struct Vec4;
 // The per-class callbacks a moby class can override. RC1 has six where DL's
 // mobyfuncs has eight; the signatures are read off the asm and unconfirmed.
 struct MobyHandlers {
-    int (*handler0)(MobyInstance *moby);    // the overrides call MB_Sucking here
-    int (*handler1)(MobyInstance *moby);
-    int (*handler2)(MobyInstance *moby, int arg1, int arg2, float amount);
-    int (*handler3)(MobyInstance *moby);
+    int (*sucking)(MobyInstance *moby);    // the overrides call MB_Sucking here
+    int (*sucked)(MobyInstance *moby);
+    int (*blown)(MobyInstance *moby, int arg1, int arg2, float amount);
+    int (*abortSuck)(MobyInstance *moby);
     int (*handler4)(MobyInstance *moby);
     void (*remove)(MobyInstance *moby);
 };

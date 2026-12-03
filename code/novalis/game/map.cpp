@@ -102,7 +102,7 @@ extern int *GalacticMapIds;
 // levels of the galactic map, nearest first. Returns -1 once they are all cached.
 int Map_GetNextMapToPrefetch(void)
 {
-    int shift = UnlockableItems[ITEM_MAP_O_MATIC] ? 0x100 : 0;
+    int shift = UnlockableItems[GADGET_MAPOMATIC] ? 0x100 : 0;
 
     int id = Map.level + shift;
     if (Map_FindCacheSlotById(id) == -1)

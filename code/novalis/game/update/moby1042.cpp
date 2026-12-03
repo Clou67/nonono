@@ -1,22 +1,22 @@
 #include "common.h"
 #include "vtbl.h"
 
-int FUN_003040b8(MobyInstance *moby)
+int Sucking(MobyInstance *moby)
 {
     return 0;
 }
 
-int FUN_003040c0(MobyInstance *moby)
+int Sucked(MobyInstance *moby)
 {
     return 0;
 }
 
-int FUN_003040c8(MobyInstance *moby, int damageKind, int flags, float amount)
+int Blown(MobyInstance *moby, int damageKind, int flags, float amount)
 {
     return 0;
 }
 
-int FUN_003040d0(MobyInstance *moby)
+int AbortSuck(MobyInstance *moby)
 {
     return 0;
 }

@@ -60,40 +60,40 @@ void UnlockPurchasableItems(void)
     if (Level >= LEVEL_COUNT) {
         int itemId;
 
-        for (itemId = 0; itemId < ITEM_COUNT; itemId++) {
+        for (itemId = 0; itemId < TOTAL_GADGETS; itemId++) {
             UnlockableItems[itemId] = 1;
             ObtainedItems[itemId] = 1;
         }
 
-        PurchasableVendorItems[0] = VENDOR_ITEM_AMMO | ITEM_BOMB_GLOVE;
-        PurchasableVendorItems[1] = VENDOR_ITEM_AMMO | ITEM_PYROCITOR;
-        PurchasableVendorItems[2] = VENDOR_ITEM_AMMO | ITEM_BLASTER;
-        PurchasableVendorItems[3] = VENDOR_ITEM_AMMO | ITEM_GLOVE_OF_DOOM;
-        PurchasableVendorItems[4] = VENDOR_ITEM_AMMO | ITEM_MINE_GLOVE;
-        PurchasableVendorItems[5] = VENDOR_ITEM_AMMO | ITEM_TAUNTER;
-        PurchasableVendorItems[6] = VENDOR_ITEM_AMMO | ITEM_DEVASTATOR;
-        PurchasableVendorItems[7] = VENDOR_ITEM_AMMO | ITEM_WALLOPER;
-        PurchasableVendorItems[8] = VENDOR_ITEM_AMMO | ITEM_VISIBOMB_GUN;
-        PurchasableVendorItems[9] = VENDOR_ITEM_AMMO | ITEM_DECOY_GLOVE;
-        PurchasableVendorItems[10] = VENDOR_ITEM_AMMO | ITEM_DRONE_DEVICE;
-        PurchasableVendorItems[11] = VENDOR_ITEM_AMMO | ITEM_TESLA_CLAW;
+        PurchasableVendorItems[0] = VENDOR_ITEM_AMMO | GADGET_BOMB_GLOVE;
+        PurchasableVendorItems[1] = VENDOR_ITEM_AMMO | GADGET_PYROCITOR;
+        PurchasableVendorItems[2] = VENDOR_ITEM_AMMO | GADGET_BOLT_GUN;
+        PurchasableVendorItems[3] = VENDOR_ITEM_AMMO | GADGET_GLOVE_OF_DOOM;
+        PurchasableVendorItems[4] = VENDOR_ITEM_AMMO | GADGET_MINE_GLOVE;
+        PurchasableVendorItems[5] = VENDOR_ITEM_AMMO | GADGET_TAUNTER;
+        PurchasableVendorItems[6] = VENDOR_ITEM_AMMO | GADGET_DEVASTATOR;
+        PurchasableVendorItems[7] = VENDOR_ITEM_AMMO | GADGET_WALLOPER;
+        PurchasableVendorItems[8] = VENDOR_ITEM_AMMO | GADGET_VISIBOMB_GUN;
+        PurchasableVendorItems[9] = VENDOR_ITEM_AMMO | GADGET_INFLATO_RATCHET;
+        PurchasableVendorItems[10] = VENDOR_ITEM_AMMO | GADGET_DEFENSE_DROIDS;
+        PurchasableVendorItems[11] = VENDOR_ITEM_AMMO | GADGET_TESLA_CLAW;
 
-        QuickSelectItems[0] = ITEM_BLASTER;
-        QuickSelectItems[1] = ITEM_SWINGSHOT;
-        QuickSelectItems[2] = ITEM_VISIBOMB_GUN;
-        QuickSelectItems[3] = ITEM_DEVASTATOR;
-        QuickSelectItems[4] = ITEM_MINE_GLOVE;
-        QuickSelectItems[5] = ITEM_BOMB_GLOVE;
-        QuickSelectItems[6] = ITEM_PYROCITOR;
-        QuickSelectItems[7] = ITEM_TESLA_CLAW;
+        QuickSelectItems[0] = GADGET_BOLT_GUN;
+        QuickSelectItems[1] = GADGET_GRAPPLING_HOOK;
+        QuickSelectItems[2] = GADGET_VISIBOMB_GUN;
+        QuickSelectItems[3] = GADGET_DEVASTATOR;
+        QuickSelectItems[4] = GADGET_MINE_GLOVE;
+        QuickSelectItems[5] = GADGET_BOMB_GLOVE;
+        QuickSelectItems[6] = GADGET_PYROCITOR;
+        QuickSelectItems[7] = GADGET_TESLA_CLAW;
         return;
     }
 
     // The bomb glove is always owned once a level is reached.
-    if (!UnlockableItems[ITEM_BOMB_GLOVE]) {
-        MB_UnlockItem(ITEM_BOMB_GLOVE, 1);
-        PurchasableVendorItems[0] = VENDOR_ITEM_AMMO | ITEM_BOMB_GLOVE;
-        EquippedItems[0] = ITEM_BOMB_GLOVE;
+    if (!UnlockableItems[GADGET_BOMB_GLOVE]) {
+        MB_UnlockItem(GADGET_BOMB_GLOVE, 1);
+        PurchasableVendorItems[0] = VENDOR_ITEM_AMMO | GADGET_BOMB_GLOVE;
+        EquippedItems[0] = GADGET_BOMB_GLOVE;
     }
 
     // Drop vendor entries no level has unlocked yet.
@@ -103,7 +103,7 @@ void UnlockPurchasableItems(void)
         }
 
         item = PurchasableVendorItems[index] & VENDOR_ITEM_ID_MASK;
-        if (item == ITEM_BOMB_GLOVE) {
+        if (item == GADGET_BOMB_GLOVE) {
             continue;
         }
 
