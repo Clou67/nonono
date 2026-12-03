@@ -1491,7 +1491,27 @@ void Hud_DrawFlatRect(int x0, int y0, int x1, int y1, unsigned long prim, int pi
     vu1_bufPtr.tag += 3;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawFlatRectFixed);
+void Hud_DrawFlatRectFixed(int x0, int y0, int x1, int y1, unsigned long prim, int pixels)
+{
+    vu1_bufPtr.tag->tag = DMA_TAG_CNT | 3;
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = VIF_DIRECT | 3;
+    unsigned long *packet = (unsigned long *)vu1_bufPtr.tag++;
+    packet[2] = (unsigned long)0x8800 << 47 | 1;
+    packet[3] = 0x4410;
+    packet[4] = 0x46;
+    packet[5] = prim;
+    if (pixels != 0) {
+        packet[6] = (x0 + Scrn.minX - 8) | ((unsigned long)(y0 + Scrn.minY - 8) << 16) | (unsigned long)0xFFFFF000 << 24;
+        packet[7] = (x1 + Scrn.minX - 8) | ((unsigned long)(y1 + Scrn.minY - 8) << 16) | (unsigned long)0xFFFFF000 << 24;
+    } else {
+        packet[6] = ((x0 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y0 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)0xFFFFF000 << 24;
+        packet[7] = ((x1 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y1 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)0xFFFFF000 << 24;
+    }
+
+    vu1_bufPtr.tag += 3;
+}
 
 void Hud_DrawFlatRect4Col(int x0, int y0, int x1, int y1, unsigned long prim, unsigned int z, int pixels)
 {
