@@ -6,6 +6,10 @@
 #include "update.h"
 #include "wad.h"
 #include "hero.h"
+#include "memcard.h"
+#include "movie.h"
+#include "sound.h"
+#include "sce.h"
 
 void update_stub(void)
 {
@@ -93,7 +97,20 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", StartMovie);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", mode_cinematicInit);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateCinematic);
+void UpdateCinematic(void)
+{
+    FlushCache(0);
+    sound_StopAllSounds();
+    music_Stop();
+    snd_StreamSafeCdSync(0);
+
+    while (g_memcard.stage >= MC_STAGE_FORMAT || g_memcard.nextstage >= 0)
+        memcard_Update();
+
+    playMpegMovie(PendingMovieSector, PendingMovieLength, (unsigned char *)(((int)PendingMovieDecoderMemory + 0x3F) & ~0x3F), (MoviePlayer *)(((int)PendingMoviePlayerMemory + 0x3F) & ~0x3F), PendingMovieLanguage);
+    sceCdSync(0);
+    mode_cinematicInit();
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", mode_creditsInit);
 
