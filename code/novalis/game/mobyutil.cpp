@@ -3282,14 +3282,14 @@ void MB_SpawnGridParticles(Vec4 *position)
 void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScale)
 {
     GeometryQuad quad;
-    Vec4 up;
+    Vec4 upAxis;
     Mtx4 matrix;
     Vec4 offset;
     int32_t corner;
 
-    ClearVec4(&up);
-    up.z = 1.0f;
-    up.w = 1.0f;
+    ClearVec4(&upAxis);
+    upAxis.z = 1.0f;
+    upAxis.w = 1.0f;
     quad.state[1] = FontSet(11);
     quad.state[3] = 0x8000000048UL;
     quad.state[2] = 0x0000FF9000000260UL;
@@ -3306,7 +3306,7 @@ void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScal
     CopyVec4Inline(&matrix.v3, position);
     FastSubVec3(&matrix.v0, &GameCamera.position, &matrix.v3);
     FastVec3Normalize(&matrix.v0, &matrix.v0, 1.0f);
-    FastVec3Cross(&matrix.v1, &matrix.v0, &up);
+    FastVec3Cross(&matrix.v1, &matrix.v0, &upAxis);
     FastVec3Normalize(&matrix.v1, &matrix.v1, 1.0f);
     FastVec3Cross(&matrix.v2, &matrix.v1, &matrix.v0);
     FastVec3Scale(&offset, &matrix.v0, offsetScale);

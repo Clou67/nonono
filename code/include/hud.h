@@ -181,7 +181,7 @@ void Hud_DrawFlatRectFixed(int32_t left, int32_t top, int32_t right, int32_t bot
 void Hud_DrawTexQuad(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
 void Hud_DrawTexQuadF(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t u, int32_t v, int32_t alpha);
 uint64_t HudTex_Bind(int32_t frame);
-void Hud_DrawRotatedSprite16(float cx, float cy, float width, float height, float theta, int32_t texW, int32_t texH, uint64_t tex0);
+void Hud_DrawRotatedSprite16(float centerX, float centerY, float width, float height, float angle, int32_t textureWidth, int32_t textureHeight, uint64_t texture);
 void Hud_SetEntryValueById(int32_t id, int32_t value);
 void HudStub(void);
 

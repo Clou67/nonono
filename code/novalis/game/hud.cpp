@@ -1750,7 +1750,58 @@ void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t xPos, int32_t yPos, int32_t wi
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawRotatedSprite16);
+void Hud_DrawRotatedSprite16(float centerX, float centerY, float width, float height, float angle, int32_t textureWidth, int32_t textureHeight, uint64_t texture)
+{
+    Vec4 heightOffset;
+    Vec4 widthOffset;
+    Vec4 center;
+    Vec4 rightTop;
+    Vec4 rightBottom;
+    Vec4 leftTop;
+    Vec4 leftBottom;
+    DmaTag *tag;
+    uint64_t *packet;
+
+    center.x = centerX;
+    center.y = centerY;
+    heightOffset.x = height * FastAngleCosF(angle);
+    heightOffset.y = height * FastAngleSinF(angle);
+    widthOffset.x = -width * FastAngleSinF(angle);
+    widthOffset.y = width * FastAngleCosF(angle);
+    FastVec3Add(&rightTop, &center, &heightOffset);
+    FastSubVec3(&rightTop, &rightTop, &widthOffset);
+    FastVec3Add(&rightBottom, &center, &heightOffset);
+    FastVec3Add(&rightBottom, &rightBottom, &widthOffset);
+    FastSubVec3(&leftTop, &center, &heightOffset);
+    FastSubVec3(&leftTop, &leftTop, &widthOffset);
+    FastSubVec3(&leftBottom, &center, &heightOffset);
+    FastVec3Add(&leftBottom, &leftBottom, &widthOffset);
+
+    vu1_bufPtr.tag->tag = (DMA_TAG_CNT | 7);
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = (VIF_DIRECT | 7);
+    tag = vu1_bufPtr.tag;
+    packet = (uint64_t *)(tag + 1);
+    vu1_bufPtr.tag = tag + 1;
+    packet[0] = 0xB400000000008001;
+    packet[1] = 0x53535353106;
+    packet[2] = texture;
+    packet[3] = 0x154;
+    packet[4] = 0x807F7F7F;
+    packet[5] = textureWidth << 4;
+    packet[6] = (((int32_t)rightTop.x + Scrn.minX) - 8) | ((uint64_t)(((int32_t)rightTop.y + Scrn.minY) - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[7] = (textureHeight << 20) + (textureWidth << 4);
+    packet[8] = (((int32_t)rightBottom.x + Scrn.minX) - 8) | ((uint64_t)(((int32_t)rightBottom.y + Scrn.minY) - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[9] = 0;
+    packet[10] = (((int32_t)leftTop.x + Scrn.minX) - 8) | ((uint64_t)(((int32_t)leftTop.y + Scrn.minY) - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[11] = textureHeight << 20;
+    packet[12] = (((int32_t)leftBottom.x + Scrn.minX) - 8) | ((uint64_t)(((int32_t)leftBottom.y + Scrn.minY) - 8) << 16) | ((uint64_t)Hud.depth << 32);
+    packet[13] = 0;
+
+    vu1_bufPtr.tag = (DmaTag *)((uint8_t *)vu1_bufPtr.tag + 0x70);
+}
+
 
 void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t minU, int32_t minV, int32_t maxU, int32_t maxV, int32_t alpha)
 {
