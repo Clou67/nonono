@@ -1214,3 +1214,5 @@ extern int32_t HeroGadgetLayerSlots[2];
 void Hero_PlayFiringAnim(void);
 
 #endif
+
+float Hero_GetThrustRelativeToGravity(void);

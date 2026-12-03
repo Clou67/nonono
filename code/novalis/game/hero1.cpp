@@ -9846,7 +9846,38 @@ void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, int16_t u
     Hero.items[6].effectRandomHalfRange = randomHalfRange;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetThrustRelativeToGravity);
+float Hero_GetThrustRelativeToGravity(void)
+{
+    Mtx4 rotation;
+    Vec4 heading;
+    Vec4 zAngles;
+    Vec4 yAngles;
+
+    heading.x = FastAngleSinF(0.0f);
+    heading.y = FastAngleCosF(0.0f);
+    heading.z = 0.0f;
+    FastEulerToMtx1(&rotation, &Hero.rotation);
+    HeroState *hero = &Hero;
+    FastTransformVec4(&heading, &heading, &rotation);
+    if (hero->groundNormal.x != 0.0f || hero->groundNormal.y != 0.0f) {
+        Vec4 reference = hero->groundNormal;
+        FastVecZero(&zAngles);
+        FastVecZero(&yAngles);
+        zAngles.z = -FastArcTan(hero->groundNormal.x, hero->groundNormal.y);
+        FastEulerToMtx1(&rotation, &zAngles);
+        FastTransformVec4(&heading, &heading, &rotation);
+        FastTransformVec4(&reference, &reference, &rotation);
+        yAngles.y = -FastArcTan(reference.z, reference.x);
+        FastEulerToMtx1(&rotation, &yAngles);
+        FastTransformVec4(&heading, &heading, &rotation);
+        zAngles.z = -zAngles.z;
+        FastEulerToMtx1(&rotation, &zAngles);
+        FastTransformVec4(&heading, &heading, &rotation);
+    }
+
+    return FastArcTan(heading.x, heading.y);
+}
+
 
 int32_t Hero_GetSpecialPadState(void)
 {
