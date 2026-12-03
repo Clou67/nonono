@@ -154,7 +154,7 @@ mobyupdate_vtbl = 0x0020BB00; // size:0x924
 cameraupdate_vtbl = 0x0020C480; // size:0xA0
 soundupdate_vtbl = 0x0020C580; // size:0x38
 actuator_CalcPower__FPi = 0x0020C608; // type:func size:0x414
-LoadPifAsPSMT8H__FP9PifHeaderPUxii = 0x0020CA30; // type:func size:0x1D0
+LoadPifAsPSMT8H__FP9PifHeaderPUlii = 0x0020CA30; // type:func size:0x1D0
 LoadDebugFont__Fv = 0x0020CC00; // type:func size:0x6C
 printf_stub__FPCce = 0x0020CC78; // type:func size:0x38
 Camera_ClearPolar__FP5Polar = 0x0020CCB0; // type:func size:0x18
@@ -741,7 +741,7 @@ RefreshPointLight__Fi = 0x00252DD8; // type:func size:0x2C
 DetachPointLight__Fi = 0x00252E08; // type:func size:0x2E8
 LoadByteGrid__FPi = 0x002530F0; // type:func size:0x48
 RelocEffectTable__FPi = 0x00253138; // type:func size:0xB8
-ParseGsRamTextures__FP9PifHeaderPUx = 0x002531F0; // type:func size:0x450
+ParseGsRamTextures__FP9PifHeaderPUl = 0x002531F0; // type:func size:0x450
 ParseParticleTexs__FPiiT0i = 0x00253648; // type:func size:0x138
 ParseEffectTexs__FPii = 0x00253780; // type:func size:0xDC
 ParseSky__FPc = 0x00253860; // type:func size:0x1B8
@@ -1131,9 +1131,9 @@ music_LoadFile__FPvii = 0x0027AB80; // type:func size:0xA0
 music_LoadFileSync__FPvii = 0x0027AC20; // type:func size:0x7C
 music_Sync__Fi = 0x0027ACA0; // type:func size:0xA8
 music_LoadBankCB__Fi = 0x0027AD48; // type:func size:0x40
-music_SpeechPreseekCB__FUiUx = 0x0027ADB8; // type:func size:0x5C
-music_PreseekTrackCB__FUiUx = 0x0027AE18; // type:func size:0x5C
-music_StopCB__FUiUx = 0x0027AF60; // type:func size:0x58
+music_SpeechPreseekCB__FUiUl = 0x0027ADB8; // type:func size:0x5C
+music_PreseekTrackCB__FUiUl = 0x0027AE18; // type:func size:0x5C
+music_StopCB__FUiUl = 0x0027AF60; // type:func size:0x58
 InfobotHint_Update__FP12MobyInstanceP11InfobotHint = 0x0027B028; // type:func size:0x388
 InfobotHint_FindEntry__FP12MobyInstance = 0x0027B3B0; // type:func size:0x84
 InfobotHint_SetEntryState__FP12MobyInstancei = 0x0027B438; // type:func size:0x44
@@ -1493,8 +1493,8 @@ UpdateSpace__Fv = 0x002A4080; // type:func size:0x176C
 space_DefaultDraw__Fv = 0x002A57F0; // type:func size:0x78
 SpaceTransition_LoadWad__Fv = 0x002A5868; // type:func size:0x6A8
 DisplayLoadingScreen__Fi = 0x002A5F10; // type:func size:0xE0
-SpacePlate_DrawQuad__FiiiiUxUxffff = 0x002A5FF0; // type:func size:0x18C
-LoadSpacePlate__FiiiPUxN23 = 0x002A6180; // type:func size:0x35C
+SpacePlate_DrawQuad__FiiiiUlUlffff = 0x002A5FF0; // type:func size:0x18C
+LoadSpacePlate__FiiiPUlN23 = 0x002A6180; // type:func size:0x35C
 PlaySpacePlate__Fiiiii = 0x002A64E0; // type:func size:0x418
 DoSpaceTransition__Fv = 0x002A68F8; // type:func size:0x7B0
 Space_DrawTransitionOverlay__FP12MobyInstance = 0x002A70A8; // type:func size:0x540
@@ -2123,7 +2123,7 @@ getFIFOindex__FP5ViBufPv = 0x0031B9A0; // from boot ELF (movie, 0x23BAF8)
 setD3_CHCR__FUi = 0x0031B9E8; // from boot ELF (movie, 0x23BB40)
 setD4_CHCR__FUi = 0x0031BA58; // from boot ELF (movie, 0x23BBB0)
 scTag2__FPUlUiUiUi = 0x0031BAC8; // from boot ELF (movie, 0x23BC20)
-viBufCreate__FP5ViBufPUxT1iP9TimeStampi = 0x0031BAF0; // from boot ELF (movie, 0x23BC48)
+viBufCreate__FP5ViBufPUlT1iP9TimeStampi = 0x0031BAF0; // from boot ELF (movie, 0x23BC48)
 viBufReset__FP5ViBuf = 0x0031BB68; // from boot ELF (movie, 0x23BCC0)
 viBufBeginPut__FP5ViBufPPUcPiT1T2 = 0x0031BCC8; // from boot ELF (movie, 0x23BE20)
 viBufEndPut__FP5ViBufi = 0x0031BDC0; // from boot ELF (movie, 0x23BF18)
@@ -2136,7 +2136,7 @@ viBufFlush__FP5ViBuf = 0x0031C508; // from boot ELF (movie, 0x23C660)
 viBufModifyPts__FP5ViBufP9TimeStamp = 0x0031C560; // from boot ELF (movie, 0x23C6B8)
 viBufPutTs__FP5ViBufP9TimeStamp = 0x0031C6B8; // from boot ELF (movie, 0x23C810)
 viBufGetTs__FP5ViBufP9TimeStamp = 0x0031C7C8; // from boot ELF (movie, 0x23C920)
-videoDecCreate__FP8VideoDecPUciPUxT3iP9TimeStampi = 0x0031C970; // from boot ELF (movie, 0x23CAC8)
+videoDecCreate__FP8VideoDecPUciPUlT3iP9TimeStampi = 0x0031C970; // from boot ELF (movie, 0x23CAC8)
 videoDecSetStream__FP8VideoDeciiPFP7sceMpegP13sceMpegCbDataPv_iPv = 0x0031CA78; // from boot ELF (movie, 0x23CBD0)
 videoDecBeginPut__FP8VideoDecPPUcPiT1T2 = 0x0031CA98; // from boot ELF (movie, 0x23CBF0)
 videoDecEndPut__FP8VideoDeci = 0x0031CAB8; // from boot ELF (movie, 0x23CC10)
@@ -2678,15 +2678,15 @@ HelpSpeechSectors = 0x0011C178;
 
 DebugFontCharWidths = 0x00169F80;
 
-music_FreshenCB__FUiUx = 0x0027AD88; // type:func size:0x30
+music_FreshenCB__FUiUl = 0x0027AD88; // type:func size:0x30
 
-music_StartCB__FUiUx = 0x0027AE78; // type:func size:0x4C
+music_StartCB__FUiUl = 0x0027AE78; // type:func size:0x4C
 
-music_StartBodyCB__FUiUx = 0x0027AEC8; // type:func size:0x54
+music_StartBodyCB__FUiUl = 0x0027AEC8; // type:func size:0x54
 
-music_PlayTrackCB__FUiUx = 0x0027AF20; // type:func size:0x3C
+music_PlayTrackCB__FUiUl = 0x0027AF20; // type:func size:0x3C
 
-music_TimeRemainingCB__FUiUx = 0x0027AFB8; // type:func size:0x6C
+music_TimeRemainingCB__FUiUl = 0x0027AFB8; // type:func size:0x6C
 
 LevelSoundCount = 0x0015F574;
 

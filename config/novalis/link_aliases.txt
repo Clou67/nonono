@@ -634,7 +634,7 @@ snd_StreamSafeCdSync__Fi = 0x0012EE08;
 ReadFileEntryWithRetry__Fi = 0x0012F368;
 SpaceTransition_LoadWad__Fv = 0x002A5868;
 
-SpacePlate_DrawQuad__FiiiiUxUxffff = 0x002A5FF0;
+SpacePlate_DrawQuad__FiiiiUlUlffff = 0x002A5FF0;
 
 FastDrawQuadReal__FP12GeometryQuadii = 0x0021EE28;
 
