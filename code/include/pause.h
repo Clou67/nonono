@@ -434,7 +434,8 @@ struct MapPageState {
     char unk0[8];
     void *scratch;         // 0x08
     unsigned char *mask;   // 0x0C: reveal mask of the current level
-    char unk10[8];
+    char unk10[4];
+    int scanLength;        // 0x14: bytes of the reveal mask that FastCharScan covers
     int z;                 // 0x18: sprite Z for the map quads
     int markers;           // 0x1C: draw the mission markers over the map
     MapIcon *icons;

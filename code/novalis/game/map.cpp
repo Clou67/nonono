@@ -730,7 +730,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DD88);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_FindDecodedLayer);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_SaveRevealMask);
+void map_SaveRevealMask(char *mask)
+{
+    map_stub();
+
+    if (MapPage.available == 0) {
+        FastMemSet(mask, 0, MAP_REVEAL_MASK_SIZE);
+
+        return;
+    }
+
+    int scanned = FastCharScan(mask, MAP_REVEAL_MASK_SIZE, MapPage.scanLength, MapPage.mask);
+
+    if (scanned == -1)
+        Map_RevealAroundPos(mask);
+
+    if (LevelRevealCounts[Level] < scanned)
+        LevelRevealCounts[Level] = scanned;
+}
 
 enum { MAP_IMAGE_RLE = 1 };
 void Map_DecompressMapImage_Rle(unsigned char *out, unsigned char *data, int layer);

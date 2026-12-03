@@ -15,6 +15,9 @@ int Map_RegionVisible_cc08(int endX, int endY);
 
 void map_stub(void);
 
+void Map_RevealAroundPos(char *mask);
+extern int LevelRevealCounts[];
+
 int Map_FindCacheSlotById(int id);
 
 void Map_MoveCacheSlot(int destination, int source);

@@ -958,3 +958,5 @@ FastQuaternionToMtx4__FP4Vec4P4Mtx4 = 0x00221F70;
 DrawCrosshairSprite__FP15TargetCrosshairff = 0x0020F838;
 
 Camera_UpdateFog__FP4Vec4 = 0x002102B8;
+Map_RevealAroundPos__FPc = 0x0025E3E0;
+FastCharScan__FPciiPUc = 0x00222328;

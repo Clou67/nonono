@@ -48,6 +48,7 @@ void FastMtx4Identity(float *matrix);
 void FastMtx3x4Copy(Mtx4 *destination, Mtx4 *source);
 void FastMtxTransform(Mtx4 *left, Mtx4 *right, Mtx4 *result);
 void FastMemSet(void *destination, int value, int size);
+int FastCharScan(char *buffer, int size, int length, unsigned char *mask);
 float FastVec3Length2(Vec4 *vector);
 float FastMaxF(float first, float second);
 // Rotates vector by the 3x3 part of matrix.
