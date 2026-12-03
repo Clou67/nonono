@@ -333,7 +333,32 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawShipEng
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawShipEffects);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawQuadStrip);
+// Draws the textured quad that fills the screen corners of the space level, scaled per level.
+void Space_DrawQuadStrip(void)
+{
+    GeometryQuad quad;
+
+    VU1_addGSregister(0x47, 0x31801);
+
+    float scale = 1.0f;
+    quad.state[0] = 0;
+    quad.state[1] = SpacePlanetTex0;
+    quad.state[2] = 0xFF9000000260;
+    quad.state[3] = 0x8000000044;
+    FastMemCopy16(quad.textureCoordinates, SpaceQuadStripUVs, 0x20);
+
+    if ((unsigned int)Level < 0x13)
+        scale = SpaceQuadStripScales[Level];
+
+    for (int corner = 0; corner < 4; corner++) {
+        quad.colors[corner] = 0x80808080;
+        FastVec3Scale(&quad.positions[corner], &SpaceQuadStripCorners[corner], scale);
+        FastVec3Add(&quad.positions[corner], &quad.positions[corner], &SpaceQuadOffset);
+    }
+
+    FastDrawQuadReal(&quad, 0, 0);
+    VU1_addGSregister(0x47, 0x5360B);
+}
 
 void Space_DrawHelper(int alpha)
 {

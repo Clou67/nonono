@@ -100,6 +100,10 @@ struct DirectionalLight;
 extern Vec4 SpaceQuadBase;
 extern Vec4 SpaceQuadOffset;
 extern Vec4 SpaceQuadStep;
+// Texture coordinates, corner offsets and per level scales of the quad strip.
+extern float SpaceQuadStripUVs[8];
+extern Vec4 SpaceQuadStripCorners[4];
+extern float SpaceQuadStripScales[19];
 extern unsigned long long SpacePlanetTex0;
 extern unsigned long long SpacePlanetTextTex0;
 extern DirectionalLight SpaceDefaultDirectionalLight;
