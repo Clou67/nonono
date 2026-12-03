@@ -1446,7 +1446,36 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PushGadgetMtx
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetMobys);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KillGadget);
+void Hero_KillGadget(int slot, int instant)
+{
+    {
+        // Steps the whole Hero by one item slot so items[0] lands on items[slot].
+        HeroState *releaseView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
+        releaseView->items[0].respawnFrame = instant;
+
+        if (releaseView->items[0].state != 3) {
+            MobyInstance *gadgetMoby = releaseView->items[0].moby;
+            releaseView->items[0].state = 3;
+
+            if (gadgetMoby && gadgetMoby->state != 0xFE && gadgetMoby->state != 0xFD && gadgetMoby->pUpdate)
+                gadgetMoby->pUpdate(gadgetMoby);
+        }
+    }
+
+    HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
+    slotView->items[0].state = 0;
+    slotView->items[0].itemId = 0;
+
+    if (slotView->items[0].moby) {
+        DeleteMoby(slotView->items[0].moby);
+        slotView->items[0].moby = 0;
+    }
+
+    if (slotView->items[0].moby2 && slot != 3) {
+        DeleteMoby(slotView->items[0].moby2);
+        slotView->items[0].moby2 = 0;
+    }
+}
 
 void Hero_SetGadgetSwitchTimerA(int itemId)
 {
