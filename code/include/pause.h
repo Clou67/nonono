@@ -68,15 +68,18 @@ struct MenuTextListData {
 };
 
 struct WeaponMenuItem {
-    short unk00[3];
+    short icon;
+    short frame;
+    short kind;
     short item;
-    short unk08;
+    short index; // position in the full list of gold weapon candidates
 };
 
 struct WeaponMenuListData {
     char unk00[0xC];
     int selected;
-    char unk10[8];
+    int count;
+    char unk14[4];
     WeaponMenuItem *items;
 };
 
@@ -664,5 +667,15 @@ struct MenuAnimationResource {
 };
 
 extern MenuAnimationResource MenuAnimationResources[];
+
+extern WeaponMenuItem GoldWeaponItemsA[6];
+extern WeaponMenuItem GoldWeaponItemsB[3];
+extern WeaponMenuItem GoldWeaponItemsC[3];
+extern WeaponMenuItem GoldWeaponItemsD[2];
+extern WeaponMenuItem GoldWeaponMenuItems[];
+extern int GoldWeaponNameTexts[];
+extern int GoldWeaponDescriptionTexts[];
+extern MenuScreen GoldWeaponsScreen;
+int GoldWeapons_OnEnter(void);
 
 #endif

@@ -1881,7 +1881,43 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawCameraSetting
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295000);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", GoldWeapons_OnEnter);
+int GoldWeapons_OnEnter(void)
+{
+    int count = 0;
+
+    for (int candidate = 0; candidate < 14; candidate++) {
+        int item;
+
+        if (candidate < 6)
+            item = GoldWeaponItemsA[candidate].item;
+
+        else if (candidate < 9)
+            item = GoldWeaponItemsB[candidate - 6].item;
+
+        else if (candidate < 12)
+            item = GoldWeaponItemsC[candidate - 9].item;
+
+        else
+            item = GoldWeaponItemsD[candidate - 12].item;
+
+        if (UnlockableItems[item] != 0) {
+            GadgetModelEntry *gadget = &Gadgets[item];
+
+            GoldWeaponMenuItems[count].icon = gadget->icon;
+            GoldWeaponMenuItems[count].frame = 0;
+            GoldWeaponMenuItems[count].kind = 0;
+            GoldWeaponMenuItems[count].item = item;
+            GoldWeaponNameTexts[count] = gadget->weaponNameText;
+            GoldWeaponDescriptionTexts[count] = gadget->weaponDescriptionText;
+            GoldWeaponMenuItems[count].index = candidate;
+            count++;
+        }
+    }
+
+    GoldWeaponsScreen.data.weapons.count = count;
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295200);
 
