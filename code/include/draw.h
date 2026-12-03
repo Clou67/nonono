@@ -75,7 +75,7 @@ struct DrawConfig {
             int shrub;
             int moby_texture_paging;
             int mobys;
-            int unk_2C;
+            int gif_texture_paging;
             int moby_vu1_data;
             int post_draws;
             int particles;

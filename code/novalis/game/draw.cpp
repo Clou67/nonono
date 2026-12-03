@@ -17,6 +17,7 @@
 #include "vuchain.h"
 #include "shrub.h"
 #include "tie.h"
+#include "map.h"
 #include "sky.h"
 #include "freeze.h"
 #include "mathfunc_inline.h"
@@ -794,7 +795,34 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawFrameEnd);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FlipAndExploreTimersVU1);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FinalizeVU1FramePacketChain);
+extern DmaTag *GifStartMarker;
+extern DmaTag *GifEndMarker;
+
+void FinalizeVU1FramePacketChain(void)
+{
+    GifEndMarker = vu1_bufPtr.tag++;
+
+    VU1_CURSOR(GifStartMarker).tag->tag = DMA_TAG_NEXT;
+    VU1_CURSOR(GifStartMarker).tag->addr = (unsigned int)vu1_bufPtr.tag;
+    VU1_CURSOR(GifStartMarker).tag->vif0 = 0;
+    VU1_CURSOR(GifStartMarker).tag->vif1 = 0;
+
+    if (drawConfig.gif_texture_paging != 0) {
+        BuildGifTextureDma();
+        VU1_texFlush();
+    }
+
+    vu1_bufPtr.tag->tag = DMA_TAG_NEXT;
+    vu1_bufPtr.tag->addr = (unsigned int)(VU1_CURSOR(GifStartMarker).tag + 1);
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = 0;
+    vu1_bufPtr.tag++;
+
+    VU1_CURSOR(GifEndMarker).tag->tag = DMA_TAG_NEXT;
+    VU1_CURSOR(GifEndMarker).tag->addr = (unsigned int)vu1_bufPtr.tag;
+    VU1_CURSOR(GifEndMarker).tag->vif0 = 0;
+    VU1_CURSOR(GifEndMarker).tag->vif1 = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FontSet);
 
@@ -1223,8 +1251,8 @@ float g_SceneFlash = 0.0f;
 int DrawSdata15F404 = 0;
 int DrawSdata15F408 = 0;
 int DrawSdata15F40C = 0;
-int DrawSdata15F410 = 0;
-int DrawSdata15F414 = 0;
+DmaTag *GifStartMarker = 0;
+DmaTag *GifEndMarker = 0;
 int GifLoadCnt = 0;
 int EffectTexCnt = 0;
 int EffectTextureData = 0;
