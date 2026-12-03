@@ -1579,7 +1579,38 @@ void Hero_UpdateGadgets(void)
     Hero_UpdateGadgetSlots();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", SetHeroType);
+void SetHeroType(int type, int state, MobyInstance *moby)
+{
+    Hero_PlayBackpackIdle();
+    Hero.forceFirstGadget = 1;
+    Hero_UpdateGadgetSlots();
+    Hero.moby = Hero.ratchetMoby;
+    DeleteMotionBlur(&Hero.trail);
+    Hero.moby->collisionDisable = -1;
+    Hero_MakeInvisible();
+    Hero_KillLoopingSounds();
+    Hero_ResetTweakers();
+    Hero.type = type;
+    Hero.hiddenMoby = moby;
+    Hero.moby = moby;
+    Hero_UpdateCollisionSize();
+    Hero.collTop = Hero.collTopTarget;
+    Hero.collBottom = Hero.collBottomTarget;
+    Hero.moby->modeBits |= 6;
+    Hero.animSpeed = 1.0f;
+    Hero.animFrameRate = 1.0f;
+    Hero_ClearNextAnim();
+    SetMobyLightFromBlender(Hero.moby);
+    Hero_UpdateScaleEffect();
+    Hero.requestedState = state;
+
+    if (type == HERO_TYPE_CLANK) {
+        Hero.vehicleSavedHealth = (unsigned short)Hero.health;
+        Hero.health = Hero.clankMaxNanotech;
+    }
+
+    Hero_InitBodyState(state, 1);
+}
 
 void Hero_RevertToRatchet(void)
 {

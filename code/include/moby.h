@@ -285,7 +285,7 @@ struct MobyInstance {
         unsigned short *collision;
         MobyCollPrims *pCollPrims;
     };
-    unsigned int collisionDisable; // 0x98: one disable bit per collision primitive
+    int collisionDisable; // 0x98: one disable bit per collision primitive
     int collQueryStamp;
     union {
         unsigned int collCount;

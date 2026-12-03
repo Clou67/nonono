@@ -245,7 +245,6 @@ BuildTieTextureDma__Fi = 0x002AAF68;
 LightTies__FPv = 0x002AB218;
 FastAbsI__Fi = 0x00221110;
 PostUpdateMoby__FP12MobyInstance = 0x00265BD8;
-SetHeroType__FiiP12MobyInstance = 0x00231348;
 FastEulerToMtx__FP4Mtx4P4Vec4 = 0x00221960;
 Camera_resetToFollow__Fv = 0x0020EE80;
 
@@ -911,3 +910,6 @@ FUN_002bdb18__FP4Vec4i = 0x002BDB18;
 WaterTile_GetHeight__FPffff = 0x002B8910;
 FastVecUnitW__FP4Vec4 = 0x00221178;
 MB_GetLightColor__FP12MobyInstanceP4Vec4 = 0x002651A0;
+Hero_UpdateCollisionSize__Fv = 0x00231AE0;
+Hero_UpdateScaleEffect__Fv = 0x00229158;
+SetMobyLightFromBlender__FP12MobyInstance = 0x0026BE04;

@@ -449,7 +449,7 @@ struct HeroState {
     int prev2StateType;
     unsigned char type;
     unsigned char invisible;
-    char unk20A6[0x1];
+    unsigned char forceFirstGadget; // 0x20A6: set while the type change rebuilds the gadget slots
     unsigned char itemSelectBlocked;
     unsigned char itemAnimActive;
     unsigned char wading;
@@ -496,7 +496,7 @@ struct HeroState {
     float waterDepth;
     int health;
     int clankMaxNanotech;
-    char unk22B0[0x2];
+    short vehicleSavedHealth; // 0x22B0: health to restore after the vehicle form
     short fallVoiceSlot;
     int wallJumped;
     char unk22B8[0x8];
@@ -1030,6 +1030,9 @@ void TakeDamage(int damage);
 
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
+void Hero_UpdateCollisionSize(void);
+void Hero_UpdateScaleEffect(void);
+void SetHeroType(int type, int state, MobyInstance *moby);
 void Hero_MakeVisible(void);
 void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount);
 void FUN_002bdb18(Vec4 *position, int count);
