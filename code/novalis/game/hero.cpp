@@ -177,7 +177,39 @@ void Hero_PlayFootStep(int groundType, int whichFoot, int playSound)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_FeetSounds);
+void Hero_FeetSounds(void)
+{
+    if (Hero.state == HERO_STATE_WALK && Hero.stateTimer < FastScaleRoundInt(15))
+        return;
+
+    int groundType = Hero.groundSoundClass;
+    if (Hero.state == HERO_STATE_WALK && Hero.stateTimer == FastScaleRoundInt(22))
+        Hero_PlayFootStep(groundType, 0, 1);
+
+    switch (Hero.moby->animationId) {
+    case HERO_ANIM_WALK:
+        if (Hero.animChanging)
+            return;
+
+        if (Hero_AnimFrameInWindow(49.5f))
+            Hero_PlayFootStep(groundType, 0, 1);
+
+        if (Hero_AnimFrameInWindow(17.0f))
+            Hero_PlayFootStep(groundType, 1, 1);
+        break;
+
+    case HERO_ANIM_RUN:
+        if (Hero.animChanging)
+            return;
+
+        if (Hero_AnimFrameInWindow(12.5f))
+            Hero_PlayFootStep(groundType, 0, 1);
+
+        if (Hero_AnimFrameInWindow(1.0f))
+            Hero_PlayFootStep(groundType, 1, 1);
+        break;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", HeroUpdateNonRatchet);
 
