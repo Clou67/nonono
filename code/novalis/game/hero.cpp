@@ -6692,7 +6692,31 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CrouchJumpTra
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ProbeCollAlongVelocity);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckGadgetReady);
+int Hero_CheckGadgetReady(void)
+{
+    HeroState *hero = &Hero;
+
+    if (!hero->itemAnimActive || !hero->weaponUp || hero->weaponLowered)
+        return 0;
+
+    int gadgetId = Hero_GetGadgetMoby(0);
+    if (gadgetId != hero->itemAnimItemId) {
+        Hero_PlayBackpackIdle();
+        return 0;
+    }
+
+    int animation = Gadgets[gadgetId].animation;
+    if (!Hero_InitBodyState(0, 0))
+        return 0;
+
+    Hero_TransAnim(animation, 0, (float)FastScaleRoundInt(11));
+
+    if (hero->heldItemAnimMoby[0])
+        hero->armLayerFade = 1;
+
+    hero->itemHoldAnim = animation;
+    return 1;
+}
 
 
 extern float transStepScaleSq;
