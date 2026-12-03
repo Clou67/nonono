@@ -469,7 +469,6 @@ ComposeCameraMatrix__Fv = 0x00218A48;
 DrawGameplayHud__Fv = 0x0024FB50;
 DrawLameShadows__Fv = 0x0021B260;
 DrawScreenInsertEffect__FP18ScreenInsertEffect = 0x0021BB78;
-DrawSubtitles__Fv = 0x0021B620;
 DrawTiesEx__Fv = 0x002A9838;
 DrawWorldEffectsPass__Fv = 0x0021E648;
 ExecutePreDraws__Fv = 0x0021B0A8;

@@ -284,6 +284,12 @@ struct SceneCameraFrame {
     float xratio;                   // 0x1C the ship cutscenes set the view's xratio from it
 };
 
+struct SceneSubtitle {
+    int16_t startFrame;
+    int16_t endFrame;
+    int16_t textOffsets[6];
+};
+
 // State of the npc scene (cutscene) being streamed in.
 struct SceneLoadState {
     char unk_00[0x10];

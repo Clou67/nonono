@@ -251,4 +251,6 @@ extern uint64_t DrawOverlayVertexTag[];
 
 extern Vec4 GlowQuadPositions[4];
 
+void DrawSubtitles(void);
+
 #endif
