@@ -1077,7 +1077,49 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", DrawWeaponString
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", DrawBuyButton);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", DrawExitButton);
+void DrawExitButton(MobyInstance *vendorMoby)
+{
+    int messageId;
+    int cost;
+
+    DrawFilledRectGS(0, 0, 0x200, 0x80, 0x200, 0x80, 0);
+
+    if (VendorMenu.purchaseState != 0) {
+        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
+            if (WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] >= VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo)
+                return;
+        }
+
+        if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
+            if (VendorMenu.ammoDiscount)
+                cost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice;
+
+            else
+                cost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice;
+
+            if (HeroBolts < cost)
+                return;
+
+            messageId = HELP_STR_EXIT;
+        } else {
+            if (UnlockableItems[GADGET_PERSUADER])
+                cost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts;
+
+            else
+                cost = VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+
+            if (HeroBolts < cost)
+                return;
+
+            messageId = HELP_STR_NO;
+        }
+
+        FontPrintCenterSmall(0x28, 0x14, 0x80F0F0F0L, msg_string(messageId), -1);
+    }
+
+    else
+        FontPrintCenterSmall(0x28, 0x14, 0x80F0F0F0L, msg_string(HELP_STR_EXIT), -1);
+}
 
 void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
 {

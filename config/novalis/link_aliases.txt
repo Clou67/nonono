@@ -813,7 +813,6 @@ Vendor_HudUpdate = 0x002B3130;
 Vendor_DrawDudeMoby__Fv = 0x002B1B58;
 DrawWeaponStrings__FP12MobyInstance = 0x002B1F08;
 DrawBuyButton__FP12MobyInstanceii = 0x002B2430;
-DrawExitButton__FP12MobyInstance = 0x002B2688;
 DrawVendorHintFrame__FP12MobyInstance = 0x002B1C10;
 Vendor_DrawFlickerText__Fiff = 0x002B2CD8;
 ProjectBoxToScreenInt__FP4Vec4T0PfN32 = 0x002ADC38;
