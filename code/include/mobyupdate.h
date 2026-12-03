@@ -40,4 +40,13 @@ void UpdateMoby_607(MobyInstance *moby);
 
 MobyInstance *SpawnMoby_1007(Vec4 *position);
 
+struct ThrusterFlameVars {
+    int emissionTimer;
+    MobyInstance *parent;
+    int lifetime;
+    int phase;
+    // The remaining private work area is not described here.
+};
+MobyInstance *ThrusterPack_SpawnFlame(MobyInstance *parent);
+
 #endif
