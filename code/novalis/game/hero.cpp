@@ -8929,7 +8929,35 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00248264);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PredictLand);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MakeInvisible);
+void Hero_MakeInvisible(void)
+{
+    Hero.ratchetMoby->modeBits |= DISABLED;
+
+    for (int slot = 0; slot < 7; slot++) {
+        // Steps the whole Hero by one item slot so items[0] lands on items[slot].
+        HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
+
+        if (slotView->items[0].moby)
+            slotView->items[0].moby->modeBits |= DISABLED;
+
+        if (slotView->items[0].moby2)
+            slotView->items[0].moby2->modeBits |= DISABLED;
+    }
+
+    if (Hero.items[3].moby3)
+        Hero.items[3].moby3->modeBits |= DISABLED;
+
+    if (Hero.type == HERO_TYPE_CLANK) {
+        if (Hero.clankGlowMoby)
+            Hero.clankGlowMoby->modeBits |= DISABLED;
+    }
+
+    if (Hero.items[0].itemId == 8) {
+        MobyInstance *gadgetMoby = Hero.items[0].moby;
+        if (gadgetMoby && gameMode == GAME_MODE_NORMAL && gadgetMoby->state != 0)
+            gadgetMoby->modeBits &= ~0x41;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MakeVisible);
 
