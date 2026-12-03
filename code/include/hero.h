@@ -327,7 +327,8 @@ struct HeroState {
     short cwTurnFrames;
     short swimSquareHoldFrames;
     short waterRingTimer; // 0x904: frames since the last water ring burst
-    char unk906[0x4];
+    short waterDropTimer; // 0x906: frames since the last burst of water drops
+    short unk908;
     short splashEffectTimer;
     short swimHardPressFrames;
     short jumpButtonFrames;

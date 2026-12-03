@@ -581,7 +581,6 @@ Hero_SetBankTwistSway__Fv = 0x00235638;
 Hero_SetRelativeZ__FP4Vec4T0f = 0x00249238;
 Hero_SinCosDot__FP4Vec4 = 0x002338E8;
 Hero_SpawnWaterBubbles__Fii = 0x0022B140;
-Hero_SpawnWaterDrops__Fii = 0x0022AF48;
 Hero_SpawnWaterWake__Fii = 0x0022AD38;
 Hero_SurfBob__Fv = 0x00240C78;
 Hero_ThrowWrench__Fv = 0x00236DA0;

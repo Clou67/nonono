@@ -1347,6 +1347,7 @@ extern const unsigned int PartLiteralNine;
 
 PartInstance *SpawnPart_015(Vec4 *pos, Vec4 *vel, int beginRGBA, int endRGBA, float maxScale, int numFrames, int master, int useTex, int useGsAlpha);
 PartInstance *SpawnPart_045(Vec4 *position, int flags, int color, float scale, float scaleStep);
+void SpawnPart_035(Vec4 *position, Vec4 *velocity, int type, int timer);
 
 void SpawnPart_004(Vec4 *position, Vec4 *velocity, int beginColor, int endColor, int lifetime, int startScale, int maxScale, int additive);
 PartInstance *SpawnPart_013(Vec4 *position, int rotationSpeed, int color, float spread, float minScale, float maxScale, float zSpeed, float initialScale);
