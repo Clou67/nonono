@@ -21,6 +21,7 @@
 #include "pause.h"
 #include "sound.h"
 #include "space.h"
+#include "part.h"
 #include "initlevel.h"
 #include "wad.h"
 #include "mcstate.h"
@@ -85,7 +86,6 @@ void Space_DrawTransitionOverlay(MobyInstance *moby);
 void Space_DrawLoadingBanner(MobyInstance *moby);
 void Space_DrawShipEngineGlow(MobyInstance *moby);
 void Space_DrawShipEffects(MobyInstance *moby);
-void Space_SpawnShipParticles(MobyInstance *ship, float zVel);
 void BeginMenu(int32_t menu);
 void Hero_MakeVisible(void);
 void SetPositionAfterMovie(void);
@@ -472,7 +472,32 @@ void TransitionDraw_Space(void)
     PatchMobyGifs();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_SpawnShipParticles);
+void Space_SpawnShipParticles(MobyInstance *source_object, float zVelocity) {
+    Vec4 randomized_spark_vector;
+    Vec4 scalar_adjusted_spark_vector;
+    Vec4 spark_spawn_position;
+    int32_t  sparkIndex;
+    int32_t  frame_count;
+    int32_t  second_frame_count;
+    int32_t  third_frame_base_count;
+
+    for (sparkIndex = 0; sparkIndex < 6; sparkIndex++) {
+        randomized_spark_vector.x = MB_randRangeFloat(-frameTime, frameTime);
+        randomized_spark_vector.y = MB_randRangeFloat(-frameTime, frameTime);
+        randomized_spark_vector.z = zVelocity + MB_randRangeFloat(frameTime * -0.25f, frameTime * 0.25f);
+        randomized_spark_vector.w = 0.4f;
+        CopyVec4Inline(&scalar_adjusted_spark_vector, &randomized_spark_vector);
+        scalar_adjusted_spark_vector.w = 0.6f;
+        CopyVec4Inline(&spark_spawn_position, &ShipSparkPositions[bootSpaceTransitionState.shipVariant][sparkIndex]);
+        FastVecMtx3Mult( &spark_spawn_position, &spark_spawn_position, &source_object->transform);
+        FastVec3Add(&spark_spawn_position, &spark_spawn_position, &source_object->pos);
+        frame_count = FastScaleRoundInt(4);
+        second_frame_count = FastScaleRoundInt(4);
+        third_frame_base_count = FastScaleRoundInt(4);
+        SpawnPart_002(&spark_spawn_position, &randomized_spark_vector, &scalar_adjusted_spark_vector, 0x24C0C0C0, 0x14C0C0C0, frame_count, second_frame_count, third_frame_base_count + MB_randInt(FastScaleRoundInt(4)), -1);
+    }
+}
+
 
 
 

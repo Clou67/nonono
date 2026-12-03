@@ -611,7 +611,6 @@ Space_DrawLoadingBanner__FP12MobyInstance = 0x002A2130;
 Space_DrawShipEffects__FP12MobyInstance = 0x002A2D28;
 Space_DrawShipEngineGlow__FP12MobyInstance = 0x002A2AB8;
 Space_DrawTransitionOverlay__FP12MobyInstance = 0x002A70A8;
-Space_SpawnShipParticles__FP12MobyInstancef = 0x002A3EB8;
 Space_UpdateCutsceneScene__Fv = 0x002A33B0;
 UpdateGameCounters__Fv = 0x002AB960;
 UpdateMobyChain__Fv = 0x002793D8;

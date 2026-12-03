@@ -1488,7 +1488,7 @@ Space_DrawQuadStrip__Fv = 0x002A31D0; // type:func size:0x13C
 Space_DrawHelper__Fi = 0x002A3310; // type:func size:0xA0
 Space_UpdateCutsceneScene = 0x002A33B0; // type:func size:0x7DC
 TransitionDraw_Space__Fv = 0x002A3B90; // type:func size:0x328
-Space_SpawnShipParticles = 0x002A3EB8; // type:func size:0x1C8
+Space_SpawnShipParticles__FP12MobyInstancef = 0x002A3EB8; // type:func size:0x1C8
 UpdateSpace__Fv = 0x002A4080; // type:func size:0x176C
 space_DefaultDraw__Fv = 0x002A57F0; // type:func size:0x78
 SpaceTransition_LoadWad__Fv = 0x002A5868; // type:func size:0x6A8
@@ -2851,3 +2851,5 @@ MissionListsByLevel = 0x001870F0; // size:0x50
 
 MissionDescriptionScreen = 0x001B3DC0; // size:0x58
 MissionPictureScreen = 0x001B3C80; // size:0x68
+
+ShipSparkPositions = 0x001BE0E0; // size:0x120
