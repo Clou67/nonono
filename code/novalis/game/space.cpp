@@ -267,7 +267,36 @@ void ChangeLevel(int level)
     CutscenePlaying = 1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", space_StartLevelArrival);
+void space_StartLevelArrival(void)
+{
+    bootSpaceTransitionState.arrivalPending = 1;
+
+    if (bootSpaceTransitionState.storyTrip != 0)
+        bootSpaceTransitionState.storyTrip = 0;
+
+    int level = Level;
+    if (level == LEVEL_NOVALIS && g_SeenPlanets[3] == 0) {
+        gameMode = GAME_MODE_NORMAL;
+        return;
+    }
+
+    if (level == LEVEL_VELDIN || (level == 0xE && g_MiscLevelFlags[0x60] == 0) || level >= 0x14) {
+        gameMode = GAME_MODE_NORMAL;
+        return;
+    }
+
+    bootSpaceTransitionState.timer = -1;
+    gameMode = 6;
+    screenFade = 1.0f;
+    bootSpaceTransitionState.cutscene = 0;
+    VU1_setBufSizeByLevel();
+
+    int sizeOffset = vu1_bufSize - 0x60000;
+    SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + sizeOffset;
+    SceneLoad.buffer = MemSlots.vu1_chain[1] + sizeOffset;
+    vu1_bufSize = sizeOffset;
+    space_PlayCutscene(8);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawShipEngineGlow);
 

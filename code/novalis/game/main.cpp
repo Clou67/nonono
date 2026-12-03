@@ -19,7 +19,6 @@
 extern char bss_start[];
 extern char bss_end[];
 
-extern unsigned char g_MiscLevelFlags[] __attribute__((section(".data")));
 extern int g_newlevel;
 extern int FramesSinceStateChange;
 extern float FrameLoad;

@@ -518,7 +518,6 @@ map_LoadPlanetMap__Fv = 0x0025A4C0;
 music_StartTrack__Fiii = 0x00279FA8;
 music_Stop__Fv = 0x0027A2A0;
 sound_StopAllSounds__Fv = 0x002A1B08;
-space_StartLevelArrival__Fv = 0x002A29C0;
 vendor_PostUpdate__Fv = 0x002B4020;
 bss_start = 0x00162280;
 bss_end = 0x00166430;
