@@ -2865,7 +2865,50 @@ int MB_MayaFrameTrigger(MobyInstance *pMoby, float frameTrig)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_LineCrossesSpline);
+int MB_LineCrossesSpline(int pathIndex, Vec4 *start, Vec4 *end)
+{
+    Mtx3 basis;
+    Vec4 previousPoint;
+    Vec4 currentPoint;
+    Vec4 *previous;
+    Vec4 *current;
+    MobyPath **pathSlot;
+    int index = 1;
+    float crossing;
+    float zero;
+
+    FastSubVec3(&basis.v0, end, start);
+    basis.v0.z = 0.0f;
+    FastVec3Normalize(&basis.v0, &basis.v0, 1.0f / FastVec3Length2(&basis.v0));
+    FastVecZero(&basis.v1);
+    basis.v1.x = basis.v0.y;
+    basis.v1.y = -basis.v0.x;
+    FastVecZero(&basis.v2);
+    pathSlot = &Splines[pathIndex];
+    basis.v2.z = 1.0f;
+    FastSubVec3(&previousPoint, &(*pathSlot)->points[0], start);
+    FastVecMtx3Mult(&previousPoint, &previousPoint, &basis);
+    previous = &previousPoint;
+    current = &currentPoint;
+    if (index < (*pathSlot)->pointCount) {
+        zero = 0.0f;
+        do {
+            FastSubVec3(current, &(*pathSlot)->points[index], start);
+            FastVecMtx3Mult(current, current, &basis);
+            if (previousPoint.w != zero || currentPoint.w != zero) {
+                if (currentPoint.y * previousPoint.y < 0.0f) {
+                    crossing = (previousPoint.x - currentPoint.x) / (previousPoint.y - currentPoint.y) * -currentPoint.y + currentPoint.x;
+                    if (crossing > 0.0f && crossing < 1.0f)
+                        return 1;
+                }
+            }
+            CopyVec4Inline(previous, current);
+            index++;
+        } while (index < (*pathSlot)->pointCount);
+    }
+    return 0;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineIntersect);
 
