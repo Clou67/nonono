@@ -1851,7 +1851,36 @@ int Menu_SetClipRect(MenuClipWidget *widget)
     return MENU_WIDGET_DRAW_CLIPPED;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PlanetSelect_Update);
+int PlanetSelect_Update(MenuScreen *menu)
+{
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        if (PauseMenu.current->back != 0)
+            PauseMenu.next = PauseMenu.current->back;
+
+        else if (PauseMenu.closeLocked == 0)
+            return -1;
+    }
+
+    else if (padState.hudBitsOn & PAD_START) {
+        SelectedLevel[0] = Level;
+        return 1;
+    }
+
+    else if (padState.hudBitsOn & PAD_CROSS) {
+        sound_PlayMobySound(0, 0x11, menu->moby);
+        return 1;
+    }
+
+    else if (padState.hudBitsOn & PAD_CIRCLE) {
+        PauseMenu.travelLevel = SelectedLevel[0];
+        PauseMenu.pendingPage = PauseMenu.current;
+        PauseMenu.closeAction = 3;
+        PauseMenu.pendingState = 0xF;
+        sound_PlayMobySound(0, 0x11, menu->moby);
+    }
+
+    return 0;
+}
 
 int MessageBox_OnEnter(MessageBoxWidget *widget)
 {
