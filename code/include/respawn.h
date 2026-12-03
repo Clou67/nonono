@@ -24,9 +24,9 @@ struct MobyInstance;
 MobyInstance *FindMobyByUID(int unused, int uid);
 
 void RestoreMobyVarList(MobyVarList *vars);
-void RestoreSavedMobyVars(void);
+void LoadData(void);
 
-void SaveCheckpointMobyVar(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list);
+void RegisterSaveData(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list);
 
 struct BoltSourceStats {
     short uid;

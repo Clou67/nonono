@@ -151,11 +151,7 @@ void UpdatePart_000(PartInstance *particle)
 void SpawnPart_001(Vec4 *position, int initialHighByte)
 {
     enum {
-        PART_TIMED_CLASS = 1,
-        PART_TIMED_TEXTURE = 1,
-        PART_TIMED_BLEND = 0x48,
-        PART_TIMED_RGB = 0x907070
-    };
+        PART_TIMED_CLASS = 1, PART_TIMED_TEXTURE = 1, PART_TIMED_BLEND = 0x48, PART_TIMED_RGB = 0x907070 };
     PartInstance *particle = CreatePart(PART_TIMED_CLASS);
     if (particle) {
         position->z += 0.1f;
@@ -1352,8 +1348,8 @@ void UpdatePart_016(PartInstance *particle)
     }
 
     {
-        float remaining_lifetime_float = FastIntToFloat(particle->timer);
-        particle->rgba = TweenColor(motion->endRGBA, motion->beginRGBA, remaining_lifetime_float / FastIntToFloat(motion->lifeSpan));
+        float lifetimeLeft = FastIntToFloat(particle->timer);
+        particle->rgba = TweenColor(motion->endRGBA, motion->beginRGBA, lifetimeLeft / FastIntToFloat(motion->lifeSpan));
         alpha = particle->rgba >> 24;
         distanceOrSpawnScale = FastVec3Dist(&particle->pos, &GameCamera.position);
         if (particle->timer < FastScaleRoundInt(6))
@@ -1641,7 +1637,7 @@ void SpawnPart_022(Vec4 *position, Vec4 *velocity, int startColor, int endColor,
     }
 }
 
-PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, int color, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale)
+PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale, int color)
 {
     enum { PART_JITTERED_FADE_CLASS = 23, PART_JITTERED_FADE_BLEND = 0x48, PART_JITTERED_FADE_INITIAL = 0 };
     PartInstance *particle = CreatePart(PART_JITTERED_FADE_CLASS);
@@ -2760,8 +2756,7 @@ void UpdatePart_040(PartInstance *particle)
     }
 
     textureFrames = PartClassTexs[PART_TEXTURE_SPLITTING];
-    particle->tex = textureFrames[(particle->timer + motion->posttimer + ((unsigned char)particle->tex - textureFrames[0])) &
-                                  7];
+    particle->tex = textureFrames[(particle->timer + motion->posttimer + ((unsigned char)particle->tex - textureFrames[0])) & 7];
     FastVec3Add(&nextPosition, &particle->pos, &motion->vel);
     age = motion->timer;
     if (FastScaleRoundInt(3) < age)
@@ -2997,9 +2992,7 @@ void UpdatePart_042(PartInstance *particle)
         particle->pos.z += MB_randRangeFloat(minPositionSpread, positionSpread);
     }
 
-    particle->tex = PartClassTexs[PART_TEXTURE_SPLITTING]
-                                [(particle->timer + motion->posttimer + ((unsigned char)particle->tex - PartClassTexs[PART_TEXTURE_SPLITTING][0])) &
-                                 7];
+    particle->tex = PartClassTexs[PART_TEXTURE_SPLITTING] [(particle->timer + motion->posttimer + ((unsigned char)particle->tex - PartClassTexs[PART_TEXTURE_SPLITTING][0])) & 7];
     FastVec3Add(&nextPosition, &particle->pos, &motion->vel);
     hitCollision = 0;
     if (motion->timer > FastScaleRoundInt(3))

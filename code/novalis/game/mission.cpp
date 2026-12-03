@@ -7,11 +7,69 @@
 #include "npc.h"
 #include "font.h"
 #include "gameglobals.h"
+#include "galaxymap.h"
+#include "mobyutil.h"
 
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", RefreshLevelMissionStatus);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", MissionCond);
+enum MissionCondKind {
+    MISSION_COND_ALWAYS,
+    MISSION_COND_PLANET_SEEN,
+    MISSION_COND_ITEM_UNLOCKED,
+    MISSION_COND_ITEM_OBTAINED,
+    MISSION_COND_OBJECT_ACTIVE,
+    MISSION_COND_OBJECT_DONE,
+    MISSION_COND_ITEM_FLAG,
+    MISSION_COND_CALLBACK,
+    MISSION_COND_GOLD_BOLT,
+    MISSION_COND_NEVER
+};
+
+enum { MISSION_OBJECT_STATE_COUNT = 121 };
+
+int MissionCond(short kind, int operand)
+{
+    switch (kind) {
+    case MISSION_COND_ALWAYS:
+        return 1;
+
+    case MISSION_COND_PLANET_SEEN:
+        return g_SeenPlanets[operand] != 0;
+
+    case MISSION_COND_ITEM_UNLOCKED:
+        return UnlockableItems[operand] != 0;
+
+    case MISSION_COND_ITEM_OBTAINED:
+        return ObtainedItems[operand] != 0;
+
+    case MISSION_COND_OBJECT_ACTIVE:
+        if (operand < MISSION_OBJECT_STATE_COUNT)
+            return LevelObjectStates[operand].state != 0;
+
+        break;
+
+    case MISSION_COND_OBJECT_DONE:
+        if (operand < MISSION_OBJECT_STATE_COUNT)
+            return LevelObjectStates[operand].state >= 2;
+
+        break;
+
+    case MISSION_COND_ITEM_FLAG:
+        return ItemFlags[operand] != 0;
+
+    case MISSION_COND_CALLBACK:
+        return ((int (*)(void))operand)() != 0;
+
+    case MISSION_COND_GOLD_BOLT:
+        return GoldBoltFlags[operand >> 16][operand & 0xFFFF] != 0;
+
+    case MISSION_COND_NEVER:
+        return 0;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", CheckMission);
 
@@ -43,44 +101,41 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D68);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D78);
 
-void UpdateMissionDisplay(int level, int flag) {
-    char            label_text[128];
-    float             map_x;
-    float             map_y;
+void UpdateMissionDisplay(int level, int flag)
+{
+    char labelText[128];
+    float mapX;
+    float mapY;
     MapIcon *icon;
-    int             icon_index;
+    int iconIndex;
 
     if (level < 19 && LevelVisited[level] != 0) {
-        MapPage.icons = MapIconsByLevel[level];
+        Map.icons = MapIconsByLevel[level];
     } else {
-        MapPage.icons = 0;
+        Map.icons = 0;
     }
 
     if (Hero.position.z != 0.0f && level == Level && flag) {
-        Map_WorldToMapCoords(Hero.position.x,
-                            Hero.position.y,
-                            &map_x,
-                            &map_y,
-                            MapUseAlternateLayer ? level + 100 : level);
-        MapPage.panX[level] = (int)(map_x * 4096.0f) << 16;
-        MapPage.panY[level] = (int)(map_y * 4096.0f) << 16;
+        Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &mapX, &mapY, MapUseAlternateLayer ? level + 100 : level);
+        Map.panX[level] = (int)(mapX * 4096.0f) << 16;
+        Map.panY[level] = (int)(mapY * 4096.0f) << 16;
     } else {
         
-        int *pan_reset_base = MapPanReset;
-        if (pan_reset_base == 0) {
-            pan_reset_base[level] = 0x8000000;
-            pan_reset_base[level + 20] = 0x8000000;
+        int *panResetBase = MapPanReset;
+        if (panResetBase == 0) {
+            panResetBase[level] = 0x8000000;
+            panResetBase[level + 20] = 0x8000000;
         }
     }
 
-    if (MapPage.icons == 0) {
+    if (Map.icons == 0) {
         return;
     }
 
-    if (!(MapPage.icons->flags & 4)) {
-        icon_index = 0;
+    if (!(Map.icons->flags & 4)) {
+        iconIndex = 0;
         do {
-            icon = &MapPage.icons[icon_index];
+            icon = &Map.icons[iconIndex];
             if (icon->id == -1) {
                 icon->x = 0.234375f;
                 icon->y = 0.30078125f;
@@ -108,29 +163,20 @@ void UpdateMissionDisplay(int level, int flag) {
             } else {
                 if (level == Level) {
                     if (LevelObjectMobys[icon->id] != 0) {
-                        Map_WorldToMapCoords(LevelObjectMobys[icon->id]->pos.x,
-                                            LevelObjectMobys[icon->id]->pos.y,
-                                            &icon->x,
-                                            &icon->y,
-                                            level);
-                        MapPage.icons[icon_index].angle =
-                            LevelObjectMobys[icon->id]->rotation.z;
+                        Map_WorldToMapCoords(LevelObjectMobys[icon->id]->pos.x, LevelObjectMobys[icon->id]->pos.y, &icon->x, &icon->y, level);
+                        Map.icons[iconIndex].angle = LevelObjectMobys[icon->id]->rotation.z;
                     }
                 } else {
-                    Map_WorldToMapCoords(LevelObjectStates[icon->id].x,
-                                        LevelObjectStates[icon->id].y,
-                                        &icon->x,
-                                        &icon->y,
-                                        level);
-                    MapPage.icons[icon_index].angle = LevelObjectStates[icon->id].z;
+                    Map_WorldToMapCoords(LevelObjectStates[icon->id].x, LevelObjectStates[icon->id].y, &icon->x, &icon->y, level);
+                    Map.icons[iconIndex].angle = LevelObjectStates[icon->id].z;
                 }
             }
-            icon_index++;
-        } while (!(MapPage.icons[icon_index].flags & 4));
+            iconIndex++;
+        } while (!(Map.icons[iconIndex].flags & 4));
     }
 
-    for (icon_index = 0; !(MapPage.icons[icon_index].flags & 4); icon_index++) {
-        icon = &MapPage.icons[icon_index];
+    for (iconIndex = 0; !(Map.icons[iconIndex].flags & 4); iconIndex++) {
+        icon = &Map.icons[iconIndex];
         icon->flags &= ~0x10;
         icon->active = 0;
         if (icon->link == -1) {
@@ -141,26 +187,26 @@ void UpdateMissionDisplay(int level, int flag) {
         if ((icon->flags & 0x1000) && (LevelObjectStates[icon->id].state ^ 1) & 1) {
             icon->active = 0;
         }
-        if (MapPage.icons[icon_index].labelTextId != 0) {
+        if (Map.icons[iconIndex].labelTextId != 0) {
             int labelHeight_changed = 0;
             short previous_labelHeight;
 
-            MapPage.icons[icon_index].flags |= 0x10;
-            Map_GetIconLabel(icon_index, label_text);
+            Map.icons[iconIndex].flags |= 0x10;
+            Map_GetIconLabel(iconIndex, labelText);
             {
-                FontWindow text_window = {
+                FontWindow textWindow = {
                     0, icon->labelHeight, 0, icon->labelWidth, 4, 4, 0, 0, 0xF, 4};
-                FontPrintWindowSmall(&text_window, 0x80FFA888L, label_text, -1);
-                previous_labelHeight = text_window.max_height;
-                icon->labelHeight = text_window.max_height + 8;
+                FontPrintWindowSmall(&textWindow, 0x80FFA888L, labelText, -1);
+                previous_labelHeight = textWindow.max_height;
+                icon->labelHeight = textWindow.max_height + 8;
                 do {
-                    text_window.win_right -= 4;
-                    FontPrintWindowSmall(&text_window, 0x80FFA888L, label_text, -1);
-                    if (text_window.max_height != previous_labelHeight) {
+                    textWindow.win_right -= 4;
+                    FontPrintWindowSmall(&textWindow, 0x80FFA888L, labelText, -1);
+                    if (textWindow.max_height != previous_labelHeight) {
                         labelHeight_changed = 1;
                     }
                 } while (!labelHeight_changed);
-                icon->labelWidth = text_window.win_right + 4;
+                icon->labelWidth = textWindow.win_right + 4;
             }
         }
     }

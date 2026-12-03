@@ -27,6 +27,8 @@
 #include "framebuf.h"
 #include "viewcontext.h"
 #include "vuchain.h"
+#include "movie.h"
+#include "sce.h"
 
 extern unsigned char FinishedLoading[]; // incomplete type: retail stores to it
                                         // with lui/sb, not $gp
@@ -100,22 +102,75 @@ void camPolarInit(Mtx4 *matrix);
 void camPolarRot0(Mtx4 *out, Mtx4 *in, float angle);
 void camPolarRot1(Mtx4 *out, Mtx4 *in, float angle);
 void camPolarRot2(Mtx4 *out, Mtx4 *in, float angle);
-float OrganicDelt(float *value, float *velocity, float target, float accel, float decel,
-                  float limit);
+float OrganicDelt(float *value, float *velocity, float target, float accel, float decel, float limit);
 void FUN_00316ef8(Vec4 *position, Vec4 *rotation, int flags, int unk0, int unk1);
 void FUN_00316dd0(Vec4 *position);
 void FUN_00316e28(Vec4 *rotation);
-void MB_PathEvalSpline(MobyPath *path, int unk, Vec4 *position, Vec4 *rotation, int flags,
-                       float progress);
+void MB_PathEvalSpline(MobyPath *path, int unk, Vec4 *position, Vec4 *rotation, int flags, float progress);
 int sceGsSyncV(int mode);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", UpdateMoby_Spaceship);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_SetCutsceneCamera);
+unsigned char Space_SetCutsceneCamera(void)
+{
+    SceneCameraFrame *frame = &SceneLoad.cameraFrames[SceneLoad.cameraFrame];
+    unsigned char flags = frame->flags[0];
+    float *angles = &frame->rotX;
+    Mtx4 rotation;
+
+    VC.xratio = angles[3];
+    UpdateViewContext();
+
+    CopyVec4Inline(&GameCamera.position, &frame->position);
+
+    camPolarInit(&rotation);
+    camPolarRot0(&rotation, &rotation, frame->rotX);
+    camPolarRot1(&rotation, &rotation, angles[1]);
+    camPolarRot2(&rotation, &rotation, angles[2]);
+
+    GameCamera.orientMtx.forward.x = -rotation.v2.x;
+    GameCamera.orientMtx.right.x = -rotation.v0.x;
+    GameCamera.orientMtx.up.x = rotation.v1.x;
+    GameCamera.orientMtx.forward.y = -rotation.v2.y;
+    GameCamera.orientMtx.right.y = -rotation.v0.y;
+    GameCamera.orientMtx.up.y = rotation.v1.y;
+    GameCamera.orientMtx.forward.z = -rotation.v2.z;
+    GameCamera.orientMtx.right.z = -rotation.v0.z;
+    GameCamera.orientMtx.up.z = rotation.v1.z;
+
+    if (MapMirrored != 0)
+        FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.up, &GameCamera.orientMtx.forward);
+
+    return flags;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawLoadingBanner);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SetupSpaceShipVars);
+void SetupSpaceShipVars(MobyInstance *moby)
+{
+    SpaceshipPreplaced = 1;
+    Space_DisableShip();
+
+    if (Level == 13) {
+        bootSpaceTransitionState.arrivalPos.x = 464.66f;
+        bootSpaceTransitionState.arrivalPos.y = 580.68f;
+        bootSpaceTransitionState.arrivalPos.z = 316.72f;
+        bootSpaceTransitionState.arrivalRot.z = 2.77f;
+    }
+
+    SpaceTransitionState *state = &bootSpaceTransitionState;
+    state->shipVariant = moby->oClass - 0x213;
+    state->spaceship = moby;
+    moby->pUpdate = UpdateMoby_Spaceship;
+    moby->modeBits &= 0xFFFC;
+    moby->collision = (unsigned short *)moby->pClass->collision;
+    MB_SetAnimationNoBlend(moby, 1, 0);
+
+    int *shipVars = (int *)moby->pVar;
+    state->shipSplinePath = shipVars[0];
+    state->shipCameraStartCuboid = shipVars[1];
+    state->shipCameraEndCuboid = shipVars[2];
+}
 
 void Space_DisableShip(void)
 {
@@ -161,16 +216,15 @@ void space_PlayCutscene(int cutscene)
     Hero_MakeInvisible();
 
     bootSpaceTransitionState.spaceship->modeBits |= DISABLED;
-    for (moby = MobyInstancePermEnd; moby->state != 0xFF; moby++)
-        if (!(moby->state & 0x80) &&
-            ((short)moby->oClass == OCLASS_MINE_74 || (short)moby->oClass == OCLASS_DECOY))
+    for (moby = MobyInstancePermEnd; moby->state != MOBY_LIST_END; moby++)
+        if (!(moby->state & 0x80) && ((short)moby->oClass == OCLASS_MINE_74 || (short)moby->oClass == OCLASS_DECOY))
             moby->modeBits |= NO_DRAW;
 
     if (cutscene == SPACE_CUTSCENE_TAKEOFF) {
         shipVariant = bootSpaceTransitionState.shipVariant;
         sceneIndex = shipVariant + 1;
         speechTrack = shipVariant + 6;
-        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[ITEM_O2_MASK] == 0) {
+        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[GADGET_O2_MASK] == 0) {
             sceneIndex = 0;
             speechTrack = 11;
         }
@@ -190,7 +244,7 @@ void space_PlayCutscene(int cutscene)
         if (arrivalPending)
             speechTrack = shipVariant;
         arrivalScene = shipVariant + 5;
-        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[ITEM_O2_MASK] == 0) {
+        if (Level == LEVEL_ORXON && shipVariant == 1 && UnlockableItems[GADGET_O2_MASK] == 0) {
             speechTrack = 10;
             if (arrivalPending)
                 speechTrack = 9;
@@ -233,7 +287,33 @@ void Space_StartTakeoffCutscene(void)
     bootSpaceTransitionState.arrivalPending = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", StartLeaveLevelCutscene);
+void StartLeaveLevelCutscene(int level)
+{
+    CutscenePlaying = 1;
+    gameMode = 6;
+    screenFade = 1.0f;
+    g_SceneFlash = 0;
+    bootSpaceTransitionState.cutscene = 0;
+    bootSpaceTransitionState.timer = -1;
+    VU1_setBufSizeByLevel();
+    int newBufSize = vu1_bufSize - 0x60000;
+    SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + newBufSize;
+    SceneLoad.buffer = MemSlots.vu1_chain[1] + newBufSize;
+    vu1_bufSize = newBufSize;
+    if (Level == level) {
+        space_PlayCutscene(8);
+        int ticksPerBank = videoModePal ? 0x50 : 0x60;
+        SceneLoad.sceneFrame = FastScaleRoundInt(SpaceTransitionSequenceFrames[bootSpaceTransitionState.shipVariant]);
+        SceneLoad.chunk = SceneLoad.sceneFrame / ticksPerBank;
+        ParseSpaceSceneChunk(SceneLoad.chunk);
+        SceneLoad.cameraFrame = SceneLoad.sceneFrame % ticksPerBank;
+    } else {
+        memcard_Save(0, level);
+        g_newlevelnum = level;
+        bootSpaceTransitionState.cutscene = 3;
+        bootSpaceTransitionState.timer = -1;
+    }
+}
 
 extern int CutscenePlaying;
 
@@ -244,13 +324,67 @@ void ChangeLevel(int level)
     CutscenePlaying = 1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", space_StartLevelArrival);
+void space_StartLevelArrival(void)
+{
+    bootSpaceTransitionState.arrivalPending = 1;
+
+    if (bootSpaceTransitionState.storyTrip != 0)
+        bootSpaceTransitionState.storyTrip = 0;
+
+    int level = Level;
+    if (level == LEVEL_NOVALIS && g_SeenPlanets[3] == 0) {
+        gameMode = GAME_MODE_NORMAL;
+        return;
+    }
+
+    if (level == LEVEL_VELDIN || (level == 0xE && g_MiscLevelFlags[0x60] == 0) || level >= 0x14) {
+        gameMode = GAME_MODE_NORMAL;
+        return;
+    }
+
+    bootSpaceTransitionState.timer = -1;
+    gameMode = 6;
+    screenFade = 1.0f;
+    bootSpaceTransitionState.cutscene = 0;
+    VU1_setBufSizeByLevel();
+
+    int sizeOffset = vu1_bufSize - 0x60000;
+    SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + sizeOffset;
+    SceneLoad.buffer = MemSlots.vu1_chain[1] + sizeOffset;
+    vu1_bufSize = sizeOffset;
+    space_PlayCutscene(8);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawShipEngineGlow);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawShipEffects);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawQuadStrip);
+// Draws the textured quad that fills the screen corners of the space level, scaled per level.
+void Space_DrawQuadStrip(void)
+{
+    GeometryQuad quad;
+
+    VU1_addGSregister(0x47, 0x31801);
+
+    float scale = 1.0f;
+    quad.state[0] = 0;
+    quad.state[1] = SpacePlanetTex0;
+    quad.state[2] = 0xFF9000000260;
+    quad.state[3] = 0x8000000044;
+    FastMemCopy16(quad.textureCoordinates, SpaceQuadStripUVs, 0x20);
+
+    if ((unsigned int)Level < 0x13)
+        scale = SpaceQuadStripScales[Level];
+
+    for (int corner = 0; corner < 4; corner++) {
+        quad.colors[corner] = 0x80808080;
+        FastVec3Scale(&quad.positions[corner], &SpaceQuadStripCorners[corner], scale);
+        FastVec3Add(&quad.positions[corner], &quad.positions[corner], &SpaceQuadOffset);
+    }
+
+    FastDrawQuadReal(&quad, 0, 0);
+    VU1_addGSregister(0x47, 0x5360B);
+}
 
 void Space_DrawHelper(int alpha)
 {
@@ -304,8 +438,7 @@ void TransitionDraw_Space(void)
     if ((Level != LEVEL_VELDIN) && ((Level != LEVEL_NOVALIS) || (g_SeenPlanets[3] != 0)))
         Space_DrawShipEffects(SceneLoad.mobys[0]);
 
-    if ((bootSpaceTransitionState.loadingScreen == SPACE_LOADING_EARLY_PROGRESSION) &&
-        (SceneLoad.sceneFrame >= 0x3D)) {
+    if ((bootSpaceTransitionState.loadingScreen == SPACE_LOADING_EARLY_PROGRESSION) && (SceneLoad.sceneFrame >= 0x3D)) {
         overlayAlpha = (SceneLoad.sceneFrame - 0x3C) * 2;
         if (overlayAlpha >= 0x81)
             overlayAlpha = 0x80;
@@ -323,8 +456,7 @@ void TransitionDraw_Space(void)
         DrawSprite(0x2C, screen->paramY - 0x60, 0x40, 0x40, 0, 0, 0x40, 0x40, 0x80808080, texture);
         screenY = (float)((screen->paramY - 0x40) * 16);
         rotationAngle = ((gsFrame % 55) * (-6.2831855f)) / 55.0f;
-        Hud_DrawRotatedSprite16(1216.0f, screenY, quadExtent, 272.0f, rotationAngle, 0x40, 0x40,
-                                FontSet(3));
+        Hud_DrawRotatedSprite16(1216.0f, screenY, quadExtent, 272.0f, rotationAngle, 0x40, 0x40, FontSet(3));
     }
 
     FinalizeVU1FramePacketChain();
@@ -392,16 +524,11 @@ void UpdateSpace(void)
         ticksPerBank = videoModePal ? 0x50 : 0x60;
         skip = bootSpaceTransitionState.skip;
 
-        if ((padState.bitsOn & (PAD_TRIANGLE | PAD_CROSS)) &&
-            FastScaleRoundInt(30) < SceneLoad.sceneFrame && screenFade == 0.0f) {
-            if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_TAKEOFF &&
-                SceneLoad.sceneFrame <
-                    FastScaleRoundInt(ShipTakeoffSkipFrames[bootSpaceTransitionState.shipVariant] -
-                                      30))
+        if ((padState.bitsOn & (PAD_TRIANGLE | PAD_CROSS)) && FastScaleRoundInt(30) < SceneLoad.sceneFrame && screenFade == 0.0f) {
+            if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_TAKEOFF && SceneLoad.sceneFrame < FastScaleRoundInt(ShipTakeoffSkipFrames[bootSpaceTransitionState.shipVariant] - 30))
                 skip = 1;
 
-            if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_ARRIVAL &&
-                SceneLoad.sceneFrame < SceneLoad.numFrames - FastScaleRoundInt(30))
+            if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_ARRIVAL && SceneLoad.sceneFrame < SceneLoad.numFrames - FastScaleRoundInt(30))
                 skip = 1;
         }
 
@@ -410,8 +537,7 @@ void UpdateSpace(void)
                 musicGlobals.speech.status = 5;
 
             if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_TAKEOFF) {
-                SceneLoad.sceneFrame =
-                    FastScaleRoundInt(ShipTakeoffSkipFrames[bootSpaceTransitionState.shipVariant]);
+                SceneLoad.sceneFrame = FastScaleRoundInt(ShipTakeoffSkipFrames[bootSpaceTransitionState.shipVariant]);
                 SceneLoad.chunk = SceneLoad.sceneFrame / ticksPerBank;
                 ParseSpaceSceneChunk(SceneLoad.chunk);
                 SceneLoad.cameraFrame = SceneLoad.sceneFrame % ticksPerBank;
@@ -453,10 +579,8 @@ void UpdateSpace(void)
 
             bootSpaceTransitionState.spaceship->modeBits &= ~1;
 
-            for (objectCursor = MobyInstancePermEnd; objectCursor->state != 0xFF;
-                 objectCursor++) {
-                if (!(objectCursor->state & 0x80) &&
-                    ((short)objectCursor->oClass == OCLASS_MINE_74 || (short)objectCursor->oClass == OCLASS_DECOY))
+            for (objectCursor = MobyInstancePermEnd; objectCursor->state != MOBY_LIST_END; objectCursor++) {
+                if (!(objectCursor->state & 0x80) && ((short)objectCursor->oClass == OCLASS_MINE_74 || (short)objectCursor->oClass == OCLASS_DECOY))
                     objectCursor->modeBits &= ~0x80;
             }
 
@@ -478,8 +602,7 @@ void UpdateSpace(void)
                 return;
             }
 
-            Hero_Warp(&bootSpaceTransitionState.arrivalPos.x,
-                      &bootSpaceTransitionState.arrivalRot.x, 0, 1);
+            Hero_Warp(&bootSpaceTransitionState.arrivalPos.x, &bootSpaceTransitionState.arrivalRot.x, 0, 1);
             return;
         }
 
@@ -495,11 +618,9 @@ void UpdateSpace(void)
         UpdateViewContext();
         cameraPosition = &GameCamera.position;
         CopyVec4Inline(cameraPosition, &keyframe->position);
-        FastVecMtx3Mult(cameraPosition, cameraPosition,
-                        &bootSpaceTransitionState.spaceship->transform);
+        FastVecMtx3Mult(cameraPosition, cameraPosition, &bootSpaceTransitionState.spaceship->transform);
         FastVec3Add(cameraPosition, cameraPosition, &bootSpaceTransitionState.spaceship->pos);
-        segmentAngle =
-            FastAddRots(keyframeAngles[2], bootSpaceTransitionState.spaceship->rotation.z);
+        segmentAngle = FastAddRots(keyframeAngles[2], bootSpaceTransitionState.spaceship->rotation.z);
         camPolarInit(&scratch);
         camPolarRot0(&scratch, &scratch, keyframe->rotX);
         camPolarRot1(&scratch, &scratch, keyframeAngles[1]);
@@ -515,8 +636,7 @@ void UpdateSpace(void)
         GameCamera.orientMtx.up.z = scratch.v1.z;
 
         if (CheatsActivated[4] != 0)
-            FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.up,
-                          &GameCamera.orientMtx.forward);
+            FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.up, &GameCamera.orientMtx.forward);
 
         for (objectIndex = 0; objectIndex < SceneLoad.mobyCount; objectIndex++) {
             playbackObject = SceneLoad.mobys[objectIndex];
@@ -530,23 +650,18 @@ void UpdateSpace(void)
                 playbackObject->animationBlend = 1.0f;
 
             animationPositions = (Vec4 *)playbackObject->pVar;
-            FastVec3Scale(&scratch.v0,
-                          &animationPositions[playbackObject->previousAnimationFrame],
-                          1.0f - playbackObject->animationBlend);
-            FastVec3Scale(&scratch.v1, &animationPositions[playbackObject->animationFrame],
-                          playbackObject->animationBlend);
+            FastVec3Scale(&scratch.v0, &animationPositions[playbackObject->previousAnimationFrame], 1.0f - playbackObject->animationBlend);
+            FastVec3Scale(&scratch.v1, &animationPositions[playbackObject->animationFrame], playbackObject->animationBlend);
             FastVec3Add(&playbackObject->pos, &scratch.v0, &scratch.v1);
-            FastVecMtx3Mult(&playbackObject->pos, &playbackObject->pos,
-                            &bootSpaceTransitionState.spaceship->transform);
-            FastVec3Add(&playbackObject->pos, &playbackObject->pos,
-                        &bootSpaceTransitionState.spaceship->pos);
+            FastVecMtx3Mult(&playbackObject->pos, &playbackObject->pos, &bootSpaceTransitionState.spaceship->transform);
+            FastVec3Add(&playbackObject->pos, &playbackObject->pos, &bootSpaceTransitionState.spaceship->pos);
             playbackObject->rotation.z = bootSpaceTransitionState.spaceship->rotation.z;
             playbackObject->unk71 = 0xFF;
             PostUpdateMoby(playbackObject);
 
             if ((short)playbackObject->oClass == OCLASS_RATCHET) {
                 if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_TAKEOFF) {
-                    if (Level == LEVEL_ORXON && UnlockableItems[ITEM_O2_MASK] == 0)
+                    if (Level == LEVEL_ORXON && UnlockableItems[GADGET_O2_MASK] == 0)
                         playbackObject->shadow = 0;
 
                     else if (SceneLoad.sceneFrame <= FastScaleRoundInt(0x3E))
@@ -557,7 +672,7 @@ void UpdateSpace(void)
                 }
 
                 else if (FastScaleRoundInt(360) < SceneLoad.sceneFrame) {
-                    if (Level == LEVEL_ORXON && UnlockableItems[ITEM_O2_MASK] == 0)
+                    if (Level == LEVEL_ORXON && UnlockableItems[GADGET_O2_MASK] == 0)
                         playbackObject->shadow = 0;
 
                     else
@@ -593,8 +708,7 @@ void UpdateSpace(void)
             if ((short)playbackObject->oClass == OCLASS_RATCHET) {
                 Hero_UpdateInScene(playbackObject);
 
-                if ((Level == LEVEL_ORXON && UnlockableItems[ITEM_O2_MASK] != 0) ||
-                    Level == LEVEL_GEMLIK) {
+                if ((Level == LEVEL_ORXON && UnlockableItems[GADGET_O2_MASK] != 0) || Level == LEVEL_GEMLIK) {
                     if (bootSpaceTransitionState.o2Mask == 0) {
                         bootSpaceTransitionState.o2Mask = CreateMoby(OCLASS_O2_MASK);
                         bootSpaceTransitionState.o2Mask->drawDistance = 0x40;
@@ -610,50 +724,36 @@ void UpdateSpace(void)
             }
 
             if ((unsigned short)(short)playbackObject->oClass - OCLASS_GREEN_SHIP_531 < 3U) {
-                RegisterPreDraw(Space_DrawTransitionOverlay, playbackObject);
+                RegisterPostDraw(Space_DrawTransitionOverlay, playbackObject);
                 RegisterMobyDraw(Space_DrawLoadingBanner, playbackObject);
 
                 if (bootSpaceTransitionState.cutscene == SPACE_CUTSCENE_TAKEOFF) {
                     if (SceneLoad.sceneFrame < FastScaleRoundInt(360)) {
-                        int colorIntensity =
-                            (int)(FastAngleSinF(FastIntToFloat((SceneLoad.sceneFrame & 0x3F) - 32) *
-                                                0.09817477f) *
-                                  80.0f) +
-                            120;
+                        int colorIntensity = (int)(FastAngleSinF(FastIntToFloat((SceneLoad.sceneFrame & 0x3F) - 32) * 0.09817477f) * 80.0f) + 120;
 
                         if ((short)playbackObject->oClass == OCLASS_PURPLE_SHIP_533)
-                            playbackObject->glowRgba = (colorIntensity >> 1) |
-                                                        (colorIntensity << 8) |
-                                                        (colorIntensity << 16);
+                            playbackObject->glowRgba = (colorIntensity >> 1) | (colorIntensity << 8) | (colorIntensity << 16);
 
                         else
-                            playbackObject->glowRgba =
-                                colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
+                            playbackObject->glowRgba = colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
                     }
 
                     else if (SceneLoad.sceneFrame < FastScaleRoundInt(0x1F8)) {
-                        int colorIntensity =
-                            (int)(((float)SceneLoad.sceneFrame - FastScaleBySpeed(360.0f)) *
-                                  (transStepScale * 1.25f));
+                        int colorIntensity = (int)(((float)SceneLoad.sceneFrame - FastScaleBySpeed(360.0f)) * (transStepScale * 1.25f));
 
                         if (colorIntensity >= 256)
                             colorIntensity = 255;
 
                         if ((short)playbackObject->oClass == OCLASS_PURPLE_SHIP_533)
-                            playbackObject->glowRgba =
-                                (colorIntensity << 8) | (colorIntensity << 16);
+                            playbackObject->glowRgba = (colorIntensity << 8) | (colorIntensity << 16);
 
                         else
-                            playbackObject->glowRgba =
-                                colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
+                            playbackObject->glowRgba = colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
 
                         if (FastScaleRoundInt(0x1A4) < SceneLoad.sceneFrame) {
-                            bootSpaceTransitionState.spaceship->command =
-                                (int)(((float)SceneLoad.sceneFrame - FastScaleBySpeed(420.0f)) *
-                                      (transStepScale * 1.2f));
+                            bootSpaceTransitionState.spaceship->command = (int)(((float)SceneLoad.sceneFrame - FastScaleBySpeed(420.0f)) * (transStepScale * 1.2f));
                             bootSpaceTransitionState.spaceship->uid = 0;
-                            RegisterMobyDraw(Space_DrawShipEngineGlow,
-                                             bootSpaceTransitionState.spaceship);
+                            RegisterMobyDraw(Space_DrawShipEngineGlow, bootSpaceTransitionState.spaceship);
                         }
 
                         if (FastScaleRoundInt(0x1D0) < SceneLoad.sceneFrame) {
@@ -681,20 +781,13 @@ void UpdateSpace(void)
                         Space_SpawnShipParticles(playbackObject, frameTime * -3.0f);
                     }
 
-                    colorIntensity =
-                        (int)(FastAngleSinF(FastIntToFloat((SceneLoad.sceneFrame & 0x3F) - 32) *
-                                            0.09817477f) *
-                              80.0f) +
-                        120;
+                    colorIntensity = (int)(FastAngleSinF(FastIntToFloat((SceneLoad.sceneFrame & 0x3F) - 32) * 0.09817477f) * 80.0f) + 120;
 
                     if ((short)playbackObject->oClass == OCLASS_PURPLE_SHIP_533)
-                        playbackObject->glowRgba = (colorIntensity >> 1) |
-                                                    (colorIntensity << 8) |
-                                                    (colorIntensity << 16);
+                        playbackObject->glowRgba = (colorIntensity >> 1) | (colorIntensity << 8) | (colorIntensity << 16);
 
                     else
-                        playbackObject->glowRgba =
-                            colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
+                        playbackObject->glowRgba = colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
 
                     playbackObject->command = 0x32;
                     playbackObject->uid = 10;
@@ -705,42 +798,28 @@ void UpdateSpace(void)
                     int colorIntensity;
 
                     if (SceneLoad.sceneFrame < FastScaleRoundInt(300)) {
-                        bootSpaceTransitionState.spaceship->command =
-                            (int)((FastScaleBySpeed(300.0f) - (float)SceneLoad.sceneFrame) *
-                                  (transStepScale * 1.5f));
+                        bootSpaceTransitionState.spaceship->command = (int)((FastScaleBySpeed(300.0f) - (float)SceneLoad.sceneFrame) * (transStepScale * 1.5f));
                         bootSpaceTransitionState.spaceship->uid = 0;
-                        RegisterMobyDraw(Space_DrawShipEngineGlow,
-                                         bootSpaceTransitionState.spaceship);
+                        RegisterMobyDraw(Space_DrawShipEngineGlow, bootSpaceTransitionState.spaceship);
                     }
 
-                    colorIntensity =
-                        (int)((FastScaleBySpeed(360.0f) - (float)SceneLoad.sceneFrame) *
-                              (transStepScale * 1.25f));
+                    colorIntensity = (int)((FastScaleBySpeed(360.0f) - (float)SceneLoad.sceneFrame) * (transStepScale * 1.25f));
 
                     if ((short)playbackObject->oClass == OCLASS_PURPLE_SHIP_533)
-                        playbackObject->glowRgba =
-                            (colorIntensity << 8) | (colorIntensity << 16);
+                        playbackObject->glowRgba = (colorIntensity << 8) | (colorIntensity << 16);
 
                     else
-                        playbackObject->glowRgba =
-                            colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
+                        playbackObject->glowRgba = colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
                 }
 
                 else {
-                    int colorIntensity =
-                        (int)(FastAngleSinF(FastIntToFloat((SceneLoad.sceneFrame & 0x3F) - 32) *
-                                            0.09817477f) *
-                              80.0f) +
-                        120;
+                    int colorIntensity = (int)(FastAngleSinF(FastIntToFloat((SceneLoad.sceneFrame & 0x3F) - 32) * 0.09817477f) * 80.0f) + 120;
 
                     if ((short)playbackObject->oClass == OCLASS_PURPLE_SHIP_533)
-                        playbackObject->glowRgba = (colorIntensity >> 1) |
-                                                    (colorIntensity << 8) |
-                                                    (colorIntensity << 16);
+                        playbackObject->glowRgba = (colorIntensity >> 1) | (colorIntensity << 8) | (colorIntensity << 16);
 
                     else
-                        playbackObject->glowRgba =
-                            colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
+                        playbackObject->glowRgba = colorIntensity | (colorIntensity << 8) | (colorIntensity << 16);
                 }
             }
         }
@@ -801,36 +880,22 @@ void UpdateSpace(void)
                 maximumTurn = bootSpaceTransitionState.cameraBlend;
                 path->points[0].w = maximumTurn;
 
-                for (pathPointIndex = 1; pathPointIndex < path->pointCount - 1;
-                     pathPointIndex++) {
-                    segmentAngle = FastArcTan(
-                        path->points[pathPointIndex].x - path->points[pathPointIndex - 1].x,
-                        path->points[pathPointIndex].y - path->points[pathPointIndex - 1].y);
-                    path->points[pathPointIndex].w =
-                        FastSubRots(FastArcTan(path->points[pathPointIndex + 1].x -
-                                                   path->points[pathPointIndex].x,
-                                               path->points[pathPointIndex + 1].y -
-                                                   path->points[pathPointIndex].y),
-                                    segmentAngle);
+                for (pathPointIndex = 1; pathPointIndex < path->pointCount - 1; pathPointIndex++) {
+                    segmentAngle = FastArcTan( path->points[pathPointIndex].x - path->points[pathPointIndex - 1].x, path->points[pathPointIndex].y - path->points[pathPointIndex - 1].y);
+                    path->points[pathPointIndex].w = FastSubRots(FastArcTan(path->points[pathPointIndex + 1].x - path->points[pathPointIndex].x, path->points[pathPointIndex + 1].y - path->points[pathPointIndex].y), segmentAngle);
 
                     if (maximumTurn < FastAbsF(path->points[pathPointIndex].w))
                         maximumTurn = FastAbsF(path->points[pathPointIndex].w);
                 }
 
-                segmentAngle = FastArcTan(
-                    path->points[path->pointCount - 1].x - path->points[path->pointCount - 2].x,
-                    path->points[path->pointCount - 1].y - path->points[path->pointCount - 2].y);
-                path->points[path->pointCount - 1].w = FastSubRots(
-                    FastArcTan(path->points[0].x - path->points[path->pointCount - 1].x,
-                               path->points[0].y - path->points[path->pointCount - 1].y),
-                    segmentAngle);
+                segmentAngle = FastArcTan( path->points[path->pointCount - 1].x - path->points[path->pointCount - 2].x, path->points[path->pointCount - 1].y - path->points[path->pointCount - 2].y);
+                path->points[path->pointCount - 1].w = FastSubRots( FastArcTan(path->points[0].x - path->points[path->pointCount - 1].x, path->points[0].y - path->points[path->pointCount - 1].y), segmentAngle);
                 turnScale = 0.34906584f / maximumTurn;
 
                 for (pointIndex = 0; pointIndex < path->pointCount; pointIndex++)
                     path->points[pointIndex].w *= turnScale;
 
-                bootSpaceTransitionState.flightSegLen =
-                    FastVec3Dist(&path->points[0], &path->points[1]);
+                bootSpaceTransitionState.flightSegLen = FastVec3Dist(&path->points[0], &path->points[1]);
                 bootSpaceTransitionState.flightParam = 0.0f;
                 bootSpaceTransitionState.flightSpeed = 0.0f;
                 bootSpaceTransitionState.trailHead = 0;
@@ -839,70 +904,36 @@ void UpdateSpace(void)
                 CopyVec4Inline(&bootSpaceTransitionState.liftFrom, &player->pos);
                 CopyVec4Inline(&bootSpaceTransitionState.liftTo, &path->points[0]);
                 CopyVec4Inline(&bootSpaceTransitionState.liftFromRot, &player->rotation);
-                bootSpaceTransitionState.liftPitch =
-                    FastArcTan(FastVec3DistLen(&path->points[1], &path->points[0]),
-                               path->points[0].z - path->points[1].z);
-                bootSpaceTransitionState.liftYaw = FastArcTan(
-                    path->points[1].x - path->points[0].x, path->points[1].y - path->points[0].y);
+                bootSpaceTransitionState.liftPitch = FastArcTan(FastVec3DistLen(&path->points[1], &path->points[0]), path->points[0].z - path->points[1].z);
+                bootSpaceTransitionState.liftYaw = FastArcTan( path->points[1].x - path->points[0].x, path->points[1].y - path->points[0].y);
             }
         }
 
-        if (bootSpaceTransitionState.shipCameraStartCuboid >= 0 &&
-            bootSpaceTransitionState.shipCameraEndCuboid >= 0) {
+        if (bootSpaceTransitionState.shipCameraStartCuboid >= 0 && bootSpaceTransitionState.shipCameraEndCuboid >= 0) {
             cameraBlendStep = 0.666f * frameTimeSq;
-            OrganicDelt(&bootSpaceTransitionState.cameraBlend,
-                        &bootSpaceTransitionState.cameraBlendSpeed, 1.0f, cameraBlendStep,
-                        cameraBlendStep, frameTime * 0.5f);
-            FastVecLerp(&scratch.v0,
-                        &CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid].pos,
-                        &CuboidVolumes[bootSpaceTransitionState.shipCameraEndCuboid].pos,
-                        bootSpaceTransitionState.cameraBlend);
+            OrganicDelt(&bootSpaceTransitionState.cameraBlend, &bootSpaceTransitionState.cameraBlendSpeed, 1.0f, cameraBlendStep, cameraBlendStep, frameTime * 0.5f);
+            FastVecLerp(&scratch.v0, &CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid].pos, &CuboidVolumes[bootSpaceTransitionState.shipCameraEndCuboid].pos, bootSpaceTransitionState.cameraBlend);
             FastVecZero(&scratch.v1);
-            scratch.v1.y = FastSubRots(CuboidVolumes[bootSpaceTransitionState.shipCameraEndCuboid]
-                                           .rot.y,
-                                       CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid]
-                                           .rot.y) *
-                           bootSpaceTransitionState.cameraBlend;
-            scratch.v1.y = FastAddRots(
-                CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid].rot.y,
-                scratch.v1.y);
-            scratch.v1.z = FastSubRots(CuboidVolumes[bootSpaceTransitionState.shipCameraEndCuboid]
-                                           .rot.z,
-                                       CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid]
-                                           .rot.z) *
-                           bootSpaceTransitionState.cameraBlend;
-            scratch.v1.z = FastAddRots(
-                CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid].rot.z,
-                scratch.v1.z);
+            scratch.v1.y = FastSubRots(CuboidVolumes[bootSpaceTransitionState.shipCameraEndCuboid] .rot.y, CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid] .rot.y) * bootSpaceTransitionState.cameraBlend;
+            scratch.v1.y = FastAddRots( CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid].rot.y, scratch.v1.y);
+            scratch.v1.z = FastSubRots(CuboidVolumes[bootSpaceTransitionState.shipCameraEndCuboid] .rot.z, CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid] .rot.z) * bootSpaceTransitionState.cameraBlend;
+            scratch.v1.z = FastAddRots( CuboidVolumes[bootSpaceTransitionState.shipCameraStartCuboid].rot.z, scratch.v1.z);
             FUN_00316dd0(&scratch.v0);
             FUN_00316e28(&scratch.v1);
         }
 
         if (bootSpaceTransitionState.shipSplinePath >= 0) {
             if (bootSpaceTransitionState.timer < FastScaleRoundInt(150)) {
-                blend =
-                    (1.0f - FastAngleSinF(FastIntToFloat(bootSpaceTransitionState.timer) *
-                                          (3.1415927f / FastIntToFloat(FastScaleRoundInt(120))))) *
-                    0.5f;
+                blend = (1.0f - FastAngleSinF(FastIntToFloat(bootSpaceTransitionState.timer) * (3.1415927f / FastIntToFloat(FastScaleRoundInt(120))))) * 0.5f;
 
                 if (bootSpaceTransitionState.timer >= FastScaleRoundInt(120))
                     blend = 1.0f;
 
                 bootSpaceTransitionState.spaceship->animationBlend = blend;
-                FastVecLerp(&bootSpaceTransitionState.spaceship->pos,
-                            &bootSpaceTransitionState.liftFrom, &bootSpaceTransitionState.liftTo,
-                            blend);
+                FastVecLerp(&bootSpaceTransitionState.spaceship->pos, &bootSpaceTransitionState.liftFrom, &bootSpaceTransitionState.liftTo, blend);
                 bootSpaceTransitionState.spaceship->rotation.x = 0.0f;
-                bootSpaceTransitionState.spaceship->rotation.y =
-                    FastAddRots(bootSpaceTransitionState.liftFromRot.y,
-                                FastSubRots(bootSpaceTransitionState.liftPitch,
-                                            bootSpaceTransitionState.liftFromRot.y) *
-                                    blend);
-                bootSpaceTransitionState.spaceship->rotation.z =
-                    FastAddRots(bootSpaceTransitionState.liftFromRot.z,
-                                FastSubRots(bootSpaceTransitionState.liftYaw,
-                                            bootSpaceTransitionState.liftFromRot.z) *
-                                    blend);
+                bootSpaceTransitionState.spaceship->rotation.y = FastAddRots(bootSpaceTransitionState.liftFromRot.y, FastSubRots(bootSpaceTransitionState.liftPitch, bootSpaceTransitionState.liftFromRot.y) * blend);
+                bootSpaceTransitionState.spaceship->rotation.z = FastAddRots(bootSpaceTransitionState.liftFromRot.z, FastSubRots(bootSpaceTransitionState.liftYaw, bootSpaceTransitionState.liftFromRot.z) * blend);
 
                 if (screenFade > 0.0f) {
                     screenFade -= 0.125f;
@@ -912,8 +943,7 @@ void UpdateSpace(void)
                 }
 
                 if (blend < 1.0f)
-                    Space_SpawnShipParticles(bootSpaceTransitionState.spaceship,
-                                             frameTime * -3.75f);
+                    Space_SpawnShipParticles(bootSpaceTransitionState.spaceship, frameTime * -3.75f);
             }
 
             else {
@@ -927,8 +957,7 @@ void UpdateSpace(void)
                 if ((padState.bitsOn & (PAD_TRIANGLE | PAD_CROSS)) && screenFade < 0.0625f)
                     screenFade = 0.0625f;
 
-                if ((float)(activePath->pointCount - 6) < bootSpaceTransitionState.flightParam &&
-                    screenFade < 0.0625f)
+                if ((float)(activePath->pointCount - 6) < bootSpaceTransitionState.flightParam && screenFade < 0.0625f)
                     screenFade = 0.0625f;
 
                 if (bootSpaceTransitionState.shipVariant < 2) {
@@ -937,45 +966,26 @@ void UpdateSpace(void)
                     RegisterMobyDraw(Space_DrawShipEngineGlow, bootSpaceTransitionState.spaceship);
                 }
 
-                bootSpaceTransitionState.flightParam += bootSpaceTransitionState.flightSpeed *
-                                                        frameTime /
-                                                        bootSpaceTransitionState.flightSegLen;
+                bootSpaceTransitionState.flightParam += bootSpaceTransitionState.flightSpeed * frameTime / bootSpaceTransitionState.flightSegLen;
 
-                if ((float)(activePath->pointCount - 1) < bootSpaceTransitionState.flightParam ||
-                    screenFade >= 1.0f) {
+                if ((float)(activePath->pointCount - 1) < bootSpaceTransitionState.flightParam || screenFade >= 1.0f) {
                     g_newlevel = 1;
                     CutscenePlaying = 1;
                 }
 
                 else {
-                    MB_PathEvalSpline(activePath, 1, &bootSpaceTransitionState.spaceship->pos,
-                                      &bootSpaceTransitionState.spaceship->rotation, 0,
-                                      bootSpaceTransitionState.flightParam);
-                    bootSpaceTransitionState.spaceship->rotation.x =
-                        bootSpaceTransitionState.spaceship->rotation.w;
-                    bootSpaceTransitionState.trailHead =
-                        (bootSpaceTransitionState.trailHead + 1) & 0x1F;
+                    MB_PathEvalSpline(activePath, 1, &bootSpaceTransitionState.spaceship->pos, &bootSpaceTransitionState.spaceship->rotation, 0, bootSpaceTransitionState.flightParam);
+                    bootSpaceTransitionState.spaceship->rotation.x = bootSpaceTransitionState.spaceship->rotation.w;
+                    bootSpaceTransitionState.trailHead = (bootSpaceTransitionState.trailHead + 1) & 0x1F;
 
                     if (bootSpaceTransitionState.trailLen < 0x20)
                         bootSpaceTransitionState.trailLen++;
 
-                    FastVecMtx3Mult(
-                        &bootSpaceTransitionState.trails[0][bootSpaceTransitionState.trailHead],
-                        &ShipTrailOffsets[bootSpaceTransitionState.shipVariant][0],
-                        &bootSpaceTransitionState.spaceship->transform);
-                    FastVec3Add(
-                        &bootSpaceTransitionState.trails[0][bootSpaceTransitionState.trailHead],
-                        &bootSpaceTransitionState.trails[0][bootSpaceTransitionState.trailHead],
-                        &bootSpaceTransitionState.spaceship->pos);
+                    FastVecMtx3Mult( &bootSpaceTransitionState.trails[0][bootSpaceTransitionState.trailHead], &ShipTrailOffsets[bootSpaceTransitionState.shipVariant][0], &bootSpaceTransitionState.spaceship->transform);
+                    FastVec3Add( &bootSpaceTransitionState.trails[0][bootSpaceTransitionState.trailHead], &bootSpaceTransitionState.trails[0][bootSpaceTransitionState.trailHead], &bootSpaceTransitionState.spaceship->pos);
                     bootSpaceTransitionState.trails[0][bootSpaceTransitionState.trailHead].w = 1.0f;
-                    FastVecMtx3Mult(
-                        &bootSpaceTransitionState.trails[1][bootSpaceTransitionState.trailHead],
-                        &ShipTrailOffsets[bootSpaceTransitionState.shipVariant][1],
-                        &bootSpaceTransitionState.spaceship->transform);
-                    FastVec3Add(
-                        &bootSpaceTransitionState.trails[1][bootSpaceTransitionState.trailHead],
-                        &bootSpaceTransitionState.trails[1][bootSpaceTransitionState.trailHead],
-                        &bootSpaceTransitionState.spaceship->pos);
+                    FastVecMtx3Mult( &bootSpaceTransitionState.trails[1][bootSpaceTransitionState.trailHead], &ShipTrailOffsets[bootSpaceTransitionState.shipVariant][1], &bootSpaceTransitionState.spaceship->transform);
+                    FastVec3Add( &bootSpaceTransitionState.trails[1][bootSpaceTransitionState.trailHead], &bootSpaceTransitionState.trails[1][bootSpaceTransitionState.trailHead], &bootSpaceTransitionState.spaceship->pos);
                     bootSpaceTransitionState.trails[1][bootSpaceTransitionState.trailHead].w = 1.0f;
                     RegisterMobyDraw(Space_DrawShipEffects, bootSpaceTransitionState.spaceship);
 
@@ -989,32 +999,24 @@ void UpdateSpace(void)
             }
 
             {
-                MobyInstance *p = bootSpaceTransitionState.spaceship;
+                MobyInstance *spaceship = bootSpaceTransitionState.spaceship;
                 MobyInstance *companion = bootSpaceTransitionState.riderRatchet;
 
-                CopyVec4Inline(&companion->rotation, &p->rotation);
-                FastVecMtx3Mult(&companion->pos,
-                                &ShipRatchetOffsets[bootSpaceTransitionState.shipVariant],
-                                &p->transform);
+                CopyVec4Inline(&companion->rotation, &spaceship->rotation);
+                FastVecMtx3Mult(&companion->pos, &ShipRatchetOffsets[bootSpaceTransitionState.shipVariant], &spaceship->transform);
             }
 
-            FastVec3Add(&bootSpaceTransitionState.riderRatchet->pos,
-                        &bootSpaceTransitionState.riderRatchet->pos,
-                        &bootSpaceTransitionState.spaceship->pos);
+            FastVec3Add(&bootSpaceTransitionState.riderRatchet->pos, &bootSpaceTransitionState.riderRatchet->pos, &bootSpaceTransitionState.spaceship->pos);
             PostUpdateMoby(bootSpaceTransitionState.riderRatchet);
             {
                 MobyInstance *companion = bootSpaceTransitionState.riderClank;
-                MobyInstance *p = bootSpaceTransitionState.spaceship;
+                MobyInstance *spaceship = bootSpaceTransitionState.spaceship;
 
-                CopyVec4Inline(&companion->rotation, &p->rotation);
-                FastVecMtx3Mult(&companion->pos,
-                                &ShipClankOffsets[bootSpaceTransitionState.shipVariant],
-                                &p->transform);
+                CopyVec4Inline(&companion->rotation, &spaceship->rotation);
+                FastVecMtx3Mult(&companion->pos, &ShipClankOffsets[bootSpaceTransitionState.shipVariant], &spaceship->transform);
             }
 
-            FastVec3Add(&bootSpaceTransitionState.riderClank->pos,
-                        &bootSpaceTransitionState.riderClank->pos,
-                        &bootSpaceTransitionState.spaceship->pos);
+            FastVec3Add(&bootSpaceTransitionState.riderClank->pos, &bootSpaceTransitionState.riderClank->pos, &bootSpaceTransitionState.spaceship->pos);
             PostUpdateMoby(bootSpaceTransitionState.riderClank);
         }
 
@@ -1037,7 +1039,28 @@ void UpdateSpace(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", space_DefaultDraw);
+void space_DefaultDraw(void)
+{
+    if (CutscenePlaying)
+        return;
+
+    switch (bootSpaceTransitionState.cutscene) {
+    case SPACE_CUTSCENE_TAKEOFF:
+    case SPACE_CUTSCENE_ARRIVAL:
+        ((void (*)(void))SetupDefaultDrawMovie)(); // retail passes no argument
+        break;
+
+    case SPACE_CUTSCENE_FLIGHT:
+    case 7:
+        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS;
+        DefaultDraw();
+        break;
+
+    case SPACE_CUTSCENE_LOADING:
+        TransitionDraw_Space();
+        break;
+    }
+}
 
 void SpaceTransition_LoadWad(void)
 {
@@ -1082,8 +1105,7 @@ void SpaceTransition_LoadWad(void)
     UpdateViewContext();
     VU1_initChain();
 
-    music_LoadBankFromEE(MemSlots.levelBase + 0x400000, bootAssets.transition.offset,
-                         bootAssets.transition.length);
+    music_LoadBankFromEE(MemSlots.levelBase + 0x400000, bootAssets.transition.offset, bootAssets.transition.length);
     FadeToBlack(FastScaleRoundInt(0xC));
     sceCdSync(0);
     FlushCache(0);
@@ -1091,24 +1113,18 @@ void SpaceTransition_LoadWad(void)
     FlushCache(0);
 
     header = (SpaceWadHeader *)MemSlots.levelBase;
-    ParsePermGsRam((char *)header + header->permTexData, header->permTexCount,
-                   (PermGsTexture *)((char *)header + header->permTexDefs));
+    ParsePermGsRam((char *)header + header->permTexData, header->permTexCount, (PermGsTexture *)((char *)header + header->permTexDefs));
 
     dataBase = (int)header + header->dataOffset;
     mobyTexData = dataBase + header->mobyTexData;
-    VisGifSpecialTemplate[0] =
-        (int)((GSmemBase + header->specialTextureBase) >> 8) | 0x1D308000 |
-        ((unsigned long long)0xB800 << 19) |
-        ((unsigned long long)((GSmemBase + header->specialClutBase) >> 8) << 37) |
-        0x8000000000000000LL;
+    VisGifSpecialTemplate[0] = (int)((GSmemBase + header->specialTextureBase) >> 8) | 0x1D308000 | ((unsigned long long)0xB800 << 19) | ((unsigned long long)((GSmemBase + header->specialClutBase) >> 8) << 37) | 0x8000000000000000LL;
     VisGifSpecialTemplate[1] = 0x0000FFA0000000E0LL;
     VisGifSpecialTemplate[2] = 0x0040000400004000LL;
 
     mobyTextures = (TextureDef *)((int)header + header->mobyTexDefs);
     MobyTextureCount = header->mobyTexCount;
     for (textureIndex = 0; textureIndex < MobyTextureCount; textureIndex++) {
-        MobyTexLocs[textureIndex] = mobyTexData + mobyTextures[textureIndex].offset +
-                                    (FastLog2(mobyTextures[textureIndex].width) << 28);
+        MobyTexLocs[textureIndex] = mobyTexData + mobyTextures[textureIndex].offset + (FastLog2(mobyTextures[textureIndex].width) << 28);
     }
 
     FastMemCopy16(MobyTexDefs, mobyTextures, MobyTextureCount * sizeof(TextureDef));
@@ -1117,9 +1133,7 @@ void SpaceTransition_LoadWad(void)
     mobyEntry = (SpaceMobyEntry *)((int)header + header->mobys);
     MobyClassIndex = 0;
     for (modelIndex = 0; modelIndex < header->mobyCount; modelIndex++) {
-        ParseMoby(mobyEntry->offset == 0 ? 0 : (char *)(dataBase + mobyEntry->offset),
-                  (short *)((int)header + header->mobyTexDefs), (char *)mobyEntry->textureRefs,
-                  mobyEntry->oClass);
+        ParseMoby(mobyEntry->offset == 0 ? 0 : (char *)(dataBase + mobyEntry->offset), (short *)((int)header + header->mobyTexDefs), (char *)mobyEntry->textureRefs, mobyEntry->oClass);
         mobyEntry++;
     }
 
@@ -1129,20 +1143,16 @@ void SpaceTransition_LoadWad(void)
         int particleDataBase = dataBase + header->partTexData;
         int particleEntries = (int)header + header->partTexDefs;
 
-        ParseParticleTexs((int *)((int)header + header->partTexHeaders), particleDataBase,
-                          (int *)particleEntries, header->partTexCount);
+        ParseParticleTexs((int *)((int)header + header->partTexHeaders), particleDataBase, (int *)particleEntries, header->partTexCount);
     }
 
     textureOffsets = (int *)(dataBase + header->planetTextures);
     languageIndex = gameLanguage - 1;
     if (languageIndex < 0)
         languageIndex = 0;
-    ParseGsRamTextures((PifHeader *)((int)textureOffsets + textureOffsets[Level + 1]),
-                       texturePacket);
+    ParseGsRamTextures((PifHeader *)((int)textureOffsets + textureOffsets[Level + 1]), texturePacket);
     SpacePlanetTex0 = texturePacket[0];
-    ParseGsRamTextures(
-        (PifHeader *)((int)textureOffsets + textureOffsets[languageIndex * 19 + Level + 0x14]),
-        texturePacket);
+    ParseGsRamTextures( (PifHeader *)((int)textureOffsets + textureOffsets[languageIndex * 19 + Level + 0x14]), texturePacket);
 
     textureCursor = GSloc + 0x2000;
     allocationCursor = MemSlots.levelBase + archiveSize;
@@ -1196,8 +1206,7 @@ void SpaceTransition_LoadWad(void)
     SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + workspaceOffset;
     SceneLoad.buffer = MemSlots.vu1_chain[1] + workspaceOffset;
     vu1_bufSize = workspaceOffset;
-    sceneChunk =
-        (SceneChunkEntry *)(dataBase + sceneOffsets[bootSpaceTransitionState.loadingScreen]);
+    sceneChunk = (SceneChunkEntry *)(dataBase + sceneOffsets[bootSpaceTransitionState.loadingScreen]);
     /* The archive list is terminated by a zero size and the resident table holds 70 entries. */
     for (chunkIndex = 0; chunkIndex < 70 && sceneChunk->length != 0; chunkIndex++) {
         {
@@ -1209,8 +1218,7 @@ void SpaceTransition_LoadWad(void)
 
     ParseSpaceSceneChunk(0);
     levelSoundBank = 0xFFFFFFFF;
-    snd_BankLoadFromEE_CB((void *)(dataBase + header->sound), sound_LoadBankCB,
-                          (unsigned int)&levelSoundBank);
+    snd_BankLoadFromEE_CB((void *)(dataBase + header->sound), sound_LoadBankCB, (unsigned int)&levelSoundBank);
     do {
         FlushCache(0);
         sceGsSyncV(0);
@@ -1220,9 +1228,76 @@ void SpaceTransition_LoadWad(void)
     snd_ResolveBankXREFS();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", DisplayLoadingScreen);
+void DisplayLoadingScreen(int screen)
+{
+    int sector;
+    int length;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SpacePlate_DrawQuad);
+    if (videoModePal) {
+        sector = bootAssets.palSpecialMovies[screen].offset;
+        length = bootAssets.palSpecialMovies[screen].length;
+    }
+
+    else {
+        sector = bootAssets.specialMovies[screen].offset;
+        length = bootAssets.specialMovies[screen].length;
+    }
+
+    unsigned char *movieMemory = MemSlots.levelBase;
+    audioState.reverb_commands |= 8;
+    playMpegMovie(sector, length, (unsigned char *)(((int)movieMemory + 0x3F) & ~0x3F), (MoviePlayer *)(((int)movieMemory + 0x30003F) & ~0x3F), gameLanguage);
+    sceGsSyncV(0);
+    sceGsSyncPath(0, 0);
+    sceGsSyncVCallback(vsync_callback);
+    FadeToBlack(4);
+    audioState.reverb_commands |= 0x10;
+}
+
+void SpacePlate_DrawQuad(int screenX, int screenY, int width, int height, unsigned long long color, unsigned long long texture, float minU, float maxU, float minV, float maxV)
+{
+    enum { SPACE_PLATE_PACKET_QWC = 7, SPACE_PLATE_PRIMITIVE = 0x54, SPACE_PLATE_DEPTH = 0xFFFFF0 };
+    int left = screenX * 16 + Scrn.minX - 8;
+    int right = (screenX + width) * 16 + Scrn.minX - 8;
+    int top = screenY * 16 + Scrn.minY - 8;
+    int bottom = (screenY + height) * 16 + Scrn.minY - 8;
+    SpacePlateUV uv[4];
+    long *payload;
+    unsigned int *packet;
+
+    uv[0].coordinates.u = minU;
+    uv[0].coordinates.v = minV;
+    uv[1].coordinates.u = maxU;
+    uv[1].coordinates.v = minV;
+    uv[2].coordinates.u = minU;
+    uv[2].coordinates.v = maxV;
+    uv[3].coordinates.u = maxU;
+    uv[3].coordinates.v = maxV;
+
+    vu1_bufPtr.words[0] = DMA_TAG_CNT | SPACE_PLATE_PACKET_QWC;
+    vu1_bufPtr.words[1] = 0;
+    vu1_bufPtr.words[2] = 0;
+    vu1_bufPtr.words[3] = VIF_DIRECT | SPACE_PLATE_PACKET_QWC;
+    packet = vu1_bufPtr.words;
+    vu1_bufPtr.words = packet + 4;
+    CopyVec4Inline((Vec4 *)(packet + 4), (Vec4 *)SpacePlateGifTag);
+    payload = (long *)(packet + 8);
+    vu1_bufPtr.words = packet + 8;
+    payload[0] = texture;
+    payload[1] = SPACE_PLATE_PRIMITIVE;
+    // RGBA in the low word and Q = 1.0f in the high word.
+    payload[2] = (color & 0xFFFFFFFFL) | (0xFE00L << 46);
+    payload[3] = uv[0].packed;
+    payload[4] = left | ((long)top << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[5] = uv[1].packed;
+    payload[6] = right | ((long)top << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[7] = uv[2].packed;
+    payload[8] = left | ((long)bottom << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[9] = uv[3].packed;
+    payload[10] = right | ((long)bottom << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[11] = 0;
+    vu1_bufPtr.words = (unsigned int *)((char *)vu1_bufPtr.words + 0x60);
+}
+
 
 static inline SpacePlatePif *getSpacePlatePif(SpacePlateArchive *archive, int imageIndex)
 {
@@ -1230,8 +1305,7 @@ static inline SpacePlatePif *getSpacePlatePif(SpacePlateArchive *archive, int im
     return (SpacePlatePif *)((unsigned char *)archive + offset);
 }
 
-void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long long *sharedTexture,
-                    unsigned long long *firstTexture,
+void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long long *sharedTexture, unsigned long long *firstTexture,
 
                     unsigned long long *lastTexture)
 {
@@ -1252,9 +1326,7 @@ void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long l
     archiveMemory = &MemSlots;
     uploadIndex = 0;
 
-    music_LoadBankFromEE(archiveMemory->levelBase + 0x100000,
-                         bootAssets.spacePlates[language].offset,
-                         bootAssets.spacePlates[language].length);
+    music_LoadBankFromEE(archiveMemory->levelBase + 0x100000, bootAssets.spacePlates[language].offset, bootAssets.spacePlates[language].length);
     sceCdSync(0);
     FlushCache(0);
     WadDecompress(archiveMemory->levelBase + 0x100000, archiveMemory->levelBase);
@@ -1269,15 +1341,13 @@ void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long l
         if (uploadIndex == SPACE_PLATE_SHARED_CLUT) {
             sceGsSetDefLoadImage(&loadImage, (GSloc << 8) >> 16, 1, PIF_PSMCT32, 0, 0, 0x10, 0x10);
             uploadBytes = 0x400;
-            imageAddress =
-                (u_long128 *)getSpacePlatePif(archiveBase, SPACE_PLATE_SHARED_IMAGE_INDEX)->palette;
+            imageAddress = (u_long128 *)getSpacePlatePif(archiveBase, SPACE_PLATE_SHARED_IMAGE_INDEX)->palette;
         }
 
         else if (uploadIndex == SPACE_PLATE_SHARED_TEXTURE) {
             sceGsSetDefLoadImage(&loadImage, (GSloc << 8) >> 16, 1, PIF_PSMT8, 0, 0, 0x40, 0x40);
             uploadBytes = 0x1000;
-            imageAddress =
-                (u_long128 *)getSpacePlatePif(archiveBase, SPACE_PLATE_SHARED_IMAGE_INDEX)->texels;
+            imageAddress = (u_long128 *)getSpacePlatePif(archiveBase, SPACE_PLATE_SHARED_IMAGE_INDEX)->texels;
         }
 
         else if (uploadIndex == SPACE_PLATE_FIRST_CLUT) {
@@ -1314,28 +1384,18 @@ void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long l
 
     /* Each TEX0 combines an image base with its paired palette base. */
     {
-        unsigned long long paletteBits =
-            ((unsigned long long)textureBases[SPACE_PLATE_SHARED_CLUT] << 37) |
-            SPACE_PLATE_TEX0_HIGH;
-        unsigned long long imageBits =
-            (unsigned long long)(textureBases[SPACE_PLATE_SHARED_TEXTURE] |
-                                 SPACE_PLATE_SHARED_TEX0_LOW);
+        unsigned long long paletteBits = ((unsigned long long)textureBases[SPACE_PLATE_SHARED_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
+        unsigned long long imageBits = (unsigned long long)(textureBases[SPACE_PLATE_SHARED_TEXTURE] | SPACE_PLATE_SHARED_TEX0_LOW);
         *sharedTexture = (imageBits | paletteBits) | SPACE_PLATE_TEX0_CLD;
     }
     {
-        unsigned long long imageBits =
-            (unsigned long long)(textureBases[SPACE_PLATE_FIRST_TEXTURE] |
-                                 SPACE_PLATE_IMAGE_TEX0_LOW);
-        unsigned long long paletteBits =
-            ((unsigned long long)textureBases[SPACE_PLATE_FIRST_CLUT] << 37) |
-            SPACE_PLATE_TEX0_HIGH;
+        unsigned long long imageBits = (unsigned long long)(textureBases[SPACE_PLATE_FIRST_TEXTURE] | SPACE_PLATE_IMAGE_TEX0_LOW);
+        unsigned long long paletteBits = ((unsigned long long)textureBases[SPACE_PLATE_FIRST_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
         *firstOutput = (imageBits | paletteBits) | SPACE_PLATE_TEX0_CLD;
     }
     {
-        unsigned long long imageBits = (unsigned long long)(textureBases[SPACE_PLATE_LAST_TEXTURE] |
-                                                            SPACE_PLATE_IMAGE_TEX0_LOW);
-        unsigned long long paletteBits =
-            ((unsigned long long)textureBases[SPACE_PLATE_LAST_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
+        unsigned long long imageBits = (unsigned long long)(textureBases[SPACE_PLATE_LAST_TEXTURE] | SPACE_PLATE_IMAGE_TEX0_LOW);
+        unsigned long long paletteBits = ((unsigned long long)textureBases[SPACE_PLATE_LAST_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
         *lastOutput = (imageBits | paletteBits) | SPACE_PLATE_TEX0_CLD;
     }
 }
@@ -1365,9 +1425,7 @@ void PlaySpacePlate(
     sceGsSyncV(0);
     VU1_initChain();
 
-    for (frame = 0; frame < duration && g_memcard.stage < MC_STAGE_FORMAT &&
-                    g_memcard.nextstage < MC_STAGE_GET_INFO;
-         frame++) {
+    for (frame = 0; frame < duration && g_memcard.stage < MC_STAGE_FORMAT && g_memcard.nextstage < MC_STAGE_GET_INFO; frame++) {
         alpha = 0x80;
         SetupFogColorGsReg();
         PutDrawBufferSmall();
@@ -1388,26 +1446,20 @@ void PlaySpacePlate(
 
         scrollPhase = FastIntToFloat(frame % 600) * 0.0016666667f;
         if (firstImage == lastImage) {
-            SpacePlate_DrawQuad(0, Scrn.halfY - 0x20, 0x200, 0x40, (alpha << 24) | 0x808080,
-                                sharedTexture, 0.0f, 4.0f, scrollPhase + 0.0f, scrollPhase + 0.4f);
-            DrawSprite(0, Scrn.halfY - 0x20, 0x200, 0x40, 0, 0, 0x200, 0x40, 0x80808080,
-                       firstTexture);
+            SpacePlate_DrawQuad(0, Scrn.halfY - 0x20, 0x200, 0x40, (alpha << 24) | 0x808080, sharedTexture, 0.0f, 4.0f, scrollPhase + 0.0f, scrollPhase + 0.4f);
+            DrawSprite(0, Scrn.halfY - 0x20, 0x200, 0x40, 0, 0, 0x200, 0x40, 0x80808080, firstTexture);
         }
 
         else {
             scrollStart = scrollPhase + 0.0f;
             scrollEnd = scrollPhase + 0.4f;
-            SpacePlate_DrawQuad(0, Scrn.halfY - 0x2E, 0x200, 0x40, (alpha << 24) | 0x808080,
-                                sharedTexture, 0.0f, 4.0f, scrollStart, scrollEnd);
-            DrawSprite(0, Scrn.halfY - 0x2E, 0x200, 0x40, 0, 0, 0x200, 0x40, 0x80808080,
-                       firstTexture);
+            SpacePlate_DrawQuad(0, Scrn.halfY - 0x2E, 0x200, 0x40, (alpha << 24) | 0x808080, sharedTexture, 0.0f, 4.0f, scrollStart, scrollEnd);
+            DrawSprite(0, Scrn.halfY - 0x2E, 0x200, 0x40, 0, 0, 0x200, 0x40, 0x80808080, firstTexture);
             if (frame > 0x40) {
                 if (frame < 0x60)
                     alpha = (frame - 0x40) * 4;
-                SpacePlate_DrawQuad(0, Scrn.halfY, 0x200, 0x40, (alpha << 24) | 0x808080,
-                                    sharedTexture, 0.0f, 4.0f, scrollStart, scrollEnd);
-                DrawSprite(0, Scrn.halfY, 0x200, 0x40, 0, 0, 0x200, 0x40, 0x80808080,
-                           secondTexture);
+                SpacePlate_DrawQuad(0, Scrn.halfY, 0x200, 0x40, (alpha << 24) | 0x808080, sharedTexture, 0.0f, 4.0f, scrollStart, scrollEnd);
+                DrawSprite(0, Scrn.halfY, 0x200, 0x40, 0, 0, 0x200, 0x40, 0x80808080, secondTexture);
             }
         }
 
@@ -1463,7 +1515,7 @@ void DoSpaceTransition(void)
     if (LevelSounds != 0) {
         snd_UnloadBank(LevelSounds->bank_index);
         snd_ResolveBankXREFS();
-        printf_stub(SpaceUnloadBankFormat, LevelSounds->bank_index);
+        printf_stub("unloaded sound bank %#010x\n", LevelSounds->bank_index);
     }
 
     levelSoundBank = 0;
@@ -1504,8 +1556,7 @@ void DoSpaceTransition(void)
         DisplayLoadingScreen(2);
     }
 
-    else if (Level == LEVEL_VELDIN && g_newlevelnum == LEVEL_NOVALIS &&
-             LevelVisited[LEVEL_NOVALIS] == 0) {
+    else if (Level == LEVEL_VELDIN && g_newlevelnum == LEVEL_NOVALIS && LevelVisited[LEVEL_NOVALIS] == 0) {
         FadeToBlack(FastScaleRoundInt(6));
         PlaySpacePlate(languageIndex, 5, 6, FastScaleRoundInt(240), 0);
         DisplayLoadingScreen(3);
@@ -1525,8 +1576,7 @@ void DoSpaceTransition(void)
             DisplayLoadingScreen(6);
         }
 
-        if (Level == LEVEL_UMBRIS && LevelVisited[LEVEL_UMBRIS] != 2 &&
-            g_SeenPlanets[LEVEL_BATALIA] != 0) {
+        if (Level == LEVEL_UMBRIS && LevelVisited[LEVEL_UMBRIS] != 2 && g_SeenPlanets[LEVEL_BATALIA] != 0) {
             FadeToBlack(FastScaleRoundInt(12));
             PlaySpacePlate(languageIndex, 11, 11, FastScaleRoundInt(240), 0);
             DisplayLoadingScreen(7);
@@ -1538,8 +1588,7 @@ void DoSpaceTransition(void)
             DisplayLoadingScreen(8);
         }
 
-        if (Level == LEVEL_OLTANIS && LevelVisited[LEVEL_OLTANIS] != 2 &&
-            g_SeenPlanets[LEVEL_QUARTU] != 0) {
+        if (Level == LEVEL_OLTANIS && LevelVisited[LEVEL_OLTANIS] != 2 && g_SeenPlanets[LEVEL_QUARTU] != 0) {
             FadeToBlack(FastScaleRoundInt(12));
             PlaySpacePlate(languageIndex, 14, 14, FastScaleRoundInt(240), 0);
             DisplayLoadingScreen(9);
@@ -1572,8 +1621,7 @@ void DoSpaceTransition(void)
             VU1_sendChain();
             VU1_swapChain();
             PutDrawBufferSmall();
-            ((void (*)(
-                void))AA_DisplayPass)(); // Retail passes no argument to this unused parameter.
+            ((void (*)( void))AA_DisplayPass)(); // Retail passes no argument to this unused parameter.
             PutDrawBufferLarge();
             UpdatePad();
             UpdateSpace();
@@ -1659,8 +1707,7 @@ void Space_DrawTransitionOverlay(MobyInstance *moby)
 
     MB_GetBoneTransformation(moby, 0, &objectTransform);
 
-    if (gameMode != GAME_MODE_NORMAL || (FastAbsF(GameCamera.position.x - moby->pos.x) < 16.0f &&
-                                         FastAbsF(GameCamera.position.y - moby->pos.y) < 16.0f)) {
+    if (gameMode != GAME_MODE_NORMAL || (FastAbsF(GameCamera.position.x - moby->pos.x) < 16.0f && FastAbsF(GameCamera.position.y - moby->pos.y) < 16.0f)) {
         mappingEnabled = 1;
     }
 
@@ -1670,13 +1717,10 @@ void Space_DrawTransitionOverlay(MobyInstance *moby)
     if (mappingEnabled != 0 || SpaceEnvRefresh == SPACE_ENV_REFRESH_PENDING) {
         SpaceEnvWasActive = 1;
         FastDecTimer(SpaceEnvTimer);
-        transitionFraction =
-            FastIntToFloat(SpaceEnvTimer) / FastIntToFloat(FastScaleRoundInt(0x3C));
+        transitionFraction = FastIntToFloat(SpaceEnvTimer) / FastIntToFloat(FastScaleRoundInt(0x3C));
         for (elementIndex = 0; elementIndex < vertexCount; elementIndex++) {
-            FastTransformVec4(&SpaceEnvTransformedPositions[elementIndex], &positions[elementIndex],
-                              &objectTransform);
-            FastSubVec3(&viewDirection, &SpaceEnvTransformedPositions[elementIndex],
-                        &GameCamera.position);
+            FastTransformVec4(&SpaceEnvTransformedPositions[elementIndex], &positions[elementIndex], &objectTransform);
+            FastSubVec3(&viewDirection, &SpaceEnvTransformedPositions[elementIndex], &GameCamera.position);
             FastVec3Normalize(&viewDirection, &viewDirection, 1.0f);
             FastTransformVec4(&normal, &normals[elementIndex], &objectTransform);
             FastVec3Normalize(&normal, &normal, 0.1f);
@@ -1691,13 +1735,9 @@ void Space_DrawTransitionOverlay(MobyInstance *moby)
             }
             else {
                 coordinate = reflection.x / sphereDenominator + 0.5f;
-                SpaceEnvUVs[elementIndex][0] =
-                    coordinate +
-                    (SpaceEnvSavedUVs[elementIndex][0] - coordinate) * transitionFraction;
+                SpaceEnvUVs[elementIndex][0] = coordinate + (SpaceEnvSavedUVs[elementIndex][0] - coordinate) * transitionFraction;
                 coordinate = reflection.y / sphereDenominator + 0.5f;
-                SpaceEnvUVs[elementIndex][1] =
-                    coordinate +
-                    (SpaceEnvSavedUVs[elementIndex][1] - coordinate) * transitionFraction;
+                SpaceEnvUVs[elementIndex][1] = coordinate + (SpaceEnvSavedUVs[elementIndex][1] - coordinate) * transitionFraction;
             }
         }
         if (SpaceEnvRefresh == SPACE_ENV_REFRESH_PENDING)
@@ -1710,14 +1750,12 @@ void Space_DrawTransitionOverlay(MobyInstance *moby)
             for (elementIndex = 0; elementIndex < vertexCount; elementIndex++) {
                 SpaceEnvSavedUVs[elementIndex][0] = SpaceEnvUVs[elementIndex][0];
                 SpaceEnvSavedUVs[elementIndex][1] = SpaceEnvUVs[elementIndex][1];
-                FastTransformVec4(&SpaceEnvTransformedPositions[elementIndex],
-                                  &positions[elementIndex], &objectTransform);
+                FastTransformVec4(&SpaceEnvTransformedPositions[elementIndex], &positions[elementIndex], &objectTransform);
             }
         }
         else {
             for (elementIndex = 0; elementIndex < vertexCount; elementIndex++) {
-                FastTransformVec4(&SpaceEnvTransformedPositions[elementIndex],
-                                  &positions[elementIndex], &objectTransform);
+                FastTransformVec4(&SpaceEnvTransformedPositions[elementIndex], &positions[elementIndex], &objectTransform);
             }
         }
         SpaceEnvTimer = FastScaleRoundInt(0x3C);
@@ -1727,8 +1765,7 @@ void Space_DrawTransitionOverlay(MobyInstance *moby)
         for (cornerIndex = 0; cornerIndex < 4; cornerIndex++) {
             int vertexIndex = indexedQuads[elementIndex].corners[cornerIndex].vertexIndex;
 
-            CopyVec4Inline(&quad.positions[cornerIndex],
-                           &SpaceEnvTransformedPositions[vertexIndex]);
+            CopyVec4Inline(&quad.positions[cornerIndex], &SpaceEnvTransformedPositions[vertexIndex]);
             quad.textureCoordinates[cornerIndex][0] = SpaceEnvUVs[vertexIndex][0];
             quad.textureCoordinates[cornerIndex][1] = SpaceEnvUVs[vertexIndex][1];
         }

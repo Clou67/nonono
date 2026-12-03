@@ -23,9 +23,13 @@ struct BootAssets {
     WadEntry savegame;              // 0x0010
     char unk_18[0x1A0 - 0x18];
     WadEntry vendorSpeech[37]; // 0x01A0
-    char unk_2C8[0x4F8 - 0x2C8];
+    WadEntry controlsHelpLeft[6];   // 0x02C8: per language
+    WadEntry controlsHelpRight[6];  // 0x02F8
+    char unk_328[0x4F8 - 0x328];
     WadEntry frontbin;              // 0x04F8
-    char unk_500[0xF00 - 0x500];
+    char unk_500[0x8B8 - 0x500];
+    WadEntry mapArchivesShifted[19]; // 0x08B8: per level, the images with the map-o-matic overlay
+    char unk_950[0xF00 - 0x950];
     int qwarkSpeech[40][6]; // 0x0F00
     WadEntry startupArchive; // 0x12C0
     WadEntry spaceships[4];         // 0x12C8
@@ -41,8 +45,22 @@ struct BootAssets {
     WadEntry weaponScenes[14];      // 0x1530 (Wrench things[28]: NTSC then PAL)
     WadEntry palWeaponScenes[14];   // 0x15A0
     WadEntry animationTable; // 0x1610
-    WadEntry helpgirlSpeech[62]; // 0x1618
-    char unk_1808[0x2968 - 0x1808];
+    union {
+        WadEntry helpgirlSpeech[62]; // 0x1618
+        struct {
+            char unk_1618[0x90];
+            WadEntry creditsSlides[20];    // 0x16A8: NTSC
+            WadEntry palCreditsSlides[20]; // 0x1748
+        };
+    };
+    WadEntry infobotMovies[19]; // 0x1808
+    WadEntry palInfobotMovies[19]; // 0x18A0
+    WadEntry specialMovies[12]; // 0x1938
+    WadEntry palSpecialMovies[12]; // 0x1998
+    char unk_19F8[0x30];
+    WadEntry helpMovies[5]; // 0x1A28
+    WadEntry palHelpMovies[5]; // 0x1A50
+    char unk_1A78[0x2968 - 0x1A78];
     WadEntry soundBank;             // 0x2968 IOP sound bank archive
     WadEntry gameplayNtsc;          // 0x2970
     WadEntry gameplayPal;           // 0x2978

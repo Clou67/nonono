@@ -1,6 +1,8 @@
 #ifndef VTBL_H
 #define VTBL_H
 
+#include "mobyupdate.h"
+
 // Per-level dispatch tables: which update functions this level's mobys,
 // cameras and ambient sounds use. Each table sits in its own lvl.* section.
 
@@ -8,26 +10,12 @@ struct MobyInstance;
 struct UpdateCam;
 struct AmbientSound;
 
-// The per-class callbacks a moby class can override. RC1 has six where DL's
-// mobyfuncs has eight; the signatures are read off the asm and unconfirmed.
-struct MobyHandlers {
-    int (*handler0)(MobyInstance *moby);    // the overrides call MB_Sucking here
-    int (*handler1)(MobyInstance *moby);
-    int (*handler2)(MobyInstance *moby, int arg1, int arg2, float amount);
-    int (*handler3)(MobyInstance *moby);
-    int (*handler4)(MobyInstance *moby);
-    void (*remove)(MobyInstance *moby);
-};
-
-struct MobyUpdateEntry {
-    int oClass;
-    void (*update)(MobyInstance *moby);
-    const MobyHandlers *handlers;
-};
-
 struct CameraUpdateEntry {
     int id;
-    int (*init)(UpdateCam *camera);
+    union {
+        int (*init)(UpdateCam *camera);
+        int (*check)(UpdateCam *candidate, UpdateCam *current);
+    };
     void (*activate)(UpdateCam *camera);
     void (*update)(UpdateCam *camera);
     void (*exit)(UpdateCam *camera);
@@ -38,17 +26,6 @@ struct SoundUpdateEntry {
     void (*update)(AmbientSound *sound);
 };
 
-// Novalis's moby table: one entry per moby class (the last has oClass -1),
-// followed by the handler sets the entries point at.
-#define MOBY_UPDATE_ENTRY_COUNT 185
-#define MOBY_HANDLER_SET_COUNT 5
-
-struct MobyUpdateTable {
-    MobyUpdateEntry entries[MOBY_UPDATE_ENTRY_COUNT];
-    MobyHandlers handlerSets[MOBY_HANDLER_SET_COUNT];
-};
-
-extern const MobyUpdateTable mobyupdate_vtbl;
 extern const CameraUpdateEntry cameraupdate_vtbl[];
 extern const SoundUpdateEntry soundupdate_vtbl[];
 
@@ -173,10 +150,10 @@ void UpdateMoby_1816(MobyInstance *moby);
 void UpdateMoby_1818(MobyInstance *moby);
 void UpdateMoby_1848(MobyInstance *moby);
 
-int FUN_003040b8(MobyInstance *moby);
-int FUN_003040c0(MobyInstance *moby);
-int FUN_003040c8(MobyInstance *moby, int damageKind, int flags, float amount);
-int FUN_003040d0(MobyInstance *moby);
+int Sucking(MobyInstance *moby);
+int Sucked(MobyInstance *moby);
+int Blown(MobyInstance *moby, int damageKind, int flags, float amount);
+int AbortSuck(MobyInstance *moby);
 int FUN_003040f8(MobyInstance *moby);
 void DeleteMoby_Thunk(MobyInstance *moby);
 int FUN_002e0a28(MobyInstance *moby);

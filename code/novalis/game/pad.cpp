@@ -151,8 +151,7 @@ void UpdatePadEx(PAD *pad)
             if (length < PAD_PROFILE_MAX) {
                 for (index = 0; index < length; index++)
                     pad->vib_profile[index] = data[index];
-            } else
-                length = 0;
+            } else length = 0;
 
             for (index = length; index < PAD_PROFILE_SIZE; index++)
                 pad->vib_profile[index] = data[index];
@@ -367,8 +366,7 @@ void ProcessPadInput(PAD *pad, unsigned char *data, int length)
                 pad->repeatCounter = pad->repeatSpeed;
                 pad->bitsOn = pad->bits;
             }
-        } else
-            pad->repeatCounter = pad->repeatDelay;
+        } else pad->repeatCounter = pad->repeatDelay;
     }
 }
 

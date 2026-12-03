@@ -45,9 +45,9 @@ static inline int movieSkipChord(PAD *pad, unsigned long mask)
     return 1;
 }
 
-int playMpegMovie(int sector, int size, unsigned char *decoder_buffer, MoviePlayer *player, int language)
+int playMpegMovie(int sector, int size, unsigned char *decoderBuffer, MoviePlayer *player, int language)
 {
-    movieDecoderBuffer = decoder_buffer;
+    movieDecoderBuffer = decoderBuffer;
     moviePlayer = player;
     ChangeThreadPriority(GetThreadId(), MOVIE_THREAD_PRIORITY);
 
@@ -63,33 +63,30 @@ int playMpegMovie(int sector, int size, unsigned char *decoder_buffer, MoviePlay
 
 int readMpeg(VideoDec *vd, ReadBuf *rb, StrFile *file)
 {
-    const unsigned long skip_chord = ((unsigned long)PAD_START << 32)
-                                   | PAD_L1 | PAD_L2 | PAD_R1 | PAD_R2;
-    unsigned char *write_ptr;
-    unsigned char *read_ptr;
+    const unsigned long skipChord = ((unsigned long)PAD_START << 32) | PAD_L1 | PAD_L2 | PAD_R1 | PAD_R2;
+    unsigned char *writePtr;
+    unsigned char *readPtr;
     int skipped = 0;
     int started = 0;
-    int decode_remaining = file->size;
-    int read_remaining = decode_remaining;
+    int decodeRemaining = file->size;
+    int readRemaining = decodeRemaining;
 
     FlushCache(0);
     FlushCache(2);
     sceGsSyncV(0);
 
-    while (decode_remaining >= MOVIE_MIN_DEMUX_SIZE && videoDecGetState(vd) != MOVIE_DECODER_END) {
+    while (decodeRemaining >= MOVIE_MIN_DEMUX_SIZE && videoDecGetState(vd) != MOVIE_DECODER_END) {
         UpdatePad();
-        int skip_mode = decodeMode;
+        int skipMode = decodeMode;
 
-        if (skip_mode != MOVIE_SKIP_DISABLED) {
+        if (skipMode != MOVIE_SKIP_DISABLED) {
             int skip;
 
-            if ((skip_mode == MOVIE_SKIP_ANY_BUTTON && movieButtonPressed(&padState, -1)) ||
-                ((GoodiesMenuUnlocked != 0 || ChallengeMode != 0 || decodeMode != 0 || Level <= 0) &&
-                 movieButtonPressed(&padState, PAD_START)))
+            if ((skipMode == MOVIE_SKIP_ANY_BUTTON && movieButtonPressed(&padState, -1)) || ((GoodiesMenuUnlocked != 0 || ChallengeMode != 0 || decodeMode != 0 || Level <= 0) && movieButtonPressed(&padState, PAD_START)))
                 skip = 1;
 
             else
-                skip = movieSkipChord(&padState, skip_chord);
+                skip = movieSkipChord(&padState, skipChord);
 
             if (skip) {
                 skipped = 1;
@@ -97,22 +94,22 @@ int readMpeg(VideoDec *vd, ReadBuf *rb, StrFile *file)
             }
         }
 
-        int space = readBufBeginPut(rb, &write_ptr);
+        int space = readBufBeginPut(rb, &writePtr);
 
-        if (read_remaining > 0 && space >= MOVIE_READ_SIZE) {
-            int transferred = strFileRead(file, write_ptr, MOVIE_READ_SIZE, 0);
-            read_remaining -= transferred;
+        if (readRemaining > 0 && space >= MOVIE_READ_SIZE) {
+            int transferred = strFileRead(file, writePtr, MOVIE_READ_SIZE, 0);
+            readRemaining -= transferred;
             readBufEndPut(rb, transferred);
         }
 
         proceedAudio();
         switchThread();
 
-        int available = readBufBeginGet(rb, &read_ptr);
+        int available = readBufBeginGet(rb, &readPtr);
 
         if (available > 0) {
-            int transferred = sceMpegDemuxPssRing(&vd->mpeg, read_ptr, available, rb, rb->size);
-            decode_remaining -= transferred;
+            int transferred = sceMpegDemuxPssRing(&vd->mpeg, readPtr, available, rb, rb->size);
+            decodeRemaining -= transferred;
             readBufEndGet(rb, transferred);
         }
 
@@ -155,32 +152,25 @@ int isAudioOK(void)
 
 int initAll(int lsn, int size, int language)
 {
-    const unsigned int dma_enable = 1;
-    const unsigned int gif_acknowledge = 1 << MOVIE_GIF_DMA_CHANNEL;
-    volatile unsigned int *const dma_control = (volatile unsigned int *)DMA_CONTROL_ADDRESS;
-    volatile unsigned int *const dma_status = (volatile unsigned int *)DMA_STATUS_ADDRESS;
+    const unsigned int dmaEnable = 1;
+    const unsigned int gifAcknowledge = 1 << MOVIE_GIF_DMA_CHANNEL;
+    volatile unsigned int *const dmaControl = (volatile unsigned int *)DMA_CONTROL_ADDRESS;
+    volatile unsigned int *const dmaStatus = (volatile unsigned int *)DMA_STATUS_ADDRESS;
     EeThreadParams thread;
     int opened;
 
-    *dma_control |= dma_enable | DMA_CONTROL_RELEASE;
-    *dma_status = gif_acknowledge;
+    *dmaControl |= dmaEnable | DMA_CONTROL_RELEASE;
+    *dmaStatus = gifAcknowledge;
 
     readBufCreate(&moviePlayer->read_buf);
     sceMpegInit();
 
-    videoDecCreate(&moviePlayer->video_dec, DECODER_MEMORY->mpeg_work,
-                   sizeof(DECODER_MEMORY->mpeg_work),
-                   (unsigned long long *)moviePlayer->vi_buf_data,
-                   (unsigned long long *)DECODER_MEMORY->input_tags, MOVIE_INPUT_SECTORS,
-                   moviePlayer->vi_buf_ts, MOVIE_TIMESTAMP_COUNT);
-    audioDecCreate(&moviePlayer->audio_dec, moviePlayer->audio_buf, MOVIE_AUDIO_BUFFER_SIZE,
-                   DECODER_MEMORY->adpcm_staging);
+    videoDecCreate(&moviePlayer->video_dec, DECODER_MEMORY->mpeg_work, sizeof(DECODER_MEMORY->mpeg_work), (unsigned long long *)moviePlayer->vi_buf_data, (unsigned long long *)DECODER_MEMORY->input_tags, MOVIE_INPUT_SECTORS, moviePlayer->vi_buf_ts, MOVIE_TIMESTAMP_COUNT);
+    audioDecCreate(&moviePlayer->audio_dec, moviePlayer->audio_buf, MOVIE_AUDIO_BUFFER_SIZE, DECODER_MEMORY->adpcm_staging);
     videoDecSetStream(&moviePlayer->video_dec, sceMpegStrM2V, 0, videoCallback, &moviePlayer->read_buf);
-    videoDecSetStream(&moviePlayer->video_dec, sceMpegStrADPCM, language,
-                      (MpegStreamCallback)pcmCallback, &moviePlayer->read_buf);
+    videoDecSetStream(&moviePlayer->video_dec, sceMpegStrADPCM, language, (MpegStreamCallback)pcmCallback, &moviePlayer->read_buf);
 
-    voBufCreate(&moviePlayer->vo_buf, (VoData *)UNCACHED_ADDRESS(DECODER_MEMORY->output_frames),
-                DECODER_MEMORY->output_tags, sizeof(DECODER_MEMORY->output_frames) / sizeof(VoData));
+    voBufCreate(&moviePlayer->vo_buf, (VoData *)UNCACHED_ADDRESS(DECODER_MEMORY->output_frames), DECODER_MEMORY->output_tags, sizeof(DECODER_MEMORY->output_frames) / sizeof(VoData));
 
     thread.stack = moviePlayer->decoder_stack;
     thread.entry = videoDecMain;
@@ -189,9 +179,9 @@ int initAll(int lsn, int size, int language)
     thread.gp = &_gp;
     thread.option = 0;
 
-    int thread_id = CreateThread(&thread);
-    movieDecoderThread = thread_id;
-    _StartThread(thread_id, &moviePlayer->video_dec);
+    int threadId = CreateThread(&thread);
+    movieDecoderThread = threadId;
+    _StartThread(threadId, &moviePlayer->video_dec);
 
     if (!strFileBegin(&moviePlayer->str_file, lsn, size)) {
         opened = 0;

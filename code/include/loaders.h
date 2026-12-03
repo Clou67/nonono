@@ -284,7 +284,9 @@ struct SceneCameraFrame {
 
 // State of the npc scene (cutscene) being streamed in.
 struct SceneLoadState {
-    char unk_00[0x30];
+    char unk_00[0x10];
+    Vec4 position; // 0x10
+    Vec4 rotation; // 0x20
     int sceneId;                    // 0x30
     int sceneFrame;                 // 0x34 frames since the scene began
     int cameraFrame;                // 0x38
@@ -292,7 +294,7 @@ struct SceneLoadState {
     short numFrames;
     char unk_42[2];
     short mobyCount;
-    char unk_46[2];
+    short request; // 0x46
     short speechFrame;
     char unk_4A[2];
     void *subtitles;
@@ -585,11 +587,27 @@ char *ResetLevelData(int reload);
 
 
 struct GadgetModelEntry {
-    char unk_00[0x10];
+    char unk_00[8];
+    int slot;                   // 0x08: hero item slot the item is held in
+    char unk_0C[4];
     int oClass;                 // 0x10
-    char unk_14[0x10];
+    int secondOClass;           // 0x14: class of the item's second moby
+    int animationCount;         // 0x18
+    char unk_1C[8];
     int animation;              // 0x24
-    char unk_28[0x24];
+    int readyAnimation;         // 0x28: the animation the arms play while the item is ready
+    int crouchReadyAnimation; // 0x2C
+    int weaponUp; // 0x30
+    char unk_34[4];
+    unsigned short icon;        // 0x38
+    short previewOClass;        // 0x3A: the moby the pause menu shows for the item, -1 for none
+    char unk_3C[4];
+    short weaponNameText;       // 0x40
+    char unk_42[2];
+    short weaponDescriptionText; // 0x44
+    short nameText;             // 0x46: help string of the item's name
+    short goldNameText;         // 0x48: name of the gold version
+    char unk_4A[2];
 };
 
 struct GoldWeaponGif {
@@ -603,6 +621,9 @@ struct GoldWeaponGif {
 int ReadFileEntryWithRetry(int entry);
 
 extern GadgetModelEntry Gadgets[];
+extern int MobyRefBuffer;
+
+void LoadMobyModel(int oClass, int slot);
 
 unsigned long QueuePifLoad(PifHeader *pif);
 

@@ -100,14 +100,16 @@ struct DirectionalLight;
 extern Vec4 SpaceQuadBase;
 extern Vec4 SpaceQuadOffset;
 extern Vec4 SpaceQuadStep;
+// Texture coordinates, corner offsets and per level scales of the quad strip.
+extern float SpaceQuadStripUVs[8];
+extern Vec4 SpaceQuadStripCorners[4];
+extern float SpaceQuadStripScales[19];
 extern unsigned long long SpacePlanetTex0;
 extern unsigned long long SpacePlanetTextTex0;
 extern DirectionalLight SpaceDefaultDirectionalLight;
 // Scene workspaces reset before streaming a new cutscene.
 extern unsigned char SceneScratchA[];
 extern unsigned char SceneScratchB[];
-
-extern const char SpaceUnloadBankFormat[];
 
 void space_PlayCutscene(int cutscene);
 void TransitionDraw_Space(void);
@@ -132,5 +134,11 @@ void Space_EnableShip(void);
 void Space_StartTakeoffCutscene(void);
 
 void Space_DrawHelper(int alpha);
+
+extern unsigned long SpacePlateGifTag[];
+union SpacePlateUV {
+    struct { float u; float v; } coordinates;
+    long packed;
+};
 
 #endif

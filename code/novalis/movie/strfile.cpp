@@ -1,10 +1,10 @@
 #include "sce.h"
 #include "strfile.h"
 
-int strFileBegin(StrFile *file, int sector, int file_size)
+int strFileBegin(StrFile *file, int sector, int fileSize)
 {
     file->sector = sector;
-    file->size = file_size;
+    file->size = fileSize;
     return 1;
 }
 
@@ -15,9 +15,9 @@ int strFileDelete(StrFile *file)
 
 int strFileRead(StrFile *file, unsigned char *destination, int size, int asynchronous)
 {
-    const int sector_shift = 11;
-    int sectors = size >> sector_shift;
-    int bytes_read = 0;
+    const int sectorShift = 11;
+    int sectors = size >> sectorShift;
+    int bytesRead = 0;
     sceCdRMode mode;
 
     mode.trycount = 100;
@@ -28,8 +28,8 @@ int strFileRead(StrFile *file, unsigned char *destination, int size, int asynchr
     if (!asynchronous) {
         file->sector += sectors;
         sceCdSync(0);
-        bytes_read = size;
+        bytesRead = size;
     }
 
-    return bytes_read;
+    return bytesRead;
 }

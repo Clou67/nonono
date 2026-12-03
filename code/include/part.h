@@ -9,7 +9,7 @@ struct PartInstance;
 // RaC1 uses unsigned state bytes in Part011, Part030, Part040, Part042 and Part058.
 // Part048::rotSpeed is 8-bit in RaC1, 16-bit in DL.
 
-struct Path;
+struct MobyPath;
 
 struct Part000 {
     Vec4 vel;
@@ -518,7 +518,7 @@ struct Part053 {
 };
 
 struct Part054 {
-    struct Path *pPath;
+    MobyPath *pPath;
     float curDist;
     float flowSpeed;
     float segmentLength;
@@ -1317,7 +1317,7 @@ void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int lifetime, unsigned
 PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, float waterHeight);
 PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVelocity, int initialColor, int finalColor, int shootFrames, int slowFrames, int fadeFrames, int textureFlags);
 PartInstance *SpawnPart_060(Vec4 *position, Vec4 *velocity, int color, unsigned char lifetime, unsigned char rotation, int mode, float scale);
-PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, int color, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale);
+PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale, int color);
 PartInstance *SpawnPart_053(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, float initialScale, float finalScale, float gravity);
 PartInstance *SpawnPart_072(Vec4 *position, Vec4 *velocity, int type, float velocityW);
 PartInstance *SpawnPart_078(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, MobyInstance *target, float initialScale, float finalScale);
@@ -1347,6 +1347,8 @@ extern const unsigned int PartLiteralNine;
 
 PartInstance *SpawnPart_015(Vec4 *pos, Vec4 *vel, int beginRGBA, int endRGBA, float maxScale, int numFrames, int master, int useTex, int useGsAlpha);
 PartInstance *SpawnPart_045(Vec4 *position, int flags, int color, float scale, float scaleStep);
+PartInstance *SpawnPart_046(Vec4 *position, Vec4 *velocity, int surfaceHeight, float scale, float speed);
+void SpawnPart_035(Vec4 *position, Vec4 *velocity, int type, int timer);
 
 void SpawnPart_004(Vec4 *position, Vec4 *velocity, int beginColor, int endColor, int lifetime, int startScale, int maxScale, int additive);
 PartInstance *SpawnPart_013(Vec4 *position, int rotationSpeed, int color, float spread, float minScale, float maxScale, float zSpeed, float initialScale);
@@ -1547,5 +1549,7 @@ extern const unsigned int PartRetainedSmallDataWords[2];
 extern float PartLiteralFifteen;
 
 void UpdatePart_054(PartInstance *particle);
+
+void SpawnPart_001(Vec4 *position, int alpha);
 
 #endif

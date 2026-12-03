@@ -19,7 +19,6 @@
 extern char bss_start[];
 extern char bss_end[];
 
-extern unsigned char g_MiscLevelFlags[] __attribute__((section(".data")));
 extern int g_newlevel;
 extern int FramesSinceStateChange;
 extern float FrameLoad;
@@ -72,7 +71,7 @@ void DoSpaceTransition(void);
 // Loads the level and runs the main loop until another level is asked for.
 void startLevel(void)
 {
-    int i;
+    int byteIndex;
     int mode;
     int reloadLevel;
     int reloadMode;
@@ -85,8 +84,8 @@ void startLevel(void)
         FastMemSetZero(bss_start, bss_end - bss_start);
     } else {
         printf_stub("crap\n");
-        for (i = 0; i < bss_end - bss_start; i++) {
-            bss_start[i] = 0;
+        for (byteIndex = 0; byteIndex < bss_end - bss_start; byteIndex++) {
+            bss_start[byteIndex] = 0;
         }
     }
     Stash_InitOnce();
@@ -205,16 +204,15 @@ void startLevel(void)
         memcard_Update();
         UpdateMCState();
         if ((g_memcard.stage >= 3 || g_memcard.nextstage >= 0) && !PauseMenu.hideActivityIcon) {
-            int n = 55;
+            int spinFrames = 55;
             float size;
 
             FlipAndExploreTimersVU1(0);
             size = 272.0f;
             VU1_addGSregister(0x47, 0x3004B);
             Hud_DrawTexQuad(HudTex_GetFrame(0x755D, 0), 50, 300, 64, 64, 0x80);
-            angle = (float)(gsFrame % n) * -6.2831855f / (float)n;
-            Hud_DrawRotatedSprite16(1312.0f, 5312.0f, size, size, angle, 64, 64,
-                                    HudTex_Bind(HudTex_GetFrame(0x755D, 1)));
+            angle = (float)(gsFrame % spinFrames) * -6.2831855f / (float)spinFrames;
+            Hud_DrawRotatedSprite16(1312.0f, 5312.0f, size, size, angle, 64, 64, HudTex_Bind(HudTex_GetFrame(0x755D, 1)));
             FinalizeVU1FramePacketChain();
         }
         PauseMenu.hideActivityIcon = 0;

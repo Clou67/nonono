@@ -1,4 +1,5 @@
 #include "common.h"
+#include "libc.h"
 #include "fastfunc.h"
 #include "mathfunc_inline.h"
 #include "path.h"
@@ -42,38 +43,38 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", func_0028B5D8);
 
 int Path_PickNextNode(MobyInstance *referenceObject, MobyPath *path, Vec4 *pt, Vec4 *selectedPoint)
 {
-    int nearestReferenceEntryIndex = -1;
-    int nearestEligibleEntryIndex = -1;
+    int nearestRefIndex = -1;
+    int nearestEligibleIndex = -1;
     float best0 = 10000.0f;
     float best1 = 10000.0f;
     float initialDistance = FastVec3Dist(&referenceObject->pos, pt);
-    int i;
+    int pointIndex;
 
-    for (i = 0; i < path->pointCount; i++) {
-        float pointDistance = FastVec3Dist(&path->points[i], pt);
-        float referenceDistance = FastVec3Dist(&path->points[i], &referenceObject->pos);
+    for (pointIndex = 0; pointIndex < path->pointCount; pointIndex++) {
+        float pointDistance = FastVec3Dist(&path->points[pointIndex], pt);
+        float referenceDistance = FastVec3Dist(&path->points[pointIndex], &referenceObject->pos);
         if (referenceDistance < best0) {
             best0 = referenceDistance;
-            nearestReferenceEntryIndex = i;
+            nearestRefIndex = pointIndex;
         }
         if (pointDistance < initialDistance) {
             if (pointDistance < best1) {
                 best1 = pointDistance;
-                nearestEligibleEntryIndex = i;
+                nearestEligibleIndex = pointIndex;
             }
         }
     }
-    if (nearestEligibleEntryIndex != -1) {
-        if (nearestReferenceEntryIndex == nearestEligibleEntryIndex) {
-            CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex]);
-            return nearestReferenceEntryIndex;
+    if (nearestEligibleIndex != -1) {
+        if (nearestRefIndex == nearestEligibleIndex) {
+            CopyVec4Inline(selectedPoint, &path->points[nearestRefIndex]);
+            return nearestRefIndex;
         }
-        if (nearestReferenceEntryIndex < nearestEligibleEntryIndex) {
-            CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex + 1]);
-            return nearestReferenceEntryIndex + 1;
+        if (nearestRefIndex < nearestEligibleIndex) {
+            CopyVec4Inline(selectedPoint, &path->points[nearestRefIndex + 1]);
+            return nearestRefIndex + 1;
         }
-        CopyVec4Inline(selectedPoint, &path->points[nearestReferenceEntryIndex - 1]);
-        return nearestReferenceEntryIndex - 1;
+        CopyVec4Inline(selectedPoint, &path->points[nearestRefIndex - 1]);
+        return nearestRefIndex - 1;
     }
     CopyVec4Inline(selectedPoint, pt);
     return -1;
@@ -118,9 +119,64 @@ int PathFollower_Advance(PathFollower *follower)
     return index;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Spline_CalcTan);
+void Spline_CalcTan(Vec4 *out, PathFollower *follower, int offset, float tension, float bias)
+{
+    Vec4 *neighbors[3];
+    Vec4 incoming;
+    Vec4 outgoing;
+    Vec4 blended;
+    float incomingLength;
+    float outgoingLength;
+    float limit;
+    float blendedLength;
+    float outgoingWeight;
+    float incomingWeight;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Spline_Hermite);
+    memset(neighbors, 0, sizeof(neighbors));
+    neighbors[0] = PathFollower_GetPntPtr(follower, follower->index + offset - 1);
+    neighbors[1] = PathFollower_GetPntPtr(follower, follower->index + offset);
+    neighbors[2] = PathFollower_GetPntPtr(follower, follower->index + offset + 1);
+    incomingWeight = (1.0f - tension) * (bias + 1.0f) * 0.5f;
+    outgoingWeight = (1.0f - tension) * (1.0f - bias) * 0.5f;
+    incomingLength = FastVec3Dist(neighbors[0], neighbors[1]);
+    outgoingLength = FastVec3Dist(neighbors[1], neighbors[2]);
+    if (incomingLength < outgoingLength)
+        limit = incomingLength;
+
+    else
+        limit = outgoingLength;
+
+    FastSubVec3(&incoming, neighbors[1], neighbors[0]);
+    FastVec3Scale(&incoming, &incoming, incomingWeight);
+    FastSubVec3(&outgoing, neighbors[2], neighbors[1]);
+    FastVec3Scale(&outgoing, &outgoing, outgoingWeight);
+    FastVec3Add(&blended, &incoming, &outgoing);
+    limit *= 1.1f;
+    blendedLength = FastVec3Length2(&blended);
+    if (limit < blendedLength)
+        FastVec3Normalize(out, &blended, limit);
+
+    else
+        CopyVec4(out, &blended);
+}
+
+
+void Spline_Hermite(float fraction, Vec4 *out, Vec4 *start, Vec4 *end, Vec4 *startTangent, Vec4 *endTangent)
+{
+    Vec4 term;
+    float squared = fraction * fraction;
+    float cubed = squared * fraction;
+    float tripleSquared = squared * 3.0f;
+    float doubleCubed = cubed + cubed;
+    float doubleSquared = squared + squared;
+    FastVec3Scale(out, start, doubleCubed - tripleSquared + 1.0f);
+    FastVec3Scale(&term, startTangent, cubed - doubleSquared + fraction);
+    FastVec3Add(out, out, &term);
+    FastVec3Scale(&term, endTangent, cubed - squared);
+    FastVec3Add(out, out, &term);
+    FastVec3Scale(&term, end, tripleSquared - doubleCubed);
+    FastVec3Add(out, out, &term);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Spline_CalcLen);
 

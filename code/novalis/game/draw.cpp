@@ -12,41 +12,17 @@
 #include "lights.h"
 #include "update.h"
 #include "help.h"
+#include "hud.h"
 #include "camera.h"
+#include "loaders.h"
 #include "vuchain.h"
 #include "shrub.h"
 #include "tie.h"
+#include "map.h"
 #include "sky.h"
+#include "freeze.h"
 #include "mathfunc_inline.h"
 #include "tfrag.h"
-
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ScreenPosFromWorldSpace);
-
-struct LevelDrawCounterState {
-    char unk_00[0x1B0];
-    int unk_1B0;
-    char unk_1B4[0x1B0];
-    int frameCount;
-    int previousFrameCount;
-};
-
-extern LevelDrawCounterState LevelDrawCounters;
-
-void ResetLevelCounters(void)
-{
-    int frameCount = LevelDrawCounters.frameCount;
-    LevelDrawCounters.unk_1B0 = 0;
-    LevelDrawCounters.previousFrameCount = frameCount;
-    LevelDrawCounters.frameCount = 0;
-}
-
-void STUB_00218990(void)
-{
-}
-
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub2);
-
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub3);
 
 void ResetFrameBufferForCutscene(void)
 {
@@ -68,13 +44,137 @@ void ResetFrameBufferForCutscene(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ComposeCameraMatrix);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateFog);
+extern unsigned char g_UnderwaterFogR;
+extern unsigned char g_UnderwaterFogG;
+extern unsigned char g_UnderwaterFogB;
+extern float g_UnderwaterFogNearDist;
+extern float g_UnderwaterFogFarDist;
+extern float g_UnderwaterFogNearIntensity;
+extern float g_UnderwaterFogFarIntensity;
+extern int DrawSdata15F458;
+
+void UpdateFog(void)
+{
+    if (GameCamera.camUnderWater != 0)
+    {
+        VC.fogR = g_UnderwaterFogR;
+        VC.fogG = g_UnderwaterFogG;
+        VC.fogB = g_UnderwaterFogB;
+        VC.fogNearDist = g_UnderwaterFogNearDist;
+        VC.fogFarDist = g_UnderwaterFogFarDist;
+        VC.fogNearIntensity = g_UnderwaterFogNearIntensity;
+        VC.fogFarIntensity = g_UnderwaterFogFarIntensity;
+        PartClipDist = 0x40000;
+    }
+    else
+    {
+        VC.fogR = level_FogR;
+        VC.fogG = level_FogG;
+        VC.fogB = level_FogB;
+        VC.fogNearDist = level_FogNearDist;
+        VC.fogFarDist = level_FogFarDist;
+        VC.fogNearIntensity = level_FogNearIntensity;
+        VC.fogFarIntensity = level_FogFarIntensity;
+        PartClipDist = 0x1F4000;
+    }
+
+    UpdateViewContext();
+    DrawSdata15F458 = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ParseOcclGrid);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", GetOcclGridFromPair);
+unsigned char *GetOcclGridFromPair(int x0, int y0, int z0, int x1, int y1, int z1, float fraction)
+{
+    unsigned char *grid;
+    int x, y, z;
+    if (fraction < 0.5f) {
+        grid = ParseOcclGrid(x0, y0, z0);
+        if (grid)
+            return grid;
+        x=x1; y=y1; z=z1;
+    } else {
+        grid = ParseOcclGrid(x1, y1, z1);
+        if (grid)
+            return grid;
+        x=x0; y=y0; z=z0;
+    }
+    return ParseOcclGrid(x,y,z);
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", BuildOcclVisibility);
+extern int OcclInvalidGrid;
+extern unsigned char *OcclPrevGrid;
+extern unsigned char OcclVisibilityMerged[];
+extern float *OcclOct;
+extern int OcclMode;
+void FastMemOr16(void *destination, void *a, void *b, int size);
+
+void BuildOcclVisibility(void)
+{
+    float scale = 0.25f;
+    int x, y, z;
+    unsigned char *vis;
+    unsigned char *occlGridX, *occlGridY, *occlGridZ;
+    float *oct;
+    int sideX, sideY, sideZ;
+
+    x = FastFloatToInt(GameCamera.position.x * scale);
+    y = FastFloatToInt(GameCamera.position.y * scale);
+    z = FastFloatToInt(GameCamera.position.z * scale);
+    vis = ParseOcclGrid(x, y, z);
+    if (vis != 0) {
+        OcclInvalidGrid = 0;
+        FastMemCopy16(OcclVisibility, vis, 0x80);
+        OcclPrevGrid = vis;
+    } else {
+        OcclInvalidGrid = 1;
+        if (OcclMode == 0) {
+            occlGridX = GetOcclGridFromPair(x - 1, y, z, x + 1, y, z, GameCamera.position.x * scale - FastIntToFloat(x));
+            occlGridY = GetOcclGridFromPair(x, y - 1, z, x, y + 1, z, GameCamera.position.y * scale - FastIntToFloat(y));
+            occlGridZ = GetOcclGridFromPair(x, y, z - 1, x, y, z + 1, GameCamera.position.z * scale - FastIntToFloat(z));
+            if (occlGridX != 0 || occlGridY != 0 || occlGridZ != 0) {
+                FastMemSetZero(OcclVisibilityMerged, 0x80);
+                if (occlGridX != 0)
+                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, occlGridX, 0x80);
+                if (occlGridY != 0)
+                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, occlGridY, 0x80);
+                if (occlGridZ != 0)
+                    FastMemOr16(OcclVisibilityMerged, OcclVisibilityMerged, occlGridZ, 0x80);
+                vis = OcclVisibilityMerged;
+                OcclPrevGrid = vis;
+                FastMemCopy16(OcclVisibility, vis, 0x80);
+            }
+        }
+        if (vis == 0) {
+            switch (OcclMode) {
+            case 0:
+                if (CameraPositionFrozen[0] == 0 && OcclPrevGrid != 0) {
+                    FastMemCopy16(OcclVisibility, OcclPrevGrid, 0x80);
+                } else {
+                    FastMemSet(OcclVisibility, -1, 0x80);
+                }
+                break;
+            case 1:
+                FastMemSet(OcclVisibility, -1, 0x80);
+                break;
+            case 2:
+                oct = OcclOct;
+                if (oct != 0) {
+                    sideX = 0.0f < GameCamera.position.x - oct[0];
+                    sideY = 0.0f < GameCamera.position.y - oct[1];
+                    sideZ = 0.0f < GameCamera.position.z - oct[2];
+                    FastMemCopy16(OcclVisibility, (unsigned char *)oct + ((sideZ + sideY * 2 + sideX * 4) * 0x80 + 0x10), 0x80);
+                } else if (CameraPositionFrozen[0] == 0 && OcclPrevGrid != 0) {
+                    FastMemCopy16(OcclVisibility, OcclPrevGrid, 0x80);
+                } else {
+                    FastMemSet(OcclVisibility, -1, 0x80);
+                }
+                break;
+            }
+        }
+    }
+    OcclVisibility[0x7F] |= 0x80;
+}
 
 void UpdateOcclusion(void)
 {
@@ -298,7 +398,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetPalMode);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ResetDrawGlobals);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupFogColorGsReg);
+void SetupFogColorGsReg(void)
+{
+    VU1_CHAIN_WORD(0) = DMA_TAG_REF | 0x13;
+    VU1_CHAIN_WORD(4) = (unsigned int)resetGsRegsFixed;
+    VU1_CHAIN_WORD(8) = 0;
+    VU1_CHAIN_WORD(12) = VIF_DIRECT | 0x13;
+
+    vu1_bufPtr.bytes += 16;
+
+    VU1_CHAIN_WORD(0) = DMA_TAG_REF | 11;
+    VU1_CHAIN_WORD(4) = (unsigned int)vu1GsRegsFont;
+    VU1_CHAIN_WORD(8) = 0;
+    VU1_CHAIN_WORD(12) = VIF_DIRECT | 11;
+
+    vu1_bufPtr.bytes += 16;
+
+    VU1_addGSregister(GS_REG_FOGCOL, VC.fogR | ((long)VC.fogG << 8) | ((long)VC.fogB << 16));
+}
 
 void ResetGsRegistersPr(void)
 {
@@ -315,10 +432,10 @@ void ResetGsRegistersPr(void)
 
 extern float g_SceneFlash;
 extern int OcclMode;
-extern int PostDrawCnt;
+extern int PreDrawCnt;
 extern int PostPreDrawCnt;
 extern int MobyFnListCnt;
-extern int PreDrawCnt;
+extern int PostDrawCnt;
 extern int mobyVu1State;
 extern unsigned char g_UnderwaterTintR;
 extern unsigned char g_UnderwaterTintG;
@@ -331,10 +448,10 @@ void ComposeCameraMatrix(void);
 void CleanAnimationCache(void);
 void UpdateOcclusion(void);
 void SetupFogColorGsReg(void);
-void ExecutePostDraws(void);
+void ExecutePreDraws(void);
 void ExecutePostPreDraws(void);
 void ExecuteRegisteredMobyFuncs(void);
-void ExecutePreDraws(void);
+void ExecutePostDraws(void);
 void DrawLameShadows(void);
 void DrawWorldEffectsPass(void);
 void DrawMobys(void);
@@ -361,11 +478,11 @@ int DrawSdata15F2F8 = 0;
 int DrawSdata15F2FC = 0;
 int DrawSdata15F300 = 0;
 int DrawSdata15F304 = 0;
-float DrawSdata15F308 = 0.0f;
+float WorldEffectDepthBias = 0.0f;
 int ScreenColorEffectEnabled = 0;
-ScreenInsertEffect *ScreenColorEffectNow = &ScreenColorEffectDefault;
+ScreenColorEffect *ScreenColorEffectNow = &ScreenColorEffectDefault;
 int DrawSdata15F314 = 0;
-ScreenInsertEffect *volatile ScreenColorEffectLevel = 0;
+ScreenColorEffect *volatile ScreenColorEffectLevel = 0;
 int DrawSdata15F31C = 0;
 int DrawSdata15F320 = 0;
 int DrawSdata15F324 = 0;
@@ -412,10 +529,10 @@ void DefaultDraw(void)
     }
     Vif1ChainCmd(VIF_CHAIN_STAGE_2);
 
-    if (drawConfig.post_draws && PostDrawCnt) {
+    if (drawConfig.pre_draws && PreDrawCnt) {
         VU1_gsRegsEffects();
         FlipAndExploreTimersVU1(1);
-        ExecutePostDraws();
+        ExecutePreDraws();
         FinalizeVU1FramePacketChain();
         VU1_gsRegsNormal();
     }
@@ -435,7 +552,7 @@ void DefaultDraw(void)
         DrawWorldEffectsPass();
         FinalizeVU1FramePacketChain();
     }
-    if (drawConfig.post_draws && PostPreDrawCnt) {
+    if (drawConfig.pre_draws && PostPreDrawCnt) {
         VU1_gsRegsEffects();
         FlipAndExploreTimersVU1(1);
         ExecutePostPreDraws();
@@ -458,7 +575,7 @@ void DefaultDraw(void)
 
     if (RenderFlags & RENDER_EFFECTS) {
         VU1_gsRegsEffects();
-        if (drawConfig.post_draws) {
+        if (drawConfig.pre_draws) {
             if (MobyFnListCnt) {
                 ExecuteRegisteredMobyFuncs();
             }
@@ -480,10 +597,10 @@ void DefaultDraw(void)
         printf_stub2("part draw", 8);
         printf_stub3("part draw", 8);
 
-        if (drawConfig.pre_draws) {
-            if (PreDrawCnt) {
+        if (drawConfig.post_draws) {
+            if (PostDrawCnt) {
                 VU1_gsRegsEffects();
-                ExecutePreDraws();
+                ExecutePostDraws();
             }
             if (gameMode == 0) {
                 ImpactSprite_Draw();
@@ -614,16 +731,32 @@ void SetupDefaultDrawMovie(int black)
 {
     if (!CutscenePlaying) {
         ClearDrawBufferLarge(black);
-        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS |
-                      RENDER_SCREEN_OVERLAYS;
+        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS;
         DefaultDraw();
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetupDefaultDrawFreeze);
+void FrontEnd_DrawMenu(int mode);
+
+void SetupDefaultDrawFreeze(void)
+{
+    if (CutscenePlaying)
+        return;
+
+    if (GetLastFreezeDialogType() == 0) {
+        ((void (*)(void))ClearDrawBufferLarge)(); // retail passes no argument
+        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS | RENDER_HUD | RENDER_DEBUG;
+        DefaultDraw();
+    }
+
+    else if (GetLastFreezeDialogType() == 3)
+        FrontEnd_DrawMenu(1);
+
+    SetScreenClearColorPacket(0, 0, 0, 0x40);
+    DrawDialogText();
+}
 
 extern int CutscenePlaying;
-void FrontEnd_DrawMenu(int mode);
 
 void CallDrawOverlayIfNoCutscene(void)
 {
@@ -635,7 +768,34 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawFrameEnd);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FlipAndExploreTimersVU1);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FinalizeVU1FramePacketChain);
+extern DmaTag *GifStartMarker;
+extern DmaTag *GifEndMarker;
+
+void FinalizeVU1FramePacketChain(void)
+{
+    GifEndMarker = vu1_bufPtr.tag++;
+
+    VU1_CURSOR(GifStartMarker).tag->tag = DMA_TAG_NEXT;
+    VU1_CURSOR(GifStartMarker).tag->addr = (unsigned int)vu1_bufPtr.tag;
+    VU1_CURSOR(GifStartMarker).tag->vif0 = 0;
+    VU1_CURSOR(GifStartMarker).tag->vif1 = 0;
+
+    if (drawConfig.gif_texture_paging != 0) {
+        BuildGifTextureDma();
+        VU1_texFlush();
+    }
+
+    vu1_bufPtr.tag->tag = DMA_TAG_NEXT;
+    vu1_bufPtr.tag->addr = (unsigned int)(VU1_CURSOR(GifStartMarker).tag + 1);
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = 0;
+    vu1_bufPtr.tag++;
+
+    VU1_CURSOR(GifEndMarker).tag->tag = DMA_TAG_NEXT;
+    VU1_CURSOR(GifEndMarker).tag->addr = (unsigned int)vu1_bufPtr.tag;
+    VU1_CURSOR(GifEndMarker).tag->vif0 = 0;
+    VU1_CURSOR(GifEndMarker).tag->vif1 = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FontSet);
 
@@ -660,10 +820,10 @@ void ExecuteRegisteredMobyFuncs(void)
         MobyFnList[callback](MobyFnListArgs[callback]);
 }
 
-void ExecutePostDraws(void)
+void ExecutePreDraws(void)
 {
-    for (int callback = 0; callback < PostDrawCnt; callback++)
-        PostDrawCallbacks[callback](PostDrawArgs[callback]);
+    for (int callback = 0; callback < PreDrawCnt; callback++)
+        PreDrawCallbacks[callback](PreDrawArgs[callback]);
 }
 
 void ExecutePostPreDraws(void)
@@ -672,30 +832,65 @@ void ExecutePostPreDraws(void)
         PostPreDrawCallbacks[callback](PostPreDrawArgs[callback]);
 }
 
-extern int PreDrawCnt;
-extern DrawMobyCallback PreDrawCallbacks[];
-extern MobyInstance *PreDrawArgs[];
+extern int PostDrawCnt;
+extern DrawMobyCallback PostDrawCallbacks[];
+extern MobyInstance *PostDrawArgs[];
 
-void RegisterPreDraw(DrawMobyCallback draw, MobyInstance *moby)
+void RegisterPostDraw(DrawMobyCallback draw, MobyInstance *moby)
 {
-    int slot = PreDrawCnt;
+    int slot = PostDrawCnt;
 
     if (slot < DRAW_CALLBACK_LIMIT) {
-        PreDrawCallbacks[slot] = draw;
-        PreDrawArgs[slot] = moby;
-        PreDrawCnt = slot + 1;
+        PostDrawCallbacks[slot] = draw;
+        PostDrawArgs[slot] = moby;
+        PostDrawCnt = slot + 1;
     }
 }
 
-void ExecutePreDraws(void)
+void ExecutePostDraws(void)
 {
-    for (int callback = 0; callback < PreDrawCnt; callback++)
-        PreDrawCallbacks[callback](PreDrawArgs[callback]);
+    for (int callback = 0; callback < PostDrawCnt; callback++)
+        PostDrawCallbacks[callback](PostDrawArgs[callback]);
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawLameShadows);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FadeToBlack);
+void FadeToBlack(int frames)
+{
+    int i;
+
+    VU1_syncChain(1);
+    sceGsSyncV(0);
+    gsFrame++;
+    VU1_initChain();
+
+    for (i = frames - 1; i >= 0; i--) {
+        PutDrawBufferLarge();
+        ((void (*)(void))ClearDrawBufferLarge)(); // retail passes no argument
+        SetScreenClearColorPacket(0, 0, 0, 0x80);
+        PutDrawBufferSmall();
+        VU1_addGSregister(GS_REG_RGBAQ, (unsigned long long)(0x80 - i * 0x80 / (i + 1)) << 24);
+
+        vu1_bufPtr.tag->tag = DMA_TAG_REF | GIF_CLEAR_FRAME_BUF_QWC;
+        vu1_bufPtr.tag->addr = (unsigned int)gif_clear_frame_buf;
+        vu1_bufPtr.tag->vif0 = 0;
+        vu1_bufPtr.tag->vif1 = VIF_DIRECT | GIF_CLEAR_FRAME_BUF_QWC;
+        vu1_bufPtr.tag++;
+
+        VU1_syncChain(1);
+        sceGsSyncV(0);
+        gsFrame++;
+        VU1_sendChain();
+        VU1_swapChain();
+    }
+
+    VU1_syncChain(1);
+    sceGsSyncV(0);
+    gsFrame++;
+    VU1_initChain();
+    PutDrawBufferLarge();
+    ((void (*)(void))ClearDrawBufferLarge)(); // retail passes no argument
+}
 
 void Draw_FlushAndPresent(void *destination)
 {
@@ -710,9 +905,65 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSubtitles);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateLetterBox);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenEffect);
+void DrawScreenEffect(void)
+{
+    int line = 0;
+    short height = aaBuff.drawH;
+    unsigned long alpha = ScreenColorEffectNow->alpha;
+    if (alpha != 0)
+        VU1_addGSregister(0x42, alpha & 0xFF000000FFUL);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenInsertEffect);
+    unsigned int color = ScreenColorEffectNow->color;
+    if (color & 0xFF000000)
+        DrawRectOverlay(0, height, 0, aaBuff.drawW, color);
+
+    if (height > 0) {
+        unsigned long mask = 0xFF000000FFUL;
+        do {
+            unsigned long firstAlpha = ScreenColorEffectNow->stripes[0].alpha;
+            if (firstAlpha != 0)
+                VU1_addGSregister(0x42, firstAlpha & mask);
+
+            unsigned int firstColor = ScreenColorEffectNow->stripes[0].color;
+            if (firstColor & 0xFF000000)
+                DrawRectOverlay(line,
+                                line + ScreenColorEffectNow->stripes[0].height < height - 1 ? line + ScreenColorEffectNow->stripes[0].height : height - 1,
+                                0,
+                                aaBuff.drawW,
+                                firstColor);
+
+            line += ScreenColorEffectNow->stripes[0].height;
+            unsigned long secondAlpha = ScreenColorEffectNow->stripes[1].alpha;
+            if (secondAlpha != 0)
+                VU1_addGSregister(0x42, secondAlpha & mask);
+
+            unsigned int secondColor = ScreenColorEffectNow->stripes[1].color;
+            if (secondColor & 0xFF000000)
+                DrawRectOverlay(line,
+                                line + ScreenColorEffectNow->stripes[1].height < height - 1 ? line + ScreenColorEffectNow->stripes[1].height : height - 1,
+                                0,
+                                aaBuff.drawW,
+                                secondColor);
+
+            line += ScreenColorEffectNow->stripes[1].height;
+        } while (line < height);
+    }
+}
+
+void DrawScreenInsertEffect(ScreenInsertEffect *effect)
+{
+    if (effect->alpha)
+        VU1_addGSregister(0x42, effect->alpha & 0xFF000000FFUL);
+
+    if (effect->color & 0xFF000000) {
+        VU1_addGSregister(0x4E, (GSmemZbuf >> 13) | 0x01000000 | (0x8000UL << 17));
+        DrawRectOverlay(0, aaBuff.drawH, 0, aaBuff.drawW, effect->color);
+        VU1_addGSregister(0x4E, (GSmemZbuf >> 13) | 0x01000000);
+    }
+
+    if (effect->alpha)
+        VU1_addGSregister(0x42, (0x8000UL << 24) | 0x44);
+}
 
 void SetScreenClearColorPacket(int red, int green, int blue, int alpha)
 {
@@ -724,7 +975,45 @@ void SetScreenClearColorPacket(int red, int green, int blue, int alpha)
     vu1_bufPtr.words += 4;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawRectOverlay);
+void DrawRectOverlay(int top, int bottom, int left, int right, unsigned long color)
+{
+    vu1_bufPtr.words[0] = DMA_TAG_CNT | 5;
+    vu1_bufPtr.words[1] = 0;
+    vu1_bufPtr.words[2] = 0;
+    vu1_bufPtr.words[3] = VIF_DIRECT | 5;
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        vu1_bufPtr.words = packet + 4;
+        CopyVec4Inline((Vec4 *)vu1_bufPtr.words, (Vec4 *)DrawOverlayStateTag);
+        *(short *)(packet + 4) = 0x8001;
+    }
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        long *payload;
+        vu1_bufPtr.words = packet + 4;
+        payload = (long *)vu1_bufPtr.words;
+        payload[0] = 0x144;
+        payload[1] = color;
+    }
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        vu1_bufPtr.words = packet + 4;
+        CopyVec4Inline((Vec4 *)vu1_bufPtr.words, (Vec4 *)DrawOverlayVertexTag);
+        *(short *)(packet + 4) = 0x8004;
+    }
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        long *payload;
+        vu1_bufPtr.words = packet + 4;
+        payload = (long *)vu1_bufPtr.words;
+        payload[0] = (left * 16 + Scrn.minX - 8) | ((long)(top * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+        payload[1] = (right * 16 + Scrn.minX - 8) | ((long)(top * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+        payload[2] = (left * 16 + Scrn.minX - 8) | ((long)(bottom * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+        payload[3] = (right * 16 + Scrn.minX - 8) | ((long)(bottom * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+    }
+    vu1_bufPtr.words = (unsigned int *)((char *)vu1_bufPtr.words + 0x20);
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021BE88);
 
@@ -734,104 +1023,130 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteF);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSpriteFont);
 
-void Sprite_DrawRotated(float center_x, float center_y, float quad_width, float quad_height, float angle, int texture_width, int texture_height, long texture_tex0, long z_and_fog, int color, unsigned char flip_u, unsigned char flip_v, float pivot_u, float pivot_v)
+void Sprite_DrawRotated(float centerX, float centerY, float quadWidth, float quadHeight, float angle, int textureWidth, int textureHeight, long textureTex0, long zAndFog, int color, unsigned char flipU, unsigned char flipV, float pivotU, float pivotV)
 {
-    Vec4          vertical_edge;
-    Vec4          horizontal_edge;
-    Vec4          center;
-    Vec4          temporary;
-    Vec4          top_left;
-    Vec4          top_right;
-    Vec4          bottom_left;
-    Vec4          bottom_right;
+    Vec4 verticalEdge;
+    Vec4 horizontalEdge;
+    Vec4 center;
+    Vec4 temporary;
+    Vec4 topLeft;
+    Vec4 topRight;
+    Vec4 bottomLeft;
+    Vec4 bottomRight;
     DmaTag *tag;
-    unsigned long           *packet_words;
-    int            texture_left;
-    int            texture_right;
-    int            texture_top;
-    int            texture_bottom;
-    float            inverse_pivot_u;
-    float            inverse_pivot_v;
+    unsigned long *packetWords;
+    int textureLeft;
+    int textureRight;
+    int textureTop;
+    int textureBottom;
+    float inversePivotU;
+    float inversePivotV;
 
-    if (flip_u != 0) {
-        texture_left = ((unsigned int)texture_width << 4);
-        texture_right = 0x10;
+    if (flipU != 0) {
+        textureLeft = ((unsigned int)textureWidth << 4);
+        textureRight = 0x10;
     } else {
-        texture_right = ((unsigned int)texture_width << 4);
-        texture_left = 0x10;
+        textureRight = ((unsigned int)textureWidth << 4);
+        textureLeft = 0x10;
     }
-    if (flip_v != 0) {
-        texture_top = ((unsigned int)texture_height << 20);
-        texture_bottom = 0x100000;
+    if (flipV != 0) {
+        textureTop = ((unsigned int)textureHeight << 20);
+        textureBottom = 0x100000;
     } else {
-        texture_bottom = ((unsigned int)texture_height << 20);
-        texture_top = 0x100000;
+        textureBottom = ((unsigned int)textureHeight << 20);
+        textureTop = 0x100000;
     }
-    center.x = center_x;
-    center.y = center_y;
-    inverse_pivot_v = 1.0f - pivot_v;
-    vertical_edge.x = quad_height * FastAngleCosF(angle);
-    vertical_edge.y = quad_height * FastAngleSinF(angle);
-    horizontal_edge.x = quad_width * FastAngleSinF(angle);
-    horizontal_edge.y = -quad_width * FastAngleCosF(angle);
-    inverse_pivot_u = 1.0f - pivot_u;
-    FastVec3Scale(&temporary, &vertical_edge, inverse_pivot_v);
-    FastVec3Add(&top_left, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, inverse_pivot_u);
-    FastSubVec3(&top_left, &top_left, &temporary);
-    FastVec3Scale(&temporary, &vertical_edge, inverse_pivot_v);
-    FastVec3Add(&top_right, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, pivot_u);
-    FastVec3Add(&top_right, &top_right, &temporary);
-    FastVec3Scale(&temporary, &vertical_edge, pivot_v);
-    FastSubVec3(&bottom_left, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, inverse_pivot_u);
-    FastSubVec3(&bottom_left, &bottom_left, &temporary);
-    FastVec3Scale(&temporary, &vertical_edge, pivot_v);
-    FastSubVec3(&bottom_right, &center, &temporary);
-    FastVec3Scale(&temporary, &horizontal_edge, pivot_u);
-    FastVec3Add(&bottom_right, &bottom_right, &temporary);
+    center.x = centerX;
+    center.y = centerY;
+    inversePivotV = 1.0f - pivotV;
+    verticalEdge.x = quadHeight * FastAngleCosF(angle);
+    verticalEdge.y = quadHeight * FastAngleSinF(angle);
+    horizontalEdge.x = quadWidth * FastAngleSinF(angle);
+    horizontalEdge.y = -quadWidth * FastAngleCosF(angle);
+    inversePivotU = 1.0f - pivotU;
+    FastVec3Scale(&temporary, &verticalEdge, inversePivotV);
+    FastVec3Add(&topLeft, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, inversePivotU);
+    FastSubVec3(&topLeft, &topLeft, &temporary);
+    FastVec3Scale(&temporary, &verticalEdge, inversePivotV);
+    FastVec3Add(&topRight, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, pivotU);
+    FastVec3Add(&topRight, &topRight, &temporary);
+    FastVec3Scale(&temporary, &verticalEdge, pivotV);
+    FastSubVec3(&bottomLeft, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, inversePivotU);
+    FastSubVec3(&bottomLeft, &bottomLeft, &temporary);
+    FastVec3Scale(&temporary, &verticalEdge, pivotV);
+    FastSubVec3(&bottomRight, &center, &temporary);
+    FastVec3Scale(&temporary, &horizontalEdge, pivotU);
+    FastVec3Add(&bottomRight, &bottomRight, &temporary);
     vu1_bufPtr.tag->tag = 0x10000007;
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0x50000007;
     tag = vu1_bufPtr.tag;
-    packet_words = (unsigned long *)(tag + 1);
+    packetWords = (unsigned long *)(tag + 1);
     vu1_bufPtr.tag = tag + 1;
-    packet_words[0] = 0xB400000000008001;
-    packet_words[1] = 0x53535353106;
-    packet_words[2] = texture_tex0;
-    packet_words[3] = 0x154;
-    packet_words[4] = color;
-    packet_words[5] = texture_left | texture_top;
-    packet_words[6] =
-        (FastFloatToInt(top_left.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(top_left.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
-    packet_words[7] = texture_right | texture_top;
-    packet_words[8] =
-        (FastFloatToInt(top_right.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(top_right.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
-    packet_words[9] = texture_left | texture_bottom;
-    packet_words[10] =
-        (FastFloatToInt(bottom_left.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(bottom_left.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
-    packet_words[11] = texture_right | texture_bottom;
-    packet_words[12] =
-        (FastFloatToInt(bottom_right.x * 16.0f) + Scrn.minX - 8) |
-        ((unsigned long)(FastFloatToInt(bottom_right.y * 16.0f) + Scrn.minY - 8) << 16) |
-        ((unsigned long)z_and_fog << 32);
-    packet_words[13] = 0;
+    packetWords[0] = 0xB400000000008001;
+    packetWords[1] = 0x53535353106;
+    packetWords[2] = textureTex0;
+    packetWords[3] = 0x154;
+    packetWords[4] = color;
+    packetWords[5] = textureLeft | textureTop;
+    packetWords[6] = (FastFloatToInt(topLeft.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(topLeft.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
+    packetWords[7] = textureRight | textureTop;
+    packetWords[8] = (FastFloatToInt(topRight.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(topRight.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
+    packetWords[9] = textureLeft | textureBottom;
+    packetWords[10] = (FastFloatToInt(bottomLeft.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(bottomLeft.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
+    packetWords[11] = textureRight | textureBottom;
+    packetWords[12] = (FastFloatToInt(bottomRight.x * 16.0f) + Scrn.minX - 8) | ((unsigned long)(FastFloatToInt(bottomRight.y * 16.0f) + Scrn.minY - 8) << 16) | ((unsigned long)zAndFog << 32);
+    packetWords[13] = 0;
     vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x70);
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021C950);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawTextShadow);
+// Draws the darkened text box backdrop: the full rectangle and a stepped edge on both sides.
+void DrawTextShadow(int top, int bottom, int left, int right, int alpha)
+{
+    int color = (alpha << 24) | 0x40404;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawRoundedRect);
+    int topIn = top + 1;
+    int leftOut = left - 2;
+    DrawRectOverlay(top, bottom, left, right, color);
+
+    int topOut = top + 2;
+    int bottomIn = bottom - 1;
+    int leftTop = left - 3;
+    DrawRectOverlay(topIn, bottomIn, leftOut, left, color);
+
+    int bottomOut = bottom - 2;
+    DrawRectOverlay(topOut, bottomOut, leftTop, leftOut, color);
+
+    top += 4;
+    bottom -= 4;
+    DrawRectOverlay(top, bottom, left - 4, leftTop, color);
+
+    int rightOut = right + 2;
+    int rightTop = right + 3;
+    DrawRectOverlay(topIn, bottomIn, right, rightOut, color);
+    DrawRectOverlay(topOut, bottomOut, rightOut, rightTop, color);
+    DrawRectOverlay(top, bottom, rightTop, right + 4, color);
+}
+
+void DrawRoundedRect(int top, int bottom, int left, int right, int color)
+{
+    int fill = (color & 0xFF000000) | 4;
+    DrawRectOverlay(top, bottom, left, right, fill);
+    DrawRectOverlay(top - 1, top + 1, left + 3, right + 5, color);
+    DrawRectOverlay(top - 3, top - 5, left - 1, right - 3, color);
+    DrawRectOverlay(top - 5, bottom - 3, left - 1, left + 1, color);
+    DrawRectOverlay(top + 3, bottom + 1, left - 3, left - 5, color);
+    DrawRectOverlay(bottom - 1, bottom + 1, left - 3, right - 3, color);
+    DrawRectOverlay(bottom + 3, bottom + 5, left + 3, right + 1, color);
+    DrawRectOverlay(top + 3, bottom + 3, right - 1, right + 1, color);
+    DrawRectOverlay(top + 1, bottom - 3, right + 3, right + 5, color);
+}
 
 extern int FontColorsEnabled;
 
@@ -992,15 +1307,15 @@ void FontPrintWindowSmall(FontWindow *window, unsigned long rgba, char *s, int l
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021E118);
 
-void SetFontWindow(FontWindow *window, int win_top, int win_bot, int win_left, int win_right, int text_x, int text_y, int line_spacing, int flags)
+void SetFontWindow(FontWindow *window, int winTop, int winBot, int winLeft, int winRight, int textX, int textY, int lineSpacing, int flags)
 {
-    window->win_top = win_top;
-    window->win_bot = win_bot;
-    window->win_left = win_left;
-    window->win_right = win_right;
-    window->text_x = text_x;
-    window->text_y = text_y;
-    window->line_spacing = line_spacing;
+    window->win_top = winTop;
+    window->win_bot = winBot;
+    window->win_left = winLeft;
+    window->win_right = winRight;
+    window->text_x = textX;
+    window->text_y = textY;
+    window->line_spacing = lineSpacing;
     window->flags = flags;
 
     window->max_width = 0;
@@ -1022,7 +1337,21 @@ void EndAuxDrawMode(void)
     UpdateViewContext();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawWorldEffectsPass);
+void DrawWorldEffectsPass(void)
+{
+    if (EffectTableCnt) {
+        VU1_addGSregister(8, 5);
+        VU1_addGSregister(0x14, 0x61);
+        VU1_addGSregister(0x47, 0x513F1);
+        VU1_addGSregister(0x4A, 1);
+        FastDrawCulledSet();
+        WorldEffectDepthBias = -0.04f;
+        SetupVU1WorldDraw();
+        FastDrawMesh_VU();
+        WorldEffectDepthBias = 0.0f;
+        VU1_addGSregister(0x4A, 0);
+    }
+}
 
 void InitAlphaPal(void)
 {
@@ -1036,7 +1365,34 @@ void InitAlphaPal(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FontPrintCenterScaled);
+void FontPrintCenterScaled(int x, int y, int alignment, float scale, float alpha, char *text)
+{
+    int width = FontLen(text, -1) * scale;
+    int left = x;
+    int right = left;
+    switch (alignment) {
+    case 0:
+        left -= width >> 1;
+        right = x + (width >> 1);
+        break;
+
+    case 1:
+        left -= width;
+        break;
+
+    case -1:
+        right = left + width;
+        break;
+    }
+
+    Hud_DrawTextBoxFrame(left - 0x20, y - 0xE, right - left + 0x40, 0x1C, FastFloatToInt(scale * 112.0f));
+    DisableFontColors();
+    unsigned int shadow = (int)(alpha * 128.0f) << 24;
+    int color = shadow + 0xE0E0E0;
+    FontPrintMediumLeft(left + 1, y - 7, shadow, text, -1);
+    FontPrintMediumLeft(left, y - 8, color, text, -1);
+    EnableFontColors();
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawTimedHelpMsg);
 
@@ -1049,16 +1405,16 @@ float g_SceneFlash = 0.0f;
 int DrawSdata15F404 = 0;
 int DrawSdata15F408 = 0;
 int DrawSdata15F40C = 0;
-int DrawSdata15F410 = 0;
-int DrawSdata15F414 = 0;
+DmaTag *GifStartMarker = 0;
+DmaTag *GifEndMarker = 0;
 int GifLoadCnt = 0;
 int EffectTexCnt = 0;
 int EffectTextureData = 0;
 int MobyFnListCnt = 0;
-int PreDrawCnt = 0;
 int PostDrawCnt = 0;
+int PreDrawCnt = 0;
 int PostPreDrawCnt = 0;
-int DrawSdata15F434 = 0;
+int LameShadowCount = 0;
 int EffectTableCnt = 0;
 int *EffectTableEntries = 0;
 int *EffectTableOffsets = 0;

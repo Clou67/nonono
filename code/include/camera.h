@@ -8,8 +8,8 @@
 struct CameraControlActivation {
     int activationType;
     float blendSpeed;
-    char priority;
-    char activate;
+    unsigned char priority;
+    unsigned char activate;
     short deactivate;
     short repCam;
     short orgCam;
@@ -226,17 +226,90 @@ void FUN_0030f600(UpdateCam *camera, void *work);
 
 void BackupCurrentCam(void);
 
-void InitCameras(void);
+void Camera_init(void);
 void UpdateCameras(void);
 
 extern int CameraPositionFrozen[1] __attribute__((section(".data")));
 int Camera_BlendCamsPolQuat(UpdateCam *targetCamera, CamBlenderPolarQuat *orbit);
-void Camera_Pos2Polar3d(Vec4 *out, Vec4 *pos, Vec4 *focus, Vec4 *forward, Vec4 *horizontal, Vec4 *up);
 
 extern int CameraPostUpdateCount;
 extern void (*CameraPostUpdateCallbacks[])(void);
 void ExecuteCamPostUpdFuncs(void);
 
 int Camera_GetFuncIdx(int type);
+
+float Cam_InterpValues(float start, float target, float gain, float damping, float limit, float *speed);
+
+float Cam_InterpAngles(float start, float target, float gain, float damping, float limit, float *speed);
+
+int Camera_BlendCamsPosQuat(UpdateCam *camera, CamBlenderPosQuat *blend);
+void Camera_BlendCams(UpdateCam *camera);
+
+void Camera_InitBlenderPolarHero(void);
+
+void HandleCameraShake(CamOffsetRec *shake, int forward);
+
+extern UpdateCam LevelCameras[48];
+extern int CameraActivationState[48];
+int Camera_ActivationCheckPriority(UpdateCam *candidate, UpdateCam *current);
+void Camera_switchtoNewCam(UpdateCam *camera);
+int UpdateAllCameras(void);
+
+UpdateCam *Camera_FindCameraOfType(int cameraType);
+
+void Camera_UpdateHeroInfo(void);
+void Camera_resetToFollow(void);
+
+void Camera_Pos2Polar3d(PolarSm *polar, Vec4 *position, Vec4 *origin, Vec4 *forward, Vec4 *right, Vec4 *up);
+
+void Camera_InitBlender(Mtx4 *cameraMatrix);
+
+struct CameraActivationVars {
+    char unk_00[0xC];
+    int clipVolume;
+    char unk_10[0xD];
+    unsigned char blendKind;
+    char unk_1E[6];
+    int grindPathIndex;
+};
+
+void Camera_UpdateUnderWater(void);
+
+struct TargetCrosshair {
+    Vec4 position;
+    float scale;
+    int color;
+    int font;
+    float rotation;
+    MobyInstance *moby;
+    short hasPosition;
+    short spriteCount;
+    float rotationStep;
+    int style;
+};
+
+struct TargetCrosshairQueue {
+    TargetCrosshair entries[4];
+    int count;
+};
+
+extern TargetCrosshairQueue TargetCrosshairs;
+
+void DrawTargetCrosshair(MobyInstance *moby, int color, float scale, float rotation, Vec4 *position, int font, int style, float rotationStep);
+
+void DrawCrosshairSprite(TargetCrosshair *crosshair, float x, float y);
+void TargetCrosshairDraw(void);
+
+extern int CameraCollFlags;
+extern int CameraCollFlagsNoHotspots;
+extern int CameraHeroCollFlags;
+
+void Camera_SetCollFlags(void);
+
+// Named view of the blend state within GameCamera.
+extern CamBlender CameraBlender;
+void Camera_UpdateFog(Vec4 *position);
+
+void FUN_00317070(int mode);
 
 #endif

@@ -21,6 +21,7 @@ struct LevelSelectText {
 extern LevelSelectText LevelSelectTexts[];
 extern LevelMapMarker LevelMapMarkers[];
 extern unsigned char g_SeenPlanets[];
+extern unsigned char g_MiscLevelFlags[] __attribute__((section(".data")));
 extern int GalacticMap[];
 
 extern int MediumFontHeight;

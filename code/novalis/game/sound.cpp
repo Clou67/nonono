@@ -2,9 +2,26 @@
 #include "camera.h"
 #include "fastfunc.h"
 #include "sound.h"
+#include "music.h"
+#include "vuchain.h"
+#include "initlevel.h"
 #include "collision.h"
+#include "mathfunc_inline.h"
+#include "mobyutil.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_CamOfs);
+void sound_CamOfs(Vec4 *position)
+{
+    enum { SOUND_CAMERA_TRACE_FLAGS = 0x82 };
+    MB_randVector(position, 0.5f, 6.0f);
+    Vec4 *cameraPosition = &GameCamera.position;
+    FastVec3Add(position, position, cameraPosition);
+
+    if (CollLine(cameraPosition, position, SOUND_CAMERA_TRACE_FLAGS, audioState.occlusionIgnoreMoby, 0)) {
+        FastSubVec3(position, &MemSlots.collisionPoint, cameraPosition);
+        FastVec3Scale(position, position, 0.75f);
+        FastVec3Add(position, position, cameraPosition);
+    }
+}
 
 int sound_Occl(SoundVoice *voice, Vec4 *listenerPosition)
 {
@@ -63,7 +80,44 @@ int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix)
     return FastFloatToInt(-FastArcTan(relativePosition.x, relativePosition.y) * 180.0f * panScale * 0.31830987f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Init);
+void sound_Init(void)
+{
+    for (int index = 0; index < 4; index++)
+        ZeroVec4Inline(&audioState.cam_history[index]);
+
+    audioState.cam_history_pos = 0;
+    audioState.load_busy = 0;
+    int voice = (int)&audioState;
+    int end = voice + sizeof(SoundVoice) * 30;
+    do {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)voice;
+        window->voice.handle = 0;
+        window->voice.status = 0;
+        voice += sizeof(SoundVoice);
+    } while (voice < end);
+
+    snd_StartSoundSystem();
+    snd_SetPlaybackMode(SoundPlaybackMode == 0);
+    snd_SetMixerMode(0, 1);
+    snd_PreAllocReverbWorkArea(2, 4);
+    snd_SetGroupVoiceRange(1, 0x18, 0x2F);
+    snd_SetGroupVoiceRange(2, 0x18, 0x2F);
+    snd_SetGroupVoiceRange(4, 0x18, 0x2F);
+    int volume = SoundVolumeSetting;
+    audioState.group_volume[0] = volume * 8 / 10;
+    audioState.group_volume[1] = MusicVolumeSetting;
+    audioState.group_volume[2] = volume * 8 / 10;
+    audioState.group_volume[3] = volume * 7 / 10;
+    audioState.group_volume[4] = volume * 7 / 10;
+    audioState.group_volume[5] = volume;
+    music_Init();
+    snd_SetMasterVolume(0, audioState.group_volume[0]);
+    snd_SetMasterVolume(1, audioState.group_volume[1]);
+    snd_SetMasterVolume(2, audioState.group_volume[2]);
+    snd_SetMasterVolume(3, audioState.group_volume[3]);
+    snd_SetMasterVolume(4, audioState.group_volume[4]);
+    snd_SetMasterVolume(5, audioState.group_volume[5]);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Update);
 
@@ -101,9 +155,52 @@ void sound_KillChannel(int handle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Play);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_PlayMobySound);
+int sound_PlayMobySound(int sound, int flags, MobyInstance *moby)
+{
+    if (moby == 0)
+        return -1;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_MobyPlayByClass);
+    MobyClass *mobyClass = moby->pClass;
+
+    if (mobyClass == 0)
+        return -1;
+
+    SoundDef *soundDefs = mobyClass->soundDefs;
+
+    if (soundDefs == 0)
+        return -1;
+
+    if (sound >= mobyClass->soundCount)
+        return -1;
+
+    int handle = sound_Play(&soundDefs[sound], flags, moby, 0, 0x400);
+    if (handle >= 0) {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.pMoby = moby;
+        window->voice.soundId = sound;
+    }
+
+    return handle;
+}
+
+int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass)
+{
+    MobyClass *mobyClass = MobyClasses[(unsigned char)MobyClassLookup[oClass]];
+    if (!mobyClass)
+        return -1;
+
+    if (sound >= mobyClass->soundCount)
+        return -1;
+
+    int handle = sound_Play(&mobyClass->soundDefs[sound], flags, moby, 0, 0x400);
+    if (handle >= 0) {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.pMoby = moby;
+        window->voice.soundId = sound;
+    }
+
+    return handle;
+}
 
 int sound_LevelPlay(int entry, int flags, int owner)
 {
@@ -137,7 +234,21 @@ int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume)
     return handle;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_FootstepPlay);
+int sound_FootstepPlay(int surface, int foot, int variant, int flags, MobyInstance *moby)
+{
+    int sound = FootstepLevelOffsets[Level] + surface * 4 + foot * 2 + variant + LevelSoundCount;
+    if (sound >= LevelSoundCnt)
+        return -1;
+
+    int handle = sound_Play(&LevelSounds[sound], flags, moby, 0, 0x400);
+    if (handle >= 0) {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.pMoby = moby;
+        window->voice.soundId = sound;
+    }
+
+    return handle;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1960);
 
@@ -197,7 +308,24 @@ void sound_SetReverb(int owner, int type, int depth, int delay, int feedback)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_StopAllSounds);
+void sound_StopAllSounds(void)
+{
+    snd_UnkFunction_0012eb00();
+    snd_FlushSoundCommands();
+    snd_StopAllSounds();
+
+    while (snd_FlushSoundCommands()) {}
+
+    for (int history = 0; history < 4; history++)
+        ClearVec4Inline(&audioState.cam_history[history]);
+
+    audioState.cam_history_pos = 0;
+
+    for (int voice = 0; voice < 30; voice++) {
+        audioState.voices[voice].handle = 0;
+        audioState.voices[voice].status = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1BB0);
 

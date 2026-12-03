@@ -23,9 +23,7 @@ int videoCallback(sceMpeg *mpeg, sceMpegCbData *data, void *argument)
         firstSize = total;
     int remaining = total - firstSize;
     videoDecBeginPut(&moviePlayer->video_dec, &spans.first, &spans.firstSize, &spans.second, &spans.secondSize);
-    int copied = cpy2area((unsigned char *)(((unsigned int)spans.first & 0xFFFFFFF) | 0x20000000), spans.firstSize,
-                         (unsigned char *)(((unsigned int)spans.second & 0xFFFFFFF) | 0x20000000), spans.secondSize,
-                         source, firstSize, buffer->data, remaining);
+    int copied = cpy2area((unsigned char *)(((unsigned int)spans.first & 0xFFFFFFF) | 0x20000000), spans.firstSize, (unsigned char *)(((unsigned int)spans.second & 0xFFFFFFF) | 0x20000000), spans.secondSize, source, firstSize, buffer->data, remaining);
     if (copied > 0) {
         if (!videoDecPutTs(&moviePlayer->video_dec, stream->pts, stream->dts, spans.first, copied))
             ErrMessage("pts buffer overflow\n");
@@ -52,16 +50,14 @@ int pcmCallback(sceMpeg *mp, sceMpegCbDataStr *str, void *argument)
         firstSize = total;
     int remaining = total - firstSize;
     audioDecBeginPut(&moviePlayer->audio_dec, &first, &firstLength, &second, &secondLength);
-    int copied = cpy2area(first, firstLength, second, secondLength,
-                         source, firstSize, buffer->data, remaining);
+    int copied = cpy2area(first, firstLength, second, secondLength, source, firstSize, buffer->data, remaining);
     audioDecEndPut(&moviePlayer->audio_dec, copied);
     return copied > 0;
 }
 
 void *LibcMemcpy(void *destination, const void *source, unsigned int size);
 
-int cpy2area(unsigned char *first, int firstSize, unsigned char *second, int secondSize,
-             unsigned char *source, int sourceSize, unsigned char *wrapped, int wrappedSize)
+int cpy2area(unsigned char *first, int firstSize, unsigned char *second, int secondSize, unsigned char *source, int sourceSize, unsigned char *wrapped, int wrappedSize)
 {
     if (firstSize + secondSize < sourceSize + wrappedSize)
         return 0;

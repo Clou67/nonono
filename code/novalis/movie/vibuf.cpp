@@ -40,22 +40,18 @@ enum {
 void setD3_CHCR(unsigned int value)
 {
     DIntr();
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
     *(volatile unsigned int *)IPU_INPUT_DMA_CHCR = value;
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
     EIntr();
 }
 
 void setD4_CHCR(unsigned int value)
 {
     DIntr();
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ | DMAC_ENABLE_CHANNEL_WRITE;
     *(volatile unsigned int *)IPU_OUTPUT_DMA_CHCR = value;
-    *(volatile unsigned int *)DMAC_ENABLE_WRITE =
-        *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
+    *(volatile unsigned int *)DMAC_ENABLE_WRITE = *(volatile unsigned int *)DMAC_ENABLE_READ & ~DMAC_ENABLE_CHANNEL_WRITE;
     EIntr();
 }
 
@@ -64,8 +60,7 @@ void scTag2(unsigned long *tag, unsigned int address, unsigned int id, unsigned 
     *tag = ((unsigned long)address << 32) | (((unsigned long)id << 32) >> 4) | (unsigned long)count;
 }
 
-int viBufCreate(ViBuf *buffer, unsigned long long *input, unsigned long long *tags, int sectors,
-                TimeStamp *timestamps, int timestampCount)
+int viBufCreate(ViBuf *buffer, unsigned long long *input, unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
 {
     EeSemaParam parameters;
     buffer->data = (u_long128 *)input;
@@ -170,18 +165,16 @@ int viBufAddDMA(ViBuf *f)
     if (blocks > 0) {
         int last = f->n - 1;
         int previous = (f->dmaStart + f->dmaN + last) % f->n;
-        scTag2((unsigned long *)&f->tag[previous],
-               (unsigned int)f->data + (previous << VIBUF_BLOCK_SHIFT), 3, VIBUF_BLOCK_SIZE / 16);
+        scTag2((unsigned long *)&f->tag[previous], (unsigned int)f->data + (previous << VIBUF_BLOCK_SHIFT), 3, VIBUF_BLOCK_SIZE / 16);
         added = 1;
     }
 
     int index = next;
     for (int block = 0; block < blocks; block++) {
-        int id = 0;
+        int dmaChannel = 0;
         if (block != blocks - 1)
-            id = 3;
-        scTag2((unsigned long *)&f->tag[index],
-               (unsigned int)f->data + (index << VIBUF_BLOCK_SHIFT), id, VIBUF_BLOCK_SIZE / 16);
+            dmaChannel = 3;
+        scTag2((unsigned long *)&f->tag[index], (unsigned int)f->data + (index << VIBUF_BLOCK_SHIFT), dmaChannel, VIBUF_BLOCK_SIZE / 16);
         index = (index + 1) % f->n;
     }
 
@@ -258,7 +251,7 @@ static inline int ringPosition(int position, int capacity)
     return position % capacity;
 }
 
-int viBufModifyPts(ViBuf *f, TimeStamp *new_ts)
+int viBufModifyPts(ViBuf *f, TimeStamp *newTs)
 {
     int index = (f->wt_ts - f->count_ts + f->n_ts) % f->n_ts;
     int capacity = f->n << VIBUF_BLOCK_SHIFT;
@@ -266,9 +259,9 @@ int viBufModifyPts(ViBuf *f, TimeStamp *new_ts)
     TimeStamp *entry;
 
     if (f->count_ts > 0) {
-        while (keepScanning && (entry = &f->ts[index])->len != 0 && new_ts->len != 0) {
-            if (ringPosition(entry->pos + capacity - new_ts->pos, capacity) < new_ts->len) {
-                int overlap = new_ts->pos + new_ts->len - entry->pos;
+        while (keepScanning && (entry = &f->ts[index])->len != 0 && newTs->len != 0) {
+            if (ringPosition(entry->pos + capacity - newTs->pos, capacity) < newTs->len) {
+                int overlap = newTs->pos + newTs->len - entry->pos;
                 if (entry->len < overlap)
                     overlap = entry->len;
 

@@ -4,4 +4,12 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby1225", FUN_003
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby1225", FUN_00309bf8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby1225", UpdateMoby_1225);
+#include "draw.h"
+#include "mobyupdate.h"
+void UpdateMoby_1225(MobyInstance *moby)
+{
+    int distance = 255;
+    moby->drawDistance = distance;
+    moby->updateDistance = distance;
+    RegisterMobyDraw(FUN_00309bf8, moby);
+}

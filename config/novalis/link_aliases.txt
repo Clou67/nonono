@@ -3,7 +3,6 @@
 music_Sync__Fi = 0x0027ACA0;
 music_LoadFileSync__FPvii = 0x0027AC20;
 map_SaveLevelObjectState__Fv = 0x0025EB68;
-map_SaveRevealMask__FPc = 0x0025DEB8;
 music_LoadFile__FPvii = 0x0027AB80;
 // Moby, camera and sound update functions the lvl.* dispatch tables point at.
 UpdateMoby_11__FP12MobyInstance = 0x002BB128;
@@ -159,24 +158,17 @@ func_002F1DF8__FP12MobyInstance = 0x002F1DF8;
 FastScaleRoundInt__Fi = 0x00220E30;
 FastVec3Length__FPf = 0x00221318;
 FlipAndExploreTimersVU1__Fi = 0x0021AC60;
-FinalizeVU1FramePacketChain__Fv = 0x0021AD78;
-HudTex_GetFrame__Fii = 0x0024FE10;
 Hud_DrawTexQuad__Fiiiiii = 0x002500E0;
 Hud_DrawTexQuadF__Fiiiiiiii = 0x00250B00;
-Hud_DrawFlatRect__FiiiiUli = 0x00251528;
-Hud_DrawFlatRectFixed__FiiiiUli = 0x002516B0;
-DrawTextShadow__Fiiiii = 0x0021C958;
 DrawSprite__FiiiiiiiiUlUl = 0x0021BE90;
 FontSet__Fi = 0x0021AE98;
 MB_RequestHelpMessage__Fii = 0x00279000;
 sound_LevelPlay__Fiii = 0x002A1770;
 
 snd_PauseAllSoundsInGroup__Fi = 0x0012E3E8;
-FadeToBlack__Fi = 0x0021B438;
 Hud_SetEntryValueById__Fii = 0x0024B090;
 HudStub__Fv = 0x0024FB38;
 Hero_RevertToRatchet__Fv = 0x00231450;
-Hero_Warp__FPfT0ii = 0x002368E0;
 sound_Update__Fv = 0x002A0638;
 snd_ContinueAllSoundsInGroup__Fi = 0x0012E418;
 snd_FlushSoundCommands__Fv = 0x0012DC80;
@@ -187,7 +179,6 @@ FastTweenColor__Fiif = 0x002221A8;
 FontPrintWindow__FP10FontWindowUlPciUlPv = 0x0021DB48;
 HudTex_Bind__Fi = 0x0024FEC0;
 Hud_DrawRotatedSprite16__FfffffiiUl = 0x00250EA8;
-DrawRoundedRect__Fiiiii = 0x0021CAA0;
 memset = 0x001153FC;
 MB_UnlockItem__Fic = 0x00275760;
 InitMemSlots__Fv = 0x00252128;
@@ -209,7 +200,6 @@ FastAddRots__Fff = 0x00221FF8;
 FastVec3Dist__FP4Vec4T0 = 0x00221360;
 FastVec3AddSubLen__FP4Vec4P7BSphere = 0x002213C8;
 FastScaleVec4__FP4Vec4T0f = 0x00221240;
-BoltHud_Update__FP8HudEntry = 0x0024E908;
 Draw_BoltCountUI__FP8HudEntry = 0x0024EA00;
 Draw_PromptMsg__FP8HudEntry = 0x0024C898;
 FastArcTan__Fff = 0x002217C0;
@@ -219,7 +209,6 @@ HudEntry_UpdateCounterWrap__Fv = 0x0024C878;
 Hud_DrawTexQuadUV_Fixed__Fv = 0x0024E8D0;
 Hud_SetEntryMinValueById__Fii = 0x0024B4B0;
 PlayInfobotMovie__Fi = 0x002ACF50;
-RegisterHUDCallback__FiiPFP8HudEntry_vN22Pvi = 0x0024AD98;
 mode_movieUnInit__Fi = 0x002AC330;
 snd_InitMovieSound__Fiiiiii = 0x0012F068;
 snd_CloseMovieSound__Fv = 0x0012F0E0;
@@ -248,7 +237,6 @@ BuildTieTextureDma__Fi = 0x002AAF68;
 LightTies__FPv = 0x002AB218;
 FastAbsI__Fi = 0x00221110;
 PostUpdateMoby__FP12MobyInstance = 0x00265BD8;
-SetHeroType__FiiP12MobyInstance = 0x00231348;
 FastEulerToMtx__FP4Mtx4P4Vec4 = 0x00221960;
 Camera_resetToFollow__Fv = 0x0020EE80;
 
@@ -264,7 +252,6 @@ FrontEnd_DrawMenu__Fi = 0x0028D080;
 
 LibcMemcpy__FPvPCvUi = 0x00115248;
 
-Hero_GetGadgetMoby__Fi = 0x0022DDD8;
 
 snd_StreamSafeCdCallback__FPFi_v = 0x0012EF28;
 
@@ -274,13 +261,12 @@ WaterTile_PutDrop__FP9WaterTileiffffi = 0x002B82A8;
 
 Menu_InitStreamBuffers__Fi = 0x002996C8;
 
-Hero_UpdateGadgetAnimLayers__Fv = 0x0022E660;
+Hero_UpdateGadgetAnimLayers = 0x0022E660;
 Hero_UpdateFiringAnimLayer__Fv = 0x0022F068;
 Hero_UpdateOverlayAnimLayer__Fv = 0x0022E3A8;
 
 
 
-DrawMapFrame__Fv = 0x0025B1C0;
 
 UpdateMobyFrameData__FP12MobyInstance = 0x00263718;
 
@@ -291,7 +277,6 @@ RandomNext__Fv = 0x001160D8;
 
 FastVecZero__FP4Vec4 = 0x00221170;
 
-Hero_InitBodyState__Fii = 0x0023CF98;
 
 FastMtx3x4Copy__FP4Mtx4T0 = 0x00221BC8;
 
@@ -318,7 +303,6 @@ FastVec3Normalize__FP4Vec4T0f = 0x00221410;
 FastBsphereCheck__FP4Vec4f = 0x002221F0;
 
 
-Menu_DeleteMoby__FP12MobyInstance = 0x00298F38;
 
 Menu_FreeStreamBuffer__FPv = 0x002998E0;
 
@@ -326,7 +310,6 @@ Menu_AllocStreamBuffer__Fi = 0x00299820;
 
 FontPrint__FiiUlPciUlPUc = 0x0021CCF0;
 
-Hero_GetBoardAnim__FiPi = 0x00247898;
 
 FastSubRots__Fff = 0x00222040;
 
@@ -344,7 +327,6 @@ FontPrintWrapped__FiiUlPciiiUlPUc = 0x0021D770;
 
 Hero_ApplyRootMotionDelta__FP4Vec4fff = 0x0022A7D0;
 
-Hero_GetSnapJumpDir__Fv = 0x0023CEB0;
 
 Camera6_UpdateOrbit__FP9UpdateCam = 0x003178D8;
 
@@ -360,14 +342,12 @@ Hero_DrawGlows__FP12MobyInstance = 0x00229440;
 
 FastEulerToMtx1__FP4Mtx4P4Vec4 = 0x00221980;
 
-MB_GetOrientationMtx__FP4Mtx4P4Vec4 = 0x002721F0;
 
 MB_PushOutOfWalls__FP12MobyInstanceP4Vec4fffi = 0x0026D610;
 
 
 HudEntry_UpdateCounter__FP8HudEntry = 0x0024B538;
 
-HudEntry_CalcNumberSize__FP8HudEntry = 0x0024B318;
 
 FUN_003182c8__FP9UpdateCam = 0x003182C8;
 
@@ -383,10 +363,9 @@ CollLine__FP4Vec4T0iP12MobyInstanceT3 = 0x00211870;
 
 GalacticMapIds = 0x001602A0;
 
-Hero_Turn3D__Ffffi = 0x002323D8;
 
 
-HudState = 0x0017E958;
+Hud = 0x0017E958;
 
 
 
@@ -417,7 +396,6 @@ FastVec3DistLen__FP4Vec4T0 = 0x00221398;
 
 
 
-sound_PlayMobySound__FiiP12MobyInstance = 0x002A1618;
 
 HeroTweaks = 0x0017AB00;
 
@@ -463,7 +441,6 @@ MB_InitAnimLayerBuffer = 0x00264220;
 FastLog2__Fi = 0x00220F08;
 sound_KillChannel__Fi = 0x002A1348;
 MB_UpdateAnimLayer = 0x00263F70;
-MB_StartAnimLayer__FP12MobyInstanceP9AnimLayerccii = 0x002641C0;
 
 MobyAnimProc__FPUcT0 = 0x0026A6C0;
 MobyProc__FP12MobyInstanceiil = 0x0026A7A0;
@@ -482,7 +459,6 @@ MobyComputeJointMtxs__FP12MobyInstanceiP4Mtx4 = 0x00267FC0;
 PatchMobyGifs = 0x002648B0;
 MB_SetLightsFromEnvSample = 0x00264E98;
 MB_BlendJointFrames__FP9AnimLayer = 0x00267770;
-MB_ToastMessageByIndex__Fi = 0x00277C38;
 FastFrac__FPff = 0x00222138;
 MB_DistIgnoreSmallZ__FP4Vec4T0f = 0x00272930;
 MB_PathMoveDist__FP8MobyPathP4Vec4PiPffi = 0x002726C8;
@@ -490,27 +466,23 @@ MB_PathStepIndex__FP8MobyPathiii = 0x00272660;
 MB_SegmentPush__FP4Vec4N30f = 0x00272B98;
 CreatePart__Fi = 0x0027C498;
 SetMobyLights__FP12MobyInstanceiiii = 0x002650B0;
-Camera_DrawReticule__Fv = 0x0020F480;
 ComposeCameraMatrix__Fv = 0x00218A48;
 DrawGameplayHud__Fv = 0x0024FB50;
 DrawLameShadows__Fv = 0x0021B260;
-DrawScreenEffect__Fv = 0x0021B9F8;
 DrawScreenInsertEffect__FP18ScreenInsertEffect = 0x0021BB78;
 DrawSubtitles__Fv = 0x0021B620;
 DrawTiesEx__Fv = 0x002A9838;
 DrawWorldEffectsPass__Fv = 0x0021E648;
-ExecutePostDraws__Fv = 0x0021B0A8;
+ExecutePreDraws__Fv = 0x0021B0A8;
 ExecutePostPreDraws__Fv = 0x0021B120;
-ExecutePreDraws__Fv = 0x0021B1E8;
+ExecutePostDraws__Fv = 0x0021B1E8;
 ExecuteRegisteredMobyFuncs__Fv = 0x0021B030;
 ImpactSprite_Draw__Fv = 0x002209E8;
 LightShrubs__FPv = 0x0029E7E8;
 LightTfrags__FPv = 0x002A8E40;
 PartProc__Fv = 0x0027C878;
 SetScreenClearColorPacket__Fiiii = 0x0021BC50;
-SetupFogColorGsReg__Fv = 0x0021A050;
 TargetCrosshairDraw__Fv = 0x0020FC40;
-UpdateFog__Fv = 0x00218D70;
 UpdateLetterBox__Fv = 0x0021B7D8;
 UpdateOcclusion__Fv = 0x002193F8;
 DebugFontFlush__Fv = 0x002152F8;
@@ -520,24 +492,16 @@ DrawFrameEnd__Fv = 0x0021AB78;
 LoadHudSeqs__Fv = 0x0028BE38;
 ResetGsRegistersPr__Fv = 0x0021A140;
 Respawn_IncCounter__Fv = 0x0029AA10;
-SetupDefaultDrawFreeze__Fv = 0x0021AAC8;
 SetupDefaultDraw__Fv = 0x0021AA30;
-UpdateCinematic__Fv = 0x002AD498;
 UpdateCredits__Fv = 0x002AD738;
 UpdateDebugSelections__Fv = 0x00216198;
 UpdateGameplay__Fv = 0x002ABA68;
 UpdateInLevelMovie__Fv = 0x002ACA80;
-UpdatePause__Fv = 0x0028C990;
-UpdateSpace__Fv = 0x002A4080;
 hud_InitBanks__Fv = 0x0024A530;
 map_LoadPlanetMap__Fv = 0x0025A4C0;
 music_StartTrack__Fiii = 0x00279FA8;
-music_Stop__Fv = 0x0027A2A0;
 sound_StopAllSounds__Fv = 0x002A1B08;
-space_DefaultDraw__Fv = 0x002A57F0;
-space_StartLevelArrival__Fv = 0x002A29C0;
 vendor_PostUpdate__Fv = 0x002B4020;
-vendor_PreUpdate__Fv = 0x002B03B8;
 bss_start = 0x00162280;
 bss_end = 0x00166430;
 WadDecompress__FPvT0 = 0x002618E8;
@@ -553,14 +517,12 @@ SetUpVisGifViewer__FPiiiiii = 0x00254360;
 FastMaxF__Fff = 0x00221130;
 MB_SetAnimationNoBlend__FP12MobyInstanceii = 0x0026C5A8;
 Map_RegisterLevelObject__FP12MobyInstancei = 0x0025E7B0;
-SetupSpaceShipVars__FP12MobyInstance = 0x002A2360;
 UpdateMoby_Spaceship__FP12MobyInstance = 0x002A1C40;
 ResetDrawGlobals__Fv = 0x00219FD0;
 Hero_ResetHero__Fv = 0x00226B70;
 Hero_InitStuff__Fv = 0x00226E90;
-InitCameras__Fv = 0x0020EF58;
+Camera_init__Fv = 0x0020EF58;
 UpdateCameras__Fv = 0x0020ECA8;
-SetNtscPalTiming__Fi = 0x00276258;
 sound_SetupAmbientFunctions__FP13SoundInstance = 0x002A19A8;
 MobyIndexRemap = 0x001ACC00;
 levelBuffers = 0x0015EE4C;
@@ -568,36 +530,26 @@ LevelUnkVars = 0x0014EE90;
 UpdateMobysInitial__Fv = 0x002792D0;
 Hud_SetupBank__FiPv = 0x0024A848;
 Hud_UploadBankIcons__FiPci = 0x0024AB28;
-AddMotionBlurElem__FP10MotionBlurii = 0x00277428;
-Hero_CheckGadgetReady__Fv = 0x00242858;
-Hero_ClearBlock__Fv = 0x0022B8E8;
 Hero_GetIdealThrustFromPad__Ffi = 0x00231F70;
 Hero_GetIdleAnim__Fi = 0x00226F10;
-Hero_HandGadgetID__Fi = 0x0022DDA0;
 Hero_KillLoopingSounds__Fv = 0x002283A8;
 Hero_PlayBackpackIdle__Fv = 0x0022EFD8;
-Hero_PlaySound__Fii = 0x00236738;
 Hero_QueueSound__Fiii = 0x00236810;
 Hero_RelativeXYLength__FPf = 0x00249068;
 Hero_ScaleMotion__Ff = 0x002342D8;
 Hero_SpawnWaterSplash__Fiii = 0x0022B3A8;
 Hero_ToHeroRelative__FP4Vec4T0f = 0x002491B8;
 Hero_TransAnim__Fiif = 0x00247A90;
-Hero_UpdateAutoTargetAim__Ffff = 0x002351D0;
-Hero_UpdateWeaponReadyAnim__Fii = 0x0022ECA0;
 MB_FindSlotByMask__FP12MobyInstanceii = 0x0026F320;
 MB_SetAnimation__FP12MobyInstanceiii = 0x0026C660;
 WaterTile_PutDrop__FP9WaterTileiiffff = 0x002B82A8;
-Draw_QuickSelectHud__FP8HudEntry = 0x0024D938;
+Draw_QuickSelectHud = 0x0024D938;
 FastScaleBySpeed__Ff = 0x00220E20;
 FastVec3Length__FP4Vec4 = 0x00221318;
-HandleHeroDeath__Fv = 0x002319B0;
 Hero_UnderwaterTransitions__Fv = 0x002406B0;
 Hero_CheckLedgeAhead__FP4Vec4Pf = 0x0022D838;
 Hero_CleanupAttachedMobys__Fv = 0x00241D98;
 Hero_CrouchJumpTransitions__Fv = 0x00242420;
-Hero_GetAnimFrameBlend__Fffff = 0x0022A620;
-Hero_GetIdealThrustForWalk__Fv = 0x00232290;
 Hero_GetJumpPeak__FP4Vec4T0Pif = 0x002492C8;
 Hero_GetSpecialIdle__FPi = 0x00241E00;
 Hero_HandleDamage__Fi = 0x00231580;
@@ -607,18 +559,13 @@ Hero_JumpCheckHeld__Fii = 0x00241968;
 Hero_JumpLandTransitions__Fv = 0x00242198;
 Hero_PlayBackpackIdleAnim__Fv = 0x002473E0;
 Hero_PredictLand__Ffff = 0x00248268;
-Hero_ProbeCollAlongVelocity__Fv = 0x002426D0;
 Hero_RelativeZComponent__FP4Vec4 = 0x00249110;
 Hero_SetTiltWobbleParams__FffsUcUcUc = 0x00248920;
 Hero_SwimSurfTransition__Fv = 0x002408E8;
 Hero_UpdateWalkAnim__Fv = 0x00241A08;
-Hero_GadgetTransitions__Fv = 0x00240ED8;
 QuickSelectHud_Init__FP8HudEntry = 0x0024D180;
-UpdateQuickSelect__FP8HudEntry = 0x0024D238;
-CollDamageMobyDirect_2__FP12MobyInstanceT0iP4Vec4T3f = 0x0026EAA8;
 CollMobySphere__FfP4Vec4iP12MobyInstanceP11COLL_DAM_IN = 0x00214468;
 FastVecNormalizeScaled__FfP4Vec4T1 = 0x00221510;
-Hero_AddGravity__FP4Vec4T0f = 0x00248B68;
 Hero_ApplyFriction__Ff = 0x00236678;
 Hero_CheckLedgeGrab__Fv = 0x0022D090;
 Hero_EdgeStop__Fff = 0x00236A68;
@@ -630,23 +577,16 @@ Hero_JumpThrustGrav__Fv = 0x002345F0;
 Hero_JumpTranslation__Ff = 0x00234358;
 Hero_JumpTurnTrans__Fv = 0x00234B40;
 Hero_KneeBumpMotion__Fi = 0x00232978;
-Hero_SetBackpackSway__Fv = 0x00235E60;
 Hero_SetBankTwistSway__Fv = 0x00235638;
 Hero_SetRelativeZ__FP4Vec4T0f = 0x00249238;
 Hero_SinCosDot__FP4Vec4 = 0x002338E8;
-Hero_SpawnWaterBubbles__Fii = 0x0022B140;
-Hero_SpawnWaterDrops__Fii = 0x0022AF48;
-Hero_SpawnWaterRings__Fii = 0x0022AC40;
-Hero_SpawnWaterWake__Fii = 0x0022AD38;
 Hero_SurfBob__Fv = 0x00240C78;
 Hero_ThrowWrench__Fv = 0x00236DA0;
 Hero_ThrustToMotionFwd__Ff = 0x00232738;
 Hero_ThrustToMotion__Fff = 0x00233850;
 Hero_ToWorldPos__FP4Vec4T0f = 0x00248EA8;
 Hero_ToWorldVector__FP4Vec4T0f = 0x00248DA0;
-Hero_TurnWalk__Fv = 0x00232598;
 Hero_UpdateLedge__Fv = 0x0022C9A0;
-Hero_WallSloopMotion__Fv = 0x00232820;
 SpawnPart_034__FP4Vec4T0ff = 0x002840E0;
 UpdateMotionBlur__FP10MotionBluri = 0x00277508;
 Hero_SubGravity__FfP4Vec4T1 = 0x00248D80;
@@ -664,11 +604,9 @@ HeroUpdate__Fv = 0x00228870;
 Hero_AddPulsingMobyGlow__FP12MobyInstance = 0x00228BC0;
 Hero_MakeVisible__Fv = 0x002487A8;
 Hero_SnapMobyToBonePose__FP12MobyInstanceT0 = 0x0024A310;
-Hero_UpdateInScene__FP12MobyInstance = 0x0024A1D0;
 MB_PathEvalSpline__FP8MobyPathiP4Vec4T2if = 0x00277D40;
 MB_SetZBoundsFromFloorCeil__FP12MobyInstance = 0x0026F0E0;
 OrganicDelt__FPfT0ffff = 0x00270830;
-ResetGameCounters__Fv = 0x002AB920;
 SetPositionAfterMovie__Fv = 0x0024A3D8;
 Space_DrawLoadingBanner__FP12MobyInstance = 0x002A2130;
 Space_DrawShipEffects__FP12MobyInstance = 0x002A2D28;
@@ -695,23 +633,18 @@ snd_ResetStateAndFlushCommands__Fv = 0x0012EB00;
 snd_StreamSafeCdSync__Fi = 0x0012EE08;
 ReadFileEntryWithRetry__Fi = 0x0012F368;
 SpaceTransition_LoadWad__Fv = 0x002A5868;
-DisplayLoadingScreen__Fi = 0x002A5F10;
 
 SpacePlate_DrawQuad__FiiiiUxUxffff = 0x002A5FF0;
 
 FastDrawQuadReal__FP12GeometryQuadii = 0x0021EE28;
 
 SkySpace__Fv = 0x0029F260;
-Space_DrawQuadStrip__Fv = 0x002A31D0;
 Space_DrawHelper__Fi = 0x002A3310;
 
-Hero_MakeInvisible__Fv = 0x002486C0;
 
 MB_compressVector__FP4Vec4PUi = 0x00276380;
 MB_decompressVector__FP4Vec4PUi = 0x002764A8;
 
-SpawnPart_015__FP4Vec4T0iifiiii = 0x00280BD0;
-SpawnPart_045__FP4Vec4iiff = 0x00286780;
 MB_SplineIntersect__FiP4Vec4N21 = 0x00276820;
 SpawnBoltByValue__FP12MobyInstanceP4Vec4T1iii = 0x002BCDB8;
 FastVecDivScalar__FP4Vec4T0f = 0x00221288;
@@ -731,11 +664,8 @@ GetGroundZ__FP4Vec4P12MobyInstanceiff = 0x0026D1D0;
 
 FastVecMtx3Mult__FP4Vec4T0P4Mtx3 = 0x002215E0;
 
-SpawnPart_067__FP12MobyInstanceP4Vec4iffiiT1 = 0x00289850;
 
-SpawnPart_066__FP4Vec4iff = 0x00289648;
 
-SpawnPart_021__FP4Vec4T0iifii = 0x00281C10;
 
 MB_SampleByteGrid__FP4Vec4 = 0x00278020;
 MB_SpawnGridParticles__FP4Vec4 = 0x002780B0;
@@ -753,25 +683,16 @@ MB_PathPosAtDist__FffP4PathPiPfP4Vec4 = 0x00277260;
 MB_DamageMobyList__FP12MobyInstanceP4Vec4PP12MobyInstanceiT0Uiiifff = 0x0026F8F8;
 
 CreatePartEx__Fii = 0x0027C4A0;
-SpawnPart_001__FP4Vec4i = 0x0027DAF0;
-SpawnPart_005__FP4Vec4UcUcUciff = 0x0027E750;
 SpawnPart_027__FP4Vec4T1iif = 0x00282D80;
 SpawnPart_022__FP4Vec4T1iiif = 0x00281F30;
 SpawnPart_021__FP4Vec4T1iiifii = 0x00281C10;
 SpawnPart_010__FP4Vec4T1 = 0x0027F660;
-SpawnPart_014__FiP12MobyInstance = 0x00280970;
 SpawnPart_015__FP4Vec4T1iifiiii = 0x00280BD0;
-SpawnPart_026__FP12MobyInstanceiiif = 0x00282B00;
 SpawnPart_025__FP4Vec4T1i = 0x002825F8;
-SpawnPart_032__FP12MobyInstance = 0x00283D88;
 SpawnPart_035__FP4Vec4T1ii = 0x002845A8;
-SpawnPart_045__FP4Vec4iiff = 0x00286780;
 SpawnPart_046__FP4Vec4T1iff = 0x00286A68;
-SpawnPart_052__FP4Vec4iiiff = 0x00287158;
 SpawnPart_057__FP4Vec4T1ff = 0x00287C80;
 SpawnPart_059__FP4Vec4ihiiiif = 0x00288410;
-SpawnPart_062__FP4Vec4ii = 0x00288BB0;
-SpawnPart_066__FP4Vec4iff = 0x00289648;
 SpawnPart_067__FP12MobyInstanceP4Vec4iffiiP4Vec4 = 0x00289850;
 
 UpdatePart_006__FP12PartInstance = 0x0027EB08;
@@ -782,7 +703,6 @@ FastArcSin__Ff = 0x00221728;
 
 FastQuaternionToMtx4Identity__FP4Vec4P4Mtx4 = 0x00221EF8;
 
-Camera_Pos2Polar3d__FP4Vec4N50 = 0x0020D730;
 
 MB_TransformToQuat__FP4Vec4P4Mtx4 = 0x00272028;
 
@@ -794,13 +714,12 @@ Hero_MoveWithPlatform__FP12MobyInstanceP4Vec4T1 = 0x00249618;
 
 Hero_ResolveCollisionWithHistory__Fv = 0x00233D08;
 
-Hero_GetGroundInfo__Fv = 0x00232DC0;
+Hero_GetGroundInfo = 0x00232DC0;
 
 Hero_SnapToGround__Fv = 0x00233588;
 
-Map_GetIconLabel__FiPc = 0x0025E630;
 
-Hero_GetBackpackAnim__FiPiPf = 0x002476D0;
+
 
 HudEntry_DrawIcon__FP8HudEntry = 0x0024E238;
 
@@ -816,7 +735,6 @@ UpdateMobyAnimFrame__FP12MobyInstance = 0x00265260;
 
 PostUpdateMobyBsphere__FP12MobyInstance = 0x00265D78;
 
-music_Update__Fv = 0x0027A688;
 
 ShadowClipEdge__FP16ShadowClipRecord = 0x0029BF88;
 
@@ -824,7 +742,6 @@ ShadowCalcHull__FP16ShadowHullRecord = 0x0029C0D8;
 
 DebugFontDrawString__FiiUiPc = 0x00215370;
 
-BuildOcclVisibility__Fv = 0x00219008;
 
 MB_ShowPersistentMessage__Fii = 0x00278F58;
 
@@ -843,3 +760,137 @@ DmaInit__Fv = 0x002616E8;
 resetVif1Gif__Fv = 0x001204B8;
 
 SetPalMode__Fv = 0x00219CD0;
+
+StartMovie__Fiii = 0x002AD0C0;
+
+Hero_GetBackpackAnim__FiPiT1 = 0x002476D0;
+
+Camera_BlendCamsPosQuat__FP9UpdateCamP17CamBlenderPosQuat = 0x0020DCF8;
+
+
+Hud_DrawTexHeaderQuad__Fiiiiii = 0x00250468;
+
+DrawRectOverlay__FiiiiUl = 0x0021BCE0;
+
+ParseOcclGrid__Fiii = 0x00218E78;
+
+GetColorOfMoby__FP12MobyInstancePiN21 = 0x00265100;
+
+StageTileBuf__FP15WaterTileBufferT0 = 0x00261C10;
+
+WaterTile_StepWave__FP15WaterTileBufferiiP9WaterTile = 0x00262038;
+
+WaterTileBufLerp__FP15WaterTileBufferN20f = 0x00261D78;
+
+music_StartTrackBody__Fiii = 0x0027A080;
+music_Transition__Fiiii = 0x0027A168;
+music_UpdateStream__FP12MusicPlaying = 0x0027A4A0;
+FastMemOr16__FPvN20i = 0x00221060;
+Spawn_Moby11_Vendor__Fi = 0x002AE1A0;
+Hero_PlayFiringAnim__Fv = 0x0022EE08;
+LoadVendorItems__Fi = 0x002ADEF0;
+Vendor_PlayDudeSpeech__Fi = 0x002AF248;
+Vendor_SpawnPreviewMoby__Fv = 0x002AF3F0;
+Draw_AmmoCounter__FP8HudEntry = 0x0024F3B0;
+Hud_DrawTexQuadUV__Fiiiiii = 0x00250928;
+Map_DrawIcon__Fiiii = 0x0025E900;
+Vendor_DrawMobyHighlight__FP12MobyInstance = 0x002B3700;
+Vendor_UpdateDude__FP12MobyInstance = 0x002AEE20;
+Hud_ResetAllEntries__Fi = 0x0024F880;
+Vendor_EndWeaponCutscene__Fv = 0x002AE7F8;
+Vendor_RestoreHero__Fi = 0x002AE660;
+FastWrapRot__Ff = 0x00222088;
+MenuHero_Update = 0x00297D70;
+MenuHero_MobyUpdateA__FP12MobyInstance = 0x00298578;
+MenuHero_MobyUpdateB__FP12MobyInstance = 0x00298730;
+MenuHero_MobyUpdateC__FP12MobyInstance = 0x00298820;
+MenuHero_MobyUpdateF__FP12MobyInstance = 0x00298B88;
+LoadMenuRatchetModel__FP12MobyInstanceN20PP12MobyInstanceN23 = 0x00299A78;
+Vendor_HudUpdate = 0x002B3130;
+Vendor_DrawDudeMoby__Fv = 0x002B1B58;
+DrawWeaponStrings__FP12MobyInstance = 0x002B1F08;
+DrawBuyButton__FP12MobyInstanceii = 0x002B2430;
+DrawVendorHintFrame__FP12MobyInstance = 0x002B1C10;
+Vendor_DrawFlickerText__Fiff = 0x002B2CD8;
+ProjectBoxToScreenInt__FP4Vec4T0PfN32 = 0x002ADC38;
+DrawSpriteF__FffffiiiiUlUl = 0x0021C018;
+DrawOxygenMeter = 0x0024BC40;
+HudEntry_GetSlideOffset__FP8HudEntryPiT1ii = 0x0024B170;
+Hud_DrawEffectTexQuad__Fiiiiii = 0x002506C8;
+FastMulVec3__FP4Vec4N20 = 0x00221258;
+UpdateOptionsMenus = 0x002937D0;
+FrontEnd_UpdateMenu = 0x0028C128;
+Hud_ClearBank__Fi = 0x0024A9A8;
+Hud_LoadBankData__Fi = 0x0024A668;
+MapPage_Update = 0x0028F868;
+Map_UpdateZoomPan__Fv = 0x0025AFC0;
+RefreshLevelMissionStatus__Fv = 0x00262760;
+UpdatePauseMenu = 0x0028E600;
+MenuHero_Draw = 0x00291800;
+EquipItem = 0x0022F3C0;
+ThrusterPack_SpawnFlame__Fi = 0x002C9DA0;
+FrontEnd_InitMenu__Fv = 0x0028C6C8;
+Menu_UnlockLevelWidget__Fv = 0x00298F80;
+Hero_UpdateGadgetGlows = 0x002297B0;
+Hero_GetGroundRay__FP4Vec4T0iff = 0x00232CC0;
+CollSoundSurface__Fv = 0x00215208;
+Hud_DrawTexQuadOffset__FP8HudEntryiiiii = 0x0024FD28;
+
+FastDrawCulledSet__Fv = 0x002205E8;
+
+FastDrawMesh_VU__Fv = 0x0021FF9C;
+
+InterpolateAnimation__FP12MobyInstancei = 0x00266AC8;
+
+Hud_RegisterGameplayEntries__Fv = 0x0024F9C0;
+
+Camera_ActivationCheckPriority__FP9UpdateCamT0 = 0x0020D410;
+
+Camera_switchtoNewCam__FP9UpdateCam = 0x0020D110;
+
+Camera_UpdateHeroInfo__Fv = 0x0020E670;
+
+FastQuaternionLerp__FP4Vec4N20f = 0x00221DB8;
+
+FastQuaternionToMtx4__FP4Vec4P4Mtx4 = 0x00221F70;
+
+DrawCrosshairSprite__FP15TargetCrosshairff = 0x0020F838;
+
+Map_RevealAroundPos__FPc = 0x0025E3E0;
+FastCharScan__FPciiPUc = 0x00222328;
+MenuHero_SetupMobyList__Fv = 0x0029A3C0;
+SetUserViewContext__Fiifffff = 0x00219BA0;
+mode_cinematicInit__Fv = 0x002AD2B8;
+Hero_UpdateGadgetMobys__Fv = 0x0022FEC0;
+Hero_UpdateGadgetSlots__Fv = 0x00231088;
+Hero_UpdateManipulatorSpin__Fv = 0x00249EA0;
+FUN_002bdb18__FP4Vec4i = 0x002BDB18;
+WaterTile_GetHeight__FPffff = 0x002B8910;
+FastVecUnitW__FP4Vec4 = 0x00221178;
+MB_GetLightColor__FP12MobyInstanceP4Vec4 = 0x002651A0;
+Hero_UpdateCollisionSize__Fv = 0x00231AE0;
+Hero_UpdateScaleEffect__Fv = 0x00229158;
+SetMobyLightFromBlender__FP12MobyInstance = 0x0026BE04;
+
+MB_ClampVecToPlanes__FR4Vec4P4Vec4 = 0x002720F8;
+
+Hero_ResolveCollision__Fi = 0x00233940;
+
+HudIcon_GetAnimFrame__FP12HudIconState = 0x0024F6B0;
+
+FastVectorToPackedChars__FP4Vec4 = 0x00221650;
+
+FUN_00309bf8__FP12MobyInstance = 0x00309BF8;
+Vendor_DrawScrollText__FPciif = 0x002B1838;
+Hero_ComputeTargetScore__FP12MobyInstanceffffPi = 0x0022DFF0;
+Hud_DrawFlatOverlay__Fiiiiii = 0x002502C8;
+PrepareChallengeModeSave__Fi = 0x0029A710;
+Hero_AlignToGravityInAir__Fv = 0x00236358;
+SetColorOfMoby_Part__FP12MobyInstanceiii = 0x002650D0;
+GetBlenderAtPnt_Test__FP4Vec4PfPi = 0x0026BBC0;
+
+FUN_00317070__Fi = 0x00317070;
+
+ShadowRasterizeTri__Fii = 0x0029C7A0;
+
+Lerp_vec4__FP4Vec4N20f = 0x002705B8;

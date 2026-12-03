@@ -28,6 +28,7 @@ options:
   o_as_suffix: True
 
   find_file_boundaries: False
+  ld_bss_is_noload: False
   disasm_unknown: True
   named_regs_for_c_funcs: False
 
@@ -64,7 +65,7 @@ segments:
     align: 4
     subsegments:
     - [0x1000, lit4]
-    - [0x10c0, .sdata, game/debug]
+    - [0x10c0, .sdata, game/db_core]
     - [0x10d0, lit4]
     - [0x13f0, .sdata, game/draw]  # draw state and DefaultDraw timer labels
     - [0x1568, lit4]
@@ -72,13 +73,13 @@ segments:
     - [0x1668, lit4]
     - [0x1750, .sdata, game/galaxymap]  # MediumFontHeight
     - [0x1754, lit4]
-    - [0x1778, .sdata, game/hero]  # hero timers and tables, slide anim frames, pack jump velocity keys
-    - [0x17f8, lit4]
-    - [0x1a68, .sdata, game/hud]  # delayed ammo HUD reset
-    - [0x1a6c, lit4]
+    - [0x1770, .sdata, game/hero1]  # hero timers and tables, slide anim frames, pack jump velocity keys
+    - [0x17f8, .sdata, game/hud]  # quick-select wheel state, hud strings and tuning values, delayed ammo HUD reset
+    - [0x1a70, lit4]
     - [0x1d00, .sdata, game/loaders]  # ship texture defs, hud bank labels, occlusion chars, byte grid
     - [0x1db0, .sdata, game/main]  # ClearMem warning, system misc timer label
-    - [0x1dc8, lit4]
+    - [0x1dc8, .sdata, game/map]  # map level timer labels, alternate-layer flag, icon sizes, label format
+    - [0x1f38, lit4]
     - [0x2028, .sdata, game/memcard]  # g_loaderr, entry path and delete formats
     - [0x2050, lit4]
     - [0x2080, .sdata, game/mobyfunc]  # timer labels, moby lists and markers, env samples
@@ -87,9 +88,10 @@ segments:
     - [0x2230, .sdata, game/npc]  # BoltHudHandle, separators, price format
     - [0x2260, lit4]
     - [0x2290, .sdata, game/partupd]  # Floor burst limit, retained literal words, alpha fade step
-    - [0x2370, lit4]
-    - [0x2378, .sdata, game/pause]  # Text shadow offsets
-    - [0x2380, lit4]
+    - [0x2370, .sdata, game/pause]  # Menu colors, fade duration, text shadows
+    - [0x23b0, lit4]
+    - [0x2520, .sdata, game/shadowfunc]
+    - [0x2528, lit4]
     - [0x2570, .sdata, game/shrubfunc]  # shrub texs, shrub draw labels
     - [0x2590, lit4]
     - [0x25c8, .sdata, game/skyfunc]  # scratchpad DMA buffers and index, unused packet data, sky texture label; trailing zero fill includes Sky at 0x16051c
@@ -100,21 +102,28 @@ segments:
     - [0x3050, lit4]
     - [0x30a0, .sdata, game/tiefunc]  # tie texs, tie draw labels
     - [0x30c0, lit4]
-    - [0x3228, .sdata, game/vendor]  # timer labels, bolt formats, arrows, dude state
+    - [0x3160, .sdata, game/vendor]  # timer labels, bolt formats, arrows, dude state
     - [0x32a0, .sdata, game/vuchain]  # VifChainFlags
     - [0x32a4, lit4]
     - [0x32e0, .sdata, game/walk]  # jump distance debug format
     - [0x32f0, lit4]
+    - [0x3318, .sdata, game/water]
+    - [0x3328, lit4]
     - [0x3438, .sdata, movie/movie]  # movie error format, decoder state
     - [0x3458, .sdata, movie/videodec]  # sequence end code, error format
     - [0x3468, lit4]
 
   # .bss is NOBITS in the section table but the single PT_LOAD covers it with zeros.
   - name: bss
-    type: data
+    type: code
     pair_segment: text
     start: 0x4380
     vram: 0x00162280
+    subalign: 4
+    subsegments:
+    - [0x4380, data]
+    - [0x438c, .sbss, game/vendor]  # purchase confirm and ammo-adjust flags
+    - [0x4394, data]
 
   # Matched files' string literals (.rodata) are carved out at their original address.
   - name: data
@@ -128,10 +137,12 @@ segments:
     - [0x1bc50, data]
     - [0xaa970, .rodata, game/actuator]  # jump table
     - [0xaa990, data]
+    - [0xaa9f0, .rodata, game/camera]  # camera activation jump table
+    - [0xaaa10, data]
     - [0xaab60, .rodata, game/draw]  # long DefaultDraw timer labels
     - [0xaab90, .rodata, game/freeze]  # jump tables
     - [0xaace0, .rodata, game/help]  # jump tables
-    - [0xaad50, .rodata, game/hero]  # gadget helper tables and the Hero_DoBehavior, Hero_InitBodyState, Hero_GadgetTransitions and Hero_Transitions jump tables
+    - [0xaad50, .rodata, game/hero1]  # gadget helper tables and the Hero_DoBehavior, Hero_InitBodyState, Hero_GadgetTransitions and Hero_Transitions jump tables
     - [0xab670, data]
     - [0xab688, .rodata, game/hud]  # prompt length diagnostic
     - [0xab6a0, data]
@@ -140,19 +151,24 @@ segments:
     - [0xabc30, .rodata, game/main]  # mode switch jump table
     - [0xabc60, data]
     - [0xabde0, .rodata, game/memcard]
-    - [0xabfa0, data]
+    - [0xabfa0, .rodata, game/mission]  # MissionCond jump table
     - [0xabfd0, .rodata, game/mobyfunc]  # create failure, chain overflow, env sample messages
     - [0xac060, data]
+    - [0xac1c0, .rodata, game/mobyutil]  # MB_ToastMessageByIndex message ids
+    - [0xac210, data]
     - [0xac258, .rodata, game/music]
     - [0xac280, .rodata, game/npc]  # separators, jump table
     - [0xac2c0, data]
+    - [0xac370, .rodata, game/pause]  # UpdatePauseMenu and MenuHero_Draw jump tables, menu stream language offsets, UpdateOptionsMenus jump table
+    - [0xac410, data]
     - [0xac4d0, .rodata, game/shrubfunc]  # texture overflow message
     - [0xac4e8, data]
     - [0xac530, .rodata, game/space]  # UpdateSpace jump table
-    - [0xac560, data]
+    - [0xac560, .rodata, game/space]  # space_DefaultDraw jump table, sound bank unload format
     - [0xac5b0, .rodata, game/tfragfunc]  # texture overflow message
     - [0xac5c8, .rodata, game/tiefunc]  # texture overflow message
     - [0xac5e0, data]
+    - [0xac670, .rodata, game/vendor]  # Vendor_HudUpdate panel jump table
     - [0xac690, .rodata, game/vuchain]
     - [0xac718, data]
     - [0xac7d0, .rodata, game/walk]  # walk_UpdateStateMachine jump tables
@@ -199,18 +215,18 @@ segments:
     - [0xaedb0, cpp, game/camera]
     - [0xb2558, asm, game/cmecpu]
     - [0xb38d0, asm, game/collproc]
-    - [0xb7338, cpp, game/debug]
-    - [0xba938, cpp, game/draw]
+    - [0xb7338, cpp, game/db_core]
+    - [0xb8298, cpp, game/debug]
+    - [0xbaaa8, cpp, game/draw]
     - [0xc0c90, asm, game/drawquad]
     - [0xc2f20, asm, game/fastfunc]
     - [0xc45f8, cpp, game/framebuf]
     - [0xc5730, cpp, game/freeze]
     - [0xc7368, cpp, game/galaxymap]
     - [0xc7890, cpp, game/help]
-    - [0xc8c70, cpp, game/hero]
+    - [0xc8c70, cpp, game/hero1]
     - [0xec630, cpp, game/hud]
-    - [0xf3d30, cpp, game/initlevel]
-    - [0xf4170, cpp, game/initonce]
+    - [0xf3d30, cpp, game/init]
     - [0xf4670, cpp, game/initsky]
     - [0xf46f0, cpp, game/lights]
     - [0xf51f0, cpp, game/loaders]
@@ -231,7 +247,7 @@ segments:
     - [0x11f5e0, cpp, game/partupd]
     - [0x12d510, cpp, game/path]
     - [0x12df38, cpp, game/pause]
-    - [0x13cc50, cpp, game/respawn]
+    - [0x13cc50, cpp, game/save]
     - [0x13d2c0, cpp, game/shadowfunc]
     - [0x13da48, asm, game/shadowproc]  # identical to boot shadowproc (handwritten)
     - [0x13ebf8, cpp, game/shrubfunc]

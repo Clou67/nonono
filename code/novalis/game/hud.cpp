@@ -6,16 +6,110 @@
 #include "hero.h"
 #include "libc.h"
 #include "font.h"
+#include "npc.h"
+#include "gameglobals.h"
+#include "pad.h"
+#include "draw.h"
+#include "loaders.h"
+#include "mobyutil.h"
+#include "help.h"
 
-int AmmoHudClearDelay = 0;
+// Words of hud.cpp's .sdata that only the functions not yet decompiled use: strings and tuning values.
+int HudSdata15F6F8[8] __attribute__((section(".sdata"))) = {
+    0x00000002, 0x00000003, 0x00000004, 0x00000005, 0x7F800000, 0x00000000, 0x00000000, 0x00000000
+};
+// Size of the quick-select wheel's backdrop and where its centre sits in it.
+int QuickSelectWidth = 210;
+int QuickSelectHeight = 200;
+int QuickSelectCenterX = 105;
+int QuickSelectCenterY = 100;
+int HudMobyBank = 0;
+
+int HudSelectorMode = 0;
+
+int HudSdata15F730[8] __attribute__((section(".sdata"))) = {
+    0x00000000, 0x00000000, 0x0017DF40, 0x00000000, 0x0017E020, 0x00000000, 0x2E647568, 0x00707063
+};
+float OxygenBubbleSizeLarge = 6.0f;
+float OxygenBubbleSizeMedium = 4.5f;
+float OxygenBubbleSizeSmall = 3.0f;
+int HudSdata15F75C = 6;
+int OxygenMeterWidth = 42;
+int OxygenMeterHeight = 192;
+float OxygenMeterScaleX = 0.5f;
+float OxygenMeterScaleY = 0.9f;
+int HudSdata15F770[4] __attribute__((section(".sdata"))) = {
+    0x00000020, 0x00000000, 0x203A7325, 0x00006425
+};
+
+int HudSelectorFadeLimit = 8;
+float HudSelectorAngleOffset = 0.0f;
+float HudSelectorEdgeFraction = 0.2f;
+
+float QuickSelectRadius = 74.0f;
+// Quick-select wheel text colours, each faded from the first to the second as the wheel opens.
+unsigned int QuickSelectTitleColorFrom = 0x00FF8080;
+unsigned int QuickSelectTitleColorTo = 0x80FF8080;
+unsigned int QuickSelectShadowColorFrom = 0x00000000;
+unsigned int QuickSelectShadowColorTo = 0x80000000;
+unsigned int QuickSelectNoAmmoColorFrom = 0x004040FF;
+unsigned int QuickSelectNoAmmoColorTo = 0x804040FF;
+unsigned int QuickSelectAmmoColorFrom = 0x0040E020;
+unsigned int QuickSelectAmmoColorTo = 0x8040E020;
+int QuickSelectPulseFrames = 30;
+// Offset of the item name from the wheel's centre: with an ammo count, split over two lines, or on one line.
+int QuickSelectTitleAmmoY = -25;
+int QuickSelectTitleSplitY = -15;
+int QuickSelectTitleY = 0;
+float QuickSelectDimAlpha = 0.5f;
+float QuickSelectStretchX = 1.05f;
+extern int AmmoHudClearDelay;
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", hud_InitBanks);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_LoadBankData);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SetupBank);
+void Hud_SetupBank(int bank, void *data)
+{
+    if (!Hud.header->bankData[bank]) {
+        data = (void *)(((int)data + 15) & 0xFFFFFFF0);
+        Hud.header->bankData[bank] = data;
+        int first = bank ? Hud.header->paletteEnds[bank - 1] : 0;
+        int last = Hud.header->paletteEnds[bank];
+        for (int page = first; page < last; page++) {
+            Hud.palettePages[page].sourceAddress &= 0x7FFFFFFF;
+            Hud.palettePages[page].sourceAddress += (int)data;
+        }
+        first = bank ? Hud.header->imageEnds[bank - 1] : 0;
+        last = Hud.header->imageEnds[bank];
+        for (int page = first; page < last; page++) {
+            Hud.imagePages[page].sourceAddress &= 0x7FFFFFFF;
+            Hud.imagePages[page].sourceAddress += (int)data;
+        }
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ClearBank);
+void Hud_ClearBank(int bank)
+{
+    int base = (int)Hud.header->bankData[bank];
+    if (!bank) {
+        for (int page = 0; page < Hud.header->imageEnds[0]; page++)
+            Hud.imagePages[page].gsBlockOffset = 0;
+    }
+    int first = bank ? Hud.header->paletteEnds[bank - 1] : 0;
+    int last = Hud.header->paletteEnds[bank];
+    for (int page = first; page < last; page++) {
+        Hud.palettePages[page].sourceAddress -= base;
+        Hud.palettePages[page].sourceAddress |= 0x80000000;
+    }
+    first = bank ? Hud.header->imageEnds[bank - 1] : 0;
+    last = Hud.header->imageEnds[bank];
+    for (int page = first; page < last; page++) {
+        Hud.imagePages[page].sourceAddress -= base;
+        Hud.imagePages[page].sourceAddress |= 0x80000000;
+    }
+    Hud.header->bankData[bank] = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_UploadBankIcons);
 
@@ -23,28 +117,79 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_UploadBankIcons
 void HudHeap_Reset(void)
 {
     unsigned char *base = MemSlots.hudHeap;
-    HudState.heapCursor = base;
-    HudState.heapEnd = base + HUD_HEAP_SIZE;
+    Hud.heapCursor = base;
+    Hud.heapEnd = base + HUD_HEAP_SIZE;
 }
 
 void *HudHeap_Alloc(int size)
 {
-    if (!HudState.heapCursor)
+    if (!Hud.heapCursor)
         HudHeap_Reset();
 
-    unsigned char *end = HudState.heapEnd;
-    unsigned char *allocation = HudState.heapCursor;
+    unsigned char *end = Hud.heapEnd;
+    unsigned char *allocation = Hud.heapCursor;
     if (end - allocation < size)
         return 0;
 
     size = (size + 15) & ~15u;
-    HudState.heapCursor = allocation + size;
+    Hud.heapCursor = allocation + size;
     return allocation;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_SwapMobyBank);
+void Hud_SwapMobyBank(int bank)
+{
+    if (bank == HudMobyBank)
+        return;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", RegisterHUDCallback);
+    int previousBank = HudMobyBank ^ 1;
+    MobyInstance *current = MobyInstances;
+    MobyInstance *bankedInstances = HudBankedMobyInstances;
+    HudBankedMobyInstances = current;
+    current = MobyInstancePermEnd;
+    MobyInstance *bankedPermEnd = HudBankedMobyPermEnd;
+    HudBankedMobyPermEnd = current;
+    current = MobyInstanceEnd;
+    MobyInstance *bankedEnd = HudBankedMobyEnd;
+    char *vars = mobyVars;
+    char *bankedVars = HudBankedMobyVars;
+
+    HudMobyBank = previousBank;
+    MobyInstances = bankedInstances;
+    MobyInstancePermEnd = bankedPermEnd;
+    MobyInstanceEnd = bankedEnd;
+    HudBankedMobyEnd = current;
+    mobyVars = bankedVars;
+    HudBankedMobyVars = vars;
+}
+
+int RegisterHUDCallback(int type, int texture, HudFunction init, HudFunction update, HudFunction draw, void *value, int maximum)
+{
+    int slot = type & 0xF;
+    int flags = type & 0xFFF0;
+    HudEntry *entry = &HudEntries[slot];
+
+    if (gameMode == GAME_MODE_VENDOR && slot != 2 && slot != 0)
+        return 0;
+
+    if (entry->registeredValue != value || entry->registeredMaximum != maximum || entry->registeredIcon != texture || entry->registeredFlags != flags || entry->registeredInit != init || entry->registeredUpdate != update || entry->registeredDraw != draw) {
+        entry->registeredValue = value;
+        entry->id = Hud.nextEntryHandle++;
+        entry->registeredMaximum = maximum;
+        entry->registeredIcon = texture;
+        entry->registeredInit = init;
+        entry->registeredUpdate = update;
+        entry->registeredDraw = draw;
+        entry->locked = 1;
+        entry->registeredFlags = flags;
+        entry->timer = 0;
+        entry->fadeState = 0;
+
+        if (flags & entry->flags & 0x20)
+            HudEntry_Restore(entry);
+    }
+
+    return entry->id;
+}
 
 void HudEntry_Restore(HudEntry *entry)
 {
@@ -93,12 +238,12 @@ int Hero_FindHudEntry(int id);
 void HudEntry_SetIcon(HudEntry *entry, unsigned int id)
 {
     int index = Hero_FindHudEntry(id);
-    unsigned short iconId = HudState.icons[index].id;
+    unsigned short iconId = Hud.icons[index].id;
 
     entry->iconTableIndex = index;
     entry->iconId = iconId;
-    entry->iconBaseIndex = HudState.icons[index].baseIndex;
-    entry->iconVariantCount = HudState.icons[index].variantCount;
+    entry->iconBaseIndex = Hud.icons[index].baseIndex;
+    entry->iconVariantCount = Hud.icons[index].variantCount;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B088);
@@ -132,9 +277,88 @@ int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_GetSlideOffset);
+void HudEntry_GetSlideOffset(HudEntry *entry, int *x, int *y, int slide, int step)
+{
+    enum { HUD_SLIDE_STEPS = 24 };
+    int yOffset = 0;
+    int xOffset = 0;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_CalcNumberSize);
+    if (entry->timer)
+        slide -= step;
+
+    else
+        slide += step;
+
+    if (slide < 0)
+        slide = 0;
+
+    if (slide >= HUD_SLIDE_STEPS)
+        slide = HUD_SLIDE_STEPS - 1;
+
+    float fraction;
+
+    if (entry->timer)
+        fraction = HudSlideInCurve[slide];
+
+    else
+        fraction = HudSlideOutCurve[slide];
+
+    if (entry->alignFlags & HUD_ALIGN_TOP)
+        yOffset = -FastFloatToInt(fraction * (FastIntToFloat(entry->height) + 52.0f) + 0.5f);
+
+    else if (entry->alignFlags & HUD_ALIGN_BOTTOM)
+        yOffset = FastFloatToInt(fraction * (FastIntToFloat(entry->height) + 52.0f) + 0.5f);
+
+    else if (entry->alignFlags & HUD_ALIGN_LEFT)
+        xOffset = -FastFloatToInt(fraction * (FastIntToFloat(entry->width) + 20.0f) + 0.5f);
+
+    else if (entry->alignFlags & HUD_ALIGN_RIGHT)
+        xOffset = FastFloatToInt(fraction * (FastIntToFloat(entry->width) + 20.0f) + 0.5f);
+
+    *x += xOffset;
+    *y += yOffset;
+}
+
+void HudEntry_CalcNumberSize(HudEntry *entry)
+{
+    int *source = (int *)entry->value;
+
+    if (source && !((int)source & 3)) {
+        entry->selectorState = *source;
+        if (entry->maximum < entry->selectorState)
+            entry->selectorState = entry->maximum;
+
+        entry->amount = entry->selectorState;
+    }
+
+    else {
+        entry->selectorState = 99999;
+        entry->amount = 99999;
+    }
+
+    int quotient = entry->maximum;
+    int digits = 0;
+    int alignFlags = entry->alignFlags;
+    int height = entry->height;
+
+    while (quotient >= 10) {
+        quotient /= 10;
+        digits++;
+    }
+
+    if (!(alignFlags & 3) && (alignFlags & 12)) {
+        entry->height = height + (digits + 1) * 12;
+        if (entry->width < 14)
+            entry->width = 14;
+    }
+
+    else {
+        if (height < 12)
+            entry->height = 12;
+
+        entry->width += (digits + 1) * 14;
+    }
+}
 
 void HudEntry_CalcNumberSize(HudEntry *entry);
 
@@ -175,17 +399,288 @@ int Hud_SetEntryMinValueById(int id, int frames)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_UpdateCounter);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_UpdateCounterSlide);
+void HudEntry_UpdateCounterSlide(HudEntry *entry)
+{
+    enum { HUD_COUNTER_KEEP_FRAMES = 180, HUD_COUNTER_SNAP_SLIDE = 24, HUD_COUNTER_HIDE_FRAMES = 5, HUD_COUNTER_FADE_FRAMES = 8 };
+    HudEntryFade *fade = &entry->fade;
+
+    if (entry->value) {
+        int amount = *(int *)entry->value;
+
+        if (amount < 0)
+            amount = 0;
+
+        entry->selectorState = amount;
+
+        if (entry->maximum < amount)
+            entry->selectorState = entry->maximum;
+    }
+
+    if (entry->amount != entry->selectorState) {
+        entry->timer = FastScaleRoundInt(HUD_COUNTER_KEEP_FRAMES);
+
+        if (entry->slide >= HUD_COUNTER_SNAP_SLIDE)
+            entry->amount = entry->selectorState;
+    }
+
+    if (entry->timer >= FastScaleRoundInt(HUD_COUNTER_HIDE_FRAMES)) {
+        if (fade->inFrames < FastScaleRoundInt(HUD_COUNTER_FADE_FRAMES))
+            fade->inFrames++;
+
+        else if (fade->outFrames < FastScaleRoundInt(HUD_COUNTER_FADE_FRAMES))
+            fade->outFrames++;
+    }
+
+    else {
+        if (fade->outFrames || fade->inFrames)
+            entry->slide = 1;
+
+        if (fade->outFrames)
+            fade->outFrames--;
+
+        else if (fade->inFrames)
+            fade->inFrames--;
+    }
+
+    HudIcon_GetAnimFrame(&entry->icon);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B8F8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", OxygenHud_Update);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", DrawOxygenMeter);
+// The oxygen meter's bubbles; they drift inside the meter, and y is also the air level that shows them.
+struct OxygenBubble {
+    float x;
+    float y;
+    float velocityX;
+    float velocityY;
+};
+
+extern OxygenBubble OxygenBubbles[OXYGEN_BUBBLE_COUNT];
+
+int DrawOxygenMeter(HudEntry *entry)
+{
+    int x;
+    int y;
+    int bubble;
+    int wasLit;
+    int lit;
+    int frames;
+    int frame;
+    int bubbleSize;
+    Vec4 bubbleScale;
+    Vec4 base;
+    Vec4 largeStep;
+    Vec4 mediumStep;
+    Vec4 smallStep;
+    Vec4 position;
+    float flashTime;
+    float sixteen;
+    float level;
+    float thirtyTwo;
+
+    {
+        int width = OxygenMeterWidth;
+
+        x = entry->baseX;
+        y = entry->baseY;
+        entry->width = width;
+        entry->height = OxygenMeterHeight;
+    }
+
+    HudEntry_ApplyAlignment(entry, &x, &y);
+    HudEntry_GetSlideOffset(entry, &x, &y, entry->slide, 0);
+
+    {
+        int leftInset = OxygenMeterWidth * 208;
+        int topInset = OxygenMeterHeight * 160;
+        int barWidth = OxygenMeterWidth * 608;
+        int bottom = OxygenMeterHeight * 3744;
+        int left = (x + entry->offsetX) << 4;
+        int top = (y + entry->offsetY) << 4;
+        int right;
+
+        left += leftInset / 64;
+        top += topInset / 256;
+        right = left + barWidth / 64;
+        bottom = top + bottom / 256;
+        Hud_DrawFlatRectFixed(left, top, right, bottom, 0x80684C2F, 1);
+    }
+
+    if (entry->amount * 3 <= OXYGEN_FULL) {
+        frames = FastScaleRoundInt(1);
+        flashTime = FastScaleBySpeed(0.75f);
+        wasLit = (gsFrame - 1) % (int)((float)frames * 60.0f) < (int)(flashTime * 60.0f);
+    }
+
+    else
+        wasLit = 0;
+
+    if (entry->amount * 3 <= OXYGEN_FULL) {
+        frames = FastScaleRoundInt(1);
+        flashTime = FastScaleBySpeed(0.75f);
+        lit = gsFrame % (int)((float)frames * 60.0f) < (int)(flashTime * 60.0f);
+    }
+
+    else
+        lit = 0;
+
+    if (!wasLit && lit == 1)
+        Hero_PlaySound(0xB, 0);
+
+    bubbleSize = 0;
+    frame = HudTex_GetFrame(entry->iconId, lit);
+    sixteen = 16.0f;
+    thirtyTwo = 32.0f;
+    Hud_DrawEffectTexQuad(frame, x + entry->offsetX, y + entry->offsetY, OxygenMeterWidth, OxygenMeterHeight, 0x80);
+
+    {
+        float centerX;
+        float centerY;
+        float halfWidth;
+        float halfHeight;
+
+        halfWidth = OxygenMeterWidth * OxygenMeterScaleX * 0.5f / 17.0f;
+        halfHeight = -(OxygenMeterHeight * OxygenMeterScaleY * 0.5f) / 116.0f;
+        bubbleScale.z = 1.0f;
+        bubbleScale.w = 1.0f;
+        centerX = OxygenMeterWidth * OxygenMeterScaleX * 0.5f + (x + entry->offsetX);
+        centerY = OxygenMeterHeight * OxygenMeterScaleY * 0.5f + (y + entry->offsetY);
+        base.x = (centerX + (1.0f - OxygenMeterScaleX) * 0.5f * OxygenMeterWidth) * sixteen;
+        base.y = (centerY + (1.0f - OxygenMeterScaleY) * 0.5f * OxygenMeterHeight) * sixteen;
+        base.z = 0.0f;
+        base.w = 0.0f;
+        bubbleScale.x = halfWidth * sixteen;
+        bubbleScale.y = halfHeight * sixteen;
+    }
+
+    level = (float)(OXYGEN_FULL - entry->amount) / 10000.0f;
+    level = 116.0f - (level + level) * 116.0f;
+    frame = HudTex_GetFrame(entry->iconId, 2);
+
+    FastVecZero(&largeStep);
+    FastVecZero(&mediumStep);
+    FastVecZero(&smallStep);
+
+    {
+        float large = OxygenBubbleSizeLarge;
+        float medium = OxygenBubbleSizeMedium;
+        float small = OxygenBubbleSizeSmall;
+        float largeOffset = large * sixteen;
+
+        large = medium - large;
+        small = small - medium;
+        largeStep.x = largeOffset;
+        largeStep.y = largeOffset;
+        large = large * sixteen;
+        mediumStep.x = large;
+        mediumStep.y = large;
+        small = small * sixteen;
+        smallStep.x = small;
+        smallStep.y = small;
+    }
+
+    for (bubble = 0; bubble < OXYGEN_BUBBLE_COUNT; bubble++) {
+        if (bubble == 0) {
+            float size;
+
+            FastSubVec3(&base, &base, &largeStep);
+            size = OxygenBubbleSizeLarge;
+            bubbleSize = (int)(size * thirtyTwo);
+            level = level + size;
+        }
+
+        else if (bubble == 10) {
+            float size;
+            float previousSize;
+            float scaledSize;
+
+            FastSubVec3(&base, &base, &mediumStep);
+            size = OxygenBubbleSizeMedium;
+            previousSize = OxygenBubbleSizeLarge;
+            scaledSize = size * thirtyTwo;
+            size = size - previousSize;
+            bubbleSize = (int)scaledSize;
+            level = level + size;
+        }
+
+        else if (bubble == 30) {
+            float size;
+            float previousSize;
+            float scaledSize;
+
+            FastSubVec3(&base, &base, &smallStep);
+            size = OxygenBubbleSizeSmall;
+            previousSize = OxygenBubbleSizeMedium;
+            scaledSize = size * thirtyTwo;
+            size = size - previousSize;
+            bubbleSize = (int)scaledSize;
+            level = level + size;
+        }
+
+        if (level < OxygenBubbles[bubble].y)
+            continue;
+
+        FastMulVec3(&position, (Vec4 *)&OxygenBubbles[bubble], &bubbleScale);
+        FastVec3Add(&position, &position, &base);
+        Hud_DrawTexQuadUV(frame, (int)position.x, (int)position.y, bubbleSize, bubbleSize, 0x80);
+    }
+
+    return entry->width;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudBubbles_Init);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Moby185Hud_Update);
+// Moves every other oxygen bubble each frame, bouncing it off the edges of the meter; the meter is
+// narrower for the bubbles that are drawn smaller.
+void Moby185Hud_Update(HudEntry *entry)
+{
+    HudEntry_UpdateCounterSlide(entry);
+
+    OxygenBubble *bubble = &OxygenBubbles[gsFrame % 2];
+    int index = gsFrame % 2;
+
+    for (; index < OXYGEN_BUBBLE_COUNT; index += 2, bubble += 2) {
+        float size;
+        if (index < 10)
+            size = OxygenBubbleSizeLarge;
+
+        else if (index < 30)
+            size = OxygenBubbleSizeMedium;
+
+        else
+            size = OxygenBubbleSizeSmall;
+
+        float limitX = size - 17.0f;
+        float limitY = size - 116.0f;
+        float negativeLimitX = -limitX;
+        float negativeLimitY = -limitY;
+
+        bubble->x += bubble->velocityX;
+        bubble->y += bubble->velocityY;
+
+        if (bubble->x < limitX) {
+            bubble->x = limitX;
+            bubble->velocityX = -bubble->velocityX;
+        }
+
+        if (negativeLimitX < bubble->x) {
+            bubble->x = negativeLimitX;
+            bubble->velocityX = -bubble->velocityX;
+        }
+
+        if (bubble->y < limitY) {
+            bubble->y = limitY;
+            bubble->velocityY = -bubble->velocityY;
+        }
+
+        if (negativeLimitY < bubble->y) {
+            bubble->y = negativeLimitY;
+            bubble->velocityY = -bubble->velocityY;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_Moby185Meter);
 
@@ -230,7 +725,7 @@ void Moby849Hud_Update(HudEntry *entry)
         entry->maximum = 10;
     else
         entry->maximum = 5;
-    if (Hero.items[0].itemId == ITEM_SUCK_CANNON && !Hero.type)
+    if (Hero.items[0].itemId == GADGET_SUCK_CANNON && !Hero.type)
         entry->timer = FastScaleRoundInt(120) + 30;
     else if (entry->timer > 30)
         entry->timer = 30;
@@ -240,11 +735,431 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_Moby849Meter);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", QuickSelectHud_Init);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", UpdateQuickSelect);
+void UpdateQuickSelect(HudEntry *entry)
+{
+    float stickX;
+    float stickY;
+    float stickMagnitude;
+    float stickAngle;
+    float wheelAngle;
+    float slotPosition;
+    float previousSlotAngle;
+    int previousSlot;
+    int slotStep;
+    int stickSlot;
+    int nextSlot;
+    int itemId;
+    unsigned char *fadeFrames = &entry->fadeInFrames;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_QuickSelectHud);
+    entry->timer = FastScaleRoundInt(180);
+    entry->slide = 24;
 
-TEXT_PADDING(0x27BD0120, 0x00000000, 0x27BD0070, 0x00000000);
+    if (FastDecTimer(HudSelectorDivertState.timer) != 0)
+        padState.hudDivert = PAD_HUD_DIVERT_MENU_ONLY;
+
+    stickX = padState.hudAnalog[2];
+    stickY = padState.hudAnalog[3];
+    stickMagnitude = FastFSqrt(stickX * stickX + stickY * stickY);
+
+    if (stickMagnitude != 0.0f) {
+        stickX /= stickMagnitude;
+        stickY /= stickMagnitude;
+    }
+
+    stickAngle = FastArcTan(stickX, stickY);
+
+    if ((entry->selectorState >> HUD_SELECTOR_PHASE_SHIFT) == HUD_SELECTOR_PHASE_IDLE) {
+        if ((padState.hudBitsOn & PAD_DPAD) || stickMagnitude < 0.5f || --entry->selectorState == -1) {
+            entry->selectedSlot = -1;
+            entry->selectorState = HUD_SELECTOR_STATE_ACTIVE;
+        }
+    }
+
+    slotStep = 0;
+    previousSlot = entry->selectedSlot;
+
+    if ((entry->selectorState >> HUD_SELECTOR_PHASE_SHIFT) == HUD_SELECTOR_PHASE_ACTIVE && (padState.hudBits & PAD_TRIANGLE)) {
+        if (stickMagnitude > 0.9f) {
+            wheelAngle = stickAngle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / (float)HudSelectorSlotCount;
+            slotPosition = wheelAngle * ((float)HudSelectorSlotCount / 6.2831855f);
+            previousSlotAngle = (float)previousSlot * 6.2831855f / FastIntToFloat(HudSelectorSlotCount) - 3.1415927f;
+
+            if (previousSlot == -1 || FastDiffRots(previousSlotAngle, FastSubRots(stickAngle, 1.5707964f)) > 0.58904862f) {
+                stickSlot = (int)slotPosition % HudSelectorSlotCount;
+
+                if (((stickSlot ^ 1) & 1)) {
+                    float fraction = slotPosition - (float)FastFloatToInt(slotPosition);
+
+                    if (fraction > 1.0f - HudSelectorEdgeFraction)
+                        stickSlot++;
+
+                    else if (fraction < HudSelectorEdgeFraction)
+                        stickSlot--;
+
+                    stickSlot = (stickSlot + HudSelectorSlotCount) % HudSelectorSlotCount;
+                }
+
+                entry->selectedSlot = stickSlot;
+                slotStep = -1;
+                HudSelectorAngleOffset = FastWrapRot(wheelAngle - ((float)stickSlot * 0.7853982f + 0.39269909f));
+
+                if (HudSelectorAngleOffset > 0.0f)
+                    slotStep = 1;
+            }
+        }
+
+        else if (padState.useAnalog == 0 && (padState.hudBitsOn & PAD_DPAD)) {
+            int padSlot = previousSlot;
+
+            if (padState.hudBitsOn & PAD_UP) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.up;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].upSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            if (padState.hudBitsOn & PAD_DOWN) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.down;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].downSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            if (padState.hudBitsOn & PAD_LEFT) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.left;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].leftSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            if (padState.hudBitsOn & PAD_RIGHT) {
+                int linkedSlot;
+
+                if (padSlot == -1)
+                    linkedSlot = HudSelectorDefaultSlots.right;
+
+                else
+                    linkedSlot = HudSelectorTables[HudSelectorMode][padSlot].rightSlot;
+
+                padSlot = linkedSlot;
+            }
+
+            entry->selectedSlot = padSlot;
+        }
+
+        {
+            HudSelectorSlot *slots = HudSelectorTables[HudSelectorMode];
+            int selectedSlot = entry->selectedSlot;
+
+            if (slots[selectedSlot].icon == 0 && slotStep != 0) {
+                nextSlot = (selectedSlot + slotStep) % HudSelectorSlotCount;
+
+                if (slots[nextSlot].icon != 0)
+                    entry->selectedSlot = nextSlot;
+            }
+        }
+    }
+
+    if (entry->selectedSlot != previousSlot)
+        fadeFrames[1] = 0;
+
+    else if (fadeFrames[1] < HudSelectorFadeLimit)
+        fadeFrames[1]++;
+
+    if (!(padState.hudBits & PAD_TRIANGLE)) {
+        int slot = entry->selectedSlot;
+
+        if (slot >= 0 && (itemId = HudSelectorTables[HudSelectorMode][slot].command) != 0) {
+            VendorPrice *price;
+            int priceIndex = itemId;
+
+            if (Hero.items[0].itemId != itemId) {
+                if (ActionUsageStats[USAGE_QUICK_SELECT].count < 0xFFFF)
+                    ActionUsageStats[USAGE_QUICK_SELECT].count++;
+            }
+
+            if (FastScaleRoundInt(TotalPlayTime) / 600 > ActionUsageStats[USAGE_QUICK_SELECT].latestTimeBucket)
+                ActionUsageStats[USAGE_QUICK_SELECT].latestTimeBucket = FastScaleRoundInt(TotalPlayTime) / 600;
+
+            ActionUsageStats[USAGE_QUICK_SELECT].levelMask = ActionUsageStats[USAGE_QUICK_SELECT].levelMask | (1 << Level) | USAGE_STAT_USED;
+
+            if (itemId == GADGET_DEFENSE_DROIDS)
+                Hero.launchDrones = 1;
+
+            else
+                Hero.pendingItem[0] = itemId;
+
+            price = &VendorPrices[priceIndex];
+
+            if (price->ammoPrice && price->maxAmmo < WeaponAmmo[itemId])
+                WeaponAmmo[itemId] = price->maxAmmo;
+        }
+
+        if (fadeFrames[0])
+            fadeFrames[0]--;
+    }
+
+    else if (fadeFrames[0] < HudSelectorFadeLimit)
+        fadeFrames[0]++;
+
+    if (fadeFrames[0] == 0) {
+        {
+            int state = entry->selectorState;
+            int slotSnapshot = entry->selectedSlot;
+
+            HudSelectorSavedSlot = slotSnapshot;
+            HudSelectorSavedState = state;
+        }
+
+        Hud_SetEntryIconById(entry->id);
+        entry->slide = -6;
+        HudSelectorSavedFrame = gsFrame;
+    }
+}
+
+void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int scale, int alpha);
+
+// Draws the quick-select wheel: its backdrop, the slot icons with a pulsing marker on the highlighted one, and the highlighted item's name and ammo.
+int Draw_QuickSelectHud(HudEntry *entry)
+{
+    VendorPrice *price;
+    int x;
+    int y;
+    int halfWidth;
+    int halfHeight;
+    int alpha;
+    int markerAlpha;
+    int slot;
+    int iconX;
+    int iconY;
+    int selected;
+    int shadowColor;
+    int textColor;
+    int textY;
+    int prefixLength;
+    int textLength;
+    int index;
+    float open;
+    float fade;
+    float angle;
+    const char *text;
+    const char *suffix;
+    unsigned char *fadeFrames = &entry->fadeInFrames;
+    char formatted[80];
+
+    open = FastIntToFloat(fadeFrames[0]) / FastIntToFloat(HudSelectorFadeLimit);
+
+    if (1.0f < open)
+        open = 1.0f;
+
+    else if (open < 0.0f)
+        open = 0.0f;
+
+    fade = FastIntToFloat(fadeFrames[1]) / FastIntToFloat(HudSelectorFadeLimit);
+
+    if (1.0f < fade)
+        fade = 1.0f;
+
+    else if (fade < 0.0f)
+        fade = 0.0f;
+
+    {
+        float phase;
+        float pulse;
+        float level;
+
+        phase = FastIntToFloat(worldUpdateTime % QuickSelectPulseFrames);
+        phase /= FastIntToFloat(QuickSelectPulseFrames);
+        phase *= 6.28318f;
+        pulse = FastAngleCosF(phase - 3.14159f);
+        level = open * 128.0f;
+        alpha = FastFloatToInt(level);
+        pulse *= 0.125f;
+        pulse += 0.875f;
+        markerAlpha = FastFloatToInt(level * pulse);
+    }
+
+    x = entry->baseX;
+    y = entry->baseY;
+    HudEntry_ApplyAlignment(entry, &x, &y);
+    halfWidth = QuickSelectWidth / 2;
+    halfHeight = QuickSelectHeight / 2;
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x, y, halfWidth, halfHeight, alpha);
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x + QuickSelectWidth, y + QuickSelectHeight, -halfWidth, -halfHeight, alpha);
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x + QuickSelectWidth, y, -halfWidth, halfHeight, alpha);
+    Hud_DrawTexQuad(HudTex_GetFrame(0xE934, 0), x, y + QuickSelectHeight, halfWidth, -halfHeight, alpha);
+
+    for (slot = 0; slot < HudSelectorSlotCount; slot++) {
+        angle = FastAddRots(((float)slot + (float)slot) * 3.1415927f / (float)HudSelectorSlotCount - 3.1415927f, 1.5707964f);
+        iconX = x + QuickSelectCenterX + (int)(QuickSelectRadius * FastAngleSinF(angle) * QuickSelectStretchX);
+        iconY = y + QuickSelectCenterY + (int)(QuickSelectRadius * FastAngleCosF(angle));
+
+        if (entry->selectedSlot == slot && HudSelectorTables[HudSelectorMode][slot].icon != 0)
+            Hud_DrawTexQuad(HudTex_GetFrame(0xE99C, 0), iconX - 0x13, iconY - 0x13, 0x26, 0x26, markerAlpha);
+
+        if (HudSelectorTables[HudSelectorMode][slot].icon != 0) {
+            int iconAlpha;
+
+            if (slot != entry->selectedSlot)
+                iconAlpha = FastFloatToInt((float)alpha * QuickSelectDimAlpha);
+            else
+                iconAlpha = alpha;
+
+            Hud_DrawTexQuadOffset(entry, HudTex_GetFrame(HudSelectorTables[HudSelectorMode][slot].icon, GoldWeaponFlags[HudSelectorTables[HudSelectorMode][slot].command] ? 4 : 0), iconX, iconY, 1, iconAlpha);
+        }
+    }
+
+    selected = entry->selectedSlot;
+
+    if (selected >= 0 && HudSelectorTables[HudSelectorMode][selected].icon != 0) {
+        shadowColor = FastTweenColor(QuickSelectShadowColorFrom, QuickSelectShadowColorTo, open * fade);
+
+        {
+            int item = QuickSelectItems[selected];
+
+            price = &VendorPrices[item];
+
+            if (price->ammoPrice != 0) {
+                int ammoColor;
+                int ammo = WeaponAmmo[item];
+
+                sprintf(formatted, "%d/%d", ammo, price->maxAmmo);
+
+                if (ammo != 0)
+                    ammoColor = FastTweenColor(QuickSelectAmmoColorFrom, QuickSelectAmmoColorTo, open * fade);
+                else
+                    ammoColor = FastTweenColor(QuickSelectNoAmmoColorFrom, QuickSelectNoAmmoColorTo, open * fade);
+
+                FontPrintCenter(x + QuickSelectCenterX + 1, y + QuickSelectCenterY + 13, shadowColor, formatted, -1);
+                FontPrintCenter(x + QuickSelectCenterX, y + QuickSelectCenterY + 12, ammoColor, formatted, -1);
+            }
+        }
+
+        prefixLength = 0;
+        textColor = FastTweenColor(QuickSelectTitleColorFrom, QuickSelectTitleColorTo, open * fade);
+
+        {
+            int command = HudSelectorTables[HudSelectorMode][selected].command;
+            int textId;
+
+            if (GoldWeaponFlags[command])
+                textId = Gadgets[command].goldNameText;
+            else
+                textId = Gadgets[command].nameText;
+
+            text = msg_string(textId);
+        }
+
+        if (text == 0)
+            return entry->width;
+
+        if (strlen((char *)text) == 0)
+            return entry->width;
+
+        // Split a two-word name after its hyphen, or failing that after its first space.
+        textLength = strlen((char *)text);
+        suffix = text;
+
+        for (index = 0; index < textLength; index++) {
+            suffix++;
+
+            if (*(const unsigned char *)suffix == '-') {
+                suffix++;
+                // Fakematch: touching the frame counter here gives retail's register order for the text position.
+                worldUpdateTime++;
+                worldUpdateTime--;
+                prefixLength = index + 2;
+                break;
+            }
+        }
+
+        if (prefixLength == 0) {
+            suffix = text;
+
+            for (index = 0; index < textLength; index++) {
+                suffix++;
+
+                if (*(const unsigned char *)suffix == ' ') {
+                    suffix++;
+                    prefixLength = index + 1;
+                    break;
+                }
+            }
+        }
+
+        textY = y + QuickSelectCenterY;
+
+        {
+            int item = QuickSelectItems[selected];
+            VendorPrice *itemPrice = &VendorPrices[item];
+
+            if (itemPrice->ammoPrice != 0)
+                textY += QuickSelectTitleAmmoY;
+            else if (prefixLength != 0)
+                textY += QuickSelectTitleSplitY;
+            else
+                textY += QuickSelectTitleY;
+        }
+
+        if (prefixLength != 0) {
+            FontPrintCenter(x + QuickSelectCenterX + 1, textY + 1, shadowColor, (char *)text, prefixLength);
+            FontPrintCenter(x + QuickSelectCenterX, textY, textColor, (char *)text, prefixLength);
+            textY += 16;
+            FontPrintCenter(x + QuickSelectCenterX + 1, textY + 1, shadowColor, (char *)suffix, -1);
+            FontPrintCenter(x + QuickSelectCenterX, textY, textColor, (char *)suffix, -1);
+        }
+
+        else {
+            FontPrintCenter(x + QuickSelectCenterX + 1, textY + 1, shadowColor, (char *)text, -1);
+            FontPrintCenter(x + QuickSelectCenterX, textY, textColor, (char *)text, -1);
+        }
+    }
+
+    return entry->width;
+}
+
+// The rest of .sdata, after the wheel's ammo format string.
+int HudSdata15F7D0[21] __attribute__((section(".sdata"))) = {
+    0x42A00000, 0x00E0C0A0, 0x80E0C0A0, 0xFFFFFFF8, 0x0000521C, 0x0000521D, 0x0000521F, 0x0000521E,
+    0x00000008, 0x00000000, 0x0000FFB0, 0x0000FFD0, 0x0000FFF0, 0x00000010, 0x0000000E, 0x00000010,
+    0xFFFFFFF0, 0x00000008, 0x00000008, 0x00000020, 0x00000014
+};
+// How many frames each stage of the bolt counter takes to open.
+int BoltHudFadeInLimit = 8;
+int BoltHudSlideInLimit = 8;
+int HudSdata15F82C = 0x00E08060;
+int HudSdata15F830[78] __attribute__((section(".sdata"))) = {
+    0x80E08060, 0xFFFFFFE0, 0x00000008, 0xFFFFFFE2, 0x00000015, 0xFFFFFFE3, 0x0000000A, 0x0000000D,
+    0x00006425, 0x00000000, 0x00000027, 0x00000000, 0x0000002E, 0x00000004, 0x00000002, 0x00000014,
+    0x0000007F, 0x0000012C, 0x00000013, 0x00000064, 0x00000020, 0x00E08060, 0x00FFB080, 0x0020FF20,
+    0x000000FF, 0x00000100, 0x000000B4, 0x80202080, 0x802020C0, 0x0000015E, 0x0000001B, 0x0000015E,
+    0x0000002F, 0x000000FA, 0x0000007D, 0x00000000, 0x20642578, 0x65736F50, 0x00000073, 0x00000000,
+    0x00007325, 0x00000000, 0x2B207325, 0x20642520, 0x70696C46, 0x00000073, 0x00000114, 0x00000172,
+    0x3F333333, 0x3F333333, 0x00000050, 0x00000010, 0xFFFFFFE4, 0xFFFFFFD4, 0x00000006, 0x000000FF,
+    0x800000FF, 0x0000002D, 0x00000021, 0x00000008, 0x00000008, 0x00000046, 0x0000005F, 0x00E08060,
+    0x80E08060, 0x00202080, 0x80202080, 0x00000019, 0x00000008, 0x00000018, 0x000001E0, 0x0000017C,
+    0x00E08080, 0x80E08080, 0x00000030, 0x00000046, 0x0000002C, 0x00000000
+};
+
+int AmmoHudClearDelay = 0;
+int HudSdata15F96C = 0;
+
+TEXT_PADDING(0x27BD0070, 0x00000000);
 void HudEntry_InitNanotech(HudEntry *entry)
 {
     entry->timer = FastScaleRoundInt(180) + 30;
@@ -273,7 +1188,39 @@ void Hud_DrawTexQuadUV_Fixed(HudEntry *entry)
     BoltHudCounter = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", BoltHud_Update);
+void BoltHud_Update(HudEntry *entry)
+{
+    unsigned char *fadeFrames = &entry->fadeInFrames;
+    int bolts = HeroBolts;
+
+    *entry->counter = (*entry->counter + 1) % 60;
+
+    if (entry->amount != bolts) {
+        entry->amount = bolts;
+        entry->timer = FastScaleRoundInt(90);
+    }
+
+    if (FastScaleRoundInt(5) <= entry->timer) {
+        if (fadeFrames[0] < BoltHudFadeInLimit)
+            fadeFrames[0]++;
+
+        else if (fadeFrames[1] < BoltHudSlideInLimit)
+            fadeFrames[1]++;
+    }
+
+    else {
+        entry->slide = 1;
+
+        if (fadeFrames[1] != 0)
+            fadeFrames[1]--;
+
+        else if (fadeFrames[0] != 0)
+            fadeFrames[0]--;
+
+        else
+            entry->slide = -6;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_BoltCountUI);
 
@@ -281,7 +1228,27 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024EE00);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_MetalDetectorHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBox);
+void Hud_DrawFlatOverlay(int frame, int x, int y, int width, int height, int alpha);
+
+int Hud_DrawTextBox(HudEntry *entry)
+{
+    int x = entry->baseX;
+    int y = entry->baseY;
+
+    entry->width = 0x100;
+    entry->height = 0x40;
+
+    HudEntry_ApplyAlignment(entry, &x, &y);
+    HudEntry_GetSlideOffset(entry, &x, &y, entry->slide, 0);
+
+    int fillWidth = entry->amount * 0xDD / entry->maximum + 0x1B;
+
+    Hud_DrawFlatOverlay(HudTex_GetFrame(0x7558, 1), x, y, fillWidth, 0x40, 0x80);
+    Hud_DrawTexQuad(HudTex_GetFrame(0x7558, 0), x, y, 0x100, 0x40, 0x80);
+    Hud_DrawTexQuad(HudTex_GetFrame(0x7558, 2), x, y, 0x20, 0x20, Hero.unk1636 ? 0x80 : 0);
+
+    return entry->width;
+}
 
 void HudEntry_RoundFixed(HudEntry *entry)
 {
@@ -295,9 +1262,89 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_AmmoCounter);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024F6A0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudIcon_GetAnimFrame);
+int HudIcon_GetAnimFrame(HudIconState *icon)
+{
+    enum { HUD_ICON_NONE = 0xFFFF, HUD_ICON_STATIC = 0, HUD_ICON_LOOP = 1, HUD_ICON_PING_PONG = 2, HUD_ICON_RANDOM_PAUSE = 3 };
+    HudIconTableEntry *entry = &Hud.icons[icon->tableIndex];
+    int frame = 0;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_ResetAllEntries);
+    if (entry->id != HUD_ICON_NONE) {
+        switch (icon->animationMode) {
+            case HUD_ICON_STATIC:
+                frame = entry->variantCount;
+                break;
+
+            case HUD_ICON_LOOP:
+                frame = entry->variantCount + ((worldUpdateTime - icon->timer) / entry->frameDelay) % entry->frameCount;
+                break;
+
+            case HUD_ICON_PING_PONG:
+                frame = ((worldUpdateTime - icon->timer) / entry->frameDelay) % (entry->frameCount * 2 - 2);
+
+                if (frame >= entry->frameCount) {
+                    int mirroredFrame = frame + 2;
+                    frame = entry->frameCount * 2 - mirroredFrame;
+                }
+
+                frame += entry->variantCount;
+                break;
+
+            case HUD_ICON_RANDOM_PAUSE:
+                if (icon->timer < worldUpdateTime) {
+                    frame = (worldUpdateTime - icon->timer) / entry->frameDelay;
+
+                    if (frame < entry->frameCount * 2 - 2) {
+                        if (frame >= entry->frameCount) {
+                            int mirroredFrame = frame + 2;
+                            frame = entry->frameCount * 2 - mirroredFrame;
+                        }
+
+                        frame += entry->variantCount;
+                    }
+
+                    else {
+                        frame = entry->variantCount;
+                        int pause = FastScaleRoundInt(10);
+                        int randomPause = MB_randInt(FastScaleRoundInt(30));
+                        icon->timer = entry->frameCount * 2 + pause + randomPause;
+                    }
+                }
+
+                else
+                    frame = icon->frame;
+
+                break;
+        }
+    }
+
+    icon->frame = frame;
+    return frame;
+}
+
+void Hud_RegisterGameplayEntries(void);
+int Hud_ResetAllEntries(int runUpdates)
+{
+    int visible = 0;
+    Hud_RegisterGameplayEntries();
+    for (int slot = 0; slot < HUD_ENTRY_COUNT; slot++) {
+        HudEntry *entry = &HudEntries[slot];
+        if ((entry->flags & 0x10) || Hud.forceVisible) {
+            if (entry->timer < FastScaleRoundInt(10))
+                entry->timer = FastScaleRoundInt(10);
+        }
+        if (entry->timer > 0 && --entry->timer > 0) {
+            visible++;
+            if (entry->slide < 30) entry->slide++;
+        } else {
+            if (entry->slide >= -5) entry->slide--;
+        }
+        if (entry->locked && entry->slide == -6)
+            HudEntry_Restore(entry);
+        if (runUpdates && entry->update)
+            entry->update(entry);
+    }
+    return visible;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_RegisterGameplayEntries);
 
@@ -317,9 +1364,56 @@ void HudStub(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", DrawGameplayHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTexQuadOffset);
+void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int flags, int alpha)
+{
+    if (frame >= 0) {
+        x += entry->offsetX;
+        y += entry->offsetY;
+        HudTexPage *page = &Hud.imagePages[Hud.frameRefs[frame].imageIndex];
+        int fullWidth = 1 << page->widthLog2;
+        int fullHeight = 1 << page->heightLog2;
+        int width = fullWidth;
+        int height = fullHeight;
+        if (flags & 1) {
+            x -= width >> 1;
+            y -= height >> 1;
+        }
+        if (flags & 2) {
+            x += width >> 2;
+            y += height >> 2;
+            width >>= 1;
+            height >>= 1;
+        }
+        if (flags & 4) {
+            x -= fullWidth >> 1;
+            y -= fullHeight >> 1;
+            width <<= 1;
+            height <<= 1;
+        }
+        Hud_DrawTexQuad(frame, x, y, width, height, alpha);
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_GetFrame);
+int HudTex_GetFrame(int texture, int frame)
+{
+    int icon = Hero_FindHudEntry(texture);
+
+    if (Hud.icons[icon].id == 0xFFFF)
+        return 0;
+
+    if (frame >= Hud.icons[icon].frameCount)
+        return 0;
+
+    int frameIndex = Hud.icons[icon].variantCount + frame;
+
+    if (Hud.palettePages[Hud.frameRefs[frameIndex].paletteIndex].sourceAddress & 0x80000000)
+        return 0;
+
+    if (Hud.imagePages[Hud.frameRefs[frameIndex].imageIndex].sourceAddress & 0x80000000)
+        return 0;
+
+    return frameIndex;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_Bind);
 
@@ -341,19 +1435,119 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawRotatedSpri
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawEffectTexQuadUV);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_BuildUploadPacket);
+void HudTex_BuildUploadPacket(unsigned int source, int destination, int format, int widthLog2, int heightLog2, int immediate)
+{
+    sceGsLoadImage local;
+    sceGsLoadImage *image;
+    int quadWords = 1 << (widthLog2 + heightLog2 - 4);
+    int bufferWidth = (1 << widthLog2) >> 6;
+    if (bufferWidth <= 0)
+        bufferWidth = 1;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawFlatRect);
+    if (immediate == 0) {
+        vu1_bufPtr.tag->tag = DMA_TAG_CNT | 6;
+        vu1_bufPtr.tag->addr = 0;
+        vu1_bufPtr.tag->vif0 = 0;
+        vu1_bufPtr.tag->vif1 = VIF_DIRECT | 6;
+        DmaTag *tag = vu1_bufPtr.tag;
+        image = (sceGsLoadImage *)(tag + 1);
+        vu1_bufPtr.tag = tag + 7;
+    } else {
+        image = &local;
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawFlatRectFixed);
+    sceGsSetDefLoadImage(image, destination, bufferWidth, format, 0, 0, 1 << widthLog2, 1 << heightLog2);
+    if (immediate == 0) {
+        vu1_bufPtr.tag->tag = quadWords | DMA_TAG_REF;
+        vu1_bufPtr.tag->addr = source;
+        vu1_bufPtr.tag->vif0 = 0;
+        vu1_bufPtr.tag->vif1 = quadWords | VIF_DIRECT;
+        vu1_bufPtr.tag++;
+    } else {
+        FlushCache(0);
+        sceGsExecLoadImage(image, (u_long128 *)source);
+    }
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawFlatRect4Col);
+void Hud_DrawFlatRect(int x0, int y0, int x1, int y1, unsigned long prim, int pixels)
+{
+    vu1_bufPtr.tag->tag = DMA_TAG_CNT | 3;
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = VIF_DIRECT | 3;
+    unsigned long *packet = (unsigned long *)vu1_bufPtr.tag++;
+    packet[2] = (unsigned long)0x8800 << 47 | 1;
+    packet[3] = 0x4410;
+    packet[4] = 0x41;
+    packet[5] = prim;
+    if (pixels != 0) {
+        packet[6] = (x0 + Scrn.minX - 8) | ((unsigned long)(y0 + Scrn.minY - 8) << 16) | (unsigned long)0xFFFFF000 << 24;
+        packet[7] = (x1 + Scrn.minX - 8) | ((unsigned long)(y1 + Scrn.minY - 8) << 16) | (unsigned long)0xFFFFF000 << 24;
+    } else {
+        packet[6] = ((x0 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y0 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)0xFFFFF000 << 24;
+        packet[7] = ((x1 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y1 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)0xFFFFF000 << 24;
+    }
+
+    vu1_bufPtr.tag += 3;
+}
+
+void Hud_DrawFlatRectFixed(int x0, int y0, int x1, int y1, unsigned long prim, int pixels)
+{
+    vu1_bufPtr.tag->tag = DMA_TAG_CNT | 3;
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = VIF_DIRECT | 3;
+    unsigned long *packet = (unsigned long *)vu1_bufPtr.tag++;
+    packet[2] = (unsigned long)0x8800 << 47 | 1;
+    packet[3] = 0x4410;
+    packet[4] = 0x46;
+    packet[5] = prim;
+    if (pixels != 0) {
+        packet[6] = (x0 + Scrn.minX - 8) | ((unsigned long)(y0 + Scrn.minY - 8) << 16) | (unsigned long)0xFFFFF000 << 24;
+        packet[7] = (x1 + Scrn.minX - 8) | ((unsigned long)(y1 + Scrn.minY - 8) << 16) | (unsigned long)0xFFFFF000 << 24;
+    } else {
+        packet[6] = ((x0 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y0 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)0xFFFFF000 << 24;
+        packet[7] = ((x1 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y1 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)0xFFFFF000 << 24;
+    }
+
+    vu1_bufPtr.tag += 3;
+}
+
+void Hud_DrawFlatRect4Col(int x0, int y0, int x1, int y1, unsigned long prim, unsigned int z, int pixels)
+{
+    vu1_bufPtr.tag->tag = DMA_TAG_CNT | 3;
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = VIF_DIRECT | 3;
+    unsigned long *packet = (unsigned long *)vu1_bufPtr.tag++;
+    packet[2] = (unsigned long)0x8800 << 47 | 1;
+    packet[3] = 0x4410;
+    packet[4] = 0x46;
+    packet[5] = prim;
+    if (pixels != 0) {
+        packet[6] = (x0 + Scrn.minX - 8) | ((unsigned long)(y0 + Scrn.minY - 8) << 16) | (unsigned long)z << 32;
+        packet[7] = (x1 + Scrn.minX - 8) | ((unsigned long)(y1 + Scrn.minY - 8) << 16) | (unsigned long)z << 32;
+    } else {
+        packet[6] = ((x0 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y0 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)z << 32;
+        packet[7] = ((x1 << 4) + Scrn.minX - 0x10) | ((unsigned long)((y1 << 4) + Scrn.minY - 0x10) << 16) | (unsigned long)z << 32;
+    }
+
+    vu1_bufPtr.tag += 3;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_002519B8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_00251AA8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBoxFrame);
+void Hud_DrawTextBoxFrame(int x, int y, int width, int height, int alpha)
+{
+    int middle = HudTex_GetFrame(0x7580, 0);
+    int border = HudTex_GetFrame(0x7580, 1);
+    Hud_DrawTexQuad(border, x, y, 32, height, alpha);
+    Hud_DrawTexQuad(middle, x + 32, y, width - 64, height, alpha);
+    x += width;
+    Hud_DrawTexHeaderQuad(border, x - 32, y, 32, height, alpha);
+}
 
 void Hud_DrawTextBoxCentered(int x, int y, int color, char *text)
 {

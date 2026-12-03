@@ -8,6 +8,7 @@
 #include "hero.h"
 #include "gsregs.h"
 #include "help.h"
+#include "helpstrings.h"
 #include "hud.h"
 #include "memcard.h"
 #include "music.h"
@@ -23,17 +24,6 @@
 
 // Sound group that is paused while the game is frozen.
 #define FREEZE_SOUND_GROUP 0x1D
-
-// Message ids of the texts the prompts show.
-#define MSG_PROMPT_0_TITLE 0x4F6E
-#define MSG_PROMPT_0_YES 0x5248
-#define MSG_PROMPT_0_NO 0x5249
-#define MSG_PROMPT_OK 0x524A
-#define MSG_PROMPT_1_TITLE 0x5229
-#define MSG_PROMPT_1_BODY 0x4EE0
-
-// Message that is logged as seen when the save-failed prompt appears.
-#define HELP_MSG_SAVE_FAILED 0x4E2B
 
 // Frames of the delayed-continue freeze before the prompt fades and before it can be left.
 #define FREEZE_DELAYED_FADE_FRAMES 0x5A
@@ -104,9 +94,9 @@ void mode_freezeInit(int dialog, int restorePage)
 
     switch (dialog) {
     case FREEZE_DIALOG_CONFIRM:
-        Freeze.query = msg_string(MSG_PROMPT_0_TITLE);
-        Freeze.ans1 = msg_string(MSG_PROMPT_0_YES);
-        Freeze.ans2 = msg_string(MSG_PROMPT_0_NO);
+        Freeze.query = msg_string(HELP_STR_QUIT_RACE);
+        Freeze.ans1 = msg_string(HELP_STR_QUIT_2);
+        Freeze.ans2 = msg_string(HELP_STR_CONTINUE);
         Freeze.countdown = 0;
         Freeze.updTimers[0] = 0;
         Freeze.updTimers[1] = 0;
@@ -114,19 +104,19 @@ void mode_freezeInit(int dialog, int restorePage)
         Freeze.updTimers[3] = 0;
         break;
     case 2:
-        Freeze.query = msg_string(MSG_PROMPT_OK);
+        Freeze.query = msg_string(HELP_STR_CONTINUE_2);
         Freeze.ans1 = 0;
         Freeze.countdown = 0;
         break;
     case 1:
     case 4:
-        Freeze.query = msg_string(MSG_PROMPT_1_TITLE);
-        Freeze.ans1 = msg_string(MSG_PROMPT_1_BODY);
-        Freeze.ans2 = msg_string(MSG_PROMPT_OK);
+        Freeze.query = msg_string(HELP_STR_QUIT);
+        Freeze.ans1 = msg_string(HELP_STR_EXIT);
+        Freeze.ans2 = msg_string(HELP_STR_CONTINUE_2);
         Freeze.countdown = 0;
         break;
     case FREEZE_DIALOG_LOG_HELP:
-        Help_AddToLog(HELP_MSG_SAVE_FAILED);
+        Help_AddToLog(HELP_STR_WHEN_THE_GAME_SHOWS_0x4E2B);
         Freeze.countdown = FastScaleRoundInt(PROMPT_TIMER_FRAMES);
         Freeze.updTimers[1] = 0;
         Freeze.updTimers[2] = FastScaleRoundInt(PROMPT_TIMER_FRAMES);
@@ -179,7 +169,7 @@ void DrawDialogText(void)
         box = logWindow;
         color = FastTweenColor(FreezeTextColor, FreezeTextColorBlend, alpha);
 
-        strncpy((char *)SCRATCHPAD, msg_string(0x4E2B), 0x400);
+        strncpy((char *)SCRATCHPAD, msg_string(HELP_STR_WHEN_THE_GAME_SHOWS_0x4E2B), 0x400);
         cursor = (char *)SCRATCHPAD;
 
         while (*(unsigned char *)cursor >= 2) {
@@ -204,7 +194,7 @@ void DrawDialogText(void)
         FontPrintWindow(&box, color, cursor, -1, FontSet(1), FontNormalMetrics);
 
         tint = FastTweenColor(0x20FFFF, 0x8020FFFF, 1.0f - (float)Freeze.updTimers[2] / (float)FastScaleRoundInt(30));
-        FontPrintCenter(0x100, 0x140, tint, msg_string(0x524A), -1);
+        FontPrintCenter(0x100, 0x140, tint, msg_string(HELP_STR_CONTINUE_2), -1);
 
         mid = (bottom + box.text_y) >> 1;
         VU1_addGSregister(GS_REG_TEST_1, 0x3004B);
@@ -234,95 +224,95 @@ void DrawDialogText(void)
 
         switch (mc_state) {
         case CS_PROMPT_FORMAT:
-            left = 0x524F;
-            right = 0x524B;
-            text = msg_string(0x4FAF);
+            left = HELP_STR_YES_3;
+            right = HELP_STR_NO;
+            text = msg_string(HELP_STR_MEMORY_CARD_PS2_IN_0x4FAF);
             break;
         case CS_NOSAVE:
             if (!(mcstate_flags & MCSTATE_FLAG_SAVE)) {
-                mid = 0x4FA8;
-                text = msg_string(0x4FA7);
+                mid = HELP_STR_GO_BACK;
+                text = msg_string(HELP_STR_PLEASE_INSERT_A_MEMORY_0x4FA7);
                 break;
             }
         case CS_PROMPT_CREATE_SAVE:
-            left = 0x524F;
-            right = 0x524B;
-            text = msg_string(0x4FAD);
+            left = HELP_STR_YES_3;
+            right = HELP_STR_NO;
+            text = msg_string(HELP_STR_NO_RATCHET_AND_CLANK_0x4FAD);
             break;
         case CS_CHECK_SAVE:
         case CS_CHECKING_SAVE:
-            text = msg_string(0x4FC1);
+            text = msg_string(HELP_STR_READING_MEMORY_CARD_PS2);
             break;
         case CS_FORMAT_PENDING:
         case CS_FORMATTING:
-            text = msg_string(0x4FB7);
+            text = msg_string(HELP_STR_FORMATTINGPLEASE_DO_NOT_REMOVE_0x4FB7);
             break;
         case CS_CREATE_SAVE_PENDING:
         case CS_CREATING_SAVE:
-            text = msg_string(0x4FB8);
+            text = msg_string(HELP_STR_CREATING_SAVE_GAME_FILEPLEASE_0x4FB8);
             break;
         case CS_PROMPT_FORMAT_FAILED:
-            mid = 0x524A;
-            text = msg_string(0x4FBA);
+            mid = HELP_STR_CONTINUE_2;
+            text = msg_string(HELP_STR_FORMAT_FAILED_PLEASE_CHECK_0x4FBA);
             break;
         case CS_PROMPT_CREATE_FAILED:
-            mid = 0x524A;
-            text = msg_string(0x4FBC);
+            mid = HELP_STR_CONTINUE_2;
+            text = msg_string(HELP_STR_SAVE_FAILED_PLEASE_CHECK_0x4FBC);
             break;
         case CS_GOOD_LOAD:
-            mid = 0x524A;
-            text = msg_string(0x4FA6);
+            mid = HELP_STR_CONTINUE_2;
+            text = msg_string(HELP_STR_MEMORY_CARD_PS2_IN_0x4FA6);
             if (Freeze.countdown != 0) {
                 mid = 0;
             }
             break;
         case CS_NO_ROOM:
             if (mcstate_flags & MCSTATE_FLAG_LOAD) {
-                mid = 0x4FA8;
-                text = msg_string(0x4FA7);
+                mid = HELP_STR_GO_BACK;
+                text = msg_string(HELP_STR_PLEASE_INSERT_A_MEMORY_0x4FA7);
             } else if (InFrontEnd != 0) {
-                left = 0x524E;
-                right = 0x524B;
-                sprintf(formattedText, "%s%c%c%s", msg_string(0x4FA9), 1, 1, msg_string(0x4FAA));
+                left = HELP_STR_YES_2;
+                right = HELP_STR_NO;
+                sprintf(formattedText, "%s%c%c%s", msg_string(HELP_STR_INSUFFICIENT_SPACE_ON_MEMORY_0x4FA9), 1, 1, msg_string(HELP_STR_CONTINUE_ANYWAY));
                 text = formattedText;
             } else {
-                mid = 0x4FA8;
-                text = msg_string(0x4FA9);
+                mid = HELP_STR_GO_BACK;
+                text = msg_string(HELP_STR_INSUFFICIENT_SPACE_ON_MEMORY_0x4FA9);
             }
             break;
         case CS_PROMPT_SAVE_FAILED:
-            mid = 0x524A;
-            text = msg_string(0x4FBD);
+            mid = HELP_STR_CONTINUE_2;
+            text = msg_string(HELP_STR_SAVE_FAILED_PLEASE_CHECK_0x4FBD);
             break;
         case CS_PROMPT_LOAD_FAILED:
-            mid = 0x524A;
-            text = msg_string(0x4FBB);
+            mid = HELP_STR_CONTINUE_2;
+            text = msg_string(HELP_STR_LOAD_FAILED_PLEASE_CHECK_0x4FBB);
             break;
         case CS_PROMPT_BEGIN_NOSAVE:
-            left = 0x524E;
-            right = 0x524B;
-            sprintf(formattedText, "%s%c%c%s", msg_string(0x4FAE), 1, 1, msg_string(0x4FAA));
+            left = HELP_STR_YES_2;
+            right = HELP_STR_NO;
+            sprintf(formattedText, "%s%c%c%s", msg_string(HELP_STR_NO_RATCHET_AND_CLANK_0x4FAE), 1, 1, msg_string(HELP_STR_CONTINUE_ANYWAY));
             text = formattedText;
             break;
         case CS_PROMPT_BEGIN_UNFORMATTED:
-            left = 0x524E;
-            right = 0x524B;
-            text = msg_string(0x4FB1);
+            left = HELP_STR_YES_2;
+            right = HELP_STR_NO;
+            text = msg_string(HELP_STR_MEMORY_CARD_PS2_IN_0x4FB1);
             break;
         case CS_NOCARD:
         case CS_WAIT_FOR_CARD:
             if (InFrontEnd != 0 && (mcstate_flags & MCSTATE_FLAG_SAVE)) {
-                left = 0x524E;
-                right = 0x524B;
-                text = msg_string(0x4FAB);
+                left = HELP_STR_YES_2;
+                right = HELP_STR_NO;
+                text = msg_string(HELP_STR_NO_MEMORY_CARD_PS2_0x4FAB);
             } else {
-                mid = 0x4FA8;
-                text = msg_string(0x4FAC);
+                mid = HELP_STR_GO_BACK;
+                text = msg_string(HELP_STR_NO_MEMORY_CARD_PS2_0x4FAC);
             }
             break;
         case CS_UNFORMATTED:
-            mid = 0x4FA8;
-            sprintf(formattedText, "%s%c%c%s", msg_string(0x4FB0), 1, 1, msg_string(0x4FA7));
+            mid = HELP_STR_GO_BACK;
+            sprintf(formattedText, "%s%c%c%s", msg_string(HELP_STR_MEMORY_CARD_PS2_IN_0x4FB0), 1, 1, msg_string(HELP_STR_PLEASE_INSERT_A_MEMORY_0x4FA7));
             text = formattedText;
             break;
         }
@@ -384,18 +374,18 @@ void DrawDialogText(void)
         switch (Freeze.updTimers[0]) {
         case 0:
         case 1:
-            FontPrintCenter(0xCA, 0x118, buttonColor, msg_string(0x524E), -1);
-            FontPrintCenter(0x135, 0x118, buttonColor, msg_string(0x524B), -1);
-            bodyMessage = 0x522A;
+            FontPrintCenter(0xCA, 0x118, buttonColor, msg_string(HELP_STR_YES_2), -1);
+            FontPrintCenter(0x135, 0x118, buttonColor, msg_string(HELP_STR_NO), -1);
+            bodyMessage = HELP_STR_THE_SCREEN_WILL_NOW_0x522A;
             break;
         case 2:
-            FontPrintCenter(0xCA, 0x118, buttonColor, msg_string(0x524E), -1);
-            FontPrintCenter(0x135, 0x118, buttonColor, msg_string(0x524B), -1);
-            bodyMessage = 0x522B;
+            FontPrintCenter(0xCA, 0x118, buttonColor, msg_string(HELP_STR_YES_2), -1);
+            FontPrintCenter(0x135, 0x118, buttonColor, msg_string(HELP_STR_NO), -1);
+            bodyMessage = HELP_STR_THE_DISPLAY_IS_NOW_0x522B;
             break;
         case 3:
-            FontPrintCenter(0x100, 0x118, buttonColor, msg_string(0x524A), -1);
-            bodyMessage = 0x522C;
+            FontPrintCenter(0x100, 0x118, buttonColor, msg_string(HELP_STR_CONTINUE_2), -1);
+            bodyMessage = HELP_STR_THE_DISPLAY_HAS_BEEN_0x522C;
             break;
         default:
             bodyMessage = 0;
@@ -454,13 +444,13 @@ void DrawDialogText(void)
         if (Hero.raceLap < 3) {
             DrawRoundedRect(FreezeConfirmBoxCenterY - FastFloatToInt((float)FreezeConfirmBoxHalfHeight * scale), FreezeConfirmBoxCenterY + FastFloatToInt((float)FreezeConfirmBoxHalfHeight * scale), FreezeConfirmBoxCenterX - FastFloatToInt((float)FreezeConfirmBoxHalfWidth * scale), FreezeConfirmBoxCenterX + FastFloatToInt((float)FreezeConfirmBoxHalfWidth * scale), pulse);
 
-            FontPrintCenter(0x100, FreezeConfirmTextY, sharedColor, msg_string(0x4F6E), -1);
-            FontPrintCenter(0x100, FreezeConfirmTextY + 0x18, sharedColor, msg_string(0x5249), -1);
-            FontPrintCenter(0x100, FreezeConfirmTextY + 0x30, sharedColor, msg_string(0x5248), -1);
+            FontPrintCenter(0x100, FreezeConfirmTextY, sharedColor, msg_string(HELP_STR_QUIT_RACE), -1);
+            FontPrintCenter(0x100, FreezeConfirmTextY + 0x18, sharedColor, msg_string(HELP_STR_CONTINUE), -1);
+            FontPrintCenter(0x100, FreezeConfirmTextY + 0x30, sharedColor, msg_string(HELP_STR_QUIT_2), -1);
         } else {
             DrawRoundedRect(FreezeStatsBoxCenterY - FastFloatToInt((float)FreezeStatsBoxHalfHeight * scale), FreezeStatsBoxCenterY + FastFloatToInt((float)FreezeStatsBoxHalfHeight * scale), FreezeStatsBoxCenterX - FastFloatToInt((float)FreezeStatsBoxHalfWidth * scale), FreezeStatsBoxCenterX + FastFloatToInt((float)FreezeStatsBoxHalfWidth * scale), pulse);
 
-            sprintf(line, "    %s", msg_string(0x5240));
+            sprintf(line, "    %s", msg_string(HELP_STR_PLACE));
 
             if (Hero.racePlace == 1) {
                 sprintf(line, "%dst", 1);
@@ -489,29 +479,29 @@ void DrawDialogText(void)
                 seconds = remainder / perSecond;
                 hundredths = (remainder - seconds * perSecond) * 100 / perSecond;
 
-                sprintf(line, "%s", msg_string(0x50A3));
+                sprintf(line, "%s", msg_string(HELP_STR_NEW_BEST_TIME));
                 FontPrintCenter(0x100, FreezeStatsTextY + 0x26, matchedColor, line, -1);
                 sprintf(line, "%d:%02d:%02d", minutes, seconds, hundredths);
                 FontPrintCenter(0x100, FreezeStatsTextY + 0x3A, matchedColor, line, -1);
             } else {
-                sprintf(line, "%s", msg_string(0x50A2));
+                sprintf(line, "%s", msg_string(HELP_STR_NO_NEW_TIME));
                 FontPrintCenter(0x100, FreezeStatsTextY + 0x30, unmatchedColor, line, -1);
             }
 
             scoreReference = freezeStatsScoreRefA[(Level ^ 0x10) ? 0 : 1];
 
             if (scoreReference != 0 && scoreReference == Hero.raceScore) {
-                sprintf(line, "%s", msg_string(0x50A5));
+                sprintf(line, "%s", msg_string(HELP_STR_NEW_HIGH_SCORE));
                 FontPrintCenter(0x100, FreezeStatsTextY + 0x56, matchedColor, line, -1);
                 sprintf(line, "%d", Hero.raceScore);
                 FontPrintCenter(0x100, FreezeStatsTextY + 0x6A, matchedColor, line, -1);
             } else {
-                sprintf(line, "%s", msg_string(0x50A4));
+                sprintf(line, "%s", msg_string(HELP_STR_NO_NEW_SCORE));
                 FontPrintCenter(0x100, FreezeStatsTextY + 0x60, unmatchedColor, line, -1);
             }
 
-            FontPrintCenter(0x100, FreezeStatsTextY + 0x90, sharedColor, msg_string(0x5249), -1);
-            FontPrintCenter(0x100, FreezeStatsTextY + 0xA8, sharedColor, msg_string(0x5248), -1);
+            FontPrintCenter(0x100, FreezeStatsTextY + 0x90, sharedColor, msg_string(HELP_STR_CONTINUE), -1);
+            FontPrintCenter(0x100, FreezeStatsTextY + 0xA8, sharedColor, msg_string(HELP_STR_QUIT_2), -1);
         }
 
         break;
@@ -549,7 +539,7 @@ void DrawDialogText(void)
 void UpdateModeFreeze(void)
 {
     int step;
-    int video_mode;
+    int videoMode;
     freeze_t *frozen;
 
     sound_Update();
@@ -670,8 +660,8 @@ void UpdateModeFreeze(void)
                 Freeze.updTimers[0] = CONFIRM_CANCEL;
             }
 
-            video_mode = PalModeRequest; // fakematch
-            if (video_mode >= 0) { // fakematch
+            videoMode = PalModeRequest; // fakematch
+            if (videoMode >= 0) { // fakematch
                 break; // fakematch
             } // fakematch
         case CONFIRM_ACCEPT:
@@ -682,8 +672,8 @@ void UpdateModeFreeze(void)
                 Freeze.updTimers[1]--;
             } else {
                 step = Freeze.updTimers[0];
-                video_mode = PalModeRequest; // fakematch
-                if (video_mode < 0) { // fakematch
+                videoMode = PalModeRequest; // fakematch
+                if (videoMode < 0) { // fakematch
                     Freeze.updTimers[0] = step; // fakematch
                 } else if (step == CONFIRM_ACCEPT) {
                     if (Hero.trickHudHandle != HERO_NO_HUD_HANDLE) {

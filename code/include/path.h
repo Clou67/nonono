@@ -40,4 +40,8 @@ void InitFollower(PathFollower *follower);
 
 Vec4 *PathFollower_GetPntPtr(PathFollower *follower, int index);
 
+void Spline_Hermite(float fraction, Vec4 *out, Vec4 *start, Vec4 *end, Vec4 *startTangent, Vec4 *endTangent);
+
+void Spline_CalcTan(Vec4 *out, PathFollower *follower, int offset, float tension, float bias);
+
 #endif

@@ -63,6 +63,7 @@ extern int Level;
 #define LEVEL_QUARTU 0xF
 #define LEVEL_KALEBO_3 0x10
 #define LEVEL_VELDIN_ORBIT 0x11
+#define LEVEL_VELDIN_2 0x12
 
 #define LEVEL_COUNT 19
 
@@ -81,7 +82,10 @@ struct MEMSLOTS {
     // Where the level's objects are built from the gameplay file.
     unsigned char *levelData;           // 0x18
     unsigned char *levelEnd;            // 0x1C: end of the level's objects
-    unsigned char unk_20[0x40];
+    unsigned char *movieBuffer; // 0x20
+    unsigned char *streamBuffer; // 0x24
+    unsigned char *scratchBuffer; // 0x28
+    unsigned char unk_2C[0x34];
     Vec4 collisionPoint;
     Vec4 collisionPush;
     Vec4 collisionNormal;
@@ -182,6 +186,7 @@ extern unsigned int Gif_Tex_Flush[12];
 extern unsigned int vu1GsRegsNormal[12];
 extern unsigned int vu1GsRegsEffects[12];
 extern unsigned int vu1GsRegsFont[44];
+extern unsigned int resetGsRegsFixed[];
 
 void VU1_setBufSizeByLevel(void);
 void VU1_initChain(void);
@@ -215,5 +220,7 @@ struct MobyVu1Header {
 extern MobyVu1Header MobyVu1HeaderData __attribute__((section(".data")));
 extern unsigned char MobyVU1Data[];
 extern long MobyVU0Program[];
+
+extern char LevelProgramEnd[];
 
 #endif

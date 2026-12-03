@@ -23,7 +23,8 @@ struct DebugSettings {
     char unk_00[0x8];
     int update;
     int selectedCol;
-    char unk_10[0x8];
+    int unk_10;
+    int freezeCamera;
     int profile;
     // How occlusion data is used: 0 none, 2 from the gameplay file.
     int occlusionMode;
@@ -31,7 +32,13 @@ struct DebugSettings {
     int tvMode;
     char unk_34[0x4];
     int scene;
-    char unk_3C[0xB8];
+    char unk_3C[0x48];
+    // Where the debug camera puts the hero: yaw and placement relative to the camera.
+    float heroYawOffset;
+    float heroAngleOffset;
+    float heroDistance;
+    float heroHeight;
+    char unk_94[0x60];
     int actuator;
 };
 
@@ -44,9 +51,9 @@ struct DebugFontEntry {
     char *text;
 };
 extern DebugFontEntry DebugFontEntries[];
-extern int DebugFontEntryCount;
-extern char DebugFontText[];
-extern char *DebugFontTextCursor;
+extern int PrintIndex;
+extern char PrintBuffer[];
+extern char *pPBuf;
 void DebugFontDrawString(int x, int y, unsigned int color, char *text);
 void DebugFontFlush(void);
 

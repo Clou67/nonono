@@ -215,7 +215,9 @@ gameLanguage = 0x0015ED88;
 HeroBolts = 0x0015ED98;
 HeroMaxHealth = 0x0015EDA0;
 CheatsActivated = 0x0015EDB0; // size:0xC
-musicVolumeRaw = 0x0015EDF0;
+SoundPlaybackMode = 0x0015EDE8;
+MusicVolumeSetting = 0x0015EDEC;
+SoundVolumeSetting = 0x0015EDF0;
 activeMessageRecordCount = 0x15ee30;
 levelRoot = 0x0015EE4C;
 freezeStatsTimeRefA = 0x0015EE58;
@@ -700,6 +702,9 @@ frameTime = 0x0015ED6C;
 frameTimeSq = 0x0015ED70;
 optMirrorAnim = 0x0015EDB5;
 transStepScaleSq = 0x0015ED64;
+frameTimeCube = 0x0015ED74;
+BlinkFrames = 0x0015ED78;
+frameSeconds = 0x0015ED7C;
 QuickSwapDefaultItem = 0x0015ED8C;
 
 rand = 0x001160D8;
@@ -713,3 +718,6 @@ PartSpinSizeBoost = 0x0013E530; // size:0x1
 
 HeroHeadScale = 0x0015EE14;
 HeroItemScale = 0x0015EE18;
+sceVu0Normalize = 0x00125180;
+BoardAnimTable = 0x001415CC;
+LevelRevealCounts = 0x0013D560;

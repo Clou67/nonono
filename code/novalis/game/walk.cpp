@@ -5,16 +5,91 @@
 #include "vuchain.h"
 #include "gameglobals.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/walk", walk_GetLegRangeMask__FP10w_2legAnimf);
+unsigned int walk_GetLegRangeMask(w_2legAnim *anim, float frame)
+{
+    unsigned int bit = 1;
+    unsigned int contacts = 0;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/walk", walk_ResetLegTwist__FP10w_2legData);
+    for (int leg = 0; leg < 2; leg++) {
+        float down = anim->footDown[leg];
+        float up = anim->footUp[leg];
+        if (down <= up) {
+            if (down <= frame && frame <= up)
+                contacts |= bit;
+        }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/walk", walk_SolveStepTiming__FP12MobyInstanceP10w_2legData);
+        else {
+            if (down <= frame || frame <= up)
+                contacts |= bit;
+        }
+        bit <<= 1;
+
+        down = anim->heelDown[leg];
+        up = anim->heelUp[leg];
+        if (down <= up) {
+            if (down <= frame && frame <= up)
+                contacts |= bit;
+        }
+
+        else {
+            if (down <= frame || frame <= up)
+                contacts |= bit;
+        }
+        bit <<= 1;
+    }
+
+    if (contacts == 0) {
+        if (frame < anim->move1Reset || anim->move1Reset + 1.0f < frame)
+            contacts |= bit;
+
+        if (frame < anim->move2Reset || anim->move2Reset + 1.0f < frame)
+            contacts |= bit << 1;
+    }
+    return contacts;
+}
+
+
+void walk_ResetLegTwist(w_2legData *walker)
+{
+    for (int legIndex = 0; legIndex < 2; legIndex++) {
+        if (walker->legs[legIndex].MHip.state)
+            FastQuatToEuler(&walker->legs[legIndex].MHip.q, 0.0f, 2);
+        if (walker->legs[legIndex].MAnkle.state)
+            FastQuatToEuler(&walker->legs[legIndex].MAnkle.q, 0.0f, 2);
+        walker->legs[legIndex].hrAct = 0.0f;
+        walker->legs[legIndex].arAct = 0.0f;
+    }
+}
+
+float walk_SolveStepTiming(MobyInstance *moby, w_2legData *walker)
+{
+    float gravity = walker->grav;
+    float height = moby->pos.z - walker->jumpPos.z;
+    float velocity = walker->zVel + gravity * 0.5f;
+    float discriminant = velocity * velocity + (gravity + gravity) * height;
+    float timing;
+
+    if (discriminant > 0.0f) {
+        discriminant = FastFSqrt(discriminant);
+        if (discriminant <= velocity)
+            timing = velocity - discriminant;
+
+        else
+            timing = velocity + discriminant;
+
+        timing /= walker->grav;
+    }
+
+    else
+        timing = 100000.0f;
+
+    return timing;
+}
+
 
 // Runs the walker's gait state machine once a frame: picks the next walk, run, hill, jump or landing
 // animation from the speed, heading and which feet are planted (contacts, WalkContact bits).
-void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance *moby,
-                             w_2legData *walker, unsigned int contacts)
+void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance *moby, w_2legData *walker, unsigned int contacts)
 {
     Vec4 probePos;
 
@@ -25,34 +100,29 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
         if (accel > 0.0008f && speed > walker->anims[WALK_ANIM_WALK]->speed * 1.35f) {
             {
                 w_2legAnim *anim = walker->anims[WALK_ANIM_RUN];
-                int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim],
-                                                        (float)anim->fromIdle);
+                int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], (float)anim->fromIdle);
                 MB_SetAnimation(moby, anim->anim, trigger, 10);
                 walk_ResetLegTwist(walker);
             }
 
             walker->state = WALK_STATE_RUN;
-            walker->onground = walk_GetLegRangeMask(walker->anims[WALK_ANIM_RUN],
-                                                    (float)walker->anims[WALK_ANIM_RUN]->fromIdle);
+            walker->onground = walk_GetLegRangeMask(walker->anims[WALK_ANIM_RUN], (float)walker->anims[WALK_ANIM_RUN]->fromIdle);
             walker->counter = 0;
         }
 
-        else if (speed > frameTime * 0.21f ||
-                 FastDiffRots(moby->rotation.z, angle) > 0.10471976f) {
+        else if (speed > frameTime * 0.21f || FastDiffRots(moby->rotation.z, angle) > 0.10471976f) {
             walker->counter++;
 
             if (walker->counter >= 4) {
                 {
                     w_2legAnim *anim = walker->anims[WALK_ANIM_WALK];
-                    int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim],
-                                                            (float)anim->fromIdle);
+                    int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], (float)anim->fromIdle);
                     MB_SetAnimation(moby, anim->anim, trigger, 10);
                     walk_ResetLegTwist(walker);
                 }
 
                 walker->state = WALK_STATE_WALK;
-                walker->onground = walk_GetLegRangeMask(
-                    walker->anims[WALK_ANIM_WALK], (float)walker->anims[WALK_ANIM_WALK]->fromIdle);
+                walker->onground = walk_GetLegRangeMask( walker->anims[WALK_ANIM_WALK], (float)walker->anims[WALK_ANIM_WALK]->fromIdle);
                 walker->counter = 0;
             }
         }
@@ -73,51 +143,36 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
     case WALK_STATE_DOWN_B_END: {
         int animSlot = WalkStateAnim[walker->state];
 
-        if (moby->animIScale < 0.25f && FastDiffRots(moby->rotation.z, angle) < 0.09239978f &&
-            speed < frameTime * 0.19f) {
+        if (moby->animIScale < 0.25f && FastDiffRots(moby->rotation.z, angle) < 0.09239978f && speed < frameTime * 0.19f) {
             MB_SetAnimation(moby, walker->idle, 0, 10);
             walk_ResetLegTwist(walker);
             walker->state = WALK_STATE_IDLE;
         }
 
         else if (moby->updateId == walker->anims[animSlot]->anim) {
-            float speedThreshold =
-                (walker->anims[WALK_ANIM_RUN]->speed + walker->anims[WALK_ANIM_WALK]->speed) *
-                0.375f;
+            float speedThreshold = (walker->anims[WALK_ANIM_RUN]->speed + walker->anims[WALK_ANIM_WALK]->speed) * 0.375f;
 
-            if (speed > speedThreshold && walker->speed > speedThreshold &&
-                !(walker->onground & (WALK_CONTACT_HEEL0 | WALK_CONTACT_HEEL1 | WALK_CONTACT_MOVE1 |
-                                      WALK_CONTACT_MOVE2))) {
+            if (speed > speedThreshold && walker->speed > speedThreshold && !(walker->onground & (WALK_CONTACT_HEEL0 | WALK_CONTACT_HEEL1 | WALK_CONTACT_MOVE1 | WALK_CONTACT_MOVE2))) {
                 float currentFrame = MB_BlendAnimFrame(moby);
 
-                int framesToFootUp0 =
-                    FastFloatToInt(walker->anims[animSlot]->footUp[0] - currentFrame +
-                                   walker->anims[animSlot]->frames) %
-                    FastFloatToInt(walker->anims[animSlot]->frames);
-                int framesToFootUp1 =
-                    FastFloatToInt(walker->anims[animSlot]->footUp[1] - currentFrame +
-                                   walker->anims[animSlot]->frames) %
-                    FastFloatToInt(walker->anims[animSlot]->frames);
+                int framesToFootUp0 = FastFloatToInt(walker->anims[animSlot]->footUp[0] - currentFrame + walker->anims[animSlot]->frames) % FastFloatToInt(walker->anims[animSlot]->frames);
+                int framesToFootUp1 = FastFloatToInt(walker->anims[animSlot]->footUp[1] - currentFrame + walker->anims[animSlot]->frames) % FastFloatToInt(walker->anims[animSlot]->frames);
                 int runFrame;
                 int blendFrames;
 
                 if (framesToFootUp0 < framesToFootUp1)
-                    runFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footUp[0] -
-                                              walker->anims[WALK_ANIM_RUN]->frame0);
+                    runFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footUp[0] - walker->anims[WALK_ANIM_RUN]->frame0);
 
                 else
-                    runFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footUp[1] -
-                                              walker->anims[WALK_ANIM_RUN]->frame0);
+                    runFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footUp[1] - walker->anims[WALK_ANIM_RUN]->frame0);
 
-                runFrame = (runFrame + FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames)) %
-                           FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames);
+                runFrame = (runFrame + FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames)) % FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames);
                 blendFrames = FastFloatToInt(10.0f / (speed / walker->anims[WALK_ANIM_RUN]->speed));
                 {
                     float runStartFrame = (float)runFrame;
 
                     w_2legAnim *anim = walker->anims[WALK_ANIM_RUN];
-                    int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim],
-                                                            runStartFrame);
+                    int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], runStartFrame);
                     MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                     walk_ResetLegTwist(walker);
                 }
@@ -131,34 +186,20 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
                     walker->stepZ = moby->pos.z;
 
                     if (contacts & WALK_CONTACT_FOOT0) {
-                        int blendFrames =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.25f /
-                                           (speed / walker->anims[WALK_ANIM_JUMP_B]->speed));
-                        int startFrame =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footDown[0] +
-                                           walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.125f -
-                                           walker->anims[WALK_ANIM_JUMP_B]->frame0) %
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->frames);
+                        int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_JUMP_B]->speed));
+                        int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footDown[0] + walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_JUMP_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->frames);
                         w_2legAnim *anim = walker->anims[WALK_ANIM_JUMP_B];
-                        int trigger = MB_FindNearestAnimTrigger(
-                            moby->pClass->animations[anim->anim], (float)startFrame);
+                        int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                         MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                         walk_ResetLegTwist(walker);
                         walker->state = WALK_STATE_JUMP_B;
                     }
 
                     else {
-                        int blendFrames =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.25f /
-                                           (speed / walker->anims[WALK_ANIM_JUMP_A]->speed));
-                        int startFrame =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footDown[1] +
-                                           walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.125f -
-                                           walker->anims[WALK_ANIM_JUMP_A]->frame0) %
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->frames);
+                        int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_JUMP_A]->speed));
+                        int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footDown[1] + walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_JUMP_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->frames);
                         w_2legAnim *anim = walker->anims[WALK_ANIM_JUMP_A];
-                        int trigger = MB_FindNearestAnimTrigger(
-                            moby->pClass->animations[anim->anim], (float)startFrame);
+                        int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                         MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                         walk_ResetLegTwist(walker);
                         walker->state = WALK_STATE_JUMP_A;
@@ -183,83 +224,46 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                     switch (walker->state) {
                     case WALK_STATE_WALK:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) >
-                            walker->stepHeight * 0.75f) {
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f) {
                             if (contacts & WALK_CONTACT_FOOT0) {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_UP_B]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] +
-                                                   walker->anims[WALK_ANIM_UP_B]->footRange[0] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_UP_B]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_B]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] + walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_UP_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_UP_B];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_UP_B;
                             }
 
                             else {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_UP_A]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] +
-                                                   walker->anims[WALK_ANIM_UP_A]->footRange[1] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_UP_A]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_A]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] + walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_UP_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_UP_A];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_UP_A;
                             }
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) <
-                                 -walker->stepHeight * 0.75f) {
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f) {
                             walker->flags |= WALK_FLAG_STEP_DOWN;
 
                             if (contacts & WALK_CONTACT_FOOT0) {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] +
-                                                   walker->anims[WALK_ANIM_DOWN_B]->footRange[0] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_DOWN_B]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] + walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_DOWN_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_B];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_DOWN_B;
                             }
 
                             else {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] +
-                                                   walker->anims[WALK_ANIM_DOWN_A]->footRange[1] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_DOWN_A]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] + walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_DOWN_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_A];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_DOWN_A;
@@ -268,9 +272,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_UP_A:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) <
-                            -walker->stepHeight * 0.75f) {
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f) {
                             int blendFrames;
                             int startFrame;
 
@@ -278,42 +280,23 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
                             int trigger;
 
                             walker->flags |= WALK_FLAG_STEP_DOWN;
-                            blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
-                            startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] +
-                                               walker->anims[WALK_ANIM_DOWN_B]->footRange[0] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_DOWN_B]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
+                            blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
+                            startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] + walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_DOWN_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
                             anim = walker->anims[WALK_ANIM_DOWN_B];
-                            trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_DOWN_B;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) <
-                                 walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_UP_A_TOP;
 
                       else {
-                            int blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_UP_HIGH]->footRange[0] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_UP_HIGH]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->footDown[0] +
-                                               walker->anims[WALK_ANIM_UP_HIGH]->footRange[0] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_UP_HIGH]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->frames);
+                            int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_HIGH]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_HIGH]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->footDown[0] + walker->anims[WALK_ANIM_UP_HIGH]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_UP_HIGH]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_UP_HIGH];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_UP_HIGH;
@@ -321,9 +304,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_UP_B:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) <
-                            -walker->stepHeight * 0.75f) {
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f) {
                             int blendFrames;
                             int startFrame;
 
@@ -331,42 +312,23 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
                             int trigger;
 
                             walker->flags |= WALK_FLAG_STEP_DOWN;
-                            blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
-                            startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] +
-                                               walker->anims[WALK_ANIM_DOWN_A]->footRange[1] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_DOWN_A]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
+                            blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
+                            startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] + walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_DOWN_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
                             anim = walker->anims[WALK_ANIM_DOWN_A];
-                            trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_DOWN_A;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) <
-                                 walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_UP_B_TOP;
 
                       else {
-                            int blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_UP_HIGH]->footRange[1] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_UP_HIGH]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->footDown[1] +
-                                               walker->anims[WALK_ANIM_UP_HIGH]->footRange[1] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_UP_HIGH]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->frames);
+                            int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_HIGH]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_HIGH]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->footDown[1] + walker->anims[WALK_ANIM_UP_HIGH]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_UP_HIGH]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_HIGH]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_UP_HIGH];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_UP_HIGH;
@@ -374,83 +336,46 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_UP_HIGH:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) <
-                            -walker->stepHeight * 0.75f) {
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f) {
                             walker->flags |= WALK_FLAG_STEP_DOWN;
 
                             if (contacts & WALK_CONTACT_FOOT0) {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] +
-                                                   walker->anims[WALK_ANIM_DOWN_B]->footRange[0] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_DOWN_B]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] + walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_DOWN_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_B];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_DOWN_B;
                             }
 
                             else {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] +
-                                                   walker->anims[WALK_ANIM_DOWN_A]->footRange[1] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_DOWN_A]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] + walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_DOWN_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_A];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_DOWN_A;
                             }
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) <
-                                 walker->stepHeight * 0.75f) {
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < walker->stepHeight * 0.75f) {
                             if (contacts & WALK_CONTACT_FOOT0) {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_UP_A]->footRange[0] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_UP_A]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[0] +
-                                                   walker->anims[WALK_ANIM_UP_A]->footRange[0] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_UP_A]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_A]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_A]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[0] + walker->anims[WALK_ANIM_UP_A]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_UP_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_UP_A];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_UP_A_TOP;
                             }
 
                             else {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_UP_B]->footRange[1] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_UP_B]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[1] +
-                                                   walker->anims[WALK_ANIM_UP_B]->footRange[1] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_UP_B]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_B]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_B]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[1] + walker->anims[WALK_ANIM_UP_B]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_UP_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_UP_B];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_UP_B_TOP;
@@ -459,9 +384,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_UP_A_TOP:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) <
-                            -walker->stepHeight * 0.75f) {
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f) {
                             int blendFrames;
                             int startFrame;
 
@@ -469,42 +392,23 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
                             int trigger;
 
                             walker->flags |= WALK_FLAG_STEP_DOWN;
-                            blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
-                            startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] +
-                                               walker->anims[WALK_ANIM_DOWN_A]->footRange[1] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_DOWN_A]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
+                            blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
+                            startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[1] + walker->anims[WALK_ANIM_DOWN_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_DOWN_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
                             anim = walker->anims[WALK_ANIM_DOWN_A];
-                            trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_DOWN_A;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) >
-                                 walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_UP_A;
 
                       else {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[1] * 0.25f /
-                                               (speed / walker->anims[WALK_ANIM_WALK]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[1] +
-                                               walker->anims[WALK_ANIM_WALK]->footRange[1] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_WALK]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_WALK]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[1] + walker->anims[WALK_ANIM_WALK]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_WALK]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_WALK];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_WALK;
@@ -512,9 +416,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_UP_B_TOP:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) <
-                            -walker->stepHeight * 0.75f) {
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f) {
                             int blendFrames;
                             int startFrame;
 
@@ -522,42 +424,23 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
                             int trigger;
 
                             walker->flags |= WALK_FLAG_STEP_DOWN;
-                            blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
-                            startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] +
-                                               walker->anims[WALK_ANIM_DOWN_B]->footRange[0] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_DOWN_B]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
+                            blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
+                            startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[0] + walker->anims[WALK_ANIM_DOWN_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_DOWN_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
                             anim = walker->anims[WALK_ANIM_DOWN_B];
-                            trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_DOWN_B;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) >
-                                 walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_UP_B;
 
                       else {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[0] * 0.25f /
-                                               (speed / walker->anims[WALK_ANIM_WALK]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[0] +
-                                               walker->anims[WALK_ANIM_WALK]->footRange[0] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_WALK]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_WALK]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[0] + walker->anims[WALK_ANIM_WALK]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_WALK]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_WALK];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_WALK;
@@ -565,45 +448,24 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_DOWN_A:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) >
-                            walker->stepHeight * 0.75f) {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f /
-                                               (speed / walker->anims[WALK_ANIM_UP_B]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] +
-                                               walker->anims[WALK_ANIM_UP_B]->footRange[0] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_UP_B]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f) {
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_B]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] + walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_UP_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_UP_B];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_UP_B;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) >
-                                 -walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > -walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_DOWN_A_END;
 
                       else {
-                            int blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_DOWN_LOW]->footRange[0] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_DOWN_LOW]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->footDown[0] +
-                                               walker->anims[WALK_ANIM_DOWN_LOW]->footRange[0] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_DOWN_LOW]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->frames);
+                            int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_LOW]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_LOW]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->footDown[0] + walker->anims[WALK_ANIM_DOWN_LOW]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_DOWN_LOW]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_LOW];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_DOWN_LOW;
@@ -611,45 +473,24 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_DOWN_B:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) >
-                            walker->stepHeight * 0.75f) {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f /
-                                               (speed / walker->anims[WALK_ANIM_UP_A]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] +
-                                               walker->anims[WALK_ANIM_UP_A]->footRange[1] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_UP_A]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f) {
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_A]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] + walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_UP_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_UP_A];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_UP_A;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) >
-                                 -walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > -walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_DOWN_B_END;
 
                       else {
-                            int blendFrames = FastFloatToInt(
-                                walker->anims[WALK_ANIM_DOWN_LOW]->footRange[1] * 0.25f /
-                                (speed / walker->anims[WALK_ANIM_DOWN_LOW]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->footDown[1] +
-                                               walker->anims[WALK_ANIM_DOWN_LOW]->footRange[1] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_DOWN_LOW]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->frames);
+                            int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_LOW]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_LOW]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->footDown[1] + walker->anims[WALK_ANIM_DOWN_LOW]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_DOWN_LOW]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_LOW]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_LOW];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_DOWN_LOW;
@@ -657,81 +498,44 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_DOWN_LOW:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) >
-                            walker->stepHeight * 0.75f) {
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f) {
                             if (contacts & WALK_CONTACT_FOOT0) {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_UP_B]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] +
-                                                   walker->anims[WALK_ANIM_UP_B]->footRange[0] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_UP_B]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_B]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] + walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_UP_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_UP_B];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_UP_B;
                             }
 
                             else {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_UP_A]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] +
-                                                   walker->anims[WALK_ANIM_UP_A]->footRange[1] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_UP_A]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_A]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] + walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_UP_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_UP_A];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_UP_A;
                             }
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) >
-                                 -walker->stepHeight * 0.75f) {
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > -walker->stepHeight * 0.75f) {
                             if (contacts & WALK_CONTACT_FOOT0) {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_DOWN_A]->footRange[0] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[0] +
-                                                   walker->anims[WALK_ANIM_DOWN_A]->footRange[0] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_DOWN_A]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_A]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_A]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->footDown[0] + walker->anims[WALK_ANIM_DOWN_A]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_DOWN_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_A]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_A];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_DOWN_A_END;
                             }
 
                             else {
-                                int blendFrames = FastFloatToInt(
-                                    walker->anims[WALK_ANIM_DOWN_B]->footRange[1] * 0.25f /
-                                    (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
-                                int startFrame =
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[1] +
-                                                   walker->anims[WALK_ANIM_DOWN_B]->footRange[1] *
-                                                       0.125f -
-                                                   walker->anims[WALK_ANIM_DOWN_B]->frame0) %
-                                    FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
+                                int blendFrames = FastFloatToInt( walker->anims[WALK_ANIM_DOWN_B]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_DOWN_B]->speed));
+                                int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->footDown[1] + walker->anims[WALK_ANIM_DOWN_B]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_DOWN_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_DOWN_B]->frames);
                                 w_2legAnim *anim = walker->anims[WALK_ANIM_DOWN_B];
-                                int trigger = MB_FindNearestAnimTrigger(
-                                    moby->pClass->animations[anim->anim], (float)startFrame);
+                                int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                                 MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                                 walk_ResetLegTwist(walker);
                                 walker->state = WALK_STATE_DOWN_B_END;
@@ -740,44 +544,24 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_DOWN_A_END:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) >
-                            walker->stepHeight * 0.75f) {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f /
-                                               (speed / walker->anims[WALK_ANIM_UP_A]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] +
-                                               walker->anims[WALK_ANIM_UP_A]->footRange[1] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_UP_A]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f) {
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_A]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->footDown[1] + walker->anims[WALK_ANIM_UP_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_UP_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_A]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_UP_A];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_UP_A;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) <
-                                 -walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_DOWN_A;
 
                       else {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[1] /
-                                               (speed / walker->anims[WALK_ANIM_WALK]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[1] +
-                                               walker->anims[WALK_ANIM_WALK]->footRange[1] * 0.5f -
-                                               walker->anims[WALK_ANIM_WALK]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[1] / (speed / walker->anims[WALK_ANIM_WALK]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[1] + walker->anims[WALK_ANIM_WALK]->footRange[1] * 0.5f - walker->anims[WALK_ANIM_WALK]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_WALK];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_WALK;
@@ -785,44 +569,24 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
 
                         break;
                     case WALK_STATE_DOWN_B_END:
-                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f *
-                                                              FastAngleCosF(walker->yrot) >
-                            walker->stepHeight * 0.75f) {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f /
-                                               (speed / walker->anims[WALK_ANIM_UP_B]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] +
-                                               walker->anims[WALK_ANIM_UP_B]->footRange[0] *
-                                                   0.125f -
-                                               walker->anims[WALK_ANIM_UP_B]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
+                        if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) > walker->stepHeight * 0.75f) {
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_UP_B]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->footDown[0] + walker->anims[WALK_ANIM_UP_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_UP_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_UP_B]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_UP_B];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_UP_B;
                         }
 
-                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride *
-                                                                   0.5f *
-                                                                   FastAngleCosF(walker->yrot) <
-                                 -walker->stepHeight * 0.75f)
+                        else if ((groundHeight - probePos.z) + walker->anims[animSlot]->stride * 0.5f * FastAngleCosF(walker->yrot) < -walker->stepHeight * 0.75f)
                           walker->state = WALK_STATE_DOWN_B;
 
                       else {
-                            int blendFrames =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[0] /
-                                               (speed / walker->anims[WALK_ANIM_WALK]->speed));
-                            int startFrame =
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[0] +
-                                               walker->anims[WALK_ANIM_WALK]->footRange[0] * 0.5f -
-                                               walker->anims[WALK_ANIM_WALK]->frame0) %
-                                FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
+                            int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[0] / (speed / walker->anims[WALK_ANIM_WALK]->speed));
+                            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footDown[0] + walker->anims[WALK_ANIM_WALK]->footRange[0] * 0.5f - walker->anims[WALK_ANIM_WALK]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
                             w_2legAnim *anim = walker->anims[WALK_ANIM_WALK];
-                            int trigger = MB_FindNearestAnimTrigger(
-                                moby->pClass->animations[anim->anim], (float)startFrame);
+                            int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                             walk_ResetLegTwist(walker);
                             walker->state = WALK_STATE_WALK;
@@ -837,34 +601,23 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
         break;
     }
     case WALK_STATE_RUN: {
-        float speedThreshold =
-            (walker->anims[WALK_ANIM_RUN]->speed + walker->anims[WALK_ANIM_WALK]->speed) * 0.35f;
+        float speedThreshold = (walker->anims[WALK_ANIM_RUN]->speed + walker->anims[WALK_ANIM_WALK]->speed) * 0.35f;
 
-        if (moby->updateId == walker->anims[WALK_ANIM_RUN]->anim &&
-            !(walker->onground & (WALK_CONTACT_MOVE1 | WALK_CONTACT_MOVE2))) {
+        if (moby->updateId == walker->anims[WALK_ANIM_RUN]->anim && !(walker->onground & (WALK_CONTACT_MOVE1 | WALK_CONTACT_MOVE2))) {
             if (speed < speedThreshold && walker->speed <= speedThreshold) {
                 int startFrame;
 
                 if (walker->onground & (WALK_CONTACT_FOOT0 | WALK_CONTACT_HEEL0))
-                    startFrame =
-                        FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[0] * 2.0f / 3.0f +
-                                       walker->anims[WALK_ANIM_WALK]->footDown[0] -
-                                       walker->anims[WALK_ANIM_WALK]->frame0) %
-                        FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
+                    startFrame = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[0] * 2.0f / 3.0f + walker->anims[WALK_ANIM_WALK]->footDown[0] - walker->anims[WALK_ANIM_WALK]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
 
                 else
-                    startFrame =
-                        FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[1] * 2.0f / 3.0f +
-                                       walker->anims[WALK_ANIM_WALK]->footDown[1] -
-                                       walker->anims[WALK_ANIM_WALK]->frame0) %
-                        FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
+                    startFrame = FastFloatToInt(walker->anims[WALK_ANIM_WALK]->footRange[1] * 2.0f / 3.0f + walker->anims[WALK_ANIM_WALK]->footDown[1] - walker->anims[WALK_ANIM_WALK]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_WALK]->frames);
 
                 {
                     w_2legAnim *anim = walker->anims[WALK_ANIM_WALK];
                     float runStartFrame = (float)startFrame;
 
-                    int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim],
-                                                            runStartFrame);
+                    int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], runStartFrame);
                     MB_SetAnimation(moby, anim->anim, trigger, 10);
                     walk_ResetLegTwist(walker);
                 }
@@ -878,34 +631,20 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
                     walker->stepZ = moby->pos.z;
 
                     if (contacts & WALK_CONTACT_FOOT0) {
-                        int blendFrames =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.25f /
-                                           (speed / walker->anims[WALK_ANIM_JUMP_B]->speed));
-                        int startFrame =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footDown[0] +
-                                           walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.125f -
-                                           walker->anims[WALK_ANIM_JUMP_B]->frame0) %
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->frames);
+                        int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.25f / (speed / walker->anims[WALK_ANIM_JUMP_B]->speed));
+                        int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->footDown[0] + walker->anims[WALK_ANIM_JUMP_B]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_JUMP_B]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_JUMP_B]->frames);
                         w_2legAnim *anim = walker->anims[WALK_ANIM_JUMP_B];
-                        int trigger = MB_FindNearestAnimTrigger(
-                            moby->pClass->animations[anim->anim], (float)startFrame);
+                        int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                         MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                         walk_ResetLegTwist(walker);
                         walker->state = WALK_STATE_JUMP_B;
                     }
 
                     else {
-                        int blendFrames =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.25f /
-                                           (speed / walker->anims[WALK_ANIM_JUMP_A]->speed));
-                        int startFrame =
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footDown[1] +
-                                           walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.125f -
-                                           walker->anims[WALK_ANIM_JUMP_A]->frame0) %
-                            FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->frames);
+                        int blendFrames = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.25f / (speed / walker->anims[WALK_ANIM_JUMP_A]->speed));
+                        int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->footDown[1] + walker->anims[WALK_ANIM_JUMP_A]->footRange[1] * 0.125f - walker->anims[WALK_ANIM_JUMP_A]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_JUMP_A]->frames);
                         w_2legAnim *anim = walker->anims[WALK_ANIM_JUMP_A];
-                        int trigger = MB_FindNearestAnimTrigger(
-                            moby->pClass->animations[anim->anim], (float)startFrame);
+                        int trigger = MB_FindNearestAnimTrigger( moby->pClass->animations[anim->anim], (float)startFrame);
                         MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
                         walk_ResetLegTwist(walker);
                         walker->state = WALK_STATE_JUMP_A;
@@ -913,10 +652,8 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
                 }
 
                 else {
-                    probePos.x =
-                        FastAngleSinF(angle) * walker->anims[WALK_ANIM_WALK]->stride * 0.5f;
-                    probePos.y =
-                        FastAngleCosF(angle) * walker->anims[WALK_ANIM_WALK]->stride * 0.5f;
+                    probePos.x = FastAngleSinF(angle) * walker->anims[WALK_ANIM_WALK]->stride * 0.5f;
+                    probePos.y = FastAngleCosF(angle) * walker->anims[WALK_ANIM_WALK]->stride * 0.5f;
                     probePos.z = 0.0f;
 
                     if (contacts & WALK_CONTACT_FOOT0)
@@ -946,16 +683,12 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             float jumpDistance = FastVec3DistLen(&moby->pos, &walker->jumpPos);
 
             printf_stub("jumpdist = %f\n", jumpDistance);
-            walker->zVel = MB_computeLobVelocity(&moby->pos, &walker->jumpPos, walker->speed,
-                                                 -walker->grav, 0);
+            walker->zVel = MB_computeLobVelocity(&moby->pos, &walker->jumpPos, walker->speed, -walker->grav, 0);
             walker->flags |= WALK_FLAG_AIRBORNE;
-            walker->jumpPos.w =
-                FastArcTan(walker->jumpPos.x - moby->pos.x, walker->jumpPos.y - moby->pos.y);
+            walker->jumpPos.w = FastArcTan(walker->jumpPos.x - moby->pos.x, walker->jumpPos.y - moby->pos.y);
         }
 
-        if (MB_BlendAnimFrame(moby) >= walker->anims[WALK_ANIM_JUMP_B]->frame0 +
-                                           walker->anims[WALK_ANIM_JUMP_B]->frames -
-                                           moby->animIScale) {
+        if (MB_BlendAnimFrame(moby) >= walker->anims[WALK_ANIM_JUMP_B]->frame0 + walker->anims[WALK_ANIM_JUMP_B]->frames - moby->animIScale) {
             MB_SetAnimation(moby, walker->rjumpc, 0, 10);
             walk_ResetLegTwist(walker);
             walker->state = WALK_STATE_AIR;
@@ -964,9 +697,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
         else if ((walker->flags & WALK_FLAG_AIRBORNE) && walker->zVel < 0.0f) {
             float landTiming = walk_SolveStepTiming(moby, walker);
 
-            float landAnimLength = (walker->anims[WALK_ANIM_LAND_B]->footDown[1] -
-                                    walker->anims[WALK_ANIM_LAND_B]->frame0) *
-                                   2.0f;
+            float landAnimLength = (walker->anims[WALK_ANIM_LAND_B]->footDown[1] - walker->anims[WALK_ANIM_LAND_B]->frame0) * 2.0f;
 
             if (landTiming < landAnimLength + 15.0f) {
                 int blendFrames = FastFloatToInt(landTiming - landAnimLength) >> 1;
@@ -991,16 +722,12 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             float jumpDistance = FastVec3Dist(&moby->pos, &walker->jumpPos);
 
             printf_stub("jumpdist = %f\n", jumpDistance);
-            walker->zVel = MB_computeLobVelocity(&moby->pos, &walker->jumpPos, walker->speed,
-                                                 -walker->grav, 0);
+            walker->zVel = MB_computeLobVelocity(&moby->pos, &walker->jumpPos, walker->speed, -walker->grav, 0);
             walker->flags |= WALK_FLAG_AIRBORNE;
-            walker->jumpPos.w =
-                FastArcTan(walker->jumpPos.x - moby->pos.x, walker->jumpPos.y - moby->pos.y);
+            walker->jumpPos.w = FastArcTan(walker->jumpPos.x - moby->pos.x, walker->jumpPos.y - moby->pos.y);
         }
 
-        if (MB_BlendAnimFrame(moby) >= walker->anims[WALK_ANIM_JUMP_A]->frame0 +
-                                           walker->anims[WALK_ANIM_JUMP_A]->frames -
-                                           moby->animIScale) {
+        if (MB_BlendAnimFrame(moby) >= walker->anims[WALK_ANIM_JUMP_A]->frame0 + walker->anims[WALK_ANIM_JUMP_A]->frames - moby->animIScale) {
             MB_SetAnimation(moby, walker->rjumpc, 0, 10);
             walk_ResetLegTwist(walker);
             walker->state = WALK_STATE_AIR;
@@ -1009,9 +736,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
         else if ((walker->flags & WALK_FLAG_AIRBORNE) && walker->zVel < 0.0f) {
             float landTiming = walk_SolveStepTiming(moby, walker);
 
-            float landAnimLength = (walker->anims[WALK_ANIM_LAND_A]->footDown[1] -
-                                    walker->anims[WALK_ANIM_LAND_A]->frame0) *
-                                   2.0f;
+            float landAnimLength = (walker->anims[WALK_ANIM_LAND_A]->footDown[1] - walker->anims[WALK_ANIM_LAND_A]->frame0) * 2.0f;
 
             if (landTiming < landAnimLength + 15.0f) {
                 int blendFrames = FastFloatToInt(landTiming - landAnimLength) >> 1;
@@ -1035,9 +760,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
         if (moby->updateId == walker->rjumpc) {
             float landTiming = walk_SolveStepTiming(moby, walker);
 
-            float landAnimLength = (walker->anims[WALK_ANIM_LAND_B]->footDown[1] -
-                                    walker->anims[WALK_ANIM_LAND_B]->frame0) *
-                                   2.0f;
+            float landAnimLength = (walker->anims[WALK_ANIM_LAND_B]->footDown[1] - walker->anims[WALK_ANIM_LAND_B]->frame0) * 2.0f;
 
             if (landTiming < landAnimLength + 15.0f) {
                 int blendFrames = FastFloatToInt(landTiming - landAnimLength) >> 1;
@@ -1057,10 +780,8 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             float landTiming = walk_SolveStepTiming(moby, walker);
 
             if (landTiming > 1.0f) {
-                float currentFrame =
-                    FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
-                landTiming = walker->anims[WALK_ANIM_LAND_B]->footDown[1] + 2.0f -
-                             landTiming * 0.5f - walker->anims[WALK_ANIM_LAND_B]->frame0;
+                float currentFrame = FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
+                landTiming = walker->anims[WALK_ANIM_LAND_B]->footDown[1] + 2.0f - landTiming * 0.5f - walker->anims[WALK_ANIM_LAND_B]->frame0;
 
                 if (landTiming < currentFrame + 0.1f)
                     landTiming = currentFrame + 0.1f;
@@ -1069,10 +790,8 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             }
 
             else {
-                float currentFrame =
-                    FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
-                landTiming = walker->anims[WALK_ANIM_LAND_B]->footDown[1] -
-                             walker->anims[WALK_ANIM_LAND_B]->frame0;
+                float currentFrame = FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
+                landTiming = walker->anims[WALK_ANIM_LAND_B]->footDown[1] - walker->anims[WALK_ANIM_LAND_B]->frame0;
 
                 if (landTiming < currentFrame + 0.1f)
                     landTiming = currentFrame + 0.1f;
@@ -1096,10 +815,8 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             float landTiming = walk_SolveStepTiming(moby, walker);
 
             if (landTiming > 1.0f) {
-                float currentFrame =
-                    FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
-                landTiming = walker->anims[WALK_ANIM_LAND_A]->footDown[1] + 2.0f -
-                             landTiming * 0.5f - walker->anims[WALK_ANIM_LAND_A]->frame0;
+                float currentFrame = FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
+                landTiming = walker->anims[WALK_ANIM_LAND_A]->footDown[1] + 2.0f - landTiming * 0.5f - walker->anims[WALK_ANIM_LAND_A]->frame0;
 
                 if (landTiming < currentFrame + 0.1f)
                     landTiming = currentFrame + 0.1f;
@@ -1108,10 +825,8 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             }
 
             else {
-                float currentFrame =
-                    FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
-                landTiming = walker->anims[WALK_ANIM_LAND_A]->footDown[1] -
-                             walker->anims[WALK_ANIM_LAND_A]->frame0;
+                float currentFrame = FastIntToFloat(moby->previousAnimationFrame) + moby->animationBlend;
+                landTiming = walker->anims[WALK_ANIM_LAND_A]->footDown[1] - walker->anims[WALK_ANIM_LAND_A]->frame0;
 
                 if (landTiming < currentFrame + 0.1f)
                     landTiming = currentFrame + 0.1f;
@@ -1132,16 +847,10 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
         break;
     case WALK_STATE_LANDED_B:
         if (contacts & WALK_CONTACT_FOOT0) {
-            int blendFrames =
-                FastFloatToInt((walker->anims[WALK_ANIM_RUN]->footRange[0] * 0.25f + 2.0f) /
-                               (speed / walker->anims[WALK_ANIM_RUN]->speed));
-            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footDown[0] + 1.0f +
-                                            walker->anims[WALK_ANIM_RUN]->footRange[0] * 0.125f -
-                                            walker->anims[WALK_ANIM_RUN]->frame0) %
-                             FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames);
+            int blendFrames = FastFloatToInt((walker->anims[WALK_ANIM_RUN]->footRange[0] * 0.25f + 2.0f) / (speed / walker->anims[WALK_ANIM_RUN]->speed));
+            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footDown[0] + 1.0f + walker->anims[WALK_ANIM_RUN]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_RUN]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames);
             w_2legAnim *anim = walker->anims[WALK_ANIM_RUN];
-            int trigger =
-                MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], (float)startFrame);
+            int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], (float)startFrame);
             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
             walk_ResetLegTwist(walker);
             walker->zVel = 0.0f;
@@ -1159,16 +868,10 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
         break;
     case WALK_STATE_LANDED_A:
         if (contacts & WALK_CONTACT_FOOT0) {
-            int blendFrames =
-                FastFloatToInt((walker->anims[WALK_ANIM_RUN]->footRange[1] * 0.25f + 2.0f) /
-                               (speed / walker->anims[WALK_ANIM_RUN]->speed));
-            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footDown[1] + 1.0f +
-                                            walker->anims[WALK_ANIM_RUN]->footRange[0] * 0.125f -
-                                            walker->anims[WALK_ANIM_RUN]->frame0) %
-                             FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames);
+            int blendFrames = FastFloatToInt((walker->anims[WALK_ANIM_RUN]->footRange[1] * 0.25f + 2.0f) / (speed / walker->anims[WALK_ANIM_RUN]->speed));
+            int startFrame = FastFloatToInt(walker->anims[WALK_ANIM_RUN]->footDown[1] + 1.0f + walker->anims[WALK_ANIM_RUN]->footRange[0] * 0.125f - walker->anims[WALK_ANIM_RUN]->frame0) % FastFloatToInt(walker->anims[WALK_ANIM_RUN]->frames);
             w_2legAnim *anim = walker->anims[WALK_ANIM_RUN];
-            int trigger =
-                MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], (float)startFrame);
+            int trigger = MB_FindNearestAnimTrigger(moby->pClass->animations[anim->anim], (float)startFrame);
             MB_SetAnimation(moby, anim->anim, trigger, blendFrames);
             walk_ResetLegTwist(walker);
             walker->zVel = 0.0f;

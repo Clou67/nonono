@@ -9,6 +9,8 @@ void sound_LoadBankCB(unsigned int bank, unsigned long userData);
 void snd_PauseAllSoundsInGroup(int group);
 void snd_ContinueAllSoundsInGroup(int group);
 extern "C" int snd_FlushSoundCommands(void);
+extern "C" void snd_StopAllStreams(void);
+extern "C" void snd_StreamSafeCheckCDIdle(int wait);
 void snd_StopAllSounds(void);
 void snd_UnloadBank(int bank);
 void snd_ResolveBankXREFS(void);
@@ -76,7 +78,10 @@ struct SoundAudioState {
     unsigned char reverb_delay;
     unsigned char reverb_feedback;
     unsigned char reverb_commands;
-    int pending_commands;
+    union {
+        int pending_commands;
+        MobyInstance *occlusionIgnoreMoby; // ignored by camera-offset collision traces
+    };
     SoundVoice voices[30]; // 0x70
     int soundInstanceCnt; // 0xD90
     SoundInstance *soundInstances;
@@ -93,6 +98,15 @@ struct SoundVoiceWindow {
 };
 
 extern SoundAudioState audioState;
+// The sound options: the stereo/mono choice and the music and sound effect sliders.
+extern int SoundPlaybackMode;
+extern int MusicVolumeSetting;
+extern int SoundVolumeSetting;
+extern "C" void snd_StartSoundSystem(void);
+extern "C" void snd_SetPlaybackMode(int mode);
+extern "C" void snd_SetMixerMode(int mode, int enable);
+extern "C" void snd_PreAllocReverbWorkArea(int cores, int size);
+extern "C" void snd_SetGroupVoiceRange(int group, int first, int last);
 char sound_Update(void);
 void sound_SetupAmbientFunctions(SoundInstance *sound);
 int sound_LevelPlay(int entry, int flags, int owner);
@@ -139,5 +153,13 @@ int sound_Play(SoundDef *sound, int flags, MobyInstance *moby, Vec4 *position, i
 
 extern int LevelSoundCnt;
 int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume);
+
+extern unsigned char FootstepLevelOffsets[];
+int sound_FootstepPlay(int surface, int foot, int variant, int flags, MobyInstance *moby);
+int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass);
+
+void sound_CamOfs(Vec4 *position);
+
+void sound_StopAllSounds(void);
 
 #endif

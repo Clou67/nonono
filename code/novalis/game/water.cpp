@@ -1,14 +1,25 @@
 #include "common.h"
 #include "water.h"
+#include "fastfunc.h"
+
+int WaterBufCurrent __attribute__((section(".sdata"))) = 0;
+int WaterBufPrev = 1;
+int WaterBufShown = 2;
+float WaterLerpT = 1.1f;
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_InitAll);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_CalcGridBsphere);
+void WaterTile_CalcGridBsphere(Vec4 *position, WaterGridBounds *bounds)
+{
+    bounds->x = FastFloatToInt((position->x + WaterGrid.offsetX) * 1024.0f);
+    bounds->y = FastFloatToInt((position->y + WaterGrid.offsetY) * 1024.0f);
+    bounds->z = FastFloatToInt((position->z - 1.0f) * 1024.0f);
+    bounds->radiusX = FastFloatToInt(WaterGrid.radius * 1024.0f);
+    bounds->radiusY = FastFloatToInt(WaterGrid.radius * 1024.0f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_LookupTile);
 
-enum { WATER_WAVE_REFERENCE_SAMPLE = 16, WATER_WAVE_SAMPLE_COUNT = 92 };
-extern float WaterWaveTable[WATER_WAVE_SAMPLE_COUNT];
 
 void WaterWave_ScaleTable(float height)
 {
@@ -19,11 +30,81 @@ void WaterWave_ScaleTable(float height)
         *sample++ *= scale;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_StepSim);
+void WaterTile_StepSim(WaterTile *tiles, int count)
+{
+    int tileIndex = 0;
+    if (count > 0) {
+    do {
+        if (tiles[tileIndex].active) {
+            StageTileBuf((WaterTileBuffer *)0x70000000, &tiles[tileIndex].buffers[WaterBufCurrent]);
+            WaterTile_StepWave((WaterTileBuffer *)0x70000000, tileIndex, WaterBufPrev, tiles);
+        }
+        tileIndex++;
+    } while (tileIndex < count);
+    }
+    int oldCurrent = WaterBufCurrent;
+    WaterBufCurrent = WaterBufPrev;
+    WaterBufPrev = oldCurrent;
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_UpdateWaves);
+void WaterTile_UpdateWaves(WaterTile *tiles, int count)
+{
+    if (WaterLerpT >= 1.0f - WaterGrid.simStep) {
+        WaterLerpT = WaterGrid.simStep;
+        WaterTile_StepSim(tiles, count);
+        WaterBufShown = WaterBufPrev;
+    } else {
+        WaterBufShown = 2;
+        if (count > 0) {
+            WaterTile *tile = tiles;
+            int remaining = count;
+            do {
+                if (tile->active)
+                    WaterTileBufLerp(&tile->buffers[WaterBufShown], &tile->buffers[WaterBufPrev], &tile->buffers[WaterBufCurrent], WaterLerpT);
+                tile++;
+            } while (--remaining);
+        }
+    }
+    WaterLerpT += WaterGrid.simStep;
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_UpdateUVs);
+void WaterTile_UpdateUVs(WaterTile *tile)
+{
+    float offset = tile->scrollU + tile->scrollSpeedU;
+    tile->scrollU = offset;
+    if (1.0f < offset)
+        tile->scrollU = offset - 1.0f;
+
+    if (tile->scrollU < 0.0f)
+        tile->scrollU += 1.0f;
+
+    offset = tile->scrollV + tile->scrollSpeedV;
+    tile->scrollV = offset;
+    if (1.0f < offset)
+        tile->scrollV = offset - 1.0f;
+
+    if (tile->scrollV < 0.0f)
+        tile->scrollV += 1.0f;
+
+    tile->uvAngle0 = FastAddRots(tile->uvAngle0, tile->uvAngularSpeed0);
+    tile->uvAngle1 = FastAddRots(tile->uvAngle1, tile->uvAngularSpeed1);
+    float firstU = tile->scrollU + FastAngleSinF(tile->uvAngle0) * tile->uvAmplitude;
+    float firstV = tile->scrollV + FastAngleCosF(tile->uvAngle0) * tile->uvAmplitude;
+    float secondU = tile->scrollU + FastAngleSinF(tile->uvAngle1) * tile->uvAmplitude;
+    float secondV = tile->scrollV + FastAngleCosF(tile->uvAngle1) * tile->uvAmplitude;
+    for (int index = 0; index < WATER_WAVE_SAMPLE_COUNT; index += 2) {
+        if (WaterUVSelectors[index >> 1] == 0) {
+            WaterWaveTable[index] = WaterBaseUVs[index] + firstU;
+            WaterWaveTable[index + 1] = WaterBaseUVs[index + 1] + firstV;
+        }
+
+        else {
+            WaterWaveTable[index] = WaterBaseUVs[index] + secondU;
+            WaterWaveTable[index + 1] = WaterBaseUVs[index + 1] + secondV;
+        }
+    }
+}
+
 
 void WaterTile_PutDropThunk(WaterTile *tile, int tiles, float x, float y, float radius, float height)
 {
@@ -34,7 +115,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_PutDrop
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_GetHeight);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_BuildVertexGrid);
+void WaterTile_BuildVertexGrid(Vec4 *position)
+{
+    // The VU consumes these packed xyz vertices from PS2 scratchpad RAM.
+    float y = position->y + WaterGrid.offsetY;
+    volatile float *out = (volatile float *)0x70002000;
+    int row = 0;
+    do {
+        int nextRow = row + 1;
+        float x = position->x + WaterGrid.offsetX;
+        float *height = (float *)0x70000010 + nextRow * 24;
+        for (int col = 16; col >= 0; col--) {
+            *out++ = x;
+            *out++ = y;
+            *out++ = *height++ + position->z;
+            x += WaterGrid.stepX;
+        }
+        y += WaterGrid.stepY;
+        row = nextRow;
+    } while (row < 17);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/water", WaterTile_CullAndDrawCell);
 

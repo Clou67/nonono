@@ -115,7 +115,7 @@ void DrawGalaxyMap(int left, int right, int top, int bottom)
             Hud_DrawTexQuad(HudTex_GetFrame(MAP_TEXTURE, MAP_FRAME_MARKER), markerX - 5, markerY - 5, 10, 10, MAP_ALPHA_OPAQUE);
         }
 
-        if (level == MapPage.level) {
+        if (level == Map.level) {
             labelX = markerX + LevelMapMarkers[level].labelOffsetX;
             labelY = markerY + LevelMapMarkers[level].labelOffsetY;
             labelDirection[1] = LevelMapMarkers[level].labelOffsetY;

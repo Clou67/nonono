@@ -56,6 +56,16 @@ enum RenderFlag {
 extern int RenderFlags;
 void FadeToBlack(int frames);
 
+// A world position projected to the GS: x and y in 1/16 pixels, depth scaled to the fog range.
+struct ScreenPoint {
+    float x;
+    float y;
+    float depth;
+};
+
+void ScreenPosFromWorldSpace(ScreenPoint *screen, Vec4 *world);
+int vsync_callback(int count);
+
 // Which scene layers are drawn, and whether their textures are paged into GS memory this frame.
 enum { DRAW_CONFIG_ENABLE_COUNT = 20 };
 
@@ -74,11 +84,11 @@ struct DrawConfig {
             int shrub;
             int moby_texture_paging;
             int mobys;
-            int unk_2C;
+            int gif_texture_paging;
             int moby_vu1_data;
-            int post_draws;
-            int particles;
             int pre_draws;
+            int particles;
+            int post_draws;
             int hud;
             int screen_overlays;
             int aa_blur;
@@ -109,13 +119,17 @@ void EndAuxDrawMode(void);
 
 void RegisterMobyDraw(DrawMobyCallback draw, MobyInstance *moby);
 
-void RegisterPreDraw(DrawMobyCallback draw, MobyInstance *moby);
+void RegisterPostDraw(DrawMobyCallback draw, MobyInstance *moby);
 
 void STUB_00218990(void);
 
 void ResetDebugEnables(void);
 
 void SetupDefaultDrawMovie(int black);
+
+void SetUserViewContext(int width, int height, float fov, float nearClip, float farClip, float fogNear, float fogFar);
+
+void DefaultDraw(void);
 
 void ResetLevelCounters(void);
 
@@ -127,11 +141,25 @@ struct ScreenInsertEffect {
     unsigned long alpha;
 };
 
+// A full-screen colour wash with two alternating stripes of horizontal lines drawn over it.
+struct ScreenColorEffectStripe {
+    int height;
+    unsigned int color;
+    unsigned long alpha;
+};
+
+struct ScreenColorEffect {
+    int enabled;
+    unsigned int color;
+    unsigned long alpha;
+    ScreenColorEffectStripe stripes[2];
+};
+
 // The colour washes the level starts with (space levels get their own).
-extern ScreenInsertEffect ScreenColorEffectDefault __attribute__((section(".data")));
-extern ScreenInsertEffect ScreenColorEffectSpace __attribute__((section(".data")));
-extern ScreenInsertEffect *ScreenColorEffectNow;
-extern ScreenInsertEffect *volatile ScreenColorEffectLevel;
+extern ScreenColorEffect ScreenColorEffectDefault __attribute__((section(".data")));
+extern ScreenColorEffect ScreenColorEffectSpace __attribute__((section(".data")));
+extern ScreenColorEffect *ScreenColorEffectNow;
+extern ScreenColorEffect *volatile ScreenColorEffectLevel;
 
 void ResetDrawGlobals(void);
 void UpdateFog(void);
@@ -161,20 +189,20 @@ extern DrawMobyCallback MobyFnList[];
 extern MobyInstance *MobyFnListArgs[];
 void ExecuteRegisteredMobyFuncs(void);
 
-extern int PostDrawCnt;
-extern void (*PostDrawCallbacks[])(void *);
-extern void *PostDrawArgs[];
-void ExecutePostDraws(void);
+extern int PreDrawCnt;
+extern void (*PreDrawCallbacks[])(void *);
+extern void *PreDrawArgs[];
+void ExecutePreDraws(void);
 
 extern int PostPreDrawCnt;
 extern void (*PostPreDrawCallbacks[])(void *);
 extern void *PostPreDrawArgs[];
 void ExecutePostPreDraws(void);
 
-extern int PreDrawCnt;
-extern DrawMobyCallback PreDrawCallbacks[];
-extern MobyInstance *PreDrawArgs[];
-void ExecutePreDraws(void);
+extern int PostDrawCnt;
+extern DrawMobyCallback PostDrawCallbacks[];
+extern MobyInstance *PostDrawArgs[];
+void ExecutePostDraws(void);
 
 extern unsigned int AlphaPalette[];
 void InitAlphaPal(void);
@@ -202,5 +230,21 @@ void DmaInit(void);
 void resetVif1Gif(void);
 void SetPalMode(void);
 extern int GSbase;
+
+void DrawRectOverlay(int top, int bottom, int left, int right, unsigned long color);
+void DrawScreenInsertEffect(ScreenInsertEffect *effect);
+
+unsigned char *ParseOcclGrid(int x, int y, int z);
+unsigned char *GetOcclGridFromPair(int x0, int y0, int z0, int x1, int y1, int z1, float fraction);
+
+extern int EffectTableCnt;
+extern float WorldEffectDepthBias;
+void FastDrawCulledSet(void);
+void SetupVU1WorldDraw(void);
+void FastDrawMesh_VU(void);
+void DrawWorldEffectsPass(void);
+
+extern unsigned long DrawOverlayStateTag[];
+extern unsigned long DrawOverlayVertexTag[];
 
 #endif

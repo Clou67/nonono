@@ -15,6 +15,9 @@ int Map_RegionVisible_cc08(int endX, int endY);
 
 void map_stub(void);
 
+void Map_RevealAroundPos(char *mask);
+extern int LevelRevealCounts[];
+
 int Map_FindCacheSlotById(int id);
 
 void Map_MoveCacheSlot(int destination, int source);
@@ -60,7 +63,7 @@ struct MapMissionLinks {
 };
 
 extern MapIcon *MapIconsByLevel[19];
-extern int MapUseAlternateLayer __attribute__((section(".sdata")));
+extern int MapUseAlternateLayer;
 extern int MapPanReset[];
 extern MapMissionLinks MapLinks;
 void Map_GetIconLabel(int index, char *text);
@@ -77,5 +80,15 @@ extern int MapRegionUnlockedD590 __attribute__((section(".data")));
 int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float worldZ);
 
 void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsigned char *clearSource, unsigned char *mask);
+
+int Map_UpdateZoomPan(void);
+int Map_ChooseCacheSlotToEvict(void);
+int Map_GetNextMapToPrefetch(void);
+void Map_DecodeLayer(unsigned char *out, unsigned char *data, unsigned char *end, unsigned char *header);
+void RefreshLevelMissionStatus(void);
+void BuildGifTextureDma(void);
+unsigned long QueuePifLoad(int width, int height, char *palette, char *pixels, int clutVram, int vram);
+
+void Map_DecompressMapImage_Raw(unsigned char *out, unsigned char *data);
 
 #endif

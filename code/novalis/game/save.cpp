@@ -13,8 +13,7 @@ int FindOrAssignBoltSourceSlot(int level, int uid)
     if (uid >= 0) {
         uid++;
         index = 63;
-        while (index >= 0 && BoltSources[level][index].uid != uid &&
-               BoltSources[level][index].uid != 0) {
+        while (index >= 0 && BoltSources[level][index].uid != uid && BoltSources[level][index].uid != 0) {
             index--;
         }
 
@@ -161,7 +160,7 @@ void RestoreCheckpoint(void)
     PostUpdateMoby(Hero.moby);
     FastEulerToMtx(&Hero.moby->transform, &Hero.rotation);
     Camera_resetToFollow();
-    RestoreSavedMobyVars();
+    LoadData();
 }
 
 
@@ -191,18 +190,16 @@ void RestoreMobyVarList(MobyVarList *list)
     }
 }
 
-void RestoreSavedMobyVars(void)
+void LoadData(void)
 {
     RestoreMobyVarList(&SavedMobyVars);
 }
 
-void SaveCheckpointMobyVar(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list)
+void RegisterSaveData(void *data, int size, MobyInstance *moby, int isMoby, MobyVarList *list)
 {
     short uid = moby->uid;
     short oClass = moby->oClass;
-    int offset = (short)(isMoby == 1
-                       ? (unsigned int)data - (unsigned int)moby
-                       : (unsigned int)data - (unsigned short)(unsigned int)moby->pVar);
+    int offset = (short)(isMoby == 1 ? (unsigned int)data - (unsigned int)moby : (unsigned int)data - (unsigned short)(unsigned int)moby->pVar);
 
     for (int index = 0; index < list->count; index++) {
         MobyVarEntry *entry = &list->entries[index];

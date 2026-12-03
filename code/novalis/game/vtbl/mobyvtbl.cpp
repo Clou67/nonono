@@ -203,10 +203,10 @@ const MobyUpdateTable mobyupdate_vtbl = {
     {
         // MOBY_HANDLERS_DEFAULT
         {
-            FUN_003040b8,
-            FUN_003040c0,
-            FUN_003040c8,
-            FUN_003040d0,
+            Sucking,
+            Sucked,
+            Blown,
+            AbortSuck,
             FUN_003040f8,
             DeleteMoby_Thunk,
         },

@@ -51,8 +51,7 @@ void SetupFS_AA_buffer(int bx, int by, int sx, int sy, int ofx, int ofy)
     QWORD_HI(regs[2]) = 8;
     QWORD_LO(regs[3]) = 0x100000261UL;
     QWORD_HI(regs[3]) = 0x14;
-    QWORD_LO(regs[4]) = ((long)pAAbuff->drawFBP << 5) | ((unsigned long)((pAAbuff->drawW >> 6) & 0x3F) << 14)
-                     | ((long)pAAbuff->drawPSM << 20) | 0xEA8000000UL;
+    QWORD_LO(regs[4]) = ((long)pAAbuff->drawFBP << 5) | ((unsigned long)((pAAbuff->drawW >> 6) & 0x3F) << 14) | ((long)pAAbuff->drawPSM << 20) | 0xEA8000000UL;
     QWORD_HI(regs[4]) = 6;
     QWORD_LO(regs[5]) = 0x4400000000008010UL;
     QWORD_HI(regs[5]) = 0x5353;
@@ -81,8 +80,7 @@ void SetupFS_AA_buffer(int bx, int by, int sx, int sy, int ofx, int ofy)
     QWORD_HI(regs[1]) = 0x47;
     QWORD_LO(regs[2]) = 0x100000261UL;
     QWORD_HI(regs[2]) = 0x14;
-    QWORD_LO(regs[3]) = ((long)pAAbuff->drawFBP << 5) | ((unsigned long)((pAAbuff->drawW >> 6) & 0x3F) << 14)
-                          | ((long)pAAbuff->drawPSM << 20) | 0xEA8000000UL;
+    QWORD_LO(regs[3]) = ((long)pAAbuff->drawFBP << 5) | ((unsigned long)((pAAbuff->drawW >> 6) & 0x3F) << 14) | ((long)pAAbuff->drawPSM << 20) | 0xEA8000000UL;
     QWORD_HI(regs[3]) = 6;
     QWORD_LO(regs[4]) = 0x4400000000008010UL;
     QWORD_HI(regs[4]) = 0x5353;
@@ -105,8 +103,7 @@ void SetupFS_AA_buffer(int bx, int by, int sx, int sy, int ofx, int ofy)
     QWORD_HI(regs[2]) = 8;
     QWORD_LO(regs[3]) = 0x100000261UL;
     QWORD_HI(regs[3]) = 0x14;
-    QWORD_LO(regs[4]) = ((long)pAAbuff->drawFBP << 5) | ((unsigned long)((pAAbuff->drawW >> 6) & 0x3F) << 14)
-                  | ((long)pAAbuff->drawPSM << 20) | 0xEA8000000UL;
+    QWORD_LO(regs[4]) = ((long)pAAbuff->drawFBP << 5) | ((unsigned long)((pAAbuff->drawW >> 6) & 0x3F) << 14) | ((long)pAAbuff->drawPSM << 20) | 0xEA8000000UL;
     QWORD_HI(regs[4]) = 6;
     QWORD_LO(regs[5]) = 0x4400000000008010UL;
     QWORD_HI(regs[5]) = 0x5353;
@@ -216,8 +213,7 @@ void SetMovieDrawSmallVIFChain(int widthLog2, int heightLog2, int gsAddress)
     aaBuff.auxFBP = gsAddress >> 13;
     aaBuff.auxW = 1 << widthLog2;
     aaBuff.auxH = 1 << heightLog2;
-    AuxBufferTex0 = (unsigned long)(gsAddress >> 8) | ((unsigned long)(1 << bufferWidthLog2) << 14)
-                  | ((unsigned long)widthLog2 << 26) | ((unsigned long)heightLog2 << 30) | (1UL << 34);
+    AuxBufferTex0 = (unsigned long)(gsAddress >> 8) | ((unsigned long)(1 << bufferWidthLog2) << 14) | ((unsigned long)widthLog2 << 26) | ((unsigned long)heightLog2 << 30) | (1UL << 34);
 
     FastMemSetZero(vu1_bufPtr.words, 0xF0);
 

@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "common.h"
+#include "mobyupdate.h"
 #include "path.h"
 #include "vuchain.h"
 #include "mathfunc_inline.h"
@@ -14,9 +15,11 @@
 #include "hud.h"
 #include "libc.h"
 #include "gameglobals.h"
+#include "draw.h"
 #include "memcard.h"
 #include "movie.h"
 #include "loaders.h"
+#include "water.h"
 #include "camera.h"
 #include "part.h"
 #include "sound.h"
@@ -26,11 +29,80 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DropAmmo);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBoltsFromCrate);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetAnimationNoBlend);
+void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame)
+{
+    MobyClass *mobyClass = moby->pClass;
+    MobySeq **sequences = mobyClass->animations;
+    MobySeq **sequence = sequences + animation;
+    int count = (*sequence)->frameCount;
+    moby->updateId = animation;
+    if (frame >= count)
+        frame = count - 1;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetAnimation);
+    moby->previousAnimationFrame = frame;
+    moby->animationFrame = frame + 1;
+    if (moby->animationFrame > (*sequence)->frameCount - 1)
+        moby->animationFrame = (*sequence)->frameCount - 1;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetAnimationFrame);
+    moby->animationId = animation;
+    if (moby->animationFrame >= moby->pClass->animations[animation]->frameCount)
+        moby->animationFrame = 0;
+
+    UpdateMobyFrameData(moby);
+    moby->animSpeed = ((MobySeqFrame *)moby->pPreviousAnimationData)->length;
+    moby->animationFlags &= ~2;
+}
+
+void MB_SetAnimation(MobyInstance *moby, int animation, int frame, int blend)
+{
+    int count = moby->pClass->animations[animation]->frameCount;
+    if (frame >= count) frame = count - 1;
+    if (moby->animationBlend > 0.025f || moby->pAnimationLayers || moby->pManipulators) {
+        int slot = AnimCache_Register(moby);
+        if (slot >= 0) {
+            InterpolateAnimation(moby, slot | 0x300);
+            CopyVec4Inline(&AnimationCachePositions[slot], &moby->transform.v3);
+            if (moby->updateId != 0xFF)
+                moby->previousAnimationId = moby->updateId;
+            moby->updateId = 0xFF;
+            moby->previousAnimationFrame = slot;
+        }
+    }
+    moby->animationFrame = frame;
+    moby->animationId = animation;
+    UpdateMobyFrameData(moby);
+    moby->animIScale = 1.0f;
+    moby->animSpeed = 1.0f / FastIntToFloat(blend);
+    moby->animationBlend = 0.0f;
+    moby->animationFlags &= ~MOBY_ANIMATION_ENDED;
+    moby->soundDesired = moby->pClass->animations[animation]->sound;
+}
+
+void MB_SetAnimationFrame(MobyInstance *moby, int animation, int frame, int blend, int flags)
+{
+    if (moby->animationBlend > 0.025f || moby->pAnimationLayers || moby->pManipulators || (flags & 4)) {
+        int slot = AnimCache_Register(moby);
+        if (slot >= 0) {
+            int interpolation = slot;
+            if (flags & 1) interpolation |= 0x100;
+            if (flags & 2) interpolation |= 0x200;
+            InterpolateAnimation(moby, interpolation);
+            CopyVec4Inline(&AnimationCachePositions[slot], &moby->transform.v3);
+            if (moby->updateId != 0xFF)
+                moby->previousAnimationId = moby->updateId;
+            moby->updateId = 0xFF;
+            moby->previousAnimationFrame = slot;
+        }
+    }
+    moby->animationFrame = frame;
+    moby->animationId = animation;
+    UpdateMobyFrameData(moby);
+    moby->animIScale = 1.0f;
+    moby->animSpeed = 1.0f / FastIntToFloat(blend);
+    moby->animationBlend = 0.0f;
+    moby->animationFlags &= ~MOBY_ANIMATION_ENDED;
+    moby->soundDesired = moby->pClass->animations[animation]->sound;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026C900);
 
@@ -159,9 +231,65 @@ void MB_CosineInterpolateAngVec(float fraction, Vec4 *out, Vec4 *from, Vec4 *to)
     out->z = FastAddRots(from->z, FastSubRots(to->z, from->z) * weight);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DeltAngSpeed);
+float MB_DeltAngSpeed(float current, float target, float *speed, float acceleration, float drag, float maximumSpeed)
+{
+    float difference = FastSubRots(target, current);
+    float steering = difference / 0.15707964f;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDeltAngSpeed);
+    if (steering > 1.0f)
+        steering = 1.0f;
+
+    else if (steering < -1.0f)
+        steering = -1.0f;
+
+    *speed += acceleration * steering - drag * *speed;
+
+    if (maximumSpeed != 0.0f) {
+        if (*speed > maximumSpeed)
+            *speed = maximumSpeed;
+
+        else if (*speed < -maximumSpeed)
+            *speed = -maximumSpeed;
+    }
+
+    if (*speed > FastAbsF(difference))
+        *speed = FastAbsF(difference);
+
+    else if (*speed < -FastAbsF(difference))
+        *speed = -FastAbsF(difference);
+
+    return FastAddRots(current, *speed);
+}
+
+void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float acceleration, float drag, float maximumSpeed)
+{
+    float difference = FastSubRots(target, moby->rotation.z);
+    float steering = difference / 0.15707964f;
+
+    if (steering > 1.0f)
+        steering = 1.0f;
+
+    else if (steering < -1.0f)
+        steering = -1.0f;
+
+    *speed += acceleration * steering - drag * *speed;
+
+    if (maximumSpeed != 0.0f) {
+        if (*speed > maximumSpeed)
+            *speed = maximumSpeed;
+
+        else if (*speed < -maximumSpeed)
+            *speed = -maximumSpeed;
+    }
+
+    if (*speed > FastAbsF(difference))
+        *speed = FastAbsF(difference);
+
+    else if (*speed < -FastAbsF(difference))
+        *speed = -FastAbsF(difference);
+
+    moby->rotation.z = FastAddRots(moby->rotation.z, *speed);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D1C0);
 
@@ -336,7 +464,31 @@ int MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *mo
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DE78);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MoveAndCollide2);
+int MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement)
+{
+    int resultFlags = 0;
+    FastVecZero(movement);
+    if (FastVec3Dist(&moby->pos, target) < vars->distThresh)
+        resultFlags = 4;
+
+    float targetHeading = FastArcTan(target->x - moby->pos.x, target->y - moby->pos.y);
+    OrganicDeltAngSpeed(moby, targetHeading, &vars->turnSpeed, vars->turnAccel, vars->turnDeccel, vars->turnLimit);
+    float headingError = FastDiffRots(targetHeading, moby->rotation.z);
+    if (vars->heading <= headingError)
+        resultFlags |= 0x10;
+
+    FastDecTimer(vars->moveTimer);
+    if (headingError < vars->heading && vars->moveTimer < FastScaleRoundInt(4))
+        vars->moveTimer = FastScaleRoundInt(4);
+
+    if (vars->moveTimer != 0) {
+        resultFlags |= MB_MoveAndCollide(moby, vars, target, movement, (vars->heading - headingError) / vars->heading);
+        if (0.1f < headingError)
+            resultFlags &= ~2;
+    }
+
+    return resultFlags;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DFF8);
 
@@ -385,7 +537,46 @@ TEXT_PADDING(0, 0, 0, 0, 0, 0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetFirstMobyInGroup);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetNextMobyInGroup);
+int MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int includeNegative, int requireNegative)
+{
+    *next = 0;
+    if (target != MobyGroupCurMoby) {
+        if (MobySdata15FFF4 < target->group)
+            goto fail;
+
+        MobyGroupCurMoby = 0;
+        MobyGroupCurEntry = MobyGroupEntries[target->group];
+        if (MobyGroupCurEntry == 0) {
+        fail:
+            return -1;
+        }
+
+        MobyGroupCurEntry--;
+        do {
+            MobyGroupCurEntry++;
+            MobyGroupCurIndex = (unsigned short)*MobyGroupCurEntry & 0x7FFF;
+            MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
+            if (*MobyGroupCurEntry < 0)
+                return -1;
+        } while (target != MobyGroupCurMoby);
+    } else if (*MobyGroupCurEntry < 0) {
+        goto fail;
+    }
+
+    do {
+        MobyGroupCurEntry++;
+        MobyGroupCurIndex = (unsigned short)*MobyGroupCurEntry & 0x7FFF;
+        MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
+        *next = MobyGroupCurMoby;
+        int negative = (signed char)MobyGroupCurMoby->state < 0;
+        if ((includeNegative == 0 && requireNegative == 0 && negative == 0) ||
+            (includeNegative != 0 && (requireNegative == 0 || negative != 0)))
+            return 0;
+    } while (*MobyGroupCurEntry >= 0);
+
+    *next = 0;
+    return -1;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E3A0);
 
@@ -476,7 +667,26 @@ float MB_CollLineWrapper(Vec4 *position)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E6B8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", PointInsideComplexPoly);
+int PointInsideComplexPoly(Vec4 *point, Vec4 *vertices, int vertexCount)
+{
+    int inside = 0;
+    int next = 0;
+
+    for (int index = 0; index < vertexCount; index++) {
+        float currentY = vertices[index].y;
+
+        next++;
+        if (next == vertexCount)
+            next = 0;
+
+        if ((currentY < point->y && point->y <= vertices[next].y) || (vertices[next].y < point->y && point->y <= currentY)) {
+            if (vertices[index].x + (point->y - vertices[index].y) / (vertices[next].y - vertices[index].y) * (vertices[next].x - vertices[index].x) < point->x)
+                inside = !inside;
+        }
+    }
+
+    return inside;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E790);
 
@@ -515,15 +725,94 @@ void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int damageFlags,
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", DamageSphereAtPos);
 
+extern COLL_DAM_OUT CollDamageList[];
+
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollDamageMobyDirect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollDamageMobyDirect_2);
+void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int damageFlags, Vec4 *position, Vec4 *momentum, float damageHp)
+{
+    int slot = CollOutput.damageNext;
+
+    if (target->hitSlot != 0xFF) {
+        COLL_DAM_OUT *existing = &CollDamageList[target->hitSlot];
+
+        if (existing->pMoby == target && damageHp < existing->damageHp)
+            return;
+    }
+
+    COLL_DAM_OUT *damage = &CollDamageList[slot];
+
+    damage->pDamager = damager;
+    damage->damageFlags = damageFlags;
+    damage->damageHp = damageHp;
+    damage->pMoby = target;
+    damage->shotUID = 0;
+
+    if (FastVec3Length2(momentum) > 0.0001f)
+        damage->flags = 1;
+
+    else
+        damage->flags = 0;
+
+    CopyVec4Inline(&CollDamageList[slot].ip, position);
+    CopyVec4Inline(&CollDamageList[slot].momentum, momentum);
+
+    target->hitSlot = slot;
+    CollOutput.damageNext = (slot + 1) & 0x3F;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EBE0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollLineMulti);
+// Sweeps a line segment from its start to its end in the given number of steps, testing each
+// step against the collision world; returns 1 on the first hit.
+int MB_CollLineMulti(Vec4 *endA, Vec4 *endB, Vec4 *startA, Vec4 *startB, MobyInstance *ignore, COLL_DAM_IN *damage, int steps)
+{
+    Vec4 deltaA;
+    Vec4 deltaB;
+    Vec4 lineA;
+    Vec4 lineB;
+    int index = 0;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollWaterHeight);
+    float step = 1.0f / FastIntToFloat(steps);
+    FastSubVec3(&deltaA, endA, startA);
+    FastSubVec3(&deltaB, endB, startB);
+
+    float fraction = step;
+    for (; index < steps; index++) {
+        FastVec3Scale(&lineA, &deltaA, fraction);
+        FastVec3Scale(&lineB, &deltaB, fraction);
+        FastVec3Add(&lineA, &lineA, startA);
+        FastVec3Add(&lineB, &lineB, startB);
+
+        if (CollLine(&lineA, &lineB, 0, ignore, damage))
+            return 1;
+
+        fraction += step;
+    }
+
+    return 0;
+}
+
+float CollWaterHeight(Vec4 *point, Vec4 *normal)
+{
+    if (WaterTileCnt != 0) {
+        float height = point->z;
+        if (WaterTile_GetHeight(&height, point->x, point->y, height))
+            return height;
+    }
+
+    if (CollWaterDiscActive != 0 && FastAbsF(point->z - CollWaterDisc.z) < 0.5f && FastVec3DistLen(point, &CollWaterDisc) < CollWaterDisc.w) {
+        if (normal)
+            FastVecUnitW(normal);
+
+        return CollWaterDisc.z;
+    }
+
+    if (normal)
+        FastVecUnitW(normal);
+
+    return point->z;
+}
 
 void FastQuatToEuler(Vec4 *out, float angle, int axis);
 void FastQuaternionMult(Vec4 *out, Vec4 *left, Vec4 *right);
@@ -539,7 +828,26 @@ void MB_QuatToEuler(Vec4 *out, Vec4 *angles)
     FastQuaternionMult(out, out, &zRotation);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_RegisterLameShadow);
+void MB_RegisterLameShadow(MobyInstance *moby, float radius)
+{
+    if (!moby->drawn || LameShadowCount >= 32)
+        return;
+
+    CopyVec4Inline(&LameShadows[LameShadowCount].position, &moby->pos);
+    float height = MB_CollLineDown(&moby->pos, 0.5f, 0);
+    if (!CollHotspot())
+        return;
+
+    LameShadows[LameShadowCount].position.z = height + 0.025f;
+    CopyVec4Inline(&LameShadows[LameShadowCount].normal, &MemSlots.collisionNormal);
+    float fade = (8.0f - FastAbsF(moby->pos.z - height)) * 0.125f;
+    if (fade < 0.25f)
+        fade = 0.25f;
+
+    LameShadow *shadow = &LameShadows[LameShadowCount];
+    LameShadowCount++;
+    shadow->position.w = radius * fade;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EFF0);
 
@@ -626,8 +934,7 @@ float MB_computeLobVelocity(Vec4 *from, Vec4 *to, float speed, float gravity, fl
 int MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int maxPoints, Vec4 *pPoints, int primMask)
 {
     enum HitShape {
-        SHAPE_INLINE_CENTER_SPHERE = 0x0, SHAPE_INLINE_CENTER_SPHERE_ALT = 1, SHAPE_INDEXED_CENTER_SPHERE = 0x2, SHAPE_XY_DISK_WITH_Z_EXTENT = 0x3, SHAPE_ENDPOINT_SEGMENT_WITH_BALL_OFFSET = 0x4
-    };
+        SHAPE_INLINE_CENTER_SPHERE = 0x0, SHAPE_INLINE_CENTER_SPHERE_ALT = 1, SHAPE_INDEXED_CENTER_SPHERE = 0x2, SHAPE_XY_DISK_WITH_Z_EXTENT = 0x3, SHAPE_ENDPOINT_SEGMENT_WITH_BALL_OFFSET = 0x4 };
 
     float pVols[20];
     CollPrim *pCollPtrs[20];
@@ -872,7 +1179,48 @@ float AccelDelt(float &val, float target, float &speed, float gain, float damp, 
     return remaining;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDelt);
+float OrganicDelt(float *value, float *velocity, float target, float acceleration, float braking, float maximumSpeed)
+{
+    float distance = target - *value;
+    float stoppingDistance;
+    float desiredSpeed;
+    float remainingDistance;
+
+    if (*velocity * distance >= 0.0f && distance != 0.0f) {
+        stoppingDistance = *velocity * *velocity / braking * 0.5f;
+        if (FastAbsF(distance) < stoppingDistance) {
+            if (stoppingDistance < FastAbsF(distance) + FastAbsF(*velocity))
+                Delt(*velocity, 0.0f, braking);
+
+            else
+                Delt(*velocity, 0.0f, braking * 1.1f);
+        }
+
+        else {
+            desiredSpeed = FastFSqrt(2.0f * braking * distance);
+            if (maximumSpeed < desiredSpeed)
+                desiredSpeed = maximumSpeed;
+
+            if (distance < 0.0f)
+                Delt(*velocity, -desiredSpeed, acceleration);
+
+            else
+                Delt(*velocity, desiredSpeed, acceleration);
+        }
+        remainingDistance = FastAbsF(distance);
+        if (FastAbsF(*velocity) < remainingDistance) {
+            *value += *velocity;
+            return *velocity;
+        }
+        *value = target;
+        return distance;
+    }
+
+    Delt(*velocity, 0.0f, braking);
+    *value += *velocity;
+    return *velocity;
+}
+
 
 static const float SAME_ANGLE = 0.001745329238474369f;
 static const float FULL_ROTATION = 6.283185307179586f;
@@ -924,7 +1272,51 @@ float AccelDeltAng(float &val, float target, float &speed, float gain, float dam
     return remaining;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDeltAng);
+float OrganicDeltAng(float *value, float target, float *velocity, float acceleration, float braking, float maximumSpeed)
+{
+    float distance = FastSubRots(target, *value);
+    float stoppingDistance;
+    float desiredSpeed;
+    float remainingDistance;
+
+    if (*velocity * distance >= 0.0f && distance != 0.0f) {
+        stoppingDistance = *velocity * *velocity / braking * 0.5f;
+        if (FastAbsF(distance) < stoppingDistance) {
+            if (stoppingDistance < FastAbsF(distance) + FastAbsF(*velocity))
+                Delt(*velocity, 0.0f, braking);
+
+            else
+                Delt(*velocity, 0.0f, braking * 1.1f);
+        }
+
+        else {
+            desiredSpeed = FastFSqrt(2.0f * braking * distance);
+            if (maximumSpeed < desiredSpeed)
+                desiredSpeed = maximumSpeed;
+
+            if (distance < 0.0f)
+                DeltAng(*velocity, -desiredSpeed, acceleration, 0);
+
+            else
+                DeltAng(*velocity, desiredSpeed, acceleration, 0);
+        }
+        remainingDistance = FastAbsF(distance);
+        if (FastAbsF(*velocity) < remainingDistance) {
+            *value = FastAddRots(*velocity, *value);
+            return *velocity;
+        }
+        *value = target;
+        return distance;
+    }
+
+    DeltAng(*velocity, 0.0f, braking, 0);
+    *value = FastAddRots(*velocity, *value);
+    return *velocity;
+}
+
+
+// Retail alignment words after OrganicDeltAng.
+TEXT_PADDING(0x00000000, 0x00000000);
 
 unsigned int Float_To_RGBA(float r, float g, float b, float alpha)
 {
@@ -1039,12 +1431,36 @@ ReactVars *MB_GetReactVars(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MistDeathEffect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_StartKick);
+void MB_StartKick(MobyInstance *moby, KickVars *kick, int animation, int flags, int frame, float direction)
+{
+    enum { KICK_NO_COLLISION = 0x20, KICK_ANIMATION_AT_FRAME = 2, KICK_TIMEOUT = 300 };
+    kick->kickVel.x = FastAngleSinF(direction) * kick->xySpeed;
+    kick->kickVel.y = FastAngleCosF(direction) * kick->xySpeed;
+    kick->kickVel.z = kick->zSpeed;
+    kick->kickVel.w = 1.0f;
+    kick->faceAng = FastAddRots(direction, 3.1415927f);
+    kick->faceSpeed = 0.0f;
+    kick->timeout = FastScaleRoundInt(KICK_TIMEOUT);
+    kick->stage = 0;
+    kick->kickActive = 1;
+
+    TargetVars *target = MB_GetTargetVars(moby);
+
+    if (target && target->hitPoints == 0.0f) {
+        kick->flag |= KICK_NO_COLLISION;
+        moby->pCollPrims = 0;
+    }
+
+    if (kick->flag & KICK_ANIMATION_AT_FRAME)
+        MB_SetAnimationFrame(moby, animation, frame, flags, 1);
+
+    else
+        MB_SetAnimation(moby, animation, frame, flags);
+}
 
 int MB_UpdateKick(MobyInstance *moby, KickVars *motion)
 {
-    enum { MOTION_RISING = 0,
-           MOTION_FALLING = 1, MOTION_GROUNDED = 2 };
+    enum { MOTION_RISING = 0, MOTION_FALLING = 1, MOTION_GROUNDED = 2 };
     Vec4 sweepStart;
     Vec4 heightProbe;
     Vec4 collisionProbe;
@@ -1256,9 +1672,67 @@ void MB_AxisAngleToQuat(Vec4 *quaternion, Vec4 *axis, float angle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ClampVecToPlanes);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetOrientationMtx);
+void FastEulerToMtx2(Mtx4 *matrix, Vec4 *rotation);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_UpdateLightsTransition);
+void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *rotation)
+{
+    Mtx4 undo;
+    Mtx4 local;
+    Vec4 angles;
+
+    CopyVec4(&local.v0, &matrix->v0);
+    CopyVec4(&local.v1, &matrix->v1);
+    CopyVec4(&local.v2, &matrix->v2);
+    CopyVec4(&local.v3, &matrix->v3);
+
+    FastVecZero(&local.v3);
+    local.v3.w = 1.0f;
+
+    float yaw = FastArcTan(local.v0.x, local.v0.y);
+    angles.x = 0.0f;
+    angles.y = 0.0f;
+    angles.z = -yaw;
+    FastEulerToMtx1(&undo, &angles);
+    FastMtxTransform(&local, &undo, &local);
+
+    float pitch = FastArcTan(local.v0.x, -local.v0.z);
+    angles.x = 0.0f;
+    angles.z = 0.0f;
+    angles.y = -pitch;
+    FastEulerToMtx2(&undo, &angles);
+    FastMtxTransform(&local, &undo, &local);
+
+    float roll = FastArcTan(local.v1.y, local.v1.z);
+    angles.y = 0.0f;
+    angles.x = -roll;
+    angles.z = 0.0f;
+
+    rotation->z = yaw;
+    rotation->y = pitch;
+    rotation->x = roll;
+}
+
+void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transition)
+{
+    int previous = transition->timer;
+    if (!previous || transition->restart) {
+        transition->timer = FastScaleRoundInt(transition->duration);
+        transition->restart = 0;
+        if (previous) {
+            int duration = FastScaleRoundInt(transition->duration);
+            float oldDuration = FastIntToFloat(FastScaleRoundInt(transition->previousDuration));
+            transition->timer = FastFloatToInt((float)duration * ((float)previous / oldDuration));
+            if (transition->timer <= 0)
+                transition->timer = 1;
+        } else {
+            int red, green, blue;
+            GetColorOfMoby(moby, &red, &green, &blue);
+            transition->red = red;
+            transition->green = green;
+            transition->blue = blue;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ColorDyingMoby);
 
@@ -1282,9 +1756,109 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0027292C)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DistIgnoreSmallZ);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SegmentPushDist2D);
+float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end)
+{
+    Vec4 delta;
+    Vec4 normal;
+    Vec4 planarStart;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SegmentPush);
+    FastSubVec3(&delta, start, end);
+    normal.x = -delta.y;
+    normal.y = delta.x;
+    normal.z = 0.0f;
+    CopyVec4Inline(&planarStart, start);
+    planarStart.z = 0.0f;
+    FastVec3RSqrtScale(&normal, &normal, 1.0f);
+    float distance = -FastVec3Dot(&normal, &planarStart) + (normal.x * point->x + normal.y * point->y);
+    out->x = point->x - distance * normal.x;
+    out->y = point->y - distance * normal.y;
+    out->z = 0.0f;
+
+    float *projected = &out->x;
+    float *startAxis = &start->x;
+    float *endAxis = &end->x;
+    int axis;
+    for (axis = 0; axis < 2; axis++) {
+        if ((projected[axis] > startAxis[axis] && projected[axis] > endAxis[axis]) || (projected[axis] < startAxis[axis] && projected[axis] < endAxis[axis]))
+            break;
+    }
+
+    if (axis < 2) {
+        if (FastVec3DistLen(out, start) < FastVec3DistLen(out, end)) {
+            CopyVec4Inline(out, start);
+            out->z = 0.0f;
+        }
+
+        else {
+            CopyVec4Inline(out, end);
+            out->z = 0.0f;
+        }
+    }
+    return FastVec3DistLen(point, out);
+}
+
+
+float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float tolerance)
+{
+    Vec4 workspace[2];
+    Vec4 direction;
+    Vec4 pointCopy;
+    Vec4 outCopy;
+    float *projected;
+    float *startAxis;
+    float *endAxis;
+    float planarDistance;
+    float queryDot;
+    float startDot;
+    int axis;
+
+    if (tolerance > 0.0f && FastAbsF(point->z - start->z) < tolerance && FastAbsF(point->z - end->z) < tolerance) {
+        planarDistance = MB_SegmentPushDist2D(out, point, start, end);
+        tolerance = FastVec3DistLen(start, out);
+        startDot = FastVec3DistLen(start, end);
+        CopyVec4(&workspace[0], start);
+        CopyVec4(&workspace[1], end);
+        Lerp_vec4(out, &workspace[0], &workspace[1], tolerance / startDot);
+        return planarDistance;
+    }
+
+    FastSubVec3(&workspace[0], end, start);
+    CopyVec4(&workspace[1], start);
+    FastVec3Normalize(&workspace[0], &workspace[0], 1.0f);
+    CopyVec4Inline(&direction, &workspace[0]);
+    queryDot = -FastVec3Dot(point, &workspace[0]);
+    startDot = FastVec3Dot(&workspace[1], &direction);
+    FastVec3Scale(out, &workspace[0], -(queryDot + startDot) / FastVec3Dot(&workspace[0], &direction));
+    FastVec3Add(out, out, &workspace[1]);
+    axis = 0;
+    endAxis = &end->x;
+    startAxis = &start->x;
+    projected = &out->x;
+    do {
+        if (*projected > *startAxis && *endAxis < *projected)
+            break;
+
+        if (*projected < *startAxis && *projected < *endAxis)
+            break;
+
+        axis++;
+        endAxis++;
+        startAxis++;
+        projected++;
+    } while (axis < 3);
+
+    if (axis < 3) {
+        if (FastVec3Dist(out, start) < FastVec3Dist(out, end))
+            CopyVec4Inline(out, start);
+
+        else
+            CopyVec4Inline(out, end);
+    }
+    CopyVec4(&pointCopy, point);
+    CopyVec4(&outCopy, out);
+    return MB_DistIgnoreSmallZ(&pointCopy, &outCopy, 0.0f);
+}
+
 
 float MB_DistIgnoreSmallZ(Vec4 *first, Vec4 *second, float tolerance);
 int MB_PathMoveDist(MobyPath *path, Vec4 *position, int *segment, float *fraction, float distance, int wrap);
@@ -1444,8 +2018,7 @@ int MB_isCrate(MobyInstance *pMoby)
     if (pMoby < MobyInstances || pMoby > MobyInstanceEnd)
         return 0;
 
-    return (unsigned int)(pMoby->oClass - OCLASS_CRATE_FIRST)
-        <= OCLASS_CRATE_LAST - OCLASS_CRATE_FIRST;
+    return (unsigned int)(pMoby->oClass - OCLASS_CRATE_FIRST) <= OCLASS_CRATE_LAST - OCLASS_CRATE_FIRST;
 }
 
 enum {
@@ -1463,16 +2036,13 @@ bool MB_isAmmo(MobyInstance *moby)
 {
     short oClass = moby->oClass;
 
-    if (oClass == OCLASS_BOMB_GLOVE_AMMO || oClass == OCLASS_DEVASTATOR_AMMO ||
-        oClass == OCLASS_VISIBOMB_AMMO || oClass == OCLASS_BLASTER_AMMO ||
-        oClass == OCLASS_PYROCITOR_AMMO || oClass == OCLASS_MINE_GLOVE_AMMO ||
-        oClass == OCLASS_TESLA_CLAW_AMMO || oClass == OCLASS_GLOVE_OF_DOOM_AMMO)
+    if (oClass == OCLASS_BOMB_GLOVE_AMMO || oClass == OCLASS_DEVASTATOR_AMMO || oClass == OCLASS_VISIBOMB_AMMO || oClass == OCLASS_BLASTER_AMMO || oClass == OCLASS_PYROCITOR_AMMO || oClass == OCLASS_MINE_GLOVE_AMMO || oClass == OCLASS_TESLA_CLAW_AMMO || oClass == OCLASS_GLOVE_OF_DOOM_AMMO)
         return true;
 
     return false;
 }
 
-void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float damageRadius, float damageHp, int burstCount, int particlePairCount, int smokeCount, float glowScale, float whiteGlowScale, float minGlowDistance, float scale, int sound, float pointlight_radius, int shakeCamera, int debrisCount, int reductionLevel, unsigned char colorSwap)
+void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float damageRadius, float damageHp, int burstCount, int particlePairCount, int smokeCount, float glowScale, float whiteGlowScale, float minGlowDistance, float scale, int sound, float pointlightRadius, int shakeCamera, int debrisCount, int reductionLevel, unsigned char colorSwap)
 {
     Vec4 baseVelocity;
     Vec4 cameraDelta;
@@ -1639,16 +2209,16 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
     if (pMoby != 0 && sound != -1)
         sound_PlayMobySound(sound, 0, pMoby);
 
-    if (pointlight_radius != 0.0f) {
+    if (pointlightRadius != 0.0f) {
         if (reductionLevel == 0) {
             Vec4 sphere;
             CopyVec4Inline(&sphere, pos);
-            sphere.w = pointlight_radius;
+            sphere.w = pointlightRadius;
             if (FastBsphereCheck(&sphere, 100.0f) != -1) {
-                if (0.0f < pointlight_radius) {
-                    DefaultExplosionFlash.radius_peak = pointlight_radius;
-                    DefaultExplosionFlash.radius_min = pointlight_radius;
-                    DefaultExplosionFlash.radius_start = pointlight_radius;
+                if (0.0f < pointlightRadius) {
+                    DefaultExplosionFlash.radius_peak = pointlightRadius;
+                    DefaultExplosionFlash.radius_min = pointlightRadius;
+                    DefaultExplosionFlash.radius_start = pointlightRadius;
                 }
 
                 else {
@@ -1836,11 +2406,71 @@ TrackVars *MB_GetTrackVars(MobyInstance *moby)
     return ((SubVars *)moby->pVar)->trVars;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_TransformBetweenFrames);
+int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+{
+    TrackVars *track = MB_GetTrackVars(platform);
+    if (!track)
+        return 0;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformLocalToWorld);
+    Mtx4 platformMatrix;
+    Mtx4 objectMatrix;
+    FastEulerToMtx1(&platformMatrix, &track->rot);
+    FastVec3Add(outPosition, position, &track->disp);
+    FastSubVec3(outPosition, outPosition, &platform->pos);
+    FastVecMtx3Mult(outPosition, outPosition, &platformMatrix);
+    FastVec3Add(outPosition, outPosition, &platform->pos);
+    FastEulerToMtx1(&objectMatrix, rotation);
+    FastMtxTransform(&objectMatrix, &platformMatrix, &objectMatrix);
+    MB_GetOrientationMtx(&objectMatrix, outRotation);
+    return 1;
+}
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PlatformWorldToLocal);
+int MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+{
+    Mtx4 platformMatrix;
+    Mtx4 objectMatrix;
+    Vec4 adjustment;
+    TrackVars *track = MB_GetTrackVars(platform);
+    if (!track)
+        return 0;
+
+    FastVecMtx3Mult(outPosition, position, &platform->transform);
+    FastVec3Add(outPosition, outPosition, &platform->pos);
+    FastEulerToMtx1(&objectMatrix, rotation);
+    FastMtx3x4Copy(&platformMatrix, &platform->transform);
+    FastMtxTransform(&objectMatrix, &platformMatrix, &objectMatrix);
+    MB_GetOrientationMtx(&objectMatrix, outRotation);
+    if (track->flags & 4) {
+        FastVec3Add(outPosition, outPosition, &track->disp);
+        MB_PlatformWorldToLocal(moby, platform, outPosition, outRotation, position, rotation);
+        return 1;
+    }
+
+    if (moby->mClass != 0 && moby->mClass < platform->mClass) {
+        CopyVec4Inline(&adjustment, &track->disp);
+        ClampVec3Magnitude(&adjustment, 1.0f);
+        FastVec3Add(outPosition, outPosition, &adjustment);
+    }
+
+    return 1;
+}
+
+int MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+{
+    if (!MB_GetTrackVars(platform))
+        return 0;
+
+    Mtx4 inverse;
+    Vec4 relative;
+    Mtx4 objectMatrix;
+    FastSubVec3(&relative, position, &platform->pos);
+    FastMtx3Transpose(&inverse, &platform->transform);
+    FastTransformVec4(outPosition, &relative, &inverse);
+    FastEulerToMtx1(&objectMatrix, rotation);
+    FastMtxTransform(&objectMatrix, &inverse, &objectMatrix);
+    MB_GetOrientationMtx(&objectMatrix, outRotation);
+    return 1;
+}
 
 void MB_GetOrientation(Vec4 *rotation, Vec4 *position, Vec4 *firstRotation, Vec4 *secondRotation)
 {
@@ -2125,11 +2755,65 @@ void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned i
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", SetNtscPalTiming);
+void SetNtscPalTiming(int pal)
+{
+    if (pal == 0) {
+        videoModePal = 0;
+        transStepScale = 1.0f;
+        transStepScaleSq = 1.0f;
+        animationSpeed = 1.0f;
+        frameTime = 0.016666668f;
+        frameTimeSq = 0.00027777778f;
+        frameTimeCube = 0.0000046296295f;
+        BlinkFrames = 5;
+        frameSeconds = 0.016666668f;
+
+        return;
+    }
+
+    videoModePal = 1;
+    transStepScale = 1.2f;
+    transStepScaleSq = 1.44f;
+    animationSpeed = 0.8333333f;
+    frameTime = 0.020000001f;
+    frameTimeSq = 0.00040000002f;
+    frameTimeCube = 0.000008f;
+    BlinkFrames = 6;
+    frameSeconds = 0.02f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276378);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_compressVector);
+void MB_compressVector(Vec4 *vector, unsigned int *packed)
+{
+    float largest = FastAbsF(vector->x);
+    float second = FastAbsF(vector->y);
+    float third = FastAbsF(vector->z);
+    if (second < largest)
+        second = largest;
+
+    float maximum;
+    if (third < second)
+        maximum = second;
+
+    else
+        maximum = third;
+
+    int scale = FastFloatToInt(maximum * 10000.0f / 63.0f);
+    if (scale >= 256)
+        scale = 255;
+
+    if (scale <= 0)
+        scale = 1;
+
+    Vec4 result;
+    float inverse = 1.0f / (scale * 0.0001f);
+    result.w = scale;
+    result.x = vector->x * inverse + 127.0f;
+    result.y = vector->y * inverse + 127.0f;
+    result.z = vector->z * inverse + 127.0f;
+    *packed = FastVectorToPackedChars(&result);
+}
 
 void MB_decompressVector(Vec4 *vector, unsigned int *packed)
 {
@@ -2181,7 +2865,50 @@ int MB_MayaFrameTrigger(MobyInstance *pMoby, float frameTrig)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_LineCrossesSpline);
+int MB_LineCrossesSpline(int pathIndex, Vec4 *start, Vec4 *end)
+{
+    Mtx3 basis;
+    Vec4 previousPoint;
+    Vec4 currentPoint;
+    Vec4 *previous;
+    Vec4 *current;
+    MobyPath **pathSlot;
+    int index = 1;
+    float crossing;
+    float zero;
+
+    FastSubVec3(&basis.v0, end, start);
+    basis.v0.z = 0.0f;
+    FastVec3Normalize(&basis.v0, &basis.v0, 1.0f / FastVec3Length2(&basis.v0));
+    FastVecZero(&basis.v1);
+    basis.v1.x = basis.v0.y;
+    basis.v1.y = -basis.v0.x;
+    FastVecZero(&basis.v2);
+    pathSlot = &Splines[pathIndex];
+    basis.v2.z = 1.0f;
+    FastSubVec3(&previousPoint, &(*pathSlot)->points[0], start);
+    FastVecMtx3Mult(&previousPoint, &previousPoint, &basis);
+    previous = &previousPoint;
+    current = &currentPoint;
+    if (index < (*pathSlot)->pointCount) {
+        zero = 0.0f;
+        do {
+            FastSubVec3(current, &(*pathSlot)->points[index], start);
+            FastVecMtx3Mult(current, current, &basis);
+            if (previousPoint.w != zero || currentPoint.w != zero) {
+                if (currentPoint.y * previousPoint.y < 0.0f) {
+                    crossing = (previousPoint.x - currentPoint.x) / (previousPoint.y - currentPoint.y) * -currentPoint.y + currentPoint.x;
+                    if (crossing > 0.0f && crossing < 1.0f)
+                        return 1;
+                }
+            }
+            CopyVec4Inline(previous, current);
+            index++;
+        } while (index < (*pathSlot)->pointCount);
+    }
+    return 0;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineIntersect);
 
@@ -2214,7 +2941,35 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollideSpli
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineFindRouteNode);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathPosAtDist);
+void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int *node, float *remaining, Vec4 *out)
+{
+    Vec4 point;
+
+    int segment = FastFloatToInt(distance / spacing);
+    *node = segment;
+
+    if (segment >= path->pointCount - 1) {
+        *node = path->pointCount - 1;
+        *remaining = 0.0f;
+        CopyVec4(out, &path->points[*node]);
+    }
+
+    else if (segment < 0) {
+        *node = 0;
+        *remaining = 0.0f;
+        CopyVec4(out, &path->points[*node]);
+    }
+
+    else {
+        *remaining = distance - FastIntToFloat(segment) * spacing;
+
+        FastSubVec3(&point, &path->points[*node + 1], &path->points[*node]);
+        CopyVec4(out, &point);
+        FastVec3Normalize(out, out, *remaining);
+        FastVec3Add(&point, out, &path->points[*node]);
+        CopyVec4(out, &point);
+    }
+}
 
 void FastEulerToMtx1(Mtx4 *out, Vec4 *angles);
 void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *out);
@@ -2245,7 +3000,34 @@ void CreateMotionBlur(MobyInstance *pMoby, MotionBlur *blur)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", AddMotionBlurElem);
+void AddMotionBlurElem(MotionBlur *blur, int alpha, int delay)
+{
+    if (blur->count == 4)
+        return;
+
+    if (delay >= 9)
+        return;
+
+    MobyInstance *copy = CreateMoby((short)blur->pMoby->oClass);
+    if (!copy)
+        return;
+
+    copy->drawDistance = blur->pMoby->drawDistance;
+    copy->lights = blur->pMoby->lights;
+    copy->drawn = 1;
+    copy->modeBits = 0x80A;
+    copy->updateDistance = 0;
+    copy->collision = 0;
+
+    if ((short)copy->oClass == 0)
+        copy->lodTransition = 0;
+
+    copy->alpha = alpha;
+    blur->delay[blur->count] = delay;
+    blur->alpha[blur->count] = alpha;
+    blur->copies[blur->count] = copy;
+    blur->count++;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", UpdateMotionBlur);
 
@@ -2277,7 +3059,13 @@ void MB_BobMotion(MobyInstance *moby, float *phase, float *offset, float height,
     moby->pos.z += *offset;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SwingMotion);
+void MB_SwingMotion(MobyInstance *moby, float *phase, float *direction, float amplitude, float phaseStep, float directionStep)
+{
+    moby->rotation.x = amplitude * FastAngleCosF(*phase) * FastAngleCosF(*direction);
+    moby->rotation.y = amplitude * FastAngleCosF(*phase) * FastAngleSinF(*direction);
+    *phase = FastAddRots(*phase, phaseStep);
+    *direction = FastAddRots(*direction, directionStep);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00277B48);
 
@@ -2298,7 +3086,18 @@ void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, fl
     FastVec3Add(out, &offset, origin);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ToastMessageByIndex);
+void MB_ToastMessageByIndex(int index)
+{
+    int messageIds[19] = {0, 6, 0x3F1, 0x3F2, 0xBC6, 0x177B, 0xFA6, 0x1394, 0x1B58, 0x1F47, 0x1F48, 0x2719, 0x271A, 0x2EE5, 0x32C9, 0x36B1, 0x3AA1, 0x3AA2, 0x4269};
+
+    if (index < 0)
+        index = 0;
+
+    if (index > 18)
+        index = 18;
+
+    MB_ToastMessage(messageIds[index], FastScaleRoundInt(0x49C));
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathEvalSpline);
 
@@ -2327,13 +3126,39 @@ float MB_SampleByteGrid(Vec4 *position)
     return (byteGridMax - byteGridMin) * (1.0f - (byteGridData + byteGridStride * row)[column] / 255.0f) + byteGridMin;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnGridParticles);
+extern void SpawnPart_001(Vec4 *, int);
+void MB_SpawnGridParticles(Vec4 *position)
+{
+    float step = (byteGridMax - byteGridMin) * 0.00390625f;
+    Vec4 start;
+    CopyVec4(&start, position);
+    start.z = MB_SampleByteGrid(&start) + step;
+    if (start.z < GameCamera.position.z + 5.0f) {
+        Vec4 end;
+        CopyVec4(&end, &start);
+        end.z -= step + step;
+        if (CollLine(&start, &end, 0x12, 0, 0)) {
+            Vec4 delta;
+            FastSubVec3(&delta, &MemSlots.collisionPoint, &GameCamera.position);
+            unsigned char alpha = (int)(FastVec3Length(&delta.x) / 60.0f * 191.0f + 64.0f);
+            SpawnPart_001(&MemSlots.collisionPoint, alpha);
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DrawGlowFX);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002783A0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetPointAheadOfMoby);
+void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby)
+{
+    SceneLoad.request = 1;
+    CopyVec4Inline(&SceneLoad.position, &moby->pos);
+    SceneLoad.position.x += FastAngleSinF(moby->rotation.z) * distance;
+    SceneLoad.position.y += FastAngleCosF(moby->rotation.z) * distance;
+    FastVecZero(&SceneLoad.rotation);
+    SceneLoad.rotation.z = FastAddRots(moby->rotation.z, 3.14159274101257324f);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBonePartFx);
 
@@ -2369,7 +3194,41 @@ void MB_DistributeBoltsNearHero(MobyInstance *moby)
     MB_DistributeBolts(moby, 4, 7, flags, -1);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnSparksPair);
+void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocity, float firstScale, float secondScale)
+{
+    enum { SPARK_TRAIL_STATE = 2, SPARK_ALPHA = 0x7F, SPARK_VIEW_DISTANCE_BASE = 0x40 };
+    PartInstance *particle;
+    Part023 *trail;
+
+    for (int spark = 0; spark < 2; spark++) {
+        int magnitude = MB_randInt(16);
+        particle = SpawnPart_023(firstPosition, MB_randInt(2) == 0 ? magnitude : -magnitude, velocity, 0.1f, 1.0f, 0.9f, firstScale, 0x7F204080);
+        if (particle) {
+            trail = (Part023 *)particle->update;
+            particle->timer = FastScaleRoundInt(30);
+            particle->draw_dist = FastFloatToInt(4.0f) + SPARK_VIEW_DISTANCE_BASE;
+            trail->state = SPARK_TRAIL_STATE;
+            trail->initAlpha = SPARK_ALPHA;
+            trail->initTimer = particle->timer;
+        }
+    }
+
+    int spin = 16;
+    for (int spark = 0; spark < 3; spark++) {
+        particle = SpawnPart_023(secondPosition, spin, velocity, 0.05f, 1.0f, 0.97f, secondScale, 0x7FFFFFFF);
+        spin = -spin;
+        if (particle) {
+            trail = (Part023 *)particle->update;
+            particle->draw_dist = FastFloatToInt(4.0f) + SPARK_VIEW_DISTANCE_BASE;
+            particle->timer = FastScaleRoundInt(6);
+            particle->rot = MB_randInt(255);
+            trail->state = SPARK_TRAIL_STATE;
+            trail->initAlpha = SPARK_ALPHA;
+            trail->initTimer = particle->timer;
+        }
+    }
+}
+
 
 extern int ToastMsgTimer;
 extern char ToastMsgBuff[];
@@ -2411,7 +3270,22 @@ void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleGameplayHud);
+void MB_HandleGameplayHud(void)
+{
+    if (PersistentMessageState != 0) {
+        if (--PersistentMessageState == 0)
+            ItemSelectorDisabled = 0;
+    }
+
+    if (ItemSelectorDisabled == 0 || PersistentMessageTextId == 0)
+        PersistentMessageHudHandle = -1;
+
+    else if (PersistentMessageHudHandle == -1)
+        PersistentMessageHudHandle = RegisterHUDCallback(12, 0, HudEntry_InitCounterSlide, HudEntry_UpdateCounterWrap, Draw_PromptMsg, 0, 0);
+
+    else
+        Hud_SetEntryMinValueById(PersistentMessageHudHandle, 10);
+}
 
 int MB_ShowPersistentMessage(int selector, int messageId)
 {
@@ -2534,4 +3408,13 @@ int MB_CountSkillPoints(void)
     return count;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", SetupMobyFunctions);
+void SetupMobyFunctions(int oClass)
+{
+    MobyClass *mobyClass = MobyClasses[MobyClassIndex];
+    int index = 0;
+    while (mobyupdate_vtbl.entries[index].oClass != -1 && mobyupdate_vtbl.entries[index].oClass != oClass)
+        index++;
+    MobyClassUpdate[MobyClassIndex] = mobyupdate_vtbl.entries[index].update;
+    if (mobyClass)
+        MobyClasses[MobyClassIndex]->handlers = mobyupdate_vtbl.entries[index].handlers;
+}

@@ -139,6 +139,9 @@ struct MobyGifUsage {
 struct SoundDef;
 
 // The animation pointer table follows the 0x48-byte RaC1 class header.
+// The state that ends the list of live mobys.
+#define MOBY_LIST_END 0xFF
+
 struct MobyInstance;
 typedef int (*MobyClassCallback)(MobyInstance *moby);
 typedef void (*MobyUpdateFunc)(MobyInstance *moby);
@@ -154,6 +157,8 @@ struct MobyAnimationJoints {
     int count;
     unsigned char *joints[1];
 };
+
+struct MobyHandlers;
 
 struct MobyClass {
     MobyPacket *packets;                // 0x00
@@ -180,6 +185,7 @@ struct MobyClass {
     union {                             // 0x2C
         unsigned int mipDistance;
         MobyClassCallbacks *callbacks;
+        const MobyHandlers *handlers;
     };
     BSphere bSphere;                    // 0x30
     unsigned int glowRgba;              // 0x40
@@ -279,7 +285,7 @@ struct MobyInstance {
         unsigned short *collision;
         MobyCollPrims *pCollPrims;
     };
-    unsigned int collisionDisable; // 0x98: one disable bit per collision primitive
+    int collisionDisable; // 0x98: one disable bit per collision primitive
     int collQueryStamp;
     union {
         unsigned int collCount;
@@ -365,7 +371,10 @@ struct AnimLayer {
     float blend;             /* 0x24   */
     float speed;             /* 0x28 */
     float frameScale;        /* 0x2c */
-    unsigned char _pad30[8];
+    short sequenceChanging;  /* 0x30: blending from prevSeq to curSeq */
+    unsigned char aimBlending;          /* 0x32 */
+    unsigned char aimBlendStarted;      /* 0x33 */
+    int fadingOut;           /* 0x34 */
     void *prevFrameData;     /* 0x38 */
     void *curFrameData;      /* 0x3c */
 };
@@ -374,6 +383,7 @@ struct AnimLayer {
 void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer);
 extern Vec4 LightDirection __attribute__((section(".data")));
 void MB_GetLightDirection(MobyInstance *moby, Vec4 *out);
+void MB_GetLightColor(MobyInstance *moby, Vec4 *out);
 void MB_UpdateLightAngle(void);
 
 void MobyComputeJointMtxs(MobyInstance *moby, int count, Mtx4 *out);

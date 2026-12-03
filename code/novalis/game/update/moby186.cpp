@@ -12,7 +12,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby186", FUN_002d
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby186", FUN_002d44f8);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby186", FUN_002d4718);
+INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby186", MB_CheckCollPill);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby186", FUN_002d47f8);
 

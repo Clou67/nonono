@@ -4,12 +4,34 @@
 #include "music.h"
 #include "draw.h"
 #include "update.h"
+#include "wad.h"
+#include "hero.h"
+#include "memcard.h"
+#include "movie.h"
+#include "sound.h"
+#include "sce.h"
+#include "fastfunc.h"
 
 void update_stub(void)
 {
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", ResetGameCounters);
+extern int HudSelectorSuppressed[];
+extern int DrawSdata15F2F0;
+extern int DrawSdata15F2F4;
+extern int LameShadowCount;
+
+void ResetGameCounters(void)
+{
+    MobyFnListCnt = 0;
+    HudSelectorSuppressed[0] = 0;
+    PreDrawCnt = 0;
+    PostPreDrawCnt = 0;
+    PostDrawCnt = 0;
+    LameShadowCount = 0;
+    DrawSdata15F2F0 = 0;
+    DrawSdata15F2F4 = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateGameCounters);
 
@@ -23,19 +45,118 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateSceneCamer
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateInLevelMovie);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlayInfobotMovie);
+void PlayInfobotMovie(int movie)
+{
+    int sector;
+    int length;
+    if (movie < 0)
+        return;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlayHelpMovie);
+    if (videoModePal) {
+        sector = bootAssets.palInfobotMovies[movie].offset;
+        length = bootAssets.palInfobotMovies[movie].length;
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", PlaySpecialMovie);
+    else {
+        sector = bootAssets.infobotMovies[movie].offset;
+        length = bootAssets.infobotMovies[movie].length;
+    }
+
+    if (!Hero.health)
+        HandleHeroDeath();
+
+    else if (!Hero.outOfBounds)
+        StartMovie(sector, length, gameLanguage);
+}
+
+void PlayHelpMovie(int movie)
+{
+    int sector;
+    int length;
+    if (movie < 0)
+        return;
+
+    if (videoModePal) {
+        sector = bootAssets.palHelpMovies[movie].offset;
+        length = bootAssets.palHelpMovies[movie].length;
+    }
+
+    else {
+        sector = bootAssets.helpMovies[movie].offset;
+        length = bootAssets.helpMovies[movie].length;
+    }
+
+    StartMovie(sector, length, 0);
+}
+
+void PlaySpecialMovie(int movie)
+{
+    int sector;
+    int length;
+    if (movie < 0)
+        return;
+
+    if (videoModePal) {
+        sector = bootAssets.palSpecialMovies[movie].offset;
+        length = bootAssets.palSpecialMovies[movie].length;
+    }
+
+    else {
+        sector = bootAssets.specialMovies[movie].offset;
+        length = bootAssets.specialMovies[movie].length;
+    }
+
+    StartMovie(sector, length, gameLanguage);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", StartMovie);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", mode_cinematicInit);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateCinematic);
+void UpdateCinematic(void)
+{
+    FlushCache(0);
+    sound_StopAllSounds();
+    music_Stop();
+    snd_StreamSafeCdSync(0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", mode_creditsInit);
+    while (g_memcard.stage >= MC_STAGE_FORMAT || g_memcard.nextstage >= 0)
+        memcard_Update();
+
+    playMpegMovie(PendingMovieSector, PendingMovieLength, (unsigned char *)(((int)PendingMovieDecoderMemory + 0x3F) & ~0x3F), (MoviePlayer *)(((int)PendingMoviePlayerMemory + 0x3F) & ~0x3F), PendingMovieLanguage);
+    sceCdSync(0);
+    mode_cinematicInit();
+}
+
+void mode_creditsInit(void)
+{
+    music_Sync(0);
+    FadeToBlack(8);
+
+    CutscenePlaying = 1;
+    screenFade = 1.0f;
+    gameMode = GAME_MODE_CREDITS;
+    FastMemSet(&Credits, 0, sizeof(Credits));
+
+    vu1_bufSize -= 0xE0000;
+    Credits.firstBuffer = MemSlots.vu1_chain[0] + vu1_bufSize;
+    Credits.secondBuffer = MemSlots.vu1_chain[1] + vu1_bufSize;
+
+    if (videoModePal)
+        music_LoadFile(Credits.firstBuffer, bootAssets.palCreditsSlides[Credits.slide].offset, bootAssets.palCreditsSlides[Credits.slide].length);
+
+    else
+        music_LoadFile(Credits.firstBuffer, bootAssets.creditsSlides[Credits.slide].offset, bootAssets.creditsSlides[Credits.slide].length);
+
+    music_Sync(1);
+    Credits.slide++;
+
+    if (videoModePal)
+        music_LoadFile(Credits.secondBuffer, bootAssets.palCreditsSlides[Credits.slide].offset, bootAssets.palCreditsSlides[Credits.slide].length);
+
+    else
+        music_LoadFile(Credits.secondBuffer, bootAssets.creditsSlides[Credits.slide].offset, bootAssets.creditsSlides[Credits.slide].length);
+}
 
 void mode_creditsUnInit(void)
 {

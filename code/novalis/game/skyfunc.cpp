@@ -45,35 +45,35 @@ void SkyLevelNone(void)
 {
     FastMtx4Identity(&outMatrix.v0.x);
 
-    for (int shell_index = 0; shell_index < Sky->shell_cnt; shell_index++)
-        SkyDrawShell(shell_index);
+    for (int shellIndex = 0; shellIndex < Sky->shell_cnt; shellIndex++)
+        SkyDrawShell(shellIndex);
 }
 
 void SkyLevel_01(void)
 {
     const float pi = 3.14159265358979323846f;
-    const int slow_rotation_period = 0x40000;
-    const int medium_rotation_period = 0x20000;
-    const int fast_rotation_period = 0x10000;
+    const int slowRotationPeriod = 0x40000;
+    const int mediumRotationPeriod = 0x20000;
+    const int fastRotationPeriod = 0x10000;
     Vec4 rotation;
 
     Sky->clear_screen = 0;
     ClearVec4Inline(&rotation);
 
-    for (int shell_index = 0; shell_index < Sky->shell_cnt; shell_index++) {
-        switch (shell_index) {
+    for (int shellIndex = 0; shellIndex < Sky->shell_cnt; shellIndex++) {
+        switch (shellIndex) {
         case 2:
-            rotation.z = (worldUpdateTime & (slow_rotation_period - 1)) * (2.0f * pi / slow_rotation_period) - pi;
+            rotation.z = (worldUpdateTime & (slowRotationPeriod - 1)) * (2.0f * pi / slowRotationPeriod) - pi;
             FastEulerToMtx2(&outMatrix, &rotation);
             break;
 
         case 3:
-            rotation.z = (worldUpdateTime & (medium_rotation_period - 1)) * (2.0f * pi / medium_rotation_period) - pi;
+            rotation.z = (worldUpdateTime & (mediumRotationPeriod - 1)) * (2.0f * pi / mediumRotationPeriod) - pi;
             FastEulerToMtx2(&outMatrix, &rotation);
             break;
 
         case 4:
-            rotation.z = (worldUpdateTime & (fast_rotation_period - 1)) * (2.0f * pi / fast_rotation_period) - pi;
+            rotation.z = (worldUpdateTime & (fastRotationPeriod - 1)) * (2.0f * pi / fastRotationPeriod) - pi;
             FastEulerToMtx2(&outMatrix, &rotation);
             break;
 
@@ -82,7 +82,7 @@ void SkyLevel_01(void)
             break;
         }
 
-        SkyDrawShell(shell_index);
+        SkyDrawShell(shellIndex);
     }
 }
 
@@ -100,8 +100,8 @@ void SetupSkyGifPaging(void)
     GSloc = GSbase;
     GifLoadCnt = 0;
 
-    for (int texture_index = 0; texture_index < Sky->tex_cnt; texture_index++)
-        Sky->tex_defs[texture_index].tex0 = 0;
+    for (int textureIndex = 0; textureIndex < Sky->tex_cnt; textureIndex++)
+        Sky->tex_defs[textureIndex].tex0 = 0;
 }
 
 void DoSkyGifPaging(void)
@@ -119,8 +119,8 @@ void DoSkyGifPaging(void)
     }
 
     // Return from the uploads to the sky packets after the opening marker.
-    DmaTag *page_link = vu1_bufPtr.tag;
-    page_link->tag = DMA_TAG_NEXT;
+    DmaTag *pageLink = vu1_bufPtr.tag;
+    pageLink->tag = DMA_TAG_NEXT;
     vu1_bufPtr.tag->addr = (unsigned int)(sky_gif_page_markerA.tag + 1);
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0;
@@ -152,7 +152,7 @@ void SkyDrawShell(int ishell)
 
 void SkyDrawShellTextured(sky_shell *shell)
 {
-    const int setup_quadwords = 7;
+    const int setupQuadwords = 7;
     void *const transformed = (void *)0x70002000;
     unsigned char visible[shell->cluster_cnt];
 
@@ -161,45 +161,43 @@ void SkyDrawShellTextured(sky_shell *shell)
 
     SkyBsphereCheck(shell->clusters, shell->cluster_cnt, visible);
 
-    vu1_bufPtr.tag->tag = DMA_TAG_REF | setup_quadwords;
+    vu1_bufPtr.tag->tag = DMA_TAG_REF | setupQuadwords;
     vu1_bufPtr.tag->addr = (unsigned int)skyTexturedSetup;
     vu1_bufPtr.tag->vif0 = 0;
-    *(int *)(vu1_bufPtr.bytes + offsetof(DmaTag, vif1)) = VIF_DIRECT | setup_quadwords;
+    *(int *)(vu1_bufPtr.bytes + offsetof(DmaTag, vif1)) = VIF_DIRECT | setupQuadwords;
     vu1_bufPtr.words += 4;
 
     // Queue the first visible cluster before entering the double-buffered loop.
     g_SkyVuBuffer = 1 - g_SkyVuBuffer;
 
     if (visible[0] == 1)
-        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4,
-                          g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
 
-    for (int cluster_index = 0; cluster_index < shell->cluster_cnt; cluster_index++) {
-        if (visible[cluster_index] == 1)
+    for (int clusterIndex = 0; clusterIndex < shell->cluster_cnt; clusterIndex++) {
+        if (visible[clusterIndex] == 1)
             SprDmaToSpr_Wait();
 
         g_SkyVuBuffer = 1 - g_SkyVuBuffer;
-        int next_index = cluster_index + 1;
-        if (next_index < shell->cluster_cnt && visible[next_index] == 1) {
-            SprDmaToSpr_Start(shell->clusters[next_index].data, shell->clusters[next_index].data_size >> 4,
-                              g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+        int nextIndex = clusterIndex + 1;
+        if (nextIndex < shell->cluster_cnt && visible[nextIndex] == 1) {
+            SprDmaToSpr_Start(shell->clusters[nextIndex].data, shell->clusters[nextIndex].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
         }
 
-        if (visible[cluster_index] == 1) {
+        if (visible[clusterIndex] == 1) {
             unsigned char *buffer = g_SkyVuBufferAddrs[1 - g_SkyVuBuffer];
-            int vertex_offset = shell->clusters[cluster_index].vert_ofs;
-            unsigned char *triangles = buffer + shell->clusters[cluster_index].tri_ofs;
-            unsigned char *texcoords = buffer + shell->clusters[cluster_index].st_ofs;
+            int vertexOffset = shell->clusters[clusterIndex].vert_ofs;
+            unsigned char *triangles = buffer + shell->clusters[clusterIndex].tri_ofs;
+            unsigned char *texcoords = buffer + shell->clusters[clusterIndex].st_ofs;
 
-            if (SkyProcessVerts(buffer + vertex_offset, transformed, shell->clusters[cluster_index].vert_cnt) == 0)
-                SkyDrawClusterTextured(shell->clusters[cluster_index].tri_cnt, triangles, texcoords, transformed);
+            if (SkyProcessVerts(buffer + vertexOffset, transformed, shell->clusters[clusterIndex].vert_cnt) == 0)
+                SkyDrawClusterTextured(shell->clusters[clusterIndex].tri_cnt, triangles, texcoords, transformed);
         }
     }
 }
 
 void SkyDrawShellGouraud(sky_shell *shell)
 {
-    const int setup_quadwords = 7;
+    const int setupQuadwords = 7;
     void *const transformed = (void *)0x70002000;
     unsigned char visible[shell->cluster_cnt];
 
@@ -208,42 +206,39 @@ void SkyDrawShellGouraud(sky_shell *shell)
 
     SkyBsphereCheck(shell->clusters, shell->cluster_cnt, visible);
 
-    vu1_bufPtr.tag->tag = DMA_TAG_REF | setup_quadwords;
+    vu1_bufPtr.tag->tag = DMA_TAG_REF | setupQuadwords;
     vu1_bufPtr.tag->addr = (unsigned int)skyGouraudSetup;
     vu1_bufPtr.tag->vif0 = 0;
-    *(int *)(vu1_bufPtr.bytes + offsetof(DmaTag, vif1)) = VIF_DIRECT | setup_quadwords;
+    *(int *)(vu1_bufPtr.bytes + offsetof(DmaTag, vif1)) = VIF_DIRECT | setupQuadwords;
     vu1_bufPtr.words += 4;
 
     // Queue the first visible cluster before entering the double-buffered loop.
     g_SkyVuBuffer = 1 - g_SkyVuBuffer;
 
     if (visible[0] == 1)
-        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4,
-                          g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+        SprDmaToSpr_Start(shell->clusters[0].data, shell->clusters[0].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
 
-    for (int cluster_index = 0; cluster_index < shell->cluster_cnt; cluster_index++) {
-        if (visible[cluster_index] == 1)
+    for (int clusterIndex = 0; clusterIndex < shell->cluster_cnt; clusterIndex++) {
+        if (visible[clusterIndex] == 1)
             SprDmaToSpr_Wait();
 
         g_SkyVuBuffer = 1 - g_SkyVuBuffer;
-        int next_index = cluster_index + 1;
-        if (next_index < shell->cluster_cnt && visible[next_index] == 1) {
-            SprDmaToSpr_Start(shell->clusters[next_index].data, shell->clusters[next_index].data_size >> 4,
-                              g_SkyVuBufferAddrs[g_SkyVuBuffer]);
+        int nextIndex = clusterIndex + 1;
+        if (nextIndex < shell->cluster_cnt && visible[nextIndex] == 1) {
+            SprDmaToSpr_Start(shell->clusters[nextIndex].data, shell->clusters[nextIndex].data_size >> 4, g_SkyVuBufferAddrs[g_SkyVuBuffer]);
         }
 
-        if (visible[cluster_index] == 1) {
+        if (visible[clusterIndex] == 1) {
             unsigned char *buffer = g_SkyVuBufferAddrs[1 - g_SkyVuBuffer];
-            int vertex_offset = shell->clusters[cluster_index].vert_ofs;
-            unsigned char *triangles = buffer + shell->clusters[cluster_index].tri_ofs;
-            unsigned char *colors = buffer + shell->clusters[cluster_index].st_ofs;
+            int vertexOffset = shell->clusters[clusterIndex].vert_ofs;
+            unsigned char *triangles = buffer + shell->clusters[clusterIndex].tri_ofs;
+            unsigned char *colors = buffer + shell->clusters[clusterIndex].st_ofs;
 
-            if (SkyProcessVerts(buffer + vertex_offset, transformed, shell->clusters[cluster_index].vert_cnt) == 0)
-                SkyDrawClusterGouraud(shell->clusters[cluster_index].tri_cnt, triangles, colors, transformed);
+            if (SkyProcessVerts(buffer + vertexOffset, transformed, shell->clusters[clusterIndex].vert_cnt) == 0)
+                SkyDrawClusterGouraud(shell->clusters[clusterIndex].tri_cnt, triangles, colors, transformed);
         }
     }
 
-    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(0x80)
-                      | GS_TEST_AFAIL_FB_ONLY | GS_TEST_ZTE | GS_TEST_ZTST_ALWAYS);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(0x80) | GS_TEST_AFAIL_FB_ONLY | GS_TEST_ZTE | GS_TEST_ZTST_ALWAYS);
     VU1_addGSregister(GS_REG_ZBUF_1, SCE_GS_SET_ZBUF(GSmemZbuf >> 13, 1, 1));
 }
