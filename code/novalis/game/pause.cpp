@@ -1461,7 +1461,31 @@ int WeaponView_Draw(ItemViewWidget *widget)
     return 8;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", WeaponView_MobyUpdate);
+void WeaponView_MobyUpdate(MobyInstance *moby)
+{
+    WeaponViewVars *vars = (WeaponViewVars *)moby->pVar;
+    WeaponViewBinding *binding = vars->binding;
+    int item = vars->item;
+    int flags = binding->flags;
+
+    moby->rotation.z = binding->rotation;
+
+    moby->pos.x = GameCamera.posX + ((flags & 1) ? WeaponViewOffsets[item].alternateX : WeaponViewOffsets[item].normalX);
+
+    GAMECAMERA *camera = &GameCamera;
+    float offsetY = WeaponViewOffsets[item].y;
+    moby->pos.y = camera->posY + offsetY;
+    moby->pos.z = camera->posZ + WeaponViewOffsets[item].z;
+
+    float forwardOffset = WeaponViewOffsets[item].forwardOffset;
+    float sideOffset = WeaponViewOffsets[item].sideOffset;
+    float sinAngle = FastAngleSinF(moby->rotation.z);
+    float negatedForward = -forwardOffset;
+    float cosAngle = FastAngleCosF(moby->rotation.z);
+
+    moby->pos.x += negatedForward * cosAngle + sideOffset * sinAngle;
+    moby->pos.y += forwardOffset * sinAngle + sideOffset * cosAngle;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002921D0);
 

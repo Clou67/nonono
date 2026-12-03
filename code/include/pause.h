@@ -577,6 +577,34 @@ int WeaponView_Draw(ItemViewWidget *widget);
 
 struct MenuHeroVars { MenuHeroState *hero; };
 
+// The weapon preview's state: the widget that spins it and the weapon it shows.
+struct WeaponViewBinding {
+    char unk_00[0x30];
+    unsigned int flags; // bit 0 selects the alternate x offset
+    char unk_34[4];
+    float rotation;
+};
+
+struct WeaponViewVars {
+    WeaponViewBinding *binding;
+    char unk_04[8];
+    int item;
+};
+
+// Where each weapon sits in front of the camera.
+struct WeaponViewOffset {
+    float alternateX;
+    float normalX;
+    float y;
+    float z;
+    char unk_10[8];
+    float sideOffset;
+    float forwardOffset;
+};
+
+extern WeaponViewOffset WeaponViewOffsets[];
+void WeaponView_MobyUpdate(MobyInstance *moby);
+
 void MenuHero_MobyUpdateE(MobyInstance *moby);
 
 int ExitSelectPrompt_Draw(void);
