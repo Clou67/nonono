@@ -1,4 +1,5 @@
 #include "common.h"
+#include "libc.h"
 #include "fastfunc.h"
 #include "mathfunc_inline.h"
 #include "path.h"
@@ -118,7 +119,47 @@ int PathFollower_Advance(PathFollower *follower)
     return index;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/path", Spline_CalcTan);
+void Spline_CalcTan(Vec4 *out, PathFollower *follower, int offset, float tension, float bias)
+{
+    Vec4 *neighbors[3];
+    Vec4 incoming;
+    Vec4 outgoing;
+    Vec4 blended;
+    float incomingLength;
+    float outgoingLength;
+    float limit;
+    float blendedLength;
+    float outgoingWeight;
+    float incomingWeight;
+
+    memset(neighbors, 0, sizeof(neighbors));
+    neighbors[0] = PathFollower_GetPntPtr(follower, follower->index + offset - 1);
+    neighbors[1] = PathFollower_GetPntPtr(follower, follower->index + offset);
+    neighbors[2] = PathFollower_GetPntPtr(follower, follower->index + offset + 1);
+    incomingWeight = (1.0f - tension) * (bias + 1.0f) * 0.5f;
+    outgoingWeight = (1.0f - tension) * (1.0f - bias) * 0.5f;
+    incomingLength = FastVec3Dist(neighbors[0], neighbors[1]);
+    outgoingLength = FastVec3Dist(neighbors[1], neighbors[2]);
+    if (incomingLength < outgoingLength)
+        limit = incomingLength;
+
+    else
+        limit = outgoingLength;
+
+    FastSubVec3(&incoming, neighbors[1], neighbors[0]);
+    FastVec3Scale(&incoming, &incoming, incomingWeight);
+    FastSubVec3(&outgoing, neighbors[2], neighbors[1]);
+    FastVec3Scale(&outgoing, &outgoing, outgoingWeight);
+    FastVec3Add(&blended, &incoming, &outgoing);
+    limit *= 1.1f;
+    blendedLength = FastVec3Length2(&blended);
+    if (limit < blendedLength)
+        FastVec3Normalize(out, &blended, limit);
+
+    else
+        CopyVec4(out, &blended);
+}
+
 
 void Spline_Hermite(float fraction, Vec4 *out, Vec4 *start, Vec4 *end, Vec4 *startTangent, Vec4 *endTangent)
 {
