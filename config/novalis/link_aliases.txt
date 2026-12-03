@@ -507,7 +507,6 @@ UpdateInLevelMovie__Fv = 0x002ACA80;
 hud_InitBanks__Fv = 0x0024A530;
 map_LoadPlanetMap__Fv = 0x0025A4C0;
 music_StartTrack__Fiii = 0x00279FA8;
-music_Stop__Fv = 0x0027A2A0;
 sound_StopAllSounds__Fv = 0x002A1B08;
 vendor_PostUpdate__Fv = 0x002B4020;
 bss_start = 0x00162280;

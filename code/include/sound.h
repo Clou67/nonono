@@ -9,6 +9,8 @@ void sound_LoadBankCB(unsigned int bank, unsigned long userData);
 void snd_PauseAllSoundsInGroup(int group);
 void snd_ContinueAllSoundsInGroup(int group);
 extern "C" int snd_FlushSoundCommands(void);
+extern "C" void snd_StopAllStreams(void);
+extern "C" void snd_StreamSafeCheckCDIdle(int wait);
 void snd_StopAllSounds(void);
 void snd_UnloadBank(int bank);
 void snd_ResolveBankXREFS(void);

@@ -176,7 +176,48 @@ void music_SetTransition(int track, int transition)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/music", music_Stop);
+void music_Stop(void)
+{
+    if (musicGlobals.play.handle == 0xFFFFFFFF) {
+        do {
+            snd_FlushSoundCommands();
+        } while (musicGlobals.play.handle == 0xFFFFFFFF);
+    }
+
+    if (musicGlobals.trans.handle == 0xFFFFFFFF) {
+        do {
+            snd_FlushSoundCommands();
+        } while (musicGlobals.trans.handle == 0xFFFFFFFF);
+    }
+
+    if (musicGlobals.speech.handle == 0xFFFFFFFF) {
+        do {
+            snd_FlushSoundCommands();
+        } while (musicGlobals.speech.handle == 0xFFFFFFFF);
+    }
+
+    snd_StopAllStreams();
+    while (snd_FlushSoundCommands() != 0) {
+    }
+
+    snd_StreamSafeCheckCDIdle(1);
+    int requestedTrack = musicGlobals.requested_track;
+    musicGlobals.play.status = 0;
+    musicGlobals.play.flags = 0;
+    musicGlobals.play.handle = 0;
+    if (requestedTrack != -1)
+        musicGlobals.play.track = requestedTrack;
+
+    musicGlobals.speech.status = 0;
+    musicGlobals.speech.flags = 0;
+    musicGlobals.speech.handle = 0;
+    musicGlobals.trans.status = 0;
+    musicGlobals.trans.flags = 0;
+    musicGlobals.trans.handle = 0;
+    musicGlobals.crossfadeState = 0;
+    musicGlobals.requested_track = -1;
+    musicGlobals.requested_transition = -1;
+}
 
 enum { MUSIC_COMMAND_PAUSE = -0x8000 };
 
