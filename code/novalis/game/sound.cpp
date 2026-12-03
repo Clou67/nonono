@@ -103,7 +103,33 @@ void sound_KillChannel(int handle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Play);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_PlayMobySound);
+int sound_PlayMobySound(int sound, int flags, MobyInstance *moby)
+{
+    if (moby == 0)
+        return -1;
+
+    MobyClass *mobyClass = moby->pClass;
+
+    if (mobyClass == 0)
+        return -1;
+
+    SoundDef *soundDefs = mobyClass->soundDefs;
+
+    if (soundDefs == 0)
+        return -1;
+
+    if (sound >= mobyClass->soundCount)
+        return -1;
+
+    int handle = sound_Play(&soundDefs[sound], flags, moby, 0, 0x400);
+    if (handle >= 0) {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)((unsigned char *)&audioState + handle * sizeof(SoundVoice));
+        window->voice.pMoby = moby;
+        window->voice.soundId = sound;
+    }
+
+    return handle;
+}
 
 int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass)
 {
