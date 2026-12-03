@@ -226,7 +226,8 @@ struct PauseMenuState {
     MenuPage *previousPage;         // 0x0D0
     char unk_0D4[4];
     int goodiesPageShown;           // 0x0D8: the goodies backdrop is drawn
-    char unk_0DC[8];
+    char unk_0DC[4];
+    char *saveSlot;                 // 0x0E0: the game block restored from
     int travelLevel;                // 0x0E4
     float savedTanHalfFov;          // 0x0E8
     MobyInstance *targetMoby;       // 0x0EC: moby the closing action points the camera at

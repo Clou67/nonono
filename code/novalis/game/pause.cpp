@@ -2078,7 +2078,49 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuIconText_Draw
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LevelFilter_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ShowScreenAfterDrekDefeat);
+extern char DrekDefeatSavePage[];
+extern int GoodiesMenuUnlocked;
+void PrepareChallengeModeSave(int level);
+void ClearCheckpointData(void);
+
+// The screen after the Drek defeat: circle leaves it (through the save prompt when the card is
+// ready), cross reloads the save, keeping the Veldin 2 gold bolts and the skill point flag.
+int ShowScreenAfterDrekDefeat(void)
+{
+    if (padState.bitsOn & PAD_CIRCLE) {
+        if (mc_state == CS_GOOD_SAVE || mc_state == CS_NEWCARD)
+            pauseActionList[0] = (int)DrekDefeatSavePage;
+
+        else {
+            PrepareChallengeModeSave(-1);
+            ChangeLevel(0);
+            LevelChangePending[0] = 1;
+        }
+    }
+
+    else if (padState.bitsOn & PAD_CROSS) {
+        unsigned char goldBolts[4];
+        unsigned char skillPoint = SkillPointFlags[0x1D];
+
+        for (int index = 0; index < 4; index++)
+            goldBolts[index] = GoldBoltFlags[18][index];
+
+        memcard_RestoreGame(PauseMenu.saveSlot);
+        SkillPointFlags[0x1D] = skillPoint;
+
+        for (int index = 0; index < 4; index++)
+            GoldBoltFlags[18][index] = goldBolts[index];
+
+        GoodiesMenuUnlocked = 1;
+        memcard_Save(0, -1);
+        ClearCheckpointData();
+        FadeToBlack(FastScaleRoundInt(0x10));
+        Hero.outOfBounds = 1;
+        return -1;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295DE0);
 
