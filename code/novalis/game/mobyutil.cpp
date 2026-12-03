@@ -260,7 +260,35 @@ float MB_DeltAngSpeed(float current, float target, float *speed, float accelerat
     return FastAddRots(current, *speed);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDeltAngSpeed);
+void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float acceleration, float drag, float maximumSpeed)
+{
+    float difference = FastSubRots(target, moby->rotation.z);
+    float steering = difference / 0.15707964f;
+
+    if (steering > 1.0f)
+        steering = 1.0f;
+
+    else if (steering < -1.0f)
+        steering = -1.0f;
+
+    *speed += acceleration * steering - drag * *speed;
+
+    if (maximumSpeed != 0.0f) {
+        if (*speed > maximumSpeed)
+            *speed = maximumSpeed;
+
+        else if (*speed < -maximumSpeed)
+            *speed = -maximumSpeed;
+    }
+
+    if (*speed > FastAbsF(difference))
+        *speed = FastAbsF(difference);
+
+    else if (*speed < -FastAbsF(difference))
+        *speed = -FastAbsF(difference);
+
+    moby->rotation.z = FastAddRots(moby->rotation.z, *speed);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D1C0);
 
