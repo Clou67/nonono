@@ -458,4 +458,6 @@ float MB_DeltAngSpeed(float current, float target, float *speed, float accelerat
 
 void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float acceleration, float drag, float maximumSpeed);
 
+void MB_compressVector(Vec4 *vector, unsigned int *packed);
+
 #endif

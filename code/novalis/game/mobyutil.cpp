@@ -2340,7 +2340,36 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", SetNtscPalTimi
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276378);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_compressVector);
+void MB_compressVector(Vec4 *vector, unsigned int *packed)
+{
+    float largest = FastAbsF(vector->x);
+    float second = FastAbsF(vector->y);
+    float third = FastAbsF(vector->z);
+    if (second < largest)
+        second = largest;
+
+    float maximum;
+    if (third < second)
+        maximum = second;
+
+    else
+        maximum = third;
+
+    int scale = FastFloatToInt(maximum * 10000.0f / 63.0f);
+    if (scale >= 256)
+        scale = 255;
+
+    if (scale <= 0)
+        scale = 1;
+
+    Vec4 result;
+    float inverse = 1.0f / (scale * 0.0001f);
+    result.w = scale;
+    result.x = vector->x * inverse + 127.0f;
+    result.y = vector->y * inverse + 127.0f;
+    result.z = vector->z * inverse + 127.0f;
+    *packed = FastVectorToPackedChars(&result);
+}
 
 void MB_decompressVector(Vec4 *vector, unsigned int *packed)
 {
