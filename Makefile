@@ -26,17 +26,18 @@ CROSS = mipsel-linux-gnu
 
 PRODG_DIR = tools/cc
 
-# The compiler driver selects SN ps2eeas with -snas.
-SN_AS = $(PRODG_DIR)/lib/gcc-lib/ee/2.95.2/ps2eeas.exe
+# GCC 2.95.3 (SN BUILD 1.14); the driver selects SN ps2eeas with -snas.
+CC_LIB = $(PRODG_DIR)/lib/gcc-lib/ee/2.95.3
+CC1PLUS = $(CC_LIB)/cc1plus.exe
 
-.PHONY: all setup-snas
+.PHONY: all setup setup-compiler
 all: novalis
 
-setup-snas:
-	python3 tools/install_sn_assembler.py --dest $(SN_AS)
+setup setup-compiler:
+	python3 tools/install_compiler.py --dest $(PRODG_DIR)
 
-$(SN_AS): tools/install_sn_assembler.py
-	python3 tools/install_sn_assembler.py --dest $@
+$(CC1PLUS): tools/install_compiler.py
+	python3 tools/install_compiler.py --dest $(PRODG_DIR)
 
 .SECONDEXPANSION:
 
@@ -46,8 +47,8 @@ $(SN_AS): tools/install_sn_assembler.py
 #   make split-novalis   split the overlay with splat
 #   make novalis         build build/novalis/overlay.bin and compare it to the original
 #
-# C++ is compiled with the one project flag set and assembled by SN ps2eeas
-# 1.9.6.516 (make setup-snas). Generated .s files are assembled with GNU as.
+# C++ is compiled by GCC 2.95.3 (SN BUILD 1.14) with the one project flag set and
+# assembled by SN ps2eeas 1.9.6.516 (make setup). Generated .s files are assembled with GNU as.
 # ---------------------------------------------------------------------------
 NOVALIS_DIR = build/novalis
 NOVALIS_LD = $(NOVALIS_DIR)/novalis.ld
@@ -76,9 +77,9 @@ $(NOVALIS_DIR)/%.o: %.s
 	@mkdir -p $(dir $@)
 	$(CROSS)-as -EL -march=r5900 -mabi=eabi -no-pad-sections -Icode/include $< -o $@
 
-$(NOVALIS_DIR)/code/novalis/%.o: code/novalis/%.cpp $(SN_AS) $(wildcard code/include/*.h) $$(wildcard code/_generated/novalis/nonmatchings/$$*/*.s)
+$(NOVALIS_DIR)/code/novalis/%.o: code/novalis/%.cpp $(CC1PLUS) $(wildcard code/include/*.h) $$(wildcard code/_generated/novalis/nonmatchings/$$*/*.s)
 	@mkdir -p $(dir $@)
-	$(EEGCC) -c -x c++ $(NOVALIS_FLAGS) -Icode/include -B$(PRODG_DIR)/lib/gcc-lib/ee/2.95.2/ $< -o $@
+	$(EEGCC) -c -x c++ $(NOVALIS_FLAGS) -Icode/include -B$(CC_LIB)/ $< -o $@
 
 iso:
 	$(WRENCHFOLDER)/wrenchbuild pack assets $(WRENCHFOLDER)/underlay -a rac -o build/build.iso -h release --flusher-thread-hack
