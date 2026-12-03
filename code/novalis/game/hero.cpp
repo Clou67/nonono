@@ -18,6 +18,8 @@
 #include "loaders.h"
 #include "vuchain.h"
 #include "camera.h"
+#include "help.h"
+#include "helpstrings.h"
 
 float HeroSdata15F670 __attribute__((section(".sdata"))) = 270.0f;
 int HeroR1DoubleTapTimer __attribute__((section(".sdata"))) = 0;
@@ -181,7 +183,36 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", HeroUpdateNonRatch
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KillLoopingSounds);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_DisplayHelpMsgs);
+// Records of ActionUsageStats that are not named in UsageAction yet.
+#define USAGE_ACTION_QUICK_SELECT_HINT 21
+
+void Hero_DisplayHelpMsgs(void)
+{
+    if (HelpDataMessages[120].timesUsed == 0 && UnlockableItems[ITEM_HYDRO_PACK] != 0 && Hero_IsInSpecialMovementState())
+        Help_QueueMessage(HELP_STR_NOW_THAT_YOU_HAVE_0x4E2E, 0x78);
+
+    if (worldUpdateTime <= 0)
+        return;
+
+    if (worldUpdateTime & 0x7F)
+        return;
+
+    if (HelpDataMessages[80].timesUsed != 0)
+        return;
+
+    if (ActionUsageStats[USAGE_ACTION_QUICK_SELECT_HINT].count != 0)
+        return;
+
+    int gadgetCount = 0;
+
+    for (int item = 0; item < ITEM_COUNT; item++) {
+        if (Gadgets[item].slot == 0 && item != ITEM_WRENCH && item != ITEM_DRONE_DEVICE && UnlockableItems[item] != 0)
+            gadgetCount++;
+    }
+
+    if (gadgetCount >= 9)
+        Help_QueueMessage(HELP_STR_DID_YOU_KNOW_YOU_0x4E26, 0x50);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckCheatSequences);
 
