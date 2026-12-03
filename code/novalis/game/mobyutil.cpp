@@ -1798,7 +1798,67 @@ float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SegmentPush);
+float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float tolerance)
+{
+    Vec4 workspace[2];
+    Vec4 direction;
+    Vec4 pointCopy;
+    Vec4 outCopy;
+    float *projected;
+    float *startAxis;
+    float *endAxis;
+    float planarDistance;
+    float queryDot;
+    float startDot;
+    int axis;
+
+    if (tolerance > 0.0f && FastAbsF(point->z - start->z) < tolerance && FastAbsF(point->z - end->z) < tolerance) {
+        planarDistance = MB_SegmentPushDist2D(out, point, start, end);
+        tolerance = FastVec3DistLen(start, out);
+        startDot = FastVec3DistLen(start, end);
+        CopyVec4(&workspace[0], start);
+        CopyVec4(&workspace[1], end);
+        Lerp_vec4(out, &workspace[0], &workspace[1], tolerance / startDot);
+        return planarDistance;
+    }
+
+    FastSubVec3(&workspace[0], end, start);
+    CopyVec4(&workspace[1], start);
+    FastVec3Normalize(&workspace[0], &workspace[0], 1.0f);
+    CopyVec4Inline(&direction, &workspace[0]);
+    queryDot = -FastVec3Dot(point, &workspace[0]);
+    startDot = FastVec3Dot(&workspace[1], &direction);
+    FastVec3Scale(out, &workspace[0], -(queryDot + startDot) / FastVec3Dot(&workspace[0], &direction));
+    FastVec3Add(out, out, &workspace[1]);
+    axis = 0;
+    endAxis = &end->x;
+    startAxis = &start->x;
+    projected = &out->x;
+    do {
+        if (*projected > *startAxis && *endAxis < *projected)
+            break;
+
+        if (*projected < *startAxis && *projected < *endAxis)
+            break;
+
+        axis++;
+        endAxis++;
+        startAxis++;
+        projected++;
+    } while (axis < 3);
+
+    if (axis < 3) {
+        if (FastVec3Dist(out, start) < FastVec3Dist(out, end))
+            CopyVec4Inline(out, start);
+
+        else
+            CopyVec4Inline(out, end);
+    }
+    CopyVec4(&pointCopy, point);
+    CopyVec4(&outCopy, out);
+    return MB_DistIgnoreSmallZ(&pointCopy, &outCopy, 0.0f);
+}
+
 
 float MB_DistIgnoreSmallZ(Vec4 *first, Vec4 *second, float tolerance);
 int MB_PathMoveDist(MobyPath *path, Vec4 *position, int *segment, float *fraction, float distance, int wrap);

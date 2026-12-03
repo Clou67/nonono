@@ -485,4 +485,8 @@ float OrganicDeltAng(float *value, float target, float *velocity, float accelera
 
 float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end);
 
+void Lerp_vec4(Vec4 *out, Vec4 *start, Vec4 *end, float fraction);
+float MB_DistIgnoreSmallZ(Vec4 *first, Vec4 *second, float tolerance);
+float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float tolerance);
+
 #endif
