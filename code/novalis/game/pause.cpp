@@ -1233,7 +1233,48 @@ int MusicWidget_OnExit(MusicWidget *widget)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MusicWidget_Update);
+int MusicWidget_Update(MusicWidget *widget)
+{
+    switch (widget->state) {
+    case 0:
+        if (musicGlobals.read_state == 0) {
+            if (music_LoadFile(PauseMenu.helpTextBuffer, bootAssets.allText.offset, bootAssets.allText.length))
+                widget->state = 1;
+            else
+                widget->state = 3;
+        }
+        break;
+
+    case 1:
+        if (musicGlobals.read_state == 0) {
+            int *archive = (int *)PauseMenu.helpTextBuffer;
+            int *language = (int *)((char *)archive + archive[gameLanguage]);
+            int messageCount = *language++;
+            int byteCount = *language++;
+
+            FastMemCopy32(archive, language, ((byteCount + 3) & ~3) - 8);
+            widget->previousHelpMessages = HelpMsgs;
+            widget->previousHelpSize = Help.num_message;
+            Help.num_message = messageCount;
+            HelpMsgs = (HelpMsg *)PauseMenu.helpTextBuffer;
+            for (int index = 0; index < Help.num_message; index++) {
+                int delta = (int)HelpMsgs - 8;
+
+                HelpMsgs[index].text += delta;
+            }
+
+            widget->flags &= ~MUSIC_WIDGET_HIDDEN;
+            widget->state = 2;
+        }
+        break;
+
+    case 2:
+    case 3:
+        break;
+    }
+
+    return 0;
+}
 
 int DrawSkillPointsFrame(MenuScreen *menu)
 {
