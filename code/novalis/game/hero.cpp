@@ -2390,7 +2390,27 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_Warp);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_EdgeStop);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpOrSnapJumpCheck);
+void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount)
+{
+    if (hitCount != 0) {
+        if (Hero.meleeHit == 0) {
+            sound_PlayMobySound(1, 0, moby);
+            Hero.meleeHit = 1;
+        }
+
+        for (int hitIndex = 0; hitIndex < hitCount; hitIndex++) {
+            MobyInstance *hit = HeroSphereQueryResults[hitIndex];
+            int classType = hit && hit->pClass ? hit->pClass->type : 0;
+
+            if (classType == 5 || classType == 9) {
+                Vec4 sparkPosition;
+                CopyVec4Inline(&sparkPosition, &HeroSphereQueryResults[hitIndex]->pos);
+                Hero_SubGravity(0.5f, (float *)&sparkPosition, (float *)&sparkPosition);
+                FUN_002bdb18(&sparkPosition, 4);
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrowWrench);
 
@@ -2464,7 +2484,6 @@ void Hero_JumpTurnTrans(void);
 void Hero_UpdateLedge(void);
 void Hero_CheckLedgeGrab(void);
 void Hero_ThrowWrench(void);
-void Hero_JumpOrSnapJumpCheck(int first, int second);
 void Hero_ToWorldVector(Vec4 *out, Vec4 *vector, float scale);
 void Hero_ToWorldPos(Vec4 *out, Vec4 *vector, float scale);
 float Hero_SinCosDot(Vec4 *vector);
@@ -3680,19 +3699,19 @@ void Hero_DoBehavior(void)
                     scratch.walloper.hitPos.y = FastAngleCosF(yaw) * 0.8f;
                     scratch.walloper.hitPos.z = 0.55f;
                     FastVec3Add(&scratch.walloper.hitPos, &scratch.walloper.hitPos, &Hero.position);
-                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, attackItemMoby, &scratch.walloper.hit));
+                    Hero_JumpOrSnapJumpCheck(attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, attackItemMoby, &scratch.walloper.hit));
                     yaw = FastAddRots(Hero.rotation.z, -0.87266463f);
                     scratch.walloper.hitPos.x = FastAngleSinF(yaw) * 0.8f;
                     scratch.walloper.hitPos.y = FastAngleCosF(yaw) * 0.8f;
                     scratch.walloper.hitPos.z = 0.55f;
                     FastVec3Add(&scratch.walloper.hitPos, &scratch.walloper.hitPos, &Hero.position);
-                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, Hero.moby, &scratch.walloper.hit));
+                    Hero_JumpOrSnapJumpCheck(attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, Hero.moby, &scratch.walloper.hit));
                     yaw = FastAddRots(Hero.rotation.z, 0.87266463f);
                     scratch.walloper.hitPos.x = FastAngleSinF(yaw) * 0.8f;
                     scratch.walloper.hitPos.y = FastAngleCosF(yaw) * 0.8f;
                     scratch.walloper.hitPos.z = 0.55f;
                     FastVec3Add(&scratch.walloper.hitPos, &scratch.walloper.hitPos, &Hero.position);
-                    Hero_JumpOrSnapJumpCheck((int)attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, attackItemMoby, &scratch.walloper.hit));
+                    Hero_JumpOrSnapJumpCheck(attackItemMoby, CollMobySphere(0.8f, &scratch.walloper.hitPos, 0, attackItemMoby, &scratch.walloper.hit));
                 }
             }
         }

@@ -916,3 +916,4 @@ mode_cinematicInit__Fv = 0x002AD2B8;
 Hero_UpdateGadgetMobys__Fv = 0x0022FEC0;
 Hero_UpdateGadgetSlots__Fv = 0x00231088;
 Hero_UpdateManipulatorSpin__Fv = 0x00249EA0;
+FUN_002bdb18__FP4Vec4i = 0x002BDB18;

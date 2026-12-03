@@ -1028,6 +1028,8 @@ void TakeDamage(int damage);
 
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
+void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount);
+void FUN_002bdb18(Vec4 *position, int count);
 void EquipItem(void);
 void Hero_UpdateGadgetGlows(void);
 void Hero_UpdateGadgetMobys(void);
