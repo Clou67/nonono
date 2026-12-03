@@ -7,11 +7,11 @@
 #include "wad.h"
 
 extern unsigned char debugFontBuffer[] __attribute__((section(".data")));
-extern unsigned long long debugFontPifHeader;
+extern unsigned long debugFontPifHeader;
 
 int FastLog2(int value);
 
-void LoadPifAsPSMT8H(PifHeader *pPif, unsigned long long *gsRegs, int texLoc, int palLoc)
+void LoadPifAsPSMT8H(PifHeader *pPif, unsigned long *gsRegs, int texLoc, int palLoc)
 {
     PifParser parser;
     sceGsLoadImage image;
@@ -48,7 +48,7 @@ void LoadPifAsPSMT8H(PifHeader *pPif, unsigned long long *gsRegs, int texLoc, in
     sceGsExecLoadImage(&image, (u_long128 *)parser.pTex[0]);
     sceGsSyncPath(0, 0);
 
-    gsRegs[0] = (unsigned long long)parser.tPos[0] | ((unsigned long long)parser.tbw[0] << 14) | ((unsigned long long)27 << 20) | ((unsigned long long)parser.uLog << 26) | ((unsigned long long)parser.vLog << 30) | ((unsigned long long)1 << 34) | ((unsigned long long)(palLoc >> 8) << 37) | ((unsigned long long)pPif->clutFormat << 51) | ((unsigned long long)1 << 63);
+    gsRegs[0] = (unsigned long)parser.tPos[0] | ((unsigned long)parser.tbw[0] << 14) | ((unsigned long)27 << 20) | ((unsigned long)parser.uLog << 26) | ((unsigned long)parser.vLog << 30) | ((unsigned long)1 << 34) | ((unsigned long)(palLoc >> 8) << 37) | ((unsigned long)pPif->clutFormat << 51) | ((unsigned long)1 << 63);
 
     gsRegs[1] = 1;
     gsRegs[2] = 0;
@@ -59,8 +59,8 @@ void LoadDebugFont(void)
     unsigned char regs[0x18];
 
     music_LoadFileSync(debugFontBuffer, bootAssets.debugFont.offset, bootAssets.debugFont.length);
-    LoadPifAsPSMT8H((PifHeader *)debugFontBuffer, (unsigned long long *)regs, GSmemZbuf + 0xC0000, 0x3FFC00);
-    debugFontPifHeader = *(unsigned long long *)regs;
+    LoadPifAsPSMT8H((PifHeader *)debugFontBuffer, (unsigned long *)regs, GSmemZbuf + 0xC0000, 0x3FFC00);
+    debugFontPifHeader = *(unsigned long *)regs;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/bloaders", func_0020CC70);

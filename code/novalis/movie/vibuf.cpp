@@ -60,7 +60,7 @@ void scTag2(unsigned long *tag, unsigned int address, unsigned int id, unsigned 
     *tag = ((unsigned long)address << 32) | (((unsigned long)id << 32) >> 4) | (unsigned long)count;
 }
 
-int viBufCreate(ViBuf *buffer, unsigned long long *input, unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
+int viBufCreate(ViBuf *buffer, unsigned long *input, unsigned long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
 {
     EeSemaParam parameters;
     buffer->data = (u_long128 *)input;

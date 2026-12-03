@@ -11,18 +11,18 @@ struct sceMpeg {
     int width;
     int height;
     int frameCount;
-    long long pts;
-    long long dts;
+    long pts;
+    long dts;
     unsigned long flags;
-    long long pts2nd;
-    long long dts2nd;
+    long pts2nd;
+    long dts2nd;
     unsigned long flags2nd;
     MpegDecoder *sys;
 };
 
 struct TimeStamp {
-    long long pts;
-    long long dts;
+    long pts;
+    long dts;
     int pos;
     int len;
 };
@@ -38,7 +38,7 @@ struct ViBuf {
     sceIpuDmaEnv env;
     int sema;
     int isActive;
-    long long totalBytes;
+    long totalBytes;
     TimeStamp *ts;
     int n_ts;
     int count_ts;
@@ -58,8 +58,8 @@ struct sceMpegCbDataStr;
 
 typedef int (*MpegStreamCallback)(sceMpeg *, sceMpegCbData *, void *);
 
-int videoDecCreate(VideoDec *decoder, unsigned char *work, int work_size, unsigned long long *input,
-                   unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestamp_count);
+int videoDecCreate(VideoDec *decoder, unsigned char *work, int work_size, unsigned long *input,
+                   unsigned long *tags, int sectors, TimeStamp *timestamps, int timestamp_count);
 int videoDecSetStream(VideoDec *decoder, int type, int channel, MpegStreamCallback callback, void *argument);
 void videoDecAbort(VideoDec *vd);
 unsigned int videoDecGetState(VideoDec *vd);
@@ -109,7 +109,7 @@ int mpegTimeStamp(sceMpeg *mpeg, sceMpegCbDataTimeStamp *data, void *argument);
 
 int viBufGetTs(ViBuf *f, TimeStamp *timestamp);
 
-int viBufCreate(ViBuf *buffer, unsigned long long *input, unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestampCount);
+int viBufCreate(ViBuf *buffer, unsigned long *input, unsigned long *tags, int sectors, TimeStamp *timestamps, int timestampCount);
 
 int viBufReset(ViBuf *f);
 

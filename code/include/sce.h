@@ -382,9 +382,9 @@ extern "C" int snd_InitVAGStreamingEx(int channels, int bufferSize, int reserved
 
 extern "C" int snd_StreamSafeCdRead(unsigned int sector, unsigned int sectors, void *destination, sceCdRMode *mode);
 
-extern "C" void snd_PlayVAGStreamByLocEx_CB(int sector, int offset, int sector2, int offset2, short volume, int pan, int group, int priority, int flags, void (*callback)(unsigned int, unsigned long long), unsigned long long userData);
+extern "C" void snd_PlayVAGStreamByLocEx_CB(int sector, int offset, int sector2, int offset2, short volume, int pan, int group, int priority, int flags, void (*callback)(unsigned int, unsigned long), unsigned long userData);
 
-extern "C" void snd_SetSoundParams_CB(int handle, int type, int volume, int pitch, int unk4, int unk5, void (*callback)(unsigned int, unsigned long long), unsigned long long userData);
+extern "C" void snd_SetSoundParams_CB(int handle, int type, int volume, int pitch, int unk4, int unk5, void (*callback)(unsigned int, unsigned long), unsigned long userData);
 
 extern "C" void sceDmaReset(int mode);
 extern "C" void sceGsResetGraph(int mode, int interlace, int output, int frameMode);

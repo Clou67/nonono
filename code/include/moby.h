@@ -88,7 +88,7 @@ struct MobySeqFrame {
     short scaleKeys;
     short transOffset;
     short transKeys;
-    unsigned long long joints[0];
+    unsigned long joints[0];
 };
 
 // The frame pointer table follows the 0x1C-byte RaC1 sequence header.
@@ -248,7 +248,7 @@ struct MobyInstance {
     unsigned short modeBits;
     unsigned short occlIndex;
     union {
-        unsigned long long lights;
+        unsigned long lights;
         struct {
             unsigned int color;
             unsigned int light;

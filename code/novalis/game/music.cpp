@@ -52,7 +52,7 @@ void music_StartSpeech_Helpgirl(int speech, int flags, int volume)
         musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
         musicGlobals.speech.volume = volume;
         musicGlobals.speech.transition = 0;
-        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long)(unsigned int)&musicGlobals.speech);
     }
 }
 
@@ -68,7 +68,7 @@ void music_StartSpeech_Qwark(int speech, int flags, int volume)
         musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
         musicGlobals.speech.volume = volume;
         musicGlobals.speech.transition = 0;
-        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long)(unsigned int)&musicGlobals.speech);
     }
 }
 
@@ -84,7 +84,7 @@ void music_StartSpeech_Space(int speech, int flags, int volume)
         musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
         musicGlobals.speech.volume = volume;
         musicGlobals.speech.transition = 0;
-        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long)(unsigned int)&musicGlobals.speech);
     }
 }
 
@@ -101,7 +101,7 @@ void music_StartSpeech_Help(int speech, int flags, int volume)
         musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
         musicGlobals.speech.volume = volume;
         musicGlobals.speech.transition = 0;
-        snd_PlayVAGStreamByLocEx_CB(*sector, 0, 0, 0, sceneHelpMsgFlag0 ? volume : 0, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+        snd_PlayVAGStreamByLocEx_CB(*sector, 0, 0, 0, sceneHelpMsgFlag0 ? volume : 0, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long)(unsigned int)&musicGlobals.speech);
     }
 }
 
@@ -117,7 +117,7 @@ void music_StartSpeech_Bindata(int speech, int flags, int volume)
         musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
         musicGlobals.speech.volume = volume;
         musicGlobals.speech.transition = 0;
-        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long)(unsigned int)&musicGlobals.speech);
     }
 }
 
@@ -133,7 +133,7 @@ void music_StartSpeech_Vendor(int speech, int flags, int volume)
         musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
         musicGlobals.speech.volume = volume;
         musicGlobals.speech.transition = 0;
-        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+        snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long)(unsigned int)&musicGlobals.speech);
     }
 }
 
@@ -169,7 +169,7 @@ void music_StartSpeech(int speech, int flags, int volume)
             musicGlobals.speech.remain = MUSIC_INITIAL_SAMPLE_COUNT;
             musicGlobals.speech.volume = volume;
             musicGlobals.speech.transition = 0;
-            snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, (short)volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long long)(unsigned int)&musicGlobals.speech);
+            snd_PlayVAGStreamByLocEx_CB(sector, 0, 0, 0, (short)volume, 0, MUSIC_GROUP_SPEECH, 0, MUSIC_STREAM_PRESEEK_FLAGS, music_SpeechPreseekCB, (unsigned long)(unsigned int)&musicGlobals.speech);
         }
     }
 }
@@ -298,7 +298,7 @@ void music_StartTrackBody(int track, int flags, int volume);
 int music_Transition(int track, int transitionTrack, int flags, int volume);
 void music_UpdateStream(MusicPlaying *stream);
 void music_PreseekTrack(int track, int flags, int volume);
-void music_StopCB(unsigned int result, unsigned long long data);
+void music_StopCB(unsigned int result, unsigned long data);
 int snd_StreamSafeCdSync(int wait);
 void snd_ContinueVAGStream(unsigned int handle);
 
@@ -362,7 +362,7 @@ void music_Update(void)
                 musicGlobals.play.status = 5;
             } else if (musicGlobals.play.status != 9) {
                 *(unsigned int *)&musicGlobals.play.handle = 0xFFFFFFFF;
-                snd_SetSoundParams_CB(handle, 5, fadeVolume, 0, 0, 0, music_StopCB, (unsigned long long)&musicGlobals.play.handle);
+                snd_SetSoundParams_CB(handle, 5, fadeVolume, 0, 0, 0, music_StopCB, (unsigned long)&musicGlobals.play.handle);
             }
             break;
         case MUSIC_CROSSFADE_WAIT_TO_PRESEEK_PRIMARY:
@@ -495,7 +495,7 @@ void music_LoadBankCB(int reason)
     }
 }
 
-void music_FreshenCB(unsigned int result, unsigned long long data)
+void music_FreshenCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing && result) {
@@ -505,7 +505,7 @@ void music_FreshenCB(unsigned int result, unsigned long long data)
 }
 
 
-void music_SpeechPreseekCB(unsigned int result, unsigned long long data)
+void music_SpeechPreseekCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing) {
@@ -522,7 +522,7 @@ void music_SpeechPreseekCB(unsigned int result, unsigned long long data)
 
 void music_PreseekTrack(int track, int flags, int volume);
 
-void music_PreseekTrackCB(unsigned int result, unsigned long long data)
+void music_PreseekTrackCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing) {
@@ -537,7 +537,7 @@ void music_PreseekTrackCB(unsigned int result, unsigned long long data)
     }
 }
 
-void music_StartCB(unsigned int result, unsigned long long data)
+void music_StartCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing) {
@@ -555,7 +555,7 @@ void music_StartCB(unsigned int result, unsigned long long data)
     }
 }
 
-void music_StartBodyCB(unsigned int result, unsigned long long data)
+void music_StartBodyCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing) {
@@ -575,7 +575,7 @@ void music_StartBodyCB(unsigned int result, unsigned long long data)
     }
 }
 
-void music_PlayTrackCB(unsigned int result, unsigned long long data)
+void music_PlayTrackCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing) {
@@ -593,7 +593,7 @@ void music_PlayTrackCB(unsigned int result, unsigned long long data)
 static const unsigned int MUSIC_STOP_PENDING = 0xFFFFFFFF;
 enum { MUSIC_STOP_COMPLETE = 7 };
 
-void music_StopCB(unsigned int result, unsigned long long data)
+void music_StopCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing) {
@@ -608,7 +608,7 @@ void music_StopCB(unsigned int result, unsigned long long data)
     }
 }
 
-void music_TimeRemainingCB(unsigned int result, unsigned long long data)
+void music_TimeRemainingCB(unsigned int result, unsigned long data)
 {
     MusicPlaying *playing = (MusicPlaying *)(int)data;
     if (playing) {

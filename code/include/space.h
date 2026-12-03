@@ -104,8 +104,8 @@ extern Vec4 SpaceQuadStep;
 extern float SpaceQuadStripUVs[8];
 extern Vec4 SpaceQuadStripCorners[4];
 extern float SpaceQuadStripScales[19];
-extern unsigned long long SpacePlanetTex0;
-extern unsigned long long SpacePlanetTextTex0;
+extern unsigned long SpacePlanetTex0;
+extern unsigned long SpacePlanetTextTex0;
 extern DirectionalLight SpaceDefaultDirectionalLight;
 // Scene workspaces reset before streaming a new cutscene.
 extern unsigned char SceneScratchA[];
@@ -119,10 +119,10 @@ void Space_DrawHelper(int alpha);
 void UpdateSpace(void);
 void space_DefaultDraw(void);
 void SpaceTransition_LoadWad(void);
-void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long long *sharedTexture,
-                    unsigned long long *firstTexture, unsigned long long *lastTexture);
-void SpacePlate_DrawQuad(int screenX, int screenY, int width, int height, unsigned long long color,
-                         unsigned long long texture, float minU, float maxU, float minV, float maxV);
+void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long *sharedTexture,
+                    unsigned long *firstTexture, unsigned long *lastTexture);
+void SpacePlate_DrawQuad(int screenX, int screenY, int width, int height, unsigned long color,
+                         unsigned long texture, float minU, float maxU, float minV, float maxV);
 void PlaySpacePlate(int language, int firstImage, int lastImage, int frames, int wait);
 void DisplayLoadingScreen(int screen);
 void DoSpaceTransition(void);

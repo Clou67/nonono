@@ -869,7 +869,7 @@ void FadeToBlack(int frames)
         ((void (*)(void))ClearDrawBufferLarge)(); // retail passes no argument
         SetScreenClearColorPacket(0, 0, 0, 0x80);
         PutDrawBufferSmall();
-        VU1_addGSregister(GS_REG_RGBAQ, (unsigned long long)(0x80 - i * 0x80 / (i + 1)) << 24);
+        VU1_addGSregister(GS_REG_RGBAQ, (unsigned long)(0x80 - i * 0x80 / (i + 1)) << 24);
 
         vu1_bufPtr.tag->tag = DMA_TAG_REF | GIF_CLEAR_FRAME_BUF_QWC;
         vu1_bufPtr.tag->addr = (unsigned int)gif_clear_frame_buf;

@@ -1065,7 +1065,7 @@ void space_DefaultDraw(void)
 void SpaceTransition_LoadWad(void)
 {
     enum { LEVEL_SCENE_MODE_EARLY_PROGRESSION = 4 };
-    unsigned long long texturePacket[4];
+    unsigned long texturePacket[4];
     SpaceWadHeader *header;
     int dataBase;
     int mobyTexData;
@@ -1117,7 +1117,7 @@ void SpaceTransition_LoadWad(void)
 
     dataBase = (int)header + header->dataOffset;
     mobyTexData = dataBase + header->mobyTexData;
-    VisGifSpecialTemplate[0] = (int)((GSmemBase + header->specialTextureBase) >> 8) | 0x1D308000 | ((unsigned long long)0xB800 << 19) | ((unsigned long long)((GSmemBase + header->specialClutBase) >> 8) << 37) | 0x8000000000000000LL;
+    VisGifSpecialTemplate[0] = (int)((GSmemBase + header->specialTextureBase) >> 8) | 0x1D308000 | ((unsigned long)0xB800 << 19) | ((unsigned long)((GSmemBase + header->specialClutBase) >> 8) << 37) | 0x8000000000000000LL;
     VisGifSpecialTemplate[1] = 0x0000FFA0000000E0LL;
     VisGifSpecialTemplate[2] = 0x0040000400004000LL;
 
@@ -1253,7 +1253,7 @@ void DisplayLoadingScreen(int screen)
     audioState.reverb_commands |= 0x10;
 }
 
-void SpacePlate_DrawQuad(int screenX, int screenY, int width, int height, unsigned long long color, unsigned long long texture, float minU, float maxU, float minV, float maxV)
+void SpacePlate_DrawQuad(int screenX, int screenY, int width, int height, unsigned long color, unsigned long texture, float minU, float maxU, float minV, float maxV)
 {
     enum { SPACE_PLATE_PACKET_QWC = 7, SPACE_PLATE_PRIMITIVE = 0x54, SPACE_PLATE_DEPTH = 0xFFFFF0 };
     int left = screenX * 16 + Scrn.minX - 8;
@@ -1305,14 +1305,14 @@ static inline SpacePlatePif *getSpacePlatePif(SpacePlateArchive *archive, int im
     return (SpacePlatePif *)((unsigned char *)archive + offset);
 }
 
-void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long long *sharedTexture, unsigned long long *firstTexture,
+void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long *sharedTexture, unsigned long *firstTexture,
 
-                    unsigned long long *lastTexture)
+                    unsigned long *lastTexture)
 {
     int textureBases[SPACE_PLATE_UPLOAD_COUNT];
     sceGsLoadImage loadImage;
-    unsigned long long *firstOutput;
-    unsigned long long *lastOutput;
+    unsigned long *firstOutput;
+    unsigned long *lastOutput;
     int uploadIndex;
     int *textureBaseOutput;
     int uploadBytes;
@@ -1384,18 +1384,18 @@ void LoadSpacePlate(int language, int firstImage, int lastImage, unsigned long l
 
     /* Each TEX0 combines an image base with its paired palette base. */
     {
-        unsigned long long paletteBits = ((unsigned long long)textureBases[SPACE_PLATE_SHARED_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
-        unsigned long long imageBits = (unsigned long long)(textureBases[SPACE_PLATE_SHARED_TEXTURE] | SPACE_PLATE_SHARED_TEX0_LOW);
+        unsigned long paletteBits = ((unsigned long)textureBases[SPACE_PLATE_SHARED_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
+        unsigned long imageBits = (unsigned long)(textureBases[SPACE_PLATE_SHARED_TEXTURE] | SPACE_PLATE_SHARED_TEX0_LOW);
         *sharedTexture = (imageBits | paletteBits) | SPACE_PLATE_TEX0_CLD;
     }
     {
-        unsigned long long imageBits = (unsigned long long)(textureBases[SPACE_PLATE_FIRST_TEXTURE] | SPACE_PLATE_IMAGE_TEX0_LOW);
-        unsigned long long paletteBits = ((unsigned long long)textureBases[SPACE_PLATE_FIRST_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
+        unsigned long imageBits = (unsigned long)(textureBases[SPACE_PLATE_FIRST_TEXTURE] | SPACE_PLATE_IMAGE_TEX0_LOW);
+        unsigned long paletteBits = ((unsigned long)textureBases[SPACE_PLATE_FIRST_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
         *firstOutput = (imageBits | paletteBits) | SPACE_PLATE_TEX0_CLD;
     }
     {
-        unsigned long long imageBits = (unsigned long long)(textureBases[SPACE_PLATE_LAST_TEXTURE] | SPACE_PLATE_IMAGE_TEX0_LOW);
-        unsigned long long paletteBits = ((unsigned long long)textureBases[SPACE_PLATE_LAST_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
+        unsigned long imageBits = (unsigned long)(textureBases[SPACE_PLATE_LAST_TEXTURE] | SPACE_PLATE_IMAGE_TEX0_LOW);
+        unsigned long paletteBits = ((unsigned long)textureBases[SPACE_PLATE_LAST_CLUT] << 37) | SPACE_PLATE_TEX0_HIGH;
         *lastOutput = (imageBits | paletteBits) | SPACE_PLATE_TEX0_CLD;
     }
 }
@@ -1404,9 +1404,9 @@ void PlaySpacePlate(
 
     int language, int firstImage, int lastImage, int duration, int preload)
 {
-    unsigned long long sharedTexture;
-    unsigned long long firstTexture;
-    unsigned long long secondTexture;
+    unsigned long sharedTexture;
+    unsigned long firstTexture;
+    unsigned long secondTexture;
     int frame;
     int alpha;
     int fadeInAlpha;
@@ -1429,7 +1429,7 @@ void PlaySpacePlate(
         alpha = 0x80;
         SetupFogColorGsReg();
         PutDrawBufferSmall();
-        VU1_addGSregister(GS_REG_RGBAQ, (unsigned long long)0x8000 << 16);
+        VU1_addGSregister(GS_REG_RGBAQ, (unsigned long)0x8000 << 16);
         VU1_addGSregister(GS_REG_CLAMP_1, 0);
 
         vu1_bufPtr.tag->tag = DMA_TAG_REF | GIF_CLEAR_FRAME_BUF_QWC;

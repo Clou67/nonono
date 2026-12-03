@@ -73,16 +73,16 @@ int FastLog2(int value);
 
 // Uploads a pif (clut and every mip level) at the GS texture allocation cursor and
 // writes its TEX0, TEX1 and MIPTBP1 register values.
-int ParseGsRamTextures(PifHeader *pif, unsigned long long *gsRegisters)
+int ParseGsRamTextures(PifHeader *pif, unsigned long *gsRegisters)
 {
     PifParser parsed;
     sceGsLoadImage packet;
     int level;
     int size;
-    unsigned long long tex0;   // GS TEX0
-    unsigned long long mip;    // GS MIPTBP1
-    unsigned long long clut;
-    unsigned long long lod;    // GS TEX1 mip count
+    unsigned long tex0;   // GS TEX0
+    unsigned long mip;    // GS MIPTBP1
+    unsigned long clut;
+    unsigned long lod;    // GS TEX1 mip count
 
     FastMemSet(&parsed, 0, sizeof(parsed));
 
@@ -174,25 +174,25 @@ int ParseGsRamTextures(PifHeader *pif, unsigned long long *gsRegisters)
         GSloc += size;
     }
 
-    tex0 = (unsigned long long)parsed.tPos[0];
-    tex0 |= (unsigned long long)parsed.tbw[0] << 14;
-    tex0 |= (unsigned long long)pif->texFormat << 20;
-    tex0 |= (unsigned long long)parsed.uLog << 26;
-    tex0 |= (unsigned long long)parsed.vLog << 30;
-    clut = (unsigned long long)parsed.cPos << 37;
-    clut |= (unsigned long long)1 << 34;
+    tex0 = (unsigned long)parsed.tPos[0];
+    tex0 |= (unsigned long)parsed.tbw[0] << 14;
+    tex0 |= (unsigned long)pif->texFormat << 20;
+    tex0 |= (unsigned long)parsed.uLog << 26;
+    tex0 |= (unsigned long)parsed.vLog << 30;
+    clut = (unsigned long)parsed.cPos << 37;
+    clut |= (unsigned long)1 << 34;
     tex0 |= clut;
-    tex0 |= (unsigned long long)pif->clutFormat << 51;
-    tex0 |= (unsigned long long)1 << 63;
+    tex0 |= (unsigned long)pif->clutFormat << 51;
+    tex0 |= (unsigned long)1 << 63;
     gsRegisters[0] = tex0;
 
-    mip = (unsigned long long)parsed.tPos[1];
-    mip |= (unsigned long long)parsed.tbw[1] << 14;
-    mip |= (unsigned long long)parsed.tPos[2] << 20;
-    mip |= (unsigned long long)parsed.tbw[2] << 34;
-    lod = (unsigned long long)(pif->mipLevels - 1) << 2;
-    mip |= (unsigned long long)parsed.tPos[3] << 40;
-    mip |= (unsigned long long)parsed.tbw[3] << 54;
+    mip = (unsigned long)parsed.tPos[1];
+    mip |= (unsigned long)parsed.tbw[1] << 14;
+    mip |= (unsigned long)parsed.tPos[2] << 20;
+    mip |= (unsigned long)parsed.tbw[2] << 34;
+    lod = (unsigned long)(pif->mipLevels - 1) << 2;
+    mip |= (unsigned long)parsed.tPos[3] << 40;
+    mip |= (unsigned long)parsed.tbw[3] << 54;
     gsRegisters[1] = lod | 0xFFA0000000E0ULL;
     gsRegisters[2] = mip;
     return -1;
@@ -3187,7 +3187,7 @@ void ParseNpcChunk(void)
             moby->collision = 0;
 
             if (Hero.moby == 0)
-                moby->lights = (((unsigned long long)0xE0E0 << 16) | 0xE000) << 22;
+                moby->lights = (((unsigned long)0xE0E0 << 16) | 0xE000) << 22;
             else
                 moby->lights = Hero.moby->lights;
 

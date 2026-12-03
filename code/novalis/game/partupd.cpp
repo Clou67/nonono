@@ -2166,7 +2166,7 @@ void UpdatePart_030(PartInstance *particle)
 
         FastVecZero(&acceleration);
         velocityScale = 0.15f;
-        if (motion->grounded == 0 && linkedParticle != 0 && !((*(long long *)&linkedMotion->ground) & PART_LINK_BLOCKED_MASK)) {
+        if (motion->grounded == 0 && linkedParticle != 0 && !((*(long *)&linkedMotion->ground) & PART_LINK_BLOCKED_MASK)) {
             float squaredRank;
             float linkStrength = 0.2f, rankStep = 1.0f, gainDecay = 0.999f;
             do {
@@ -2181,7 +2181,7 @@ void UpdatePart_030(PartInstance *particle)
                     linkedMotion = (Part030 *)linkedParticle->update;
                 if (!linkedParticle)
                     break;
-            } while (!((*(long long *)&linkedMotion->ground) & PART_LINK_BLOCKED_MASK));
+            } while (!((*(long *)&linkedMotion->ground) & PART_LINK_BLOCKED_MASK));
         }
 
         velocityScale = (0.15f - velocityScale) + 1.07f;
@@ -2715,7 +2715,7 @@ void UpdatePart_040(PartInstance *particle)
     unsigned char *textureFrames;
     unsigned char motionFlags;
     int rotationFlags;
-    long long hitCollision;
+    long hitCollision;
     int age, collisionFlags, frameDivisor, dampingAge;
     COLL_DAM_IN *damageInput;
     MobyInstance *owner;

@@ -7,7 +7,7 @@ struct GeometryQuad {
     Vec4 positions[4];
     unsigned int colors[4];
     float textureCoordinates[4][2];
-    unsigned long long state[4];
+    unsigned long state[4];
 };
 void FastDrawQuadReal(GeometryQuad *quad, int flags, int mode);
 

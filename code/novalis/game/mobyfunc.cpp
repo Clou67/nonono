@@ -27,7 +27,7 @@ void UpdateNumSpawnableMobys(void)
     numSpawnableMobys = 0;
 
     for (moby = MobyInstancePermEnd; moby < MobyInstanceEnd; moby++) {
-        if (moby->state >= 0xfe && moby->lights <= (unsigned long long)(unsigned int)worldUpdateTime || pastEnd) {
+        if (moby->state >= 0xfe && moby->lights <= (unsigned long)(unsigned int)worldUpdateTime || pastEnd) {
             numSpawnableMobys++;
 
             if (moby->state == MOBY_LIST_END) {
@@ -86,7 +86,7 @@ void InitMobyInstance(MobyInstance *moby, int oClass)
     moby->unk71 = 0xFF;
     moby->lodTransition = 0xFF;
     moby->oClass = oClass;
-    moby->lights = (((unsigned long long)0x8080 << 0x10) | 0x8000) << 0x17;
+    moby->lights = (((unsigned long)0x8080 << 0x10) | 0x8000) << 0x17;
 
     index = ((char *)moby - (char *)MobyInstances) >> 8;
     moby->occlIndex = 0x7F80;
@@ -166,7 +166,7 @@ void DeleteMoby(MobyInstance *pMoby)
     else
         pMoby->state = 0xFE;
 
-    pMoby->lights = (unsigned long long)(worldUpdateTime + 2);
+    pMoby->lights = (unsigned long)(worldUpdateTime + 2);
     UpdateMobyGrids(pMoby, 0x80807F7F);
 }
 
@@ -522,7 +522,7 @@ void MB_InitAnimLayerBuffer(AnimLayer *layer, int seq, int frame, MobySeqFrame *
     numKeys += source->transKeys;
     seqFrame->jointBytes = destinationJointCount * 8;
     {
-        void *restSource = &((unsigned long long *)source)[sourceJointCount + 2];
+        void *restSource = &((unsigned long *)source)[sourceJointCount + 2];
 
         seqFrame->qwords = (numKeys + 1) >> 1;
         unsigned short scaleKeys = source->scaleKeys;
@@ -532,22 +532,22 @@ void MB_InitAnimLayerBuffer(AnimLayer *layer, int seq, int frame, MobySeqFrame *
 
         int restBytes = source->qwords * 16 - sourceJointCount * 8;
         if (restBytes != 0)
-            FastMemCopy32(&((unsigned long long *)seqFrame)[destinationJointCount + 2], restSource, restBytes);
+            FastMemCopy32(&((unsigned long *)seqFrame)[destinationJointCount + 2], restSource, restBytes);
     }
 
     unsigned char *jointMap = (unsigned char *)layer->animClass->animationJoints + 4;
-    unsigned long long *sourceJoints = source->joints;
+    unsigned long *sourceJoints = source->joints;
     if (sourceJointCount != 0) {
         int remaining = sourceJointCount;
         do {
             remaining--;
-            ((unsigned long long *)seqFrame)[*jointMap + 2] = *sourceJoints;
+            ((unsigned long *)seqFrame)[*jointMap + 2] = *sourceJoints;
             jointMap++;
             sourceJoints++;
         } while (remaining != 0);
     }
 
-    unsigned long long *lastQword = (unsigned long long *)((char *)seqFrame + seqFrame->qwords * 16);
+    unsigned long *lastQword = (unsigned long *)((char *)seqFrame + seqFrame->qwords * 16);
     if (*lastQword == 0)
         *lastQword = 1;
 

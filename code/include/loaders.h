@@ -53,7 +53,7 @@ enum PifFormat {
     PIF_PSMT4 = 0x14,
 };
 
-int ParseGsRamTextures(PifHeader *pif, unsigned long long *gsRegisters);
+int ParseGsRamTextures(PifHeader *pif, unsigned long *gsRegisters);
 struct WadEntry;
 
 // The level WAD buffer starts with a table of offsets from its start to each part.

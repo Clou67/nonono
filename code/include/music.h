@@ -82,11 +82,11 @@ void music_StopLoad(void);
 
 void music_SetTransition(int track, int transition);
 
-void music_PreseekTrackCB(unsigned int result, unsigned long long data);
+void music_PreseekTrackCB(unsigned int result, unsigned long data);
 
-void music_SpeechPreseekCB(unsigned int result, unsigned long long data);
+void music_SpeechPreseekCB(unsigned int result, unsigned long data);
 
-void music_StopCB(unsigned int result, unsigned long long data);
+void music_StopCB(unsigned int result, unsigned long data);
 
 void music_Stop(void);
 
@@ -125,15 +125,15 @@ void music_StartSpeech_Help(int speech, int flags, int volume);
 extern int HelpSpeechSectors[][MUSIC_HELP_SPEECH_COUNT];
 
 enum { MUSIC_STATE_IDLE = 0, MUSIC_STATE_TRACK_STARTED = 8, MUSIC_STATE_REPLACE_PENDING = 9, MUSIC_CROSSFADE_ARMED = 1, MUSIC_CROSSFADE_RUNNING = 2 };
-void music_FreshenCB(unsigned int result, unsigned long long data);
+void music_FreshenCB(unsigned int result, unsigned long data);
 
-void music_StartCB(unsigned int result, unsigned long long data);
+void music_StartCB(unsigned int result, unsigned long data);
 
-void music_StartBodyCB(unsigned int result, unsigned long long data);
+void music_StartBodyCB(unsigned int result, unsigned long data);
 
-void music_PlayTrackCB(unsigned int result, unsigned long long data);
+void music_PlayTrackCB(unsigned int result, unsigned long data);
 
-void music_TimeRemainingCB(unsigned int result, unsigned long long data);
+void music_TimeRemainingCB(unsigned int result, unsigned long data);
 
 // One scene speech row spans 148 words in the resident table.
 enum { MUSIC_SCENE_SPEECH_WORDS = 148 };

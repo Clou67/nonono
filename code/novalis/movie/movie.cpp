@@ -165,7 +165,7 @@ int initAll(int lsn, int size, int language)
     readBufCreate(&moviePlayer->read_buf);
     sceMpegInit();
 
-    videoDecCreate(&moviePlayer->video_dec, DECODER_MEMORY->mpeg_work, sizeof(DECODER_MEMORY->mpeg_work), (unsigned long long *)moviePlayer->vi_buf_data, (unsigned long long *)DECODER_MEMORY->input_tags, MOVIE_INPUT_SECTORS, moviePlayer->vi_buf_ts, MOVIE_TIMESTAMP_COUNT);
+    videoDecCreate(&moviePlayer->video_dec, DECODER_MEMORY->mpeg_work, sizeof(DECODER_MEMORY->mpeg_work), (unsigned long *)moviePlayer->vi_buf_data, (unsigned long *)DECODER_MEMORY->input_tags, MOVIE_INPUT_SECTORS, moviePlayer->vi_buf_ts, MOVIE_TIMESTAMP_COUNT);
     audioDecCreate(&moviePlayer->audio_dec, moviePlayer->audio_buf, MOVIE_AUDIO_BUFFER_SIZE, DECODER_MEMORY->adpcm_staging);
     videoDecSetStream(&moviePlayer->video_dec, sceMpegStrM2V, 0, videoCallback, &moviePlayer->read_buf);
     videoDecSetStream(&moviePlayer->video_dec, sceMpegStrADPCM, language, (MpegStreamCallback)pcmCallback, &moviePlayer->read_buf);

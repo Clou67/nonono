@@ -12,7 +12,7 @@ enum {
     MPEG_CALLBACK_TIMESTAMP = 5
 };
 
-int videoDecCreate(VideoDec *decoder, unsigned char *work, int workSize, unsigned long long *input, unsigned long long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
+int videoDecCreate(VideoDec *decoder, unsigned char *work, int workSize, unsigned long *input, unsigned long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
 {
     sceMpegCreate(&decoder->mpeg, work, workSize);
     sceMpegAddCallback(&decoder->mpeg, MPEG_CALLBACK_ERROR, (MpegStreamCallback)mpegError, 0);
