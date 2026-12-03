@@ -1506,7 +1506,35 @@ void Hud_DrawTexQuadUV(int32_t frame, int32_t x, int32_t y, int32_t width, int32
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTexQuadF);
+void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha)
+{
+    HudStateData *hud = &Hud;
+    HudTexPage *image;
+    int32_t textureWidth;
+    int32_t textureHeight;
+    uint64_t *packet;
+
+    image = &hud->imagePages[hud->frameRefs[frame].imageIndex];
+    textureWidth = 1 << (image->widthLog2 + 4);
+    textureHeight = 1 << (image->heightLog2 + 4);
+    vu1_bufPtr.tag->tag = DMA_TAG_CNT | 5;
+    vu1_bufPtr.tag->addr = 0;
+    vu1_bufPtr.tag->vif0 = 0;
+    vu1_bufPtr.tag->vif1 = VIF_DIRECT | 5;
+    packet = (uint64_t *)++vu1_bufPtr.tag;
+    packet[0] = (uint64_t)0xE800 << 47 | 0x8001;
+    packet[1] = 0x5353106;
+    packet[2] = HudTex_Bind(frame);
+    packet[3] = 0x156;
+    packet[4] = (uint64_t)alpha << 24 | 0x7F7F7F;
+    packet[5] = minU | ((uint64_t)minV << 16);
+    packet[6] = (x + Scrn.minX - 8) | ((uint64_t)(y + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[7] = (minU + textureWidth) | ((uint64_t)(minV + textureHeight) << 16);
+    packet[8] = (x + width + Scrn.minX - 8) | ((uint64_t)(y + height + Scrn.minY - 8) << 16) | ((uint64_t)hud->depth << 32);
+    packet[9] = 0;
+    vu1_bufPtr.tag += 5;
+}
+
 
 void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t x, int32_t y, int32_t widthLog2, int32_t heightLog2, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha)
 {

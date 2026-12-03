@@ -313,3 +313,5 @@ void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t r
 void Hud_DrawFlatOverlay(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
 
 void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t x, int32_t y, int32_t widthLog2, int32_t heightLog2, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);
+
+void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);

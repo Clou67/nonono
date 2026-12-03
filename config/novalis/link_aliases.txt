@@ -159,7 +159,6 @@ FastScaleRoundInt__Fi = 0x00220E30;
 FastVec3Length__FPf = 0x00221318;
 FlipAndExploreTimersVU1__Fi = 0x0021AC60;
 Hud_DrawTexQuad__Fiiiiii = 0x002500E0;
-Hud_DrawTexQuadF__Fiiiiiiii = 0x00250B00;
 DrawSprite__FiiiiiiiiUlUl = 0x0021BE90;
 FontSet__Fi = 0x0021AE98;
 MB_RequestHelpMessage__Fii = 0x00279000;
