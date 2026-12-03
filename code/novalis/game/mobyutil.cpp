@@ -1179,7 +1179,48 @@ float AccelDelt(float &val, float target, float &speed, float gain, float damp, 
     return remaining;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", OrganicDelt);
+float OrganicDelt(float *value, float *velocity, float target, float acceleration, float braking, float maximumSpeed)
+{
+    float distance = target - *value;
+    float stoppingDistance;
+    float desiredSpeed;
+    float remainingDistance;
+
+    if (*velocity * distance >= 0.0f && distance != 0.0f) {
+        stoppingDistance = *velocity * *velocity / braking * 0.5f;
+        if (FastAbsF(distance) < stoppingDistance) {
+            if (stoppingDistance < FastAbsF(distance) + FastAbsF(*velocity))
+                Delt(*velocity, 0.0f, braking);
+
+            else
+                Delt(*velocity, 0.0f, braking * 1.1f);
+        }
+
+        else {
+            desiredSpeed = FastFSqrt(2.0f * braking * distance);
+            if (maximumSpeed < desiredSpeed)
+                desiredSpeed = maximumSpeed;
+
+            if (distance < 0.0f)
+                Delt(*velocity, -desiredSpeed, acceleration);
+
+            else
+                Delt(*velocity, desiredSpeed, acceleration);
+        }
+        remainingDistance = FastAbsF(distance);
+        if (FastAbsF(*velocity) < remainingDistance) {
+            *value += *velocity;
+            return *velocity;
+        }
+        *value = target;
+        return distance;
+    }
+
+    Delt(*velocity, 0.0f, braking);
+    *value += *velocity;
+    return *velocity;
+}
+
 
 static const float SAME_ANGLE = 0.001745329238474369f;
 static const float FULL_ROTATION = 6.283185307179586f;
