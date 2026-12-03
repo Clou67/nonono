@@ -7,7 +7,7 @@ struct HudIconTableEntry {
     // Also the index of the first frame in HudState.frameRefs.
     unsigned short variantCount;
     unsigned char baseIndex;
-    unsigned char unk_07;
+    unsigned char frameDelay;
 };
 
 extern HudIconTableEntry *HudIconTable;
@@ -17,7 +17,7 @@ typedef void (*HudFunction)(HudEntry *entry);
 
 struct HudIconState {
     short tableIndex;
-    unsigned char baseIndex;
+    unsigned char animationMode;
     unsigned char flags;
     int frame;
     short offsetX;

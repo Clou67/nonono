@@ -1127,7 +1127,64 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_AmmoCounter);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024F6A0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudIcon_GetAnimFrame);
+int HudIcon_GetAnimFrame(HudIconState *icon)
+{
+    enum { HUD_ICON_NONE = 0xFFFF, HUD_ICON_STATIC = 0, HUD_ICON_LOOP = 1, HUD_ICON_PING_PONG = 2, HUD_ICON_RANDOM_PAUSE = 3 };
+    HudIconTableEntry *entry = &HudState.icons[icon->tableIndex];
+    int frame = 0;
+
+    if (entry->id != HUD_ICON_NONE) {
+        switch (icon->animationMode) {
+            case HUD_ICON_STATIC:
+                frame = entry->variantCount;
+                break;
+
+            case HUD_ICON_LOOP:
+                frame = entry->variantCount + ((worldUpdateTime - icon->timer) / entry->frameDelay) % entry->frameCount;
+                break;
+
+            case HUD_ICON_PING_PONG:
+                frame = ((worldUpdateTime - icon->timer) / entry->frameDelay) % (entry->frameCount * 2 - 2);
+
+                if (frame >= entry->frameCount) {
+                    int mirroredFrame = frame + 2;
+                    frame = entry->frameCount * 2 - mirroredFrame;
+                }
+
+                frame += entry->variantCount;
+                break;
+
+            case HUD_ICON_RANDOM_PAUSE:
+                if (icon->timer < worldUpdateTime) {
+                    frame = (worldUpdateTime - icon->timer) / entry->frameDelay;
+
+                    if (frame < entry->frameCount * 2 - 2) {
+                        if (frame >= entry->frameCount) {
+                            int mirroredFrame = frame + 2;
+                            frame = entry->frameCount * 2 - mirroredFrame;
+                        }
+
+                        frame += entry->variantCount;
+                    }
+
+                    else {
+                        frame = entry->variantCount;
+                        int pause = FastScaleRoundInt(10);
+                        int randomPause = MB_randInt(FastScaleRoundInt(30));
+                        icon->timer = entry->frameCount * 2 + pause + randomPause;
+                    }
+                }
+
+                else
+                    frame = icon->frame;
+
+                break;
+        }
+    }
+
+    icon->frame = frame;
+    return frame;
+}
 
 void Hud_RegisterGameplayEntries(void);
 int Hud_ResetAllEntries(int runUpdates)
