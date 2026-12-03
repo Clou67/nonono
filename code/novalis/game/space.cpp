@@ -111,7 +111,38 @@ int sceGsSyncV(int mode);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", UpdateMoby_Spaceship);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_SetCutsceneCamera);
+unsigned char Space_SetCutsceneCamera(void)
+{
+    SceneCameraFrame *frame = &SceneLoad.cameraFrames[SceneLoad.cameraFrame];
+    unsigned char flags = frame->flags[0];
+    float *angles = &frame->rotX;
+    Mtx4 rotation;
+
+    VC.xratio = angles[3];
+    UpdateViewContext();
+
+    CopyVec4Inline(&GameCamera.position, &frame->position);
+
+    camPolarInit(&rotation);
+    camPolarRot0(&rotation, &rotation, frame->rotX);
+    camPolarRot1(&rotation, &rotation, angles[1]);
+    camPolarRot2(&rotation, &rotation, angles[2]);
+
+    GameCamera.orientMtx.forward.x = -rotation.v2.x;
+    GameCamera.orientMtx.right.x = -rotation.v0.x;
+    GameCamera.orientMtx.up.x = rotation.v1.x;
+    GameCamera.orientMtx.forward.y = -rotation.v2.y;
+    GameCamera.orientMtx.right.y = -rotation.v0.y;
+    GameCamera.orientMtx.up.y = rotation.v1.y;
+    GameCamera.orientMtx.forward.z = -rotation.v2.z;
+    GameCamera.orientMtx.right.z = -rotation.v0.z;
+    GameCamera.orientMtx.up.z = rotation.v1.z;
+
+    if (MapMirrored != 0)
+        FastVec3Cross(&GameCamera.orientMtx.right, &GameCamera.orientMtx.up, &GameCamera.orientMtx.forward);
+
+    return flags;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_DrawLoadingBanner);
 
