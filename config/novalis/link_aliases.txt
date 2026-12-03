@@ -495,7 +495,6 @@ LightTfrags__FPv = 0x002A8E40;
 PartProc__Fv = 0x0027C878;
 SetScreenClearColorPacket__Fiiii = 0x0021BC50;
 TargetCrosshairDraw__Fv = 0x0020FC40;
-UpdateFog__Fv = 0x00218D70;
 UpdateLetterBox__Fv = 0x0021B7D8;
 UpdateOcclusion__Fv = 0x002193F8;
 DebugFontFlush__Fv = 0x002152F8;

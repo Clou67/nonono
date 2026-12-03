@@ -13,6 +13,7 @@
 #include "update.h"
 #include "help.h"
 #include "camera.h"
+#include "loaders.h"
 #include "vuchain.h"
 #include "shrub.h"
 #include "tie.h"
@@ -69,7 +70,43 @@ void ResetFrameBufferForCutscene(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ComposeCameraMatrix);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateFog);
+extern unsigned char g_UnderwaterFogR;
+extern unsigned char g_UnderwaterFogG;
+extern unsigned char g_UnderwaterFogB;
+extern float g_UnderwaterFogNearDist;
+extern float g_UnderwaterFogFarDist;
+extern float g_UnderwaterFogNearIntensity;
+extern float g_UnderwaterFogFarIntensity;
+extern int DrawSdata15F458;
+
+void UpdateFog(void)
+{
+    if (GameCamera.camUnderWater != 0)
+    {
+        VC.fogR = g_UnderwaterFogR;
+        VC.fogG = g_UnderwaterFogG;
+        VC.fogB = g_UnderwaterFogB;
+        VC.fogNearDist = g_UnderwaterFogNearDist;
+        VC.fogFarDist = g_UnderwaterFogFarDist;
+        VC.fogNearIntensity = g_UnderwaterFogNearIntensity;
+        VC.fogFarIntensity = g_UnderwaterFogFarIntensity;
+        PartClipDist = 0x40000;
+    }
+    else
+    {
+        VC.fogR = level_FogR;
+        VC.fogG = level_FogG;
+        VC.fogB = level_FogB;
+        VC.fogNearDist = level_FogNearDist;
+        VC.fogFarDist = level_FogFarDist;
+        VC.fogNearIntensity = level_FogNearIntensity;
+        VC.fogFarIntensity = level_FogFarIntensity;
+        PartClipDist = 0x1F4000;
+    }
+
+    UpdateViewContext();
+    DrawSdata15F458 = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", ParseOcclGrid);
 
