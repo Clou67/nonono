@@ -18,7 +18,6 @@ int CollSphere(Vec4 *position, int flags, MobyInstance *ignore, float radius);
 int CollSphere(float radius, Vec4 *position, int flags, MobyInstance *ignore);
 int CollLine(Vec4 *start, Vec4 *end, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
-#ifdef ALLOW_NON_MATCHING
 void ResetParticles(void)
 {
     PartUpdate[0] = UpdatePart_000;
@@ -103,9 +102,6 @@ void ResetParticles(void)
     PartUpdate[79] = UpdatePart_079;
     PartUpdate[80] = UpdatePart_080;
 }
-#else
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/partupd", ResetParticles);
-#endif
 
 void UpdatePart_000(PartInstance *particle)
 {
