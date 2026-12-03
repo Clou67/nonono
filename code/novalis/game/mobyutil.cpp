@@ -464,7 +464,31 @@ int MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *mo
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DE78);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MoveAndCollide2);
+int MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement)
+{
+    int resultFlags = 0;
+    FastVecZero(movement);
+    if (FastVec3Dist(&moby->pos, target) < vars->distThresh)
+        resultFlags = 4;
+
+    float targetHeading = FastArcTan(target->x - moby->pos.x, target->y - moby->pos.y);
+    OrganicDeltAngSpeed(moby, targetHeading, &vars->turnSpeed, vars->turnAccel, vars->turnDeccel, vars->turnLimit);
+    float headingError = FastDiffRots(targetHeading, moby->rotation.z);
+    if (vars->heading <= headingError)
+        resultFlags |= 0x10;
+
+    FastDecTimer(vars->moveTimer);
+    if (headingError < vars->heading && vars->moveTimer < FastScaleRoundInt(4))
+        vars->moveTimer = FastScaleRoundInt(4);
+
+    if (vars->moveTimer != 0) {
+        resultFlags |= MB_MoveAndCollide(moby, vars, target, movement, (vars->heading - headingError) / vars->heading);
+        if (0.1f < headingError)
+            resultFlags &= ~2;
+    }
+
+    return resultFlags;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DFF8);
 
