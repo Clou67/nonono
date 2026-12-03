@@ -135,4 +135,10 @@ void Space_StartTakeoffCutscene(void);
 
 void Space_DrawHelper(int alpha);
 
+extern unsigned long SpacePlateGifTag[];
+union SpacePlateUV {
+    struct { float u; float v; } coordinates;
+    long packed;
+};
+
 #endif

@@ -1493,7 +1493,7 @@ UpdateSpace__Fv = 0x002A4080; // type:func size:0x176C
 space_DefaultDraw__Fv = 0x002A57F0; // type:func size:0x78
 SpaceTransition_LoadWad__Fv = 0x002A5868; // type:func size:0x6A8
 DisplayLoadingScreen__Fi = 0x002A5F10; // type:func size:0xE0
-SpacePlate_DrawQuad = 0x002A5FF0; // type:func size:0x18C
+SpacePlate_DrawQuad__FiiiiUxUxffff = 0x002A5FF0; // type:func size:0x18C
 LoadSpacePlate__FiiiPUxN23 = 0x002A6180; // type:func size:0x35C
 PlaySpacePlate__Fiiiii = 0x002A64E0; // type:func size:0x418
 DoSpaceTransition__Fv = 0x002A68F8; // type:func size:0x7B0
@@ -2835,3 +2835,5 @@ ShadowSide = 0x00160440;
 ShadowDirectionScaled = 0x00160450;
 
 SceneSpeechSectors = 0x0013A664;
+
+SpacePlateGifTag = 0x00160910;

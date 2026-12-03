@@ -1253,7 +1253,51 @@ void DisplayLoadingScreen(int screen)
     audioState.reverb_commands |= 0x10;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SpacePlate_DrawQuad);
+void SpacePlate_DrawQuad(int screenX, int screenY, int width, int height, unsigned long long color, unsigned long long texture, float minU, float maxU, float minV, float maxV)
+{
+    enum { SPACE_PLATE_PACKET_QWC = 7, SPACE_PLATE_PRIMITIVE = 0x54, SPACE_PLATE_DEPTH = 0xFFFFF0 };
+    int left = screenX * 16 + Scrn.minX - 8;
+    int right = (screenX + width) * 16 + Scrn.minX - 8;
+    int top = screenY * 16 + Scrn.minY - 8;
+    int bottom = (screenY + height) * 16 + Scrn.minY - 8;
+    SpacePlateUV uv[4];
+    long *payload;
+    unsigned int *packet;
+
+    uv[0].coordinates.u = minU;
+    uv[0].coordinates.v = minV;
+    uv[1].coordinates.u = maxU;
+    uv[1].coordinates.v = minV;
+    uv[2].coordinates.u = minU;
+    uv[2].coordinates.v = maxV;
+    uv[3].coordinates.u = maxU;
+    uv[3].coordinates.v = maxV;
+
+    vu1_bufPtr.words[0] = DMA_TAG_CNT | SPACE_PLATE_PACKET_QWC;
+    vu1_bufPtr.words[1] = 0;
+    vu1_bufPtr.words[2] = 0;
+    vu1_bufPtr.words[3] = VIF_DIRECT | SPACE_PLATE_PACKET_QWC;
+    packet = vu1_bufPtr.words;
+    vu1_bufPtr.words = packet + 4;
+    CopyVec4Inline((Vec4 *)(packet + 4), (Vec4 *)SpacePlateGifTag);
+    payload = (long *)(packet + 8);
+    vu1_bufPtr.words = packet + 8;
+    payload[0] = texture;
+    payload[1] = SPACE_PLATE_PRIMITIVE;
+    // RGBA in the low word and Q = 1.0f in the high word.
+    payload[2] = (color & 0xFFFFFFFFL) | (0xFE00L << 46);
+    payload[3] = uv[0].packed;
+    payload[4] = left | ((long)top << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[5] = uv[1].packed;
+    payload[6] = right | ((long)top << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[7] = uv[2].packed;
+    payload[8] = left | ((long)bottom << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[9] = uv[3].packed;
+    payload[10] = right | ((long)bottom << 16) | ((long)SPACE_PLATE_DEPTH << 32);
+    payload[11] = 0;
+    vu1_bufPtr.words = (unsigned int *)((char *)vu1_bufPtr.words + 0x60);
+}
+
 
 static inline SpacePlatePif *getSpacePlatePif(SpacePlateArchive *archive, int imageIndex)
 {
