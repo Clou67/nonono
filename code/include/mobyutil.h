@@ -450,9 +450,12 @@ void MB_SetAnimationNoBlend(MobyInstance *moby, int32_t animation, int32_t frame
 
 struct MobyColorTransition {
     int16_t timer;
-    int16_t restart;
+    int16_t phase;
     uint8_t red, green, blue;
-    char unk07[5];
+    uint8_t flashRed;
+    uint8_t flashGreen;
+    uint8_t flashBlue;
+    char unk_0A[2];
     int16_t duration;
     int16_t previousDuration;
 };
@@ -502,5 +505,9 @@ void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int32_t sequence, i
 
 
 void CollDamageMobyDirect(MobyInstance *target, COLL_DAM_IN damage);
+
+void SetColorOfMoby_Part(MobyInstance *pMoby, int32_t red, int32_t green, int32_t blue);
+
+void MB_ColorDyingMoby(MobyInstance *pMoby, MobyColorTransition *transition);
 
 #endif

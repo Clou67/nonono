@@ -1779,9 +1779,9 @@ void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *rotation)
 void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transition)
 {
     int32_t previous = transition->timer;
-    if (!previous || transition->restart) {
+    if (!previous || transition->phase) {
         transition->timer = FastScaleRoundInt(transition->duration);
-        transition->restart = 0;
+        transition->phase = 0;
         if (previous) {
             int32_t duration = FastScaleRoundInt(transition->duration);
             float oldDuration = FastIntToFloat(FastScaleRoundInt(transition->previousDuration));
@@ -1798,7 +1798,75 @@ void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transiti
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ColorDyingMoby);
+void MB_ColorDyingMoby(MobyInstance *pMoby, MobyColorTransition *transition)
+{
+    enum {
+        MOBY_COLOR_PHASE_TO_SECONDARY_COLOR = 0,
+        MOBY_COLOR_PHASE_TO_ORIGINAL_COLOR = 1
+    };
+    float phaseFrames, fraction;
+    int32_t red, green, blue;
+
+    if (transition->timer == 0)
+        return;
+
+    if (FastDecTimer(transition->timer)) {
+        if (transition->phase != MOBY_COLOR_PHASE_TO_SECONDARY_COLOR) {
+            SetColorOfMoby_Part(pMoby, transition->red, transition->green, transition->blue);
+            return;
+        }
+
+        transition->phase = MOBY_COLOR_PHASE_TO_ORIGINAL_COLOR;
+        transition->timer = FastScaleRoundInt(transition->previousDuration);
+    }
+
+    if (transition->phase == MOBY_COLOR_PHASE_TO_SECONDARY_COLOR) {
+        phaseFrames = FastIntToFloat(FastScaleRoundInt(transition->duration));
+        fraction = (phaseFrames - transition->timer) / phaseFrames;
+        if (transition->flashRed != 0)
+            red = FastFloatToInt(transition->red + (transition->flashRed - transition->red) * fraction);
+
+        else
+            red = transition->red;
+
+        if (transition->flashGreen != 0)
+            green = FastFloatToInt(transition->green + (transition->flashGreen - transition->green) * fraction);
+
+        else
+            green = transition->green;
+
+        if (transition->flashBlue != 0)
+            blue = FastFloatToInt(transition->blue + (transition->flashBlue - transition->blue) * fraction);
+
+        else
+            blue = transition->blue;
+    }
+
+    else {
+        phaseFrames = FastIntToFloat(FastScaleRoundInt(transition->previousDuration));
+        fraction = (phaseFrames - transition->timer) / phaseFrames;
+        if (transition->flashRed != 0)
+            red = FastFloatToInt(transition->flashRed + (transition->red - transition->flashRed) * fraction);
+
+        else
+            red = transition->red;
+
+        if (transition->flashGreen != 0)
+            green = FastFloatToInt(transition->flashGreen + (transition->green - transition->flashGreen) * fraction);
+
+        else
+            green = transition->green;
+
+        if (transition->flashBlue != 0)
+            blue = FastFloatToInt(transition->flashBlue + (transition->blue - transition->flashBlue) * fraction);
+
+        else
+            blue = transition->blue;
+    }
+
+    SetColorOfMoby_Part(pMoby, red, green, blue);
+}
+
 
 int32_t MB_PathStepIndex(MobyPath *path, int32_t index, int32_t step, int32_t wrap)
 {
