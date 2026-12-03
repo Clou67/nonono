@@ -9306,7 +9306,30 @@ void Hero_CollideSplineWall(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateManipulatorSpin);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetsInScene);
+void Hero_UpdateGadgetsInScene(MobyInstance *moby)
+{
+    if (gameMode == GAME_MODE_SCENE || gameMode == 6) {
+        for (int index = 0; index < SceneLoad.mobyCount; index++) {
+            MobyInstance *sceneMoby = SceneLoad.mobys[index];
+            if ((unsigned int)(sceneMoby->oClass - 0x509) < 2)
+                sceneMoby->modeBits |= DISABLE_Z_WRITE;
+        }
+
+        Hero_GetJoint9Mtx(moby);
+        Hero_UpdateGadgetMobys();
+        Hero_UpdateManipulatorSpin();
+
+        HeroState *hero = &Hero;
+        if (hero->items[4].moby)
+            hero->items[4].moby->modeBits &= ~DISABLED;
+
+        if (hero->items[4].moby2)
+            hero->items[4].moby2->modeBits &= ~DISABLED;
+
+        if (hero->items[5].moby)
+            hero->items[5].moby->modeBits &= ~DISABLED;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateInScene);
 
