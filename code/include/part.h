@@ -9,7 +9,7 @@ struct PartInstance;
 // RaC1 uses unsigned state bytes in Part011, Part030, Part040, Part042 and Part058.
 // Part048::rotSpeed is 8-bit in RaC1, 16-bit in DL.
 
-struct Path;
+struct MobyPath;
 
 struct Part000 {
     Vec4 vel;
@@ -518,7 +518,7 @@ struct Part053 {
 };
 
 struct Part054 {
-    struct Path *pPath;
+    MobyPath *pPath;
     float curDist;
     float flowSpeed;
     float segmentLength;

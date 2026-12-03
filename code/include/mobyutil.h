@@ -384,8 +384,8 @@ float OrganicDelt(float *value, float *speed, float target, float gain, float da
 float MB_SampleByteGrid(Vec4 *position);
 void MB_SpawnGridParticles(Vec4 *position);
 
-struct Path;
-void MB_PathPosAtDist(float distance, float spacing, Path *path, int *node, float *remaining, Vec4 *out);
+struct MobyPath;
+void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int *node, float *remaining, Vec4 *out);
 void MB_DamageMobyList(MobyInstance *damager, Vec4 *center, MobyInstance **list, int count, MobyInstance *skip, unsigned int flags, int damageClass, int damageStrength, float damageHp, float pushSpeed, float pushHeight);
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *matrix);

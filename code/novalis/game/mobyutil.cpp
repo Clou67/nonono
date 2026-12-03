@@ -2498,7 +2498,35 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollideSpli
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineFindRouteNode);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathPosAtDist);
+void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int *node, float *remaining, Vec4 *out)
+{
+    Vec4 point;
+
+    int segment = FastFloatToInt(distance / spacing);
+    *node = segment;
+
+    if (segment >= path->pointCount - 1) {
+        *node = path->pointCount - 1;
+        *remaining = 0.0f;
+        CopyVec4(out, &path->points[*node]);
+    }
+
+    else if (segment < 0) {
+        *node = 0;
+        *remaining = 0.0f;
+        CopyVec4(out, &path->points[*node]);
+    }
+
+    else {
+        *remaining = distance - FastIntToFloat(segment) * spacing;
+
+        FastSubVec3(&point, &path->points[*node + 1], &path->points[*node]);
+        CopyVec4(out, &point);
+        FastVec3Normalize(out, out, *remaining);
+        FastVec3Add(&point, out, &path->points[*node]);
+        CopyVec4(out, &point);
+    }
+}
 
 void FastEulerToMtx1(Mtx4 *out, Vec4 *angles);
 void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *out);
