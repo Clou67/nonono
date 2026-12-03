@@ -2615,7 +2615,18 @@ void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, fl
     FastVec3Add(out, &offset, origin);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ToastMessageByIndex);
+void MB_ToastMessageByIndex(int index)
+{
+    int messageIds[19] = {0, 6, 0x3F1, 0x3F2, 0xBC6, 0x177B, 0xFA6, 0x1394, 0x1B58, 0x1F47, 0x1F48, 0x2719, 0x271A, 0x2EE5, 0x32C9, 0x36B1, 0x3AA1, 0x3AA2, 0x4269};
+
+    if (index < 0)
+        index = 0;
+
+    if (index > 18)
+        index = 18;
+
+    MB_ToastMessage(messageIds[index], FastScaleRoundInt(0x49C));
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathEvalSpline);
 
