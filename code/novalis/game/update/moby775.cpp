@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "vtbl.h"
 #include "moby.h"
@@ -11,6 +12,6 @@ void UpdateMoby_775(MobyInstance *moby)
     moby->alpha -= 3;
     moby->scale *= 1.025f;
 
-    if ((unsigned char)moby->alpha < 4)
+    if ((uint8_t)moby->alpha < 4)
         DeleteMoby(moby);
 }

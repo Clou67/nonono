@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "sce.h"
 #include "vobuf.h"
 
@@ -6,7 +7,7 @@ enum {
     VO_TAG_FILLED = 2
 };
 
-void voBufCreate(VoBuf *f, VoData *data, VoTag *tag, int size)
+void voBufCreate(VoBuf *f, VoData *data, VoTag *tag, int32_t size)
 {
     f->count = 0;
     f->data = data;
@@ -14,7 +15,7 @@ void voBufCreate(VoBuf *f, VoData *data, VoTag *tag, int size)
     f->size = size;
     f->write = 0;
 
-    for (int slot = 0; slot < size; slot++)
+    for (int32_t slot = 0; slot < size; slot++)
         f->tag[slot].status = VO_TAG_EMPTY;
 }
 
@@ -28,7 +29,7 @@ void voBufReset(VoBuf *f)
     f->write = 0;
 }
 
-int voBufIsFull(VoBuf *f)
+int32_t voBufIsFull(VoBuf *f)
 {
     return f->count == f->size;
 }
@@ -50,7 +51,7 @@ VoData *voBufGetData(VoBuf *f)
     return &f->data[f->write];
 }
 
-int voBufIsEmpty(VoBuf *f)
+int32_t voBufIsEmpty(VoBuf *f)
 {
     return f->count == 0;
 }
@@ -60,7 +61,7 @@ VoTag *voBufGetTag(VoBuf *f)
     if (voBufIsEmpty(f))
         return 0;
 
-    int slot = (f->write - f->count + f->size) % f->size;
+    int32_t slot = (f->write - f->count + f->size) % f->size;
     return &f->tag[slot];
 }
 

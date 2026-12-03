@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include <stddef.h>
 
 #include "common.h"
@@ -8,18 +9,18 @@ enum { STASH_SLOT_COUNT = 64, STASH_QWORD_BYTES = 16, STASH_RPC_SERVER = 0x11,
        STASH_RPC_FETCH = 1, STASH_RPC_INFO = 2, STASH_MAX_FETCH_QWORDS = 0xFFFF };
 
 struct StashInfo {
-    int base;
-    int size;
+    int32_t base;
+    int32_t size;
     SifRpcClient client;
-    int next;
-    int count;
+    int32_t next;
+    int32_t count;
 };
 
 struct StashBlock {
-    int address;
-    int qwords;
+    int32_t address;
+    int32_t qwords;
     char *comment;
-    int padding;
+    int32_t padding;
 };
 
 extern StashInfo StashState;
@@ -34,8 +35,8 @@ void Stash_Init(void)
 void Stash_InitOnce(void)
 {
     StashInfo *state;
-    int reply[4];
-    int index;
+    int32_t reply[4];
+    int32_t index;
 
     for (;;) {
         if (sceSifBindRpc(&StashClient, STASH_RPC_SERVER, 1) < 0) {
@@ -68,10 +69,10 @@ void Stash_InitOnce(void)
     }
 }
 
-int Stash_SendData(void *source, int transferQwords, int reserveQwords, char *comment)
+int32_t Stash_SendData(void *source, int32_t transferQwords, int32_t reserveQwords, char *comment)
 {
     StashInfo *state = &StashState;
-    int reserveBytes = reserveQwords * STASH_QWORD_BYTES;
+    int32_t reserveBytes = reserveQwords * STASH_QWORD_BYTES;
     if (state->size - (state->next - state->base) < reserveBytes)
         return -1;
     if (state->count == STASH_SLOT_COUNT)
@@ -84,7 +85,7 @@ int Stash_SendData(void *source, int transferQwords, int reserveQwords, char *co
     transfer.attributes = 0;
     sceSifSetDma(&transfer, 1);
 
-    int slot = state->count++;
+    int32_t slot = state->count++;
     StashBlocks[slot].address = state->next;
     StashBlocks[slot].qwords = reserveQwords;
     StashBlocks[slot].comment = comment;
@@ -92,7 +93,7 @@ int Stash_SendData(void *source, int transferQwords, int reserveQwords, char *co
     return slot;
 }
 
-int Stash_Upload(void *source, unsigned int slot, int offset, int qwords)
+int32_t Stash_Upload(void *source, uint32_t slot, int32_t offset, int32_t qwords)
 {
     if (slot >= STASH_SLOT_COUNT || StashBlocks[slot].qwords == 0)
         return -3;
@@ -108,7 +109,7 @@ int Stash_Upload(void *source, unsigned int slot, int offset, int qwords)
     return 0;
 }
 
-int Stash_Copy(void *destination, unsigned int slot, int offset, int qwords, int mode)
+int32_t Stash_Copy(void *destination, uint32_t slot, int32_t offset, int32_t qwords, int32_t mode)
 {
     if (qwords == -1)
         qwords = Stash_GetSize(slot);
@@ -117,10 +118,10 @@ int Stash_Copy(void *destination, unsigned int slot, int offset, int qwords, int
     if (StashBlocks[slot].qwords < offset + qwords)
         return -1;
 
-    int request[4];
+    int32_t request[4];
     request[0] = StashBlocks[slot].address + offset * STASH_QWORD_BYTES;
     while (qwords != 0) {
-        int chunk = qwords > STASH_MAX_FETCH_QWORDS ? STASH_MAX_FETCH_QWORDS : qwords;
+        int32_t chunk = qwords > STASH_MAX_FETCH_QWORDS ? STASH_MAX_FETCH_QWORDS : qwords;
         sceSifCallRpc(&StashClient, STASH_RPC_FETCH, mode, request, sizeof(request), destination, chunk * STASH_QWORD_BYTES, 0, 0);
         qwords -= chunk;
         destination = (char *)destination + chunk * STASH_QWORD_BYTES;
@@ -129,7 +130,7 @@ int Stash_Copy(void *destination, unsigned int slot, int offset, int qwords, int
     return 0;
 }
 
-int Stash_GetSize(unsigned int slot)
+int32_t Stash_GetSize(uint32_t slot)
 {
     if (slot >= STASH_SLOT_COUNT)
         return -3;

@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "vtbl.h"
 
@@ -7,7 +8,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/camera3", UpdateCa
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/camera3", func_00315DD4);
 
-int InitCamera_3(UpdateCam *camera)
+int32_t InitCamera_3(UpdateCam *camera)
 {
     return 0;
 }

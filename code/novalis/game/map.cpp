@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "draw.h"
 #include "debug.h"
@@ -37,17 +38,17 @@ char MapLevelTimerLabel15[] __attribute__((section(".sdata"))) = "map level 15";
 char MapLevelTimerLabel16[] __attribute__((section(".sdata"))) = "map level 16";
 char MapLevelTimerLabel17[] __attribute__((section(".sdata"))) = "map level 17";
 char MapLevelTimerLabel18[] __attribute__((section(".sdata"))) = "map level 18";
-int MapUseAlternateLayer __attribute__((section(".sdata"))) = 0;
-int MapSdata15FDFC __attribute__((section(".sdata"))) = 0;
+int32_t MapUseAlternateLayer __attribute__((section(".sdata"))) = 0;
+int32_t MapSdata15FDFC __attribute__((section(".sdata"))) = 0;
 char MapSourceFileName[] __attribute__((section(".sdata"))) = "map.cpp";
-int MapSdata15FE08[4] __attribute__((section(".sdata"))) = {(int)0x80000000, 0, (int)0x80AFFFFF, 0x00AFFFFF};
+int32_t MapSdata15FE08[4] __attribute__((section(".sdata"))) = {(int32_t)0x80000000, 0, (int32_t)0x80AFFFFF, 0x00AFFFFF};
 float MapShipIconWidth __attribute__((section(".sdata"))) = 100.0f;
 float MapShipIconHeight __attribute__((section(".sdata"))) = 220.0f;
 float MapVehicleIconWidth __attribute__((section(".sdata"))) = 100.0f;
 float MapVehicleIconHeight __attribute__((section(".sdata"))) = 300.0f;
 float MapWideIconWidth __attribute__((section(".sdata"))) = 300.0f;
 float MapWideIconHeight __attribute__((section(".sdata"))) = 300.0f;
-int MapSdata15FE30[2] __attribute__((section(".sdata"))) = {0, 0};
+int32_t MapSdata15FE30[2] __attribute__((section(".sdata"))) = {0, 0};
 // "%d" and "error", still carved as raw data.
 extern char MapIconLabelFormat[];
 extern char MapIconLabelError[];
@@ -59,9 +60,9 @@ void Map_OnPauseMenuOpen(void)
     map_stub();
     UpdateMissionDisplay(Map.level, 1);
 
-    int firstBuffer = (int)PauseMenu.firstBufferEnd;
-    int secondBuffer = (int)PauseMenu.secondBufferEnd;
-    unsigned char *mapBuffer = (unsigned char *)(firstBuffer + 0x9A800);
+    int32_t firstBuffer = (int32_t)PauseMenu.firstBufferEnd;
+    int32_t secondBuffer = (int32_t)PauseMenu.secondBufferEnd;
+    uint8_t *mapBuffer = (uint8_t *)(firstBuffer + 0x9A800);
 
     PauseMenu.firstBufferEnd = mapBuffer + 0x48000;
 
@@ -81,8 +82,8 @@ void Map_OnPauseMenuOpen(void)
 
     if (Map.currentMapData != -1) {
         if (Map.currentMapShifted == 0 && UnlockableItems[GADGET_MAPOMATIC] != 0) {
-            int level = Map.level;
-            int size = bootAssets.mapArchivesShifted[level].length << 7;
+            int32_t level = Map.level;
+            int32_t size = bootAssets.mapArchivesShifted[level].length << 7;
 
             music_LoadFile(mapBuffer, bootAssets.mapArchivesShifted[level].offset, bootAssets.mapArchivesShifted[level].length);
             music_Sync(1);
@@ -112,19 +113,19 @@ void Map_OnPauseMenuOpen(void)
     Map.mapReady = 0;
 }
 
-int Map_FindFreeCacheSlot(int fromTop)
+int32_t Map_FindFreeCacheSlot(int32_t fromTop)
 {
-    for (int index = 0; index < MAP_CACHE_SLOT_COUNT; ++index) {
-        int slot = fromTop ? MAP_CACHE_SLOT_COUNT - 1 - index : index;
+    for (int32_t index = 0; index < MAP_CACHE_SLOT_COUNT; ++index) {
+        int32_t slot = fromTop ? MAP_CACHE_SLOT_COUNT - 1 - index : index;
         if (Map.cacheBuffers[slot] && Map.cacheIds[slot] == -1)
             return slot;
     }
     return -1;
 }
 
-int Map_GetFreeCacheSlotCompact(void)
+int32_t Map_GetFreeCacheSlotCompact(void)
 {
-    int slot = Map_FindFreeCacheSlot(1);
+    int32_t slot = Map_FindFreeCacheSlot(1);
     if (slot != 0)
         return slot;
 
@@ -137,7 +138,7 @@ int Map_GetFreeCacheSlotCompact(void)
     return slot;
 }
 
-void Map_MoveCacheSlot(int destination, int source)
+void Map_MoveCacheSlot(int32_t destination, int32_t source)
 {
     FastMemCopy16(Map.cacheBuffers[destination], Map.cacheBuffers[source], Map.cacheSizes[source] * 16);
     Map.cacheIds[destination] = Map.cacheIds[source];
@@ -145,9 +146,9 @@ void Map_MoveCacheSlot(int destination, int source)
     Map.cacheIds[source] = -1;
 }
 
-int Map_FindCacheSlotById(int id)
+int32_t Map_FindCacheSlotById(int32_t id)
 {
-    for (int slot = 0; slot < MAP_CACHE_SLOT_COUNT; ++slot) {
+    for (int32_t slot = 0; slot < MAP_CACHE_SLOT_COUNT; ++slot) {
         if (Map.cacheBuffers[slot] && Map.cacheIds[slot] == id)
             return slot;
     }
@@ -155,27 +156,27 @@ int Map_FindCacheSlotById(int id)
 }
 
 enum { GALACTIC_MAP_LEVEL_COUNT = 20 };
-extern int *GalacticMapIds;
+extern int32_t *GalacticMapIds;
 
 // Picks the next map to load into the cache: the current level's map, then the neighbouring
 // levels of the galactic map, nearest first. Returns -1 once they are all cached.
-int Map_GetNextMapToPrefetch(void)
+int32_t Map_GetNextMapToPrefetch(void)
 {
-    int shift = UnlockableItems[GADGET_MAPOMATIC] ? 0x100 : 0;
+    int32_t shift = UnlockableItems[GADGET_MAPOMATIC] ? 0x100 : 0;
 
-    int id = Map.level + shift;
+    int32_t id = Map.level + shift;
     if (Map_FindCacheSlotById(id) == -1)
         return id;
 
-    int index = 0;
+    int32_t index = 0;
     if (Map.level < GALACTIC_MAP_LEVEL_COUNT) {
         while (GalacticMapIds[index] != Map.level)
             index++;
     }
 
-    int step = 1;
+    int32_t step = 1;
     do {
-        int neighbour = index + step;
+        int32_t neighbour = index + step;
         if (neighbour >= 0) {
             if (neighbour < GALACTIC_MAP_LEVEL_COUNT && GalacticMapIds[neighbour] != 0) {
                 id = GalacticMapIds[neighbour] + shift;
@@ -190,38 +191,38 @@ int Map_GetNextMapToPrefetch(void)
     return -1;
 }
 
-int Map_GetGalacticMapIndex(int id)
+int32_t Map_GetGalacticMapIndex(int32_t id)
 {
-    int *entry = GalacticMapIds;
-    for (int index = 0; *entry && index < GALACTIC_MAP_LEVEL_COUNT; ++index, ++entry) {
+    int32_t *entry = GalacticMapIds;
+    for (int32_t index = 0; *entry && index < GALACTIC_MAP_LEVEL_COUNT; ++index, ++entry) {
         if (GalacticMapIds[index] == id)
             return index;
     }
     return -1;
 }
 
-int Map_ChooseCacheSlotToEvict(void)
+int32_t Map_ChooseCacheSlotToEvict(void)
 {
-    int farthest = 0;
-    int best = -1;
+    int32_t farthest = 0;
+    int32_t best = -1;
     if (Map.level == 0) {
-        for (int slot = MAP_CACHE_SLOT_COUNT - 1; slot >= 0; slot--) {
+        for (int32_t slot = MAP_CACHE_SLOT_COUNT - 1; slot >= 0; slot--) {
             if (Map.cacheBuffers[slot] != 0 && slot != Map.loadingSlot && Map.cacheIds[slot] == -1)
                 return slot;
         }
     }
 
-    int currentIndex = Map_GetGalacticMapIndex(Map.level);
+    int32_t currentIndex = Map_GetGalacticMapIndex(Map.level);
     if (currentIndex == -1)
         return 1;
 
-    for (int slot = 0; slot < MAP_CACHE_SLOT_COUNT; slot++) {
+    for (int32_t slot = 0; slot < MAP_CACHE_SLOT_COUNT; slot++) {
         if (Map.cacheBuffers[slot] != 0 && slot != Map.loadingSlot) {
-            int id = Map.cacheIds[slot];
+            int32_t id = Map.cacheIds[slot];
             if (id == -1)
                 return slot;
 
-            int distance = FastAbsI(Map_GetGalacticMapIndex(id & 0xFF) - currentIndex);
+            int32_t distance = FastAbsI(Map_GetGalacticMapIndex(id & 0xFF) - currentIndex);
             if (farthest < distance) {
                 farthest = distance;
                 best = slot;
@@ -235,16 +236,16 @@ int Map_ChooseCacheSlotToEvict(void)
     return best;
 }
 
-void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsigned char *clearSource, unsigned char *mask)
+void Map_MergeByMask(uint8_t *destination, uint8_t *setSource, uint8_t *clearSource, uint8_t *mask)
 {
-    int maskIndex = 0;
-    int lastMaskIndex = 0x7FFF;
+    int32_t maskIndex = 0;
+    int32_t lastMaskIndex = 0x7FFF;
     do {
-        int bit = 1;
-        unsigned char *nextMask = mask + 1;
-        int remainingBits = 7;
+        int32_t bit = 1;
+        uint8_t *nextMask = mask + 1;
+        int32_t remainingBits = 7;
         do {
-            unsigned char pixel;
+            uint8_t pixel;
             if (*mask & bit)
                 pixel = *setSource;
 
@@ -266,58 +267,58 @@ void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsig
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_UpdateZoomPan);
 
 struct MapIconBounds {
-    int x0;
-    int y0;
-    int x1;
-    int y1;
+    int32_t x0;
+    int32_t y0;
+    int32_t x1;
+    int32_t y1;
 };
 
-#define MAP_ICON_AT(offset) ((MapIcon *)((offset) + (unsigned int)Map.icons))
+#define MAP_ICON_AT(offset) ((MapIcon *)((offset) + (uint32_t)Map.icons))
 
-extern unsigned short occlCamParam1[];
-extern unsigned char MapMirrored;
+extern uint16_t occlCamParam1[];
+extern uint8_t MapMirrored;
 extern char MapNotAvailableText[];
-void Hud_DrawTexQuadUV(int frame, int x, int y, int width, int height, int alpha);
-void Map_DrawIcon(int left, int top, int right, int bottom);
+void Hud_DrawTexQuadUV(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
+void Map_DrawIcon(int32_t left, int32_t top, int32_t right, int32_t bottom);
 
 void DrawMapFrame(void)
 {
     union {
-        unsigned char bytes[0x80];
+        uint8_t bytes[0x80];
         float floats[2];
     } labelBuffer;
     FontWindow textWindow;
-    int mapLeft, mapTop, mapRight, mapBottom;
+    int32_t mapLeft, mapTop, mapRight, mapBottom;
     DmaTag *tag;
-    unsigned long *packetWords;
-    unsigned long backgroundTex0;
-    unsigned long mapTex0;
-    int paletteBlock;
-    int mirrorSign;
-    int tileSize;
-    int leftTileCount, topTileCount, rightTileCount, bottomTileCount;
-    int backgroundLeft, backgroundTop, backgroundRight, backgroundBottom;
-    int backgroundU, backgroundV;
-    int mapWidth, mapHeight;
-    int iconIndex;
-    int cell, cellY, cellX;
+    uint64_t *packetWords;
+    uint64_t backgroundTex0;
+    uint64_t mapTex0;
+    int32_t paletteBlock;
+    int32_t mirrorSign;
+    int32_t tileSize;
+    int32_t leftTileCount, topTileCount, rightTileCount, bottomTileCount;
+    int32_t backgroundLeft, backgroundTop, backgroundRight, backgroundBottom;
+    int32_t backgroundU, backgroundV;
+    int32_t mapWidth, mapHeight;
+    int32_t iconIndex;
+    int32_t cell, cellY, cellX;
     MapIconBounds *iconBounds;
     float zoom;
     float iconScale;
     float scale;
-    int panX, mapExtent, panY;
-    int iconTextureId, frameIndex, textureWidth;
+    int32_t panX, mapExtent, panY;
+    int32_t iconTextureId, frameIndex, textureWidth;
     float angle, spriteWidth, spriteHeight, centerX, centerY;
-    short labelWidth;
-    int labelHeight, labelOffsetX, labelOffsetY;
-    int labelX, labelY;
-    int tileLimit;
+    int16_t labelWidth;
+    int32_t labelHeight, labelOffsetX, labelOffsetY;
+    int32_t labelX, labelY;
+    int32_t tileLimit;
 
     if (Map.mapReady == 0) {
         char *text = MapNotAvailableText;
 
         FlipAndExploreTimersVU1(0);
-        DebugFontPrintCenter(0x100, (short)occlCamParam1[0] >> 1, 0x80909090, text);
+        DebugFontPrintCenter(0x100, (int16_t)occlCamParam1[0] >> 1, 0x80909090, text);
         FinalizeVU1FramePacketChain();
         return;
     }
@@ -358,18 +359,18 @@ void DrawMapFrame(void)
     vu1_bufPtr.tag->vif1 = 0x50000005;
     vu1_bufPtr.tag++;
     backgroundTex0 = HudTex_Bind(HudTex_GetFrame(0xE999, Map.shownLevel));
-    packetWords = (unsigned long *)vu1_bufPtr.tag;
+    packetWords = (uint64_t *)vu1_bufPtr.tag;
     packetWords[0] = 0x7400000000008001;
     packetWords[1] = 0x5353106;
     packetWords[2] = backgroundTex0;
     packetWords[3] = 0x156;
     packetWords[4] = 0x80808080;
     packetWords[5] = 0;
-    packetWords[6] = ((backgroundLeft + Scrn.minX) - 8) | ((unsigned long)((backgroundTop + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
-    packetWords[7] = backgroundU | ((unsigned long)backgroundV << 16);
-    packetWords[8] = ((backgroundRight + Scrn.minX) - 8) | ((unsigned long)((backgroundBottom + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
+    packetWords[6] = ((backgroundLeft + Scrn.minX) - 8) | ((uint64_t)((backgroundTop + Scrn.minY) - 8) << 16) | ((uint64_t)Map.z << 32);
+    packetWords[7] = backgroundU | ((uint64_t)backgroundV << 16);
+    packetWords[8] = ((backgroundRight + Scrn.minX) - 8) | ((uint64_t)((backgroundBottom + Scrn.minY) - 8) << 16) | ((uint64_t)Map.z << 32);
     packetWords[9] = 0;
-    vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x50);
+    vu1_bufPtr.tag = (DmaTag *)((uint8_t *)vu1_bufPtr.tag + 0x50);
     VU1_addGSregister(8, 5);
     VU1_addGSregister(0x47, 0x60B);
 
@@ -378,21 +379,21 @@ void DrawMapFrame(void)
     vu1_bufPtr.tag->addr = 0;
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0x50000005;
-    mapTex0 = (unsigned long)((Map.imageVram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) | ((unsigned long)9 << 30) | ((unsigned long)1 << 34) | ((unsigned long)paletteBlock << 37) | ((long)0x8000000000000000ULL);
+    mapTex0 = (uint64_t)((Map.imageVram >> 8) | (8 << 14) | (0x13 << 20) | (9 << 26)) | ((uint64_t)9 << 30) | ((uint64_t)1 << 34) | ((uint64_t)paletteBlock << 37) | ((int64_t)0x8000000000000000ULL);
     tag = vu1_bufPtr.tag;
     vu1_bufPtr.tag = tag + 1;
-    packetWords = (unsigned long *)(tag + 1);
+    packetWords = (uint64_t *)(tag + 1);
     packetWords[0] = 0x7400000000008001;
     packetWords[1] = 0x5353106;
     packetWords[2] = mapTex0;
     packetWords[3] = 0x156;
     packetWords[4] = 0x80808080;
     packetWords[5] = 0;
-    packetWords[6] = ((mapLeft + Scrn.minX) - 8) | ((unsigned long)((mapTop + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
+    packetWords[6] = ((mapLeft + Scrn.minX) - 8) | ((uint64_t)((mapTop + Scrn.minY) - 8) << 16) | ((uint64_t)Map.z << 32);
     packetWords[7] = 0x20002000;
-    packetWords[8] = ((mapRight + Scrn.minX) - 8) | ((unsigned long)((mapBottom + Scrn.minY) - 8) << 16) | ((unsigned long)Map.z << 32);
+    packetWords[8] = ((mapRight + Scrn.minX) - 8) | ((uint64_t)((mapBottom + Scrn.minY) - 8) << 16) | ((uint64_t)Map.z << 32);
     packetWords[9] = 0;
-    vu1_bufPtr.tag = (DmaTag *)((unsigned char *)vu1_bufPtr.tag + 0x50);
+    vu1_bufPtr.tag = (DmaTag *)((uint8_t *)vu1_bufPtr.tag + 0x50);
     VU1_addGSregister(0x47, 0x360B);
 
     if (Map.highlight != 0 && Map.scratch != 0) {
@@ -415,13 +416,13 @@ void DrawMapFrame(void)
         iconScale = (Map.zoom[Map.shownLevel] * 2.0f + 5.0f) / 13.0f;
 
         if (!(Map.icons[0].flags & 4)) {
-            int iconIndex;
+            int32_t iconIndex;
             float iconSizeMultiplier;
-            int imageIndex;
+            int32_t imageIndex;
             float iconCenterX, iconCenterY;
             HudTexPage *textureInfo;
             float scale;
-            int textureId;
+            int32_t textureId;
 
             iconIndex = 0;
 
@@ -452,14 +453,14 @@ void DrawMapFrame(void)
         }
 
         {
-            int iconIndex, otherIconIndex;
-            int overlapLeft, overlapRight, overlapTop, overlapBottom;
-            int firstDx, firstDy, secondDx, secondDy;
+            int32_t iconIndex, otherIconIndex;
+            int32_t overlapLeft, overlapRight, overlapTop, overlapBottom;
+            int32_t firstDx, firstDy, secondDx, secondDy;
             MapIcon *icon;
-            int innerOffset;
-            int innerIconOffset;
-            int innerStride;
-            int outerStride;
+            int32_t innerOffset;
+            int32_t innerIconOffset;
+            int32_t innerStride;
+            int32_t outerStride;
 
             /* The flag-4 entry terminates the list. Separate overlapping icon
                bounds before either icon is drawn, using half of the smallest
@@ -547,7 +548,7 @@ void DrawMapFrame(void)
         }
 
         {
-            int iconIndex;
+            int32_t iconIndex;
 
             iconIndex = 0;
 
@@ -603,7 +604,7 @@ void DrawMapFrame(void)
                         if (Map.icons[iconIndex].flags & 0x10) {
                             labelWidth = Map.icons[iconIndex].labelWidth;
                             labelOffsetX = Map.icons[iconIndex].labelOffsetX;
-                            labelHeight = (short)Map.icons[iconIndex].labelHeight;
+                            labelHeight = (int16_t)Map.icons[iconIndex].labelHeight;
                             labelOffsetY = Map.icons[iconIndex].labelOffsetY;
 
                             if (labelOffsetX == 0)
@@ -653,10 +654,10 @@ void DrawMapFrame(void)
         MapPageState *mapState = &Map;
 
         if (Level == mapState->shownLevel) {
-            int imageIndex;
+            int32_t imageIndex;
             float scale;
             float angle;
-            int flip;
+            int32_t flip;
 
             imageIndex = HudTex_GetFrame(0xE99A, 5);
             scale = ((mapState->zoom[mapState->shownLevel] * 4.0f + 10.0f) * 0.75f) / 13.0f;
@@ -694,35 +695,35 @@ void DrawMapFrame(void)
     }
 }
 
-void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compressedData, short *rowEnds);
+void Map_DecodeLayerRow(uint8_t *decodedRow, int32_t row, uint8_t *compressedData, int16_t *rowEnds);
 
 // Decodes the 256 rows of a map layer and packs each into one bit per pixel: a pixel is set when
 // its nibble is not zero. The rows are laid out in 16 by 16 blocks of 32 words.
-void Map_DecodeLayer(unsigned char *out, unsigned char *data, unsigned char *end, unsigned char *header)
+void Map_DecodeLayer(uint8_t *out, uint8_t *data, uint8_t *end, uint8_t *header)
 {
-    unsigned char *decodedRow = (unsigned char *)0x70000000;
+    uint8_t *decodedRow = (uint8_t *)0x70000000;
 
-    for (int row = 0; row < 0x100; row++) {
-        Map_DecodeLayerRow((unsigned char *)0x70000000, row, data, (short *)end);
+    for (int32_t row = 0; row < 0x100; row++) {
+        Map_DecodeLayerRow((uint8_t *)0x70000000, row, data, (int16_t *)end);
 
-        int rowInBlock = row % 0x10;
-        unsigned char *word = out + ((rowInBlock + (row / 0x10) * 0x200) * 4);
-        for (int column = 0; column < 0x20; column++) {
-            int bits = 0;
+        int32_t rowInBlock = row % 0x10;
+        uint8_t *word = out + ((rowInBlock + (row / 0x10) * 0x200) * 4);
+        for (int32_t column = 0; column < 0x20; column++) {
+            int32_t bits = 0;
 
-            for (int pixel = 0; pixel < 0x20; pixel++) {
-                int nibble = decodedRow[column * 0x10 + (pixel >> 1)];
+            for (int32_t pixel = 0; pixel < 0x20; pixel++) {
+                int32_t nibble = decodedRow[column * 0x10 + (pixel >> 1)];
                 if (pixel & 1)
-                    nibble = (unsigned int)nibble >> 4;
+                    nibble = (uint32_t)nibble >> 4;
 
                 else
-                    nibble = (unsigned int)nibble & 0xF;
+                    nibble = (uint32_t)nibble & 0xF;
 
                 if (nibble != 0)
                     bits |= 1 << pixel;
 
                 if ((pixel & 0x1F) == 0x1F) {
-                    *(int *)word = bits;
+                    *(int32_t *)word = bits;
                     word += 4;
                     bits = 0;
                 }
@@ -733,11 +734,11 @@ void Map_DecodeLayer(unsigned char *out, unsigned char *data, unsigned char *end
     }
 }
 
-void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compressedData, short *rowEnds)
+void Map_DecodeLayerRow(uint8_t *decodedRow, int32_t row, uint8_t *compressedData, int16_t *rowEnds)
 {
-    unsigned char *out = decodedRow;
-    int halfFilled = 0;
-    unsigned char *rowStart;
+    uint8_t *out = decodedRow;
+    int32_t halfFilled = 0;
+    uint8_t *rowStart;
 
     if (row != 0)
         rowStart = compressedData + rowEnds[row - 1];
@@ -745,13 +746,13 @@ void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compr
     else
         rowStart = compressedData + 0x200;
 
-    int runCount = ((compressedData + rowEnds[row]) - rowStart) * 2 / 3;
+    int32_t runCount = ((compressedData + rowEnds[row]) - rowStart) * 2 / 3;
 
-    for (int run = 0; run < runCount; run++) {
-        int bitOffset = run * 3;
-        unsigned char *source = rowStart + (bitOffset >> 1);
-        unsigned int value = source[0];
-        unsigned int length = source[1];
+    for (int32_t run = 0; run < runCount; run++) {
+        int32_t bitOffset = run * 3;
+        uint8_t *source = rowStart + (bitOffset >> 1);
+        uint32_t value = source[0];
+        uint32_t length = source[1];
 
         if (bitOffset & 1) {
             value = value >> 4;
@@ -762,12 +763,12 @@ void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compr
             value = value & 0xF;
         }
 
-        int nibbles = 0x100;
+        int32_t nibbles = 0x100;
 
         if (length != 0)
             nibbles = length;
 
-        unsigned int pair = (value | (value << 4)) & 0xFF;
+        uint32_t pair = (value | (value << 4)) & 0xFF;
 
         if (halfFilled) {
             *out = *out | (value << 4);
@@ -793,7 +794,7 @@ void Map_DecodeLayerRow(unsigned char *decodedRow, int row, unsigned char *compr
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", DrawMapFrame_Part2);
 
-int Map_RegionVisible_cc08(int endX, int endY)
+int32_t Map_RegionVisible_cc08(int32_t endX, int32_t endY)
 {
     return Map_PointSideOfLine(endX, endY, 211, 219, 297, 249);
 }
@@ -834,10 +835,10 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RegionVisible_d
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025D4E0);
 
-int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float worldZ)
+int32_t Map_RegionVisible_d590(int32_t x, int32_t y, float worldX, float worldY, float worldZ)
 {
-    int inWater = 0;
-    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
+    int32_t inWater = 0;
+    if ((uint32_t)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
         inWater = 1;
     if (y >= 261) {
         if (MapRegionUnlockedD590) {
@@ -853,10 +854,10 @@ int Map_RegionVisible_d590(int x, int y, float worldX, float worldY, float world
     return inWater;
 }
 
-int Map_RegionVisible_d648(int x, int y, float worldX, float worldY, float worldZ)
+int32_t Map_RegionVisible_d648(int32_t x, int32_t y, float worldX, float worldY, float worldZ)
 {
-    int inWater = 0;
-    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
+    int32_t inWater = 0;
+    if ((uint32_t)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.hotSpotWater == 1)
         inWater = 1;
     if (inWater)
         return 0;
@@ -919,7 +920,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DC98);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025DCA0);
 
-int Map_RegionVisible_dca8(int x, int y)
+int32_t Map_RegionVisible_dca8(int32_t x, int32_t y)
 {
     if (!MapRegionUnlockedDca8) {
         Vec4 position;
@@ -957,7 +958,7 @@ void map_SaveRevealMask(char *mask)
         return;
     }
 
-    int scanned = FastCharScan(mask, MAP_REVEAL_MASK_SIZE, Map.scanLength, Map.mask);
+    int32_t scanned = FastCharScan(mask, MAP_REVEAL_MASK_SIZE, Map.scanLength, Map.mask);
 
     if (scanned == -1)
         Map_RevealAroundPos(mask);
@@ -967,9 +968,9 @@ void map_SaveRevealMask(char *mask)
 }
 
 enum { MAP_IMAGE_RLE = 1 };
-void Map_DecompressMapImage_Rle(unsigned char *out, unsigned char *data, int layer);
+void Map_DecompressMapImage_Rle(uint8_t *out, uint8_t *data, int32_t layer);
 
-void Map_DecompressMapImage(unsigned char *out, unsigned char *data, int layer)
+void Map_DecompressMapImage(uint8_t *out, uint8_t *data, int32_t layer)
 {
     map_stub();
     if (Map.available) {
@@ -982,14 +983,14 @@ void Map_DecompressMapImage(unsigned char *out, unsigned char *data, int layer)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DecompressMapImage_Rle);
 
-void Map_DecompressMapImage_Raw(unsigned char *out, unsigned char *data)
+void Map_DecompressMapImage_Raw(uint8_t *out, uint8_t *data)
 {
-    unsigned int masks[256];
-    unsigned int rowWords[16];
-    int value = 0;
-    unsigned int *word;
-    int column;
-    int row;
+    uint32_t masks[256];
+    uint32_t rowWords[16];
+    int32_t value = 0;
+    uint32_t *word;
+    int32_t column;
+    int32_t row;
 
     for (; value < 256; value++) {
         masks[value] = 0;
@@ -1041,11 +1042,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025E3D8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RevealAroundPos);
 
-void Map_GetIconLabel(int index, char *text)
+void Map_GetIconLabel(int32_t index, char *text)
 {
     char buffer[16];
-    unsigned char *message = (unsigned char *)msg_string(Map.icons[index].labelTextId);
-    unsigned char *cursor = (unsigned char *)buffer;
+    uint8_t *message = (uint8_t *)msg_string(Map.icons[index].labelTextId);
+    uint8_t *cursor = (uint8_t *)buffer;
     if (message != 0) {
         while (*message != 0 && *message != '%')
             *text++ = *message++;
@@ -1071,7 +1072,7 @@ void Map_GetIconLabel(int index, char *text)
     }
 }
 
-void Map_RegisterLevelObject(MobyInstance *moby, int index)
+void Map_RegisterLevelObject(MobyInstance *moby, int32_t index)
 {
     if (Level < 19) {
         index += LevelObjectStart[Level];
@@ -1089,9 +1090,9 @@ struct MapTransform {
 };
 extern MapTransform MapWorldToMap[];
 
-void Map_WorldToMapCoords(float x, float y, float *outU, float *outV, int level)
+void Map_WorldToMapCoords(float x, float y, float *outU, float *outV, int32_t level)
 {
-    int rotated = 0;
+    int32_t rotated = 0;
     if (level >= MAP_ROTATED_LEVEL_OFFSET) {
         level -= MAP_ROTATED_LEVEL_OFFSET;
         rotated = 1;
@@ -1119,8 +1120,8 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DrawIcon);
 
 void map_SaveLevelObjectState(void)
 {
-    if ((unsigned int)Level < 19) {
-        for (int objectIndex = LevelObjectStart[Level]; objectIndex < LevelObjectStart[Level + 1]; objectIndex++) {
+    if ((uint32_t)Level < 19) {
+        for (int32_t objectIndex = LevelObjectStart[Level]; objectIndex < LevelObjectStart[Level + 1]; objectIndex++) {
             MobyInstance *moby = LevelObjectMobys[objectIndex];
             if (moby) {
                 LevelObjectStates[objectIndex].x = moby->pos.x;
@@ -1135,12 +1136,12 @@ void map_stub(void)
 {
 }
 
-int Map_PointSideOfLine(int endX, int endY, int startX, int startY, int pointX, int pointY)
+int32_t Map_PointSideOfLine(int32_t endX, int32_t endY, int32_t startX, int32_t startY, int32_t pointX, int32_t pointY)
 {
-    int relativeX = pointX - startX;
-    int lineX = endX - startX;
-    int relativeY = pointY - startY;
-    int lineY = endY - startY;
+    int32_t relativeX = pointX - startX;
+    int32_t lineX = endX - startX;
+    int32_t relativeY = pointY - startY;
+    int32_t lineY = endY - startY;
     if ((relativeX * lineY - relativeY * lineX) < 0) return 1;
     return 0;
 }

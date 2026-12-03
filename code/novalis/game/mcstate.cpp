@@ -1,9 +1,10 @@
+#include "stdint.h"
 #include "common.h"
 #include "mcstate.h"
 
 void UpdateMCState(void)
 {
-    int previousState = mc_state;
+    int32_t previousState = mc_state;
 
     state_functions[mc_state]();
 
@@ -23,7 +24,7 @@ void csf_init(void)
 
 void csf_good_save(void)
 {
-    int flags = mcstate_flags;
+    int32_t flags = mcstate_flags;
 
     mcstate_flags &= ~MCSTATE_FLAG_LOAD;
     mcstate_flags &= ~MCSTATE_FLAG_SAVE;
@@ -65,7 +66,7 @@ void csf_nocard(void)
 
 void csf_wait_for_card(void)
 {
-    int result = g_memcard.memcards[0].result;
+    int32_t result = g_memcard.memcards[0].result;
 
     mcstate_flags &= ~MCSTATE_FLAG_ANSWER_NO;
 
@@ -249,7 +250,7 @@ void csf_creating_save(void)
 
 void csf_newcard(void)
 {
-    int flags = mcstate_flags;
+    int32_t flags = mcstate_flags;
 
     mcstate_flags &= ~MCSTATE_FLAG_LOAD;
     mcstate_flags &= ~MCSTATE_FLAG_SAVE;

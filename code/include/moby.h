@@ -1,6 +1,8 @@
 #ifndef MOBY_H
 #define MOBY_H
 
+#include "stdint.h"
+
 struct Vec3 {
     float x;
     float y;
@@ -37,103 +39,103 @@ struct BSphere {
 
 enum { COLLPRIM_JOINT = 2, COLLPRIM_PILL = 3, COLLPRIM_CAPSULE = 4 };
 
-struct JointPair { short a; short b; };
+struct JointPair { int16_t a; int16_t b; };
 
 enum { COLLPRIM_RANDOM_POINTS = 0x20000, COLLPRIM_LAST = 0x80000000 };
 
 union CollPrimShape {
     float length;
-    int joint;
+    int32_t joint;
     JointPair ends;
 };
 
 struct CollPrim {
     union {
-        unsigned int flags;
+        uint32_t flags;
         struct {
-            unsigned char collType;
-            unsigned char _pad01;
-            short sets;
+            uint8_t collType;
+            uint8_t _pad01;
+            int16_t sets;
         };
     };
     union {
         CollPrimShape shape;
         float length;
-        int joint;
+        int32_t joint;
         struct {
-            short jointA;
-            short jointB;
+            int16_t jointA;
+            int16_t jointB;
         } ends;
     };
-    unsigned char _pad08[4];
+    uint8_t _pad08[4];
     float radius;
     Vec4 offset;
 };
 
 
 struct MobyCollPrims {
-    short primSetA;
-    short primSetB;
-    int unk04;
-    int count;
-    int unk0C;
+    int16_t primSetA;
+    int16_t primSetB;
+    int32_t unk04;
+    int32_t count;
+    int32_t unk0C;
     CollPrim primitives[0]; // 0x10
 };
 
 struct MobySeqFrame {
     float length;
-    short time;
-    short qwords;
-    short jointBytes;
-    short scaleKeys;
-    short transOffset;
-    short transKeys;
-    unsigned long joints[0];
+    int16_t time;
+    int16_t qwords;
+    int16_t jointBytes;
+    int16_t scaleKeys;
+    int16_t transOffset;
+    int16_t transKeys;
+    uint64_t joints[0];
 };
 
 // The frame pointer table follows the 0x1C-byte RaC1 sequence header.
 struct MobySeq {
     BSphere bSphere;              // 0x00
-    unsigned char frameCount;    // 0x10
-    signed char sound;           // 0x11
-    unsigned char triggerCount;  // 0x12
-    unsigned char unk_13;
-    short *triggers;              // 0x14
-    unsigned int unk_18;
+    uint8_t frameCount;    // 0x10
+    int8_t sound;           // 0x11
+    uint8_t triggerCount;  // 0x12
+    uint8_t unk_13;
+    int16_t *triggers;              // 0x14
+    uint32_t unk_18;
     MobySeqFrame *frames[1];      // 0x1C, frameCount entries
 };
 
 // One GS texture setup of a moby packet (0x40 bytes); the loader fills it in from the
 // class's texture definitions.
 struct MobyGifDef {
-    int mipDist;        // 0x00
-    int filter;         // 0x04
-    int unk_08[2];
-    int clampU;         // 0x10
-    int clampV;         // 0x14
-    int unk_18[2];
-    int texIndex;       // 0x20, -1 for none
-    int unk_24[7];
+    int32_t mipDist;        // 0x00
+    int32_t filter;         // 0x04
+    int32_t unk_08[2];
+    int32_t clampU;         // 0x10
+    int32_t clampV;         // 0x14
+    int32_t unk_18[2];
+    int32_t texIndex;       // 0x20, -1 for none
+    int32_t unk_24[7];
 };
 
 // A packet group: high half of counts is the number of gif quadwords, low half the packet end.
 struct MobyPacket {
     MobyGifDef *gifs;   // 0x00
-    int counts;         // 0x04
+    int32_t counts;         // 0x04
     void *data;         // 0x08
-    int unk_0C;
+    int32_t unk_0C;
 };
 
 struct MobyDraw {
-    unsigned int mip_tex;
-    unsigned char pad_04[0x2C];
-    unsigned int base_tex;
-    unsigned char pad_34[0xC];
+    uint32_t mip_tex;
+    uint8_t pad_04[0x2C];
+    uint32_t base_tex;
+    uint8_t pad_34[0xC];
 };
 
 // Texture slots used by a run of draws; the last entry has the top bit of draws set.
 struct MobyGifUsage {
-    unsigned char stash[12];
+    uint8_t stash[12];
     MobyDraw *draws;
 };
 struct SoundDef;
@@ -143,37 +145,37 @@ struct SoundDef;
 #define MOBY_LIST_END 0xFF
 
 struct MobyInstance;
-typedef int (*MobyClassCallback)(MobyInstance *moby);
+typedef int32_t (*MobyClassCallback)(MobyInstance *moby);
 typedef void (*MobyUpdateFunc)(MobyInstance *moby);
 
 struct MobyClassCallbacks {
-    int unk_00;
+    int32_t unk_00;
     MobyClassCallback callback04;
     MobyClassCallback callback08;
     MobyClassCallback callback0C;
 };
 
 struct MobyAnimationJoints {
-    int count;
-    unsigned char *joints[1];
+    int32_t count;
+    uint8_t *joints[1];
 };
 
 struct MobyHandlers;
 
 struct MobyClass {
     MobyPacket *packets;                // 0x00
-    unsigned char packetCount0;        // 0x04
-    unsigned char packetCount1;        // 0x05
-    unsigned char metalCount;          // 0x06
-    unsigned char unk_07;
-    unsigned char jointCount;          // 0x08
-    unsigned char unk_09;
-    unsigned char unk_0A;
-    unsigned char unk_0B;
-    unsigned char sequenceCount;       // 0x0C
-    unsigned char soundCount;          // 0x0D
-    unsigned char lodTransition;       // 0x0E
-    unsigned char shadowCount;         // 0x0F
+    uint8_t packetCount0;        // 0x04
+    uint8_t packetCount1;        // 0x05
+    uint8_t metalCount;          // 0x06
+    uint8_t unk_07;
+    uint8_t jointCount;          // 0x08
+    uint8_t unk_09;
+    uint8_t unk_0A;
+    uint8_t unk_0B;
+    uint8_t sequenceCount;       // 0x0C
+    uint8_t soundCount;          // 0x0D
+    uint8_t lodTransition;       // 0x0E
+    uint8_t shadowCount;         // 0x0F
     MobyCollPrims *collision;           // 0x10
     void *skeleton;                     // 0x14
     Vec4 *commonTranslations;           // 0x18
@@ -183,22 +185,22 @@ struct MobyClass {
     SoundDef *soundDefs;                // 0x28
     // The loader saves mipDistance before the runtime slot can hold callbacks.
     union {                             // 0x2C
-        unsigned int mipDistance;
+        uint32_t mipDistance;
         MobyClassCallbacks *callbacks;
         const MobyHandlers *handlers;
     };
     BSphere bSphere;                    // 0x30
-    unsigned int glowRgba;              // 0x40
-    unsigned short modeBits;            // 0x44
-    short type;                         // 0x46
+    uint32_t glowRgba;              // 0x40
+    uint16_t modeBits;            // 0x44
+    int16_t type;                         // 0x46
     MobySeq *animations[1];              // 0x48, sequenceCount entries
 };
 struct Manipulator {
-    unsigned char animJoint;
-    unsigned char state;
+    uint8_t animJoint;
+    uint8_t state;
     char scaleOn;
     char absolute;
-    int jointId;
+    int32_t jointId;
     Manipulator *pChain;
     float interp;
     Vec4 q; // Quaternion in x/y/z/w representation (DL: q).
@@ -235,30 +237,30 @@ enum { MOBY_ANIMATION_ENDED = 2 };
 struct MobyInstance {
     BSphere bSphere;
     Vec4 pos;
-    unsigned char state;
-    unsigned char group;
-    unsigned char mClass;
-    unsigned char alpha;
+    uint8_t state;
+    uint8_t group;
+    uint8_t mClass;
+    uint8_t alpha;
     MobyClass *pClass;
     MobyInstance *pChain;
     float scale;
-    unsigned char updateDistance;
-    unsigned char drawn; // 0x31: visibility from the draw pass, not an enable switch
-    short drawDistance;
-    unsigned short modeBits;
-    unsigned short occlIndex;
+    uint8_t updateDistance;
+    uint8_t drawn; // 0x31: visibility from the draw pass, not an enable switch
+    int16_t drawDistance;
+    uint16_t modeBits;
+    uint16_t occlIndex;
     union {
-        unsigned long lights;
+        uint64_t lights;
         struct {
-            unsigned int color;
-            unsigned int light;
+            uint32_t color;
+            uint32_t light;
         };
     };
     Vec4 rotation;
-    unsigned char previousAnimationFrame;
-    unsigned char animationFrame;
-    unsigned char updateId;
-    unsigned char animationId;
+    uint8_t previousAnimationFrame;
+    uint8_t animationFrame;
+    uint8_t updateId;
+    uint8_t animationId;
     float animationBlend;
     float animIScale;
     float animSpeed;
@@ -266,49 +268,49 @@ struct MobyInstance {
     Manipulator *pManipulators;
     void *pPreviousAnimationData;
     void *pCurrentAnimationData;
-    unsigned char animationFlags;
-    unsigned char unk71;
-    unsigned char lodTransition;
-    unsigned char metal;
+    uint8_t animationFlags;
+    uint8_t unk71;
+    uint8_t lodTransition;
+    uint8_t metal;
     MobyUpdateFunc pUpdate;
     void *pVar;
-    unsigned char soundDesired;
-    unsigned char soundChannel;
-    unsigned char trigsCnt;
-    unsigned char shadow;
-    int colorManipulator;
+    uint8_t soundDesired;
+    uint8_t soundChannel;
+    uint8_t trigsCnt;
+    uint8_t shadow;
+    int32_t colorManipulator;
     float shadowPlane;
     float shadowRange;
     char unk8C[4];
-    unsigned int glowRgba;
+    uint32_t glowRgba;
     union {
-        unsigned short *collision;
+        uint16_t *collision;
         MobyCollPrims *pCollPrims;
     };
-    int collisionDisable; // 0x98: one disable bit per collision primitive
-    int collQueryStamp;
+    int32_t collisionDisable; // 0x98: one disable bit per collision primitive
+    int32_t collQueryStamp;
     union {
-        unsigned int collCount;
+        uint32_t collCount;
         struct {
-            unsigned char gridMinX;
-            unsigned char gridMinY;
-            unsigned char gridMaxX;
-            unsigned char gridMaxY;
+            uint8_t gridMinX;
+            uint8_t gridMinY;
+            uint8_t gridMaxX;
+            uint8_t gridMaxY;
         };
     };
-    unsigned char hitSlot; // 0xA4: collision hit-message slot, 0xFF for none
-    unsigned char previousAnimationId;
-    unsigned short oClass;
-    int handle;
-    unsigned int index;
-    unsigned char levelFlagIdx;
-    unsigned char unkB1;
-    unsigned short uid;
-    short bolts; // 0xB4: adjusted bolt drop
-    short baseBolts; // 0xB6: unadjusted bolt drop
+    uint8_t hitSlot; // 0xA4: collision hit-message slot, 0xFF for none
+    uint8_t previousAnimationId;
+    uint16_t oClass;
+    int32_t handle;
+    uint32_t index;
+    uint8_t levelFlagIdx;
+    uint8_t unkB1;
+    uint16_t uid;
+    int16_t bolts; // 0xB4: adjusted bolt drop
+    int16_t baseBolts; // 0xB6: unadjusted bolt drop
     MobyInstance *pParent; // 0xB8: spawner
-    unsigned char command; // 0xBC: command supplied by group and scripted events
-    unsigned char shadowIndex;
+    uint8_t command; // 0xBC: command supplied by group and scripted events
+    uint8_t shadowIndex;
     char unkBE[2];
     Mtx4 transform;
 };
@@ -316,18 +318,18 @@ struct MobyInstance {
 enum { ANIM_CACHE_COUNT = 16 };
 extern MobyInstance *AnimationCacheRegistry[ANIM_CACHE_COUNT];
 
-void SetLevelFlag(int flag);
+void SetLevelFlag(int32_t flag);
 
-extern int StashedMobyClassDists[];
+extern int32_t StashedMobyClassDists[];
 
 // Loaded moby classes by mClass, the next free mClass and each mClass's oClass.
 enum { MOBY_CLASS_CAPACITY = 0xE0 };
 extern MobyClass *MobyClasses[MOBY_CLASS_CAPACITY];
 extern MobyUpdateFunc MobyClassUpdate[MOBY_CLASS_CAPACITY];
-extern int MobyClassIndex;
-extern short MobyOClasses[MOBY_CLASS_CAPACITY];
+extern int32_t MobyClassIndex;
+extern int16_t MobyOClasses[MOBY_CLASS_CAPACITY];
 
-void SetupMobyFunctions(int oClass);
+void SetupMobyFunctions(int32_t oClass);
 
 void InitMobyClassDists(void);
 
@@ -335,46 +337,46 @@ void StashMobyClassDists(void);
 
 void RestoreMobyClassDists(void);
 
-void MB_GetBonePos(MobyInstance *moby, int index, Vec4 *out);
+void MB_GetBonePos(MobyInstance *moby, int32_t index, Vec4 *out);
 
-void MB_GetBoneTransformation(MobyInstance *moby, int index, Mtx4 *out);
+void MB_GetBoneTransformation(MobyInstance *moby, int32_t index, Mtx4 *out);
 
-int MB_FindNearestAnimTrigger(MobySeq *sequence, float time);
+int32_t MB_FindNearestAnimTrigger(MobySeq *sequence, float time);
 
-void MB_GetJointsWorldMtx(MobyInstance *moby, int count, int *indices, Mtx4 *joints);
+void MB_GetJointsWorldMtx(MobyInstance *moby, int32_t count, int32_t *indices, Mtx4 *joints);
 
-int M849_CallClassCallback04(MobyInstance *moby);
+int32_t M849_CallClassCallback04(MobyInstance *moby);
 
-int M849_CallClassCallback0C(MobyInstance *moby);
+int32_t M849_CallClassCallback0C(MobyInstance *moby);
 
-int AnimCache_Register(MobyInstance *moby);
+int32_t AnimCache_Register(MobyInstance *moby);
 
-void GetMobyJointsWorldPos(MobyInstance *moby, int count, int *joints, Vec4 *out);
+void GetMobyJointsWorldPos(MobyInstance *moby, int32_t count, int32_t *joints, Vec4 *out);
 
 struct AnimLayer {
-    short joint;               /* 0x00 */
-    unsigned short jointCount;          /* 0x02 */
-    unsigned char inUse;                /* 0x04 */
-    unsigned char stepped;              /* 0x05  */
-    unsigned char prevFromBuffer;       /* 0x06 */
-    unsigned char curFromBuffer;        /* 0x07   */
+    int16_t joint;               /* 0x00 */
+    uint16_t jointCount;          /* 0x02 */
+    uint8_t inUse;                /* 0x04 */
+    uint8_t stepped;              /* 0x05  */
+    uint8_t prevFromBuffer;       /* 0x06 */
+    uint8_t curFromBuffer;        /* 0x07   */
     float weight;            /* 0x08   */
-    unsigned char *jointMap;            /* 0x0c */
+    uint8_t *jointMap;            /* 0x0c */
     void *jointBuf;          /* 0x10  */
     struct MobyClass *pClass;     /* 0x14  */
     struct MobyClass *animClass;  /* 0x18 */
     struct AnimLayer *next;  /* 0x1c */
-    unsigned char prevFrame;            /* 0x20 */
-    unsigned char curFrame;             /* 0x21 */
-    unsigned char prevSeq;              /* 0x22 */
-    unsigned char curSeq;               /* 0x23 */
+    uint8_t prevFrame;            /* 0x20 */
+    uint8_t curFrame;             /* 0x21 */
+    uint8_t prevSeq;              /* 0x22 */
+    uint8_t curSeq;               /* 0x23 */
     float blend;             /* 0x24   */
     float speed;             /* 0x28 */
     float frameScale;        /* 0x2c */
-    short sequenceChanging;  /* 0x30: blending from prevSeq to curSeq */
-    unsigned char aimBlending;          /* 0x32 */
-    unsigned char aimBlendStarted;      /* 0x33 */
-    int fadingOut;           /* 0x34 */
+    int16_t sequenceChanging;  /* 0x30: blending from prevSeq to curSeq */
+    uint8_t aimBlending;          /* 0x32 */
+    uint8_t aimBlendStarted;      /* 0x33 */
+    int32_t fadingOut;           /* 0x34 */
     void *prevFrameData;     /* 0x38 */
     void *curFrameData;      /* 0x3c */
 };
@@ -386,9 +388,9 @@ void MB_GetLightDirection(MobyInstance *moby, Vec4 *out);
 void MB_GetLightColor(MobyInstance *moby, Vec4 *out);
 void MB_UpdateLightAngle(void);
 
-void MobyComputeJointMtxs(MobyInstance *moby, int count, Mtx4 *out);
+void MobyComputeJointMtxs(MobyInstance *moby, int32_t count, Mtx4 *out);
 
-void DrawMobyListProc(MobyInstance *moby, int mode);
+void DrawMobyListProc(MobyInstance *moby, int32_t mode);
 
 void UpdateMobyAnimFrame(MobyInstance *moby);
 void PostUpdateMobyBsphere(MobyInstance *moby);

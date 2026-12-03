@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "initlevel.h"
 #include "draw.h"
@@ -52,13 +53,13 @@ void InitLevel(void)
 
 void UnlockPurchasableItems(void)
 {
-    int index;
-    int item;
-    int level;
+    int32_t index;
+    int32_t item;
+    int32_t level;
 
     // Levels past the last story level start with every item.
     if (Level >= LEVEL_COUNT) {
-        int itemId;
+        int32_t itemId;
 
         for (itemId = 0; itemId < TOTAL_GADGETS; itemId++) {
             UnlockableItems[itemId] = 1;
@@ -118,10 +119,10 @@ void UnlockPurchasableItems(void)
     AddToUnlockedList(Level);
 }
 
-void AddToUnlockedList(int level)
+void AddToUnlockedList(int32_t level)
 {
-    int item;
-    int index;
+    int32_t item;
+    int32_t index;
 
     item = LevelVendorItems[level];
     if (item == 0) {
@@ -138,13 +139,13 @@ void AddToUnlockedList(int level)
 
 TEXT_PADDING(0x27BD0090, 0x00000000);
 
-int LoadIopModuleFromEE(void *source, int size)
+int32_t LoadIopModuleFromEE(void *source, int32_t size)
 {
     SifDmaTransfer transfer;
-    int status;
-    int loaded = 1;
+    int32_t status;
+    int32_t loaded = 1;
     void *iopBuffer = sceSifAllocIopHeap(size);
-    int dmaId;
+    int32_t dmaId;
 
     transfer.source = source;
     transfer.destination = iopBuffer;
@@ -172,22 +173,22 @@ int LoadIopModuleFromEE(void *source, int size)
 
 void InitMemSlots(void)
 {
-    int base = (int)(LevelProgramEnd + 0x3FFF) & 0xFFFFC000;
-    int chainSize = vu1_bufSize;
-    int secondChain = base + chainSize;
-    int hud = secondChain + chainSize;
-    int gadgets = hud + 0x64000;
-    int level = gadgets + 0x30000;
+    int32_t base = (int32_t)(LevelProgramEnd + 0x3FFF) & 0xFFFFC000;
+    int32_t chainSize = vu1_bufSize;
+    int32_t secondChain = base + chainSize;
+    int32_t hud = secondChain + chainSize;
+    int32_t gadgets = hud + 0x64000;
+    int32_t level = gadgets + 0x30000;
     MemSlots.base = (void *)base;
-    MemSlots.levelBase = (unsigned char *)level;
-    MemSlots.levelData = (unsigned char *)level;
-    MemSlots.movieBuffer = (unsigned char *)0x07000000;
-    MemSlots.streamBuffer = (unsigned char *)0x07100000;
-    MemSlots.vu1_chain[0] = (unsigned char *)base;
-    MemSlots.vu1_chain[1] = (unsigned char *)secondChain;
-    MemSlots.hudHeap = (unsigned char *)hud;
-    MemSlots.gadgetBuffer = (unsigned char *)gadgets;
-    MemSlots.scratchBuffer = (unsigned char *)0x07200000;
+    MemSlots.levelBase = (uint8_t *)level;
+    MemSlots.levelData = (uint8_t *)level;
+    MemSlots.movieBuffer = (uint8_t *)0x07000000;
+    MemSlots.streamBuffer = (uint8_t *)0x07100000;
+    MemSlots.vu1_chain[0] = (uint8_t *)base;
+    MemSlots.vu1_chain[1] = (uint8_t *)secondChain;
+    MemSlots.hudHeap = (uint8_t *)hud;
+    MemSlots.gadgetBuffer = (uint8_t *)gadgets;
+    MemSlots.scratchBuffer = (uint8_t *)0x07200000;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/init", InitOnce);

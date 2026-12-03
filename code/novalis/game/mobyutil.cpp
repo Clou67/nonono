@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include <stddef.h>
 
 #include "common.h"
@@ -29,12 +30,12 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DropAmmo);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBoltsFromCrate);
 
-void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame)
+void MB_SetAnimationNoBlend(MobyInstance *moby, int32_t animation, int32_t frame)
 {
     MobyClass *mobyClass = moby->pClass;
     MobySeq **sequences = mobyClass->animations;
     MobySeq **sequence = sequences + animation;
-    int count = (*sequence)->frameCount;
+    int32_t count = (*sequence)->frameCount;
     moby->updateId = animation;
     if (frame >= count)
         frame = count - 1;
@@ -53,12 +54,12 @@ void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame)
     moby->animationFlags &= ~2;
 }
 
-void MB_SetAnimation(MobyInstance *moby, int animation, int frame, int blend)
+void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend)
 {
-    int count = moby->pClass->animations[animation]->frameCount;
+    int32_t count = moby->pClass->animations[animation]->frameCount;
     if (frame >= count) frame = count - 1;
     if (moby->animationBlend > 0.025f || moby->pAnimationLayers || moby->pManipulators) {
-        int slot = AnimCache_Register(moby);
+        int32_t slot = AnimCache_Register(moby);
         if (slot >= 0) {
             InterpolateAnimation(moby, slot | 0x300);
             CopyVec4Inline(&AnimationCachePositions[slot], &moby->transform.v3);
@@ -78,12 +79,12 @@ void MB_SetAnimation(MobyInstance *moby, int animation, int frame, int blend)
     moby->soundDesired = moby->pClass->animations[animation]->sound;
 }
 
-void MB_SetAnimationFrame(MobyInstance *moby, int animation, int frame, int blend, int flags)
+void MB_SetAnimationFrame(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend, int32_t flags)
 {
     if (moby->animationBlend > 0.025f || moby->pAnimationLayers || moby->pManipulators || (flags & 4)) {
-        int slot = AnimCache_Register(moby);
+        int32_t slot = AnimCache_Register(moby);
         if (slot >= 0) {
-            int interpolation = slot;
+            int32_t interpolation = slot;
             if (flags & 1) interpolation |= 0x100;
             if (flags & 2) interpolation |= 0x200;
             InterpolateAnimation(moby, interpolation);
@@ -106,21 +107,21 @@ void MB_SetAnimationFrame(MobyInstance *moby, int animation, int frame, int blen
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026C900);
 
-int RandomNext(void);
+int32_t RandomNext(void);
 
-int MB_randInt(int limit)
+int32_t MB_randInt(int32_t limit)
 {
     return ((RandomNext() >> 16) & 0x7FFF) % limit;
 }
 
-int MB_randRange(int low, int high)
+int32_t MB_randRange(int32_t low, int32_t high)
 {
     return ((RandomNext() >> 16) & 0x7FFF) % (high - low + 1) + low;
 }
 
 float MB_randRangeFloat(float low, float high)
 {
-    int sample = (RandomNext() >> 16) & 0x7FFF;
+    int32_t sample = (RandomNext() >> 16) & 0x7FFF;
     float range = high - low;
 
     return low + (float)sample * range * (1.0f / 32768.0f);
@@ -128,7 +129,7 @@ float MB_randRangeFloat(float low, float high)
 
 float MB_randRangeSigned(float low, float high)
 {
-    int sample = RandomNext() >> 16;
+    int32_t sample = RandomNext() >> 16;
     float range = high - low;
     float value = low + (float)(sample & 0xFFF) * range * (1.0f / 4096.0f);
 
@@ -140,7 +141,7 @@ float MB_randRangeSigned(float low, float high)
 
 float MB_randRot(void)
 {
-    int sample = (RandomNext() >> 16) & 0xFFF;
+    int32_t sample = (RandomNext() >> 16) & 0xFFF;
 
     return (float)(sample - 2048) * 3.14159265358979323846f * (1.0f / 2048.0f);
 }
@@ -293,7 +294,7 @@ void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float a
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D1C0);
 
-int GetGroundZ(Vec4 *position, MobyInstance *ignore, int flags, float up, float down)
+int32_t GetGroundZ(Vec4 *position, MobyInstance *ignore, int32_t flags, float up, float down)
 {
     Vec4 raised;
     Vec4 lowered;
@@ -304,7 +305,7 @@ int GetGroundZ(Vec4 *position, MobyInstance *ignore, int flags, float up, float 
     if (lowered.z < 0.0f)
         lowered.z = 0.0f;
 
-    int result = CollLine(&raised, &lowered, 0x22, ignore, 0);
+    int32_t result = CollLine(&raised, &lowered, 0x22, ignore, 0);
     if (CollOutput.poly < 0)
         result = 0;
 
@@ -320,9 +321,9 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D608)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PushOutOfWalls);
 
-int MB_PushOutOfWalls(MobyInstance *moby, Vec4 *move, float height, float radius, float stepHeight, int flags);
+int32_t MB_PushOutOfWalls(MobyInstance *moby, Vec4 *move, float height, float radius, float stepHeight, int32_t flags);
 
-int MB_PushMobyOutOfWalls(MobyInstance *moby, Vec4 *move, float height, int radiusFixed, float stepHeight, int flags)
+int32_t MB_PushMobyOutOfWalls(MobyInstance *moby, Vec4 *move, float height, int32_t radiusFixed, float stepHeight, int32_t flags)
 {
     float radius = FastIntToFloat(radiusFixed) * (1.0f / 1024.0f);
     return MB_PushOutOfWalls(moby, move, height, radius, stepHeight, flags);
@@ -344,15 +345,15 @@ void MB_InitMoveVars(MoveVars *vars)
     vars->distThresh = 0.1f;
 }
 
-int MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement, float speedScale)
+int32_t MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement, float speedScale)
 {
     Vec4 startPosition;
     Vec4 displacement;
     Vec4 direction;
     Vec4 lookaheadPosition;
     COLLOUTPUT *groundHit;
-    int resultFlags = 0;
-    int collisionFlags;
+    int32_t resultFlags = 0;
+    int32_t collisionFlags;
     float targetDistance;
     float accelerationStep;
     float speedLimit;
@@ -464,9 +465,9 @@ int MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *mo
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DE78);
 
-int MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement)
+int32_t MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement)
 {
-    int resultFlags = 0;
+    int32_t resultFlags = 0;
     FastVecZero(movement);
     if (FastVec3Dist(&moby->pos, target) < vars->distThresh)
         resultFlags = 4;
@@ -492,42 +493,42 @@ int MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *m
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DFF8);
 
-int MB_CountActiveMobysByGroup(int group, int excludedState)
+int32_t MB_CountActiveMobysByGroup(int32_t group, int32_t excludedState)
 {
-    int count = 0;
+    int32_t count = 0;
     if (!MobyGroupEntries[group])
         return 0;
 
-    short *entry = MobyGroupEntries[group];
+    int16_t *entry = MobyGroupEntries[group];
     do {
-        MobyInstance *moby = (MobyInstance *)(((*entry & 0x7FFF) << 8) + (int)MobyInstances);
-        if ((signed char)moby->state >= 0 && (excludedState == -1 || moby->state != excludedState))
+        MobyInstance *moby = (MobyInstance *)(((*entry & 0x7FFF) << 8) + (int32_t)MobyInstances);
+        if ((int8_t)moby->state >= 0 && (excludedState == -1 || moby->state != excludedState))
             count++;
     } while (*entry++ >= 0);
 
     return count;
 }
 
-extern short *MobyGroupEntries[];
+extern int16_t *MobyGroupEntries[];
 extern MobyInstance *MobyInstances;
-void MB_SetGroupField(int group, int value)
+void MB_SetGroupField(int32_t group, int32_t value)
 {
     if (MobyGroupEntries[group]) {
-        short *entry = MobyGroupEntries[group];
+        int16_t *entry = MobyGroupEntries[group];
         do {
-            int mobyIndex = *entry & MOBY_GROUP_INDEX_MASK;
+            int32_t mobyIndex = *entry & MOBY_GROUP_INDEX_MASK;
             MobyInstances[mobyIndex].command = value;
         } while (*entry++ >= 0);
     }
 }
 
-void MB_SetStateByGroup(int group, int value)
+void MB_SetStateByGroup(int32_t group, int32_t value)
 {
     if (MobyGroupEntries[group]) {
-        short *entry = MobyGroupEntries[group];
+        int16_t *entry = MobyGroupEntries[group];
         do {
-            int mobyIndex = *entry & MOBY_GROUP_INDEX_MASK;
-            if ((signed char)MobyInstances[mobyIndex].state >= 0)
+            int32_t mobyIndex = *entry & MOBY_GROUP_INDEX_MASK;
+            if ((int8_t)MobyInstances[mobyIndex].state >= 0)
                 MobyInstances[mobyIndex].state = value;
         } while (*entry++ >= 0);
     }
@@ -537,7 +538,7 @@ TEXT_PADDING(0, 0, 0, 0, 0, 0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetFirstMobyInGroup);
 
-int MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int includeNegative, int requireNegative)
+int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t includeNegative, int32_t requireNegative)
 {
     *next = 0;
     if (target != MobyGroupCurMoby) {
@@ -554,7 +555,7 @@ int MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int include
         MobyGroupCurEntry--;
         do {
             MobyGroupCurEntry++;
-            MobyGroupCurIndex = (unsigned short)*MobyGroupCurEntry & 0x7FFF;
+            MobyGroupCurIndex = (uint16_t)*MobyGroupCurEntry & 0x7FFF;
             MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
             if (*MobyGroupCurEntry < 0)
                 return -1;
@@ -565,10 +566,10 @@ int MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int include
 
     do {
         MobyGroupCurEntry++;
-        MobyGroupCurIndex = (unsigned short)*MobyGroupCurEntry & 0x7FFF;
+        MobyGroupCurIndex = (uint16_t)*MobyGroupCurEntry & 0x7FFF;
         MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
         *next = MobyGroupCurMoby;
-        int negative = (signed char)MobyGroupCurMoby->state < 0;
+        int32_t negative = (int8_t)MobyGroupCurMoby->state < 0;
         if ((includeNegative == 0 && requireNegative == 0 && negative == 0) ||
             (includeNegative != 0 && (requireNegative == 0 || negative != 0)))
             return 0;
@@ -580,10 +581,10 @@ int MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int include
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E3A0);
 
-int DecAlpha(int *rgba, int decrement)
+int32_t DecAlpha(int32_t *rgba, int32_t decrement)
 {
-    int color = *rgba;
-    int alpha = (color >> 24) - decrement;
+    int32_t color = *rgba;
+    int32_t alpha = (color >> 24) - decrement;
 
     if (alpha < 0)
         alpha = 0;
@@ -592,9 +593,9 @@ int DecAlpha(int *rgba, int decrement)
     return alpha == 0;
 }
 
-float MB_BallisticTicksToHeight(Vec4 *start, Vec4 *velocity, float gravity, int *ticksOut)
+float MB_BallisticTicksToHeight(Vec4 *start, Vec4 *velocity, float gravity, int32_t *ticksOut)
 {
-    int ticks = FastFloatToInt(velocity->z / gravity);
+    int32_t ticks = FastFloatToInt(velocity->z / gravity);
     float duration = FastIntToFloat(ticks);
     float gravityDuration = FastIntToFloat((ticks * ticks + ticks) >> 1);
     float height = start->z + velocity->z * duration - gravityDuration * gravity;
@@ -607,7 +608,7 @@ float MB_BallisticTicksToHeight(Vec4 *start, Vec4 *velocity, float gravity, int 
 
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
 
-void MB_BallisticPosAtTicks(Vec4 *out, Vec4 *start, Vec4 *velocity, float gravity, int ticks)
+void MB_BallisticPosAtTicks(Vec4 *out, Vec4 *start, Vec4 *velocity, float gravity, int32_t ticks)
 {
     Vec4 displacement;
 
@@ -619,7 +620,7 @@ void MB_BallisticPosAtTicks(Vec4 *out, Vec4 *start, Vec4 *velocity, float gravit
 float FastAbsF(float value);
 float FastFSqrt(float value);
 
-int MB_SolveQuad(float first, float second, float third, float *largerRoot, float *smallerRoot)
+int32_t MB_SolveQuad(float first, float second, float third, float *largerRoot, float *smallerRoot)
 {
     float discriminant = second * second - first * 4.0f * third;
     if (discriminant == 0.0f) {
@@ -644,7 +645,7 @@ int MB_SolveQuad(float first, float second, float third, float *largerRoot, floa
 enum { COLL_LINE_GROUND_QUERY = 2 };
 
 
-float MB_CollLineDown(Vec4 *position, float height, int flags)
+float MB_CollLineDown(Vec4 *position, float height, int32_t flags)
 {
     Vec4 ground;
     Vec4 start;
@@ -667,12 +668,12 @@ float MB_CollLineWrapper(Vec4 *position)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E6B8);
 
-int PointInsideComplexPoly(Vec4 *point, Vec4 *vertices, int vertexCount)
+int32_t PointInsideComplexPoly(Vec4 *point, Vec4 *vertices, int32_t vertexCount)
 {
-    int inside = 0;
-    int next = 0;
+    int32_t inside = 0;
+    int32_t next = 0;
 
-    for (int index = 0; index < vertexCount; index++) {
+    for (int32_t index = 0; index < vertexCount; index++) {
         float currentY = vertices[index].y;
 
         next++;
@@ -690,7 +691,7 @@ int PointInsideComplexPoly(Vec4 *point, Vec4 *vertices, int vertexCount)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E790);
 
-int MB_HasCollPrims(MobyInstance *moby)
+int32_t MB_HasCollPrims(MobyInstance *moby)
 {
     MobyCollPrims *prims = moby->pCollPrims;
     if (prims && prims->count)
@@ -701,7 +702,7 @@ int MB_HasCollPrims(MobyInstance *moby)
 
 void FastVecZero(Vec4 *vector);
 
-void SetCollDamIn(COLL_DAM_IN &damage, MobyInstance *damager, int damageFlags, float damageHp)
+void SetCollDamIn(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFlags, float damageHp)
 {
     damage.pMoby = damager;
     damage.damageFlags = damageFlags;
@@ -713,7 +714,7 @@ void SetCollDamIn(COLL_DAM_IN &damage, MobyInstance *damager, int damageFlags, f
 
 enum { COLL_DAMAGE_HAS_MOMENTUM = 1 };
 
-void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int damageFlags, float damageHp, Vec4 *momentum)
+void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFlags, float damageHp, Vec4 *momentum)
 {
     damage.pMoby = damager;
     damage.damageFlags = damageFlags;
@@ -729,9 +730,9 @@ extern COLL_DAM_OUT CollDamageList[];
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollDamageMobyDirect);
 
-void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int damageFlags, Vec4 *position, Vec4 *momentum, float damageHp)
+void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp)
 {
-    int slot = CollOutput.damageNext;
+    int32_t slot = CollOutput.damageNext;
 
     if (target->hitSlot != 0xFF) {
         COLL_DAM_OUT *existing = &CollDamageList[target->hitSlot];
@@ -765,13 +766,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EBE0)
 
 // Sweeps a line segment from its start to its end in the given number of steps, testing each
 // step against the collision world; returns 1 on the first hit.
-int MB_CollLineMulti(Vec4 *endA, Vec4 *endB, Vec4 *startA, Vec4 *startB, MobyInstance *ignore, COLL_DAM_IN *damage, int steps)
+int32_t MB_CollLineMulti(Vec4 *endA, Vec4 *endB, Vec4 *startA, Vec4 *startB, MobyInstance *ignore, COLL_DAM_IN *damage, int32_t steps)
 {
     Vec4 deltaA;
     Vec4 deltaB;
     Vec4 lineA;
     Vec4 lineB;
-    int index = 0;
+    int32_t index = 0;
 
     float step = 1.0f / FastIntToFloat(steps);
     FastSubVec3(&deltaA, endA, startA);
@@ -814,7 +815,7 @@ float CollWaterHeight(Vec4 *point, Vec4 *normal)
     return point->z;
 }
 
-void FastQuatToEuler(Vec4 *out, float angle, int axis);
+void FastQuatToEuler(Vec4 *out, float angle, int32_t axis);
 void FastQuaternionMult(Vec4 *out, Vec4 *left, Vec4 *right);
 
 void MB_QuatToEuler(Vec4 *out, Vec4 *angles)
@@ -887,7 +888,7 @@ void MB_SetZBoundsFromGround(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetZBoundsFromFloorCeil);
 
-int TweenColor(int col0, int col1, float step)
+int32_t TweenColor(int32_t col0, int32_t col1, float step)
 {
     return FastTweenColor(col0, col1, step);
 }
@@ -931,7 +932,7 @@ float MB_computeLobVelocity(Vec4 *from, Vec4 *to, float speed, float gravity, fl
     return -(from->z - to->z + gravity * (time * time) * 0.5f) / time;
 }
 
-int MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int maxPoints, Vec4 *pPoints, int primMask)
+int32_t MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int32_t maxPoints, Vec4 *pPoints, int32_t primMask)
 {
     enum HitShape {
         SHAPE_INLINE_CENTER_SPHERE = 0x0, SHAPE_INLINE_CENTER_SPHERE_ALT = 1, SHAPE_INDEXED_CENTER_SPHERE = 0x2, SHAPE_XY_DISK_WITH_Z_EXTENT = 0x3, SHAPE_ENDPOINT_SEGMENT_WITH_BALL_OFFSET = 0x4 };
@@ -941,11 +942,11 @@ int MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int maxPoints, Ve
     Vec4 shapeCenter, sampleOffset, segmentDelta, segmentPoint, capsuleOffset;
     CollPrimShape *shape;
     CollPrim *primitive;
-    int eligibleCount, primitiveIndex, selectedIndex, pointIndex, pointCount;
-    unsigned int primitiveFlags;
-    unsigned int lastPrimitive;
+    int32_t eligibleCount, primitiveIndex, selectedIndex, pointIndex, pointCount;
+    uint32_t primitiveFlags;
+    uint32_t lastPrimitive;
     float totalVolume, sampleWeight, radius, sampleExtent, sampleDistance;
-    int primitiveType;
+    int32_t primitiveType;
 
     {
         CollPrim *primitive;
@@ -966,8 +967,8 @@ int MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int maxPoints, Ve
             shape = &primitive->shape;
             do {
                 float radius, sampleExtent;
-                int primitiveType;
-                unsigned int enabled;
+                int32_t primitiveType;
+                uint32_t enabled;
                 primitiveFlags = primitive->flags;
                 lastPrimitive = (primitiveFlags & COLLPRIM_LAST) != 0;
                 primitiveType = primitiveFlags & 0xff;
@@ -1020,13 +1021,13 @@ int MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int maxPoints, Ve
                     eligibleCount++;
                 }
                 primitiveIndex++;
-                shape = (CollPrimShape *)((unsigned char *)shape + sizeof(CollPrim));
+                shape = (CollPrimShape *)((uint8_t *)shape + sizeof(CollPrim));
                 primitive++;
             } while (!lastPrimitive);
         }
     }
 
-    pointCount = (int)(pointDensity * totalVolume + 0.5f);
+    pointCount = (int32_t)(pointDensity * totalVolume + 0.5f);
     if (maxPoints < pointCount)
         pointCount = maxPoints;
 
@@ -1225,7 +1226,7 @@ float OrganicDelt(float *value, float *velocity, float target, float acceleratio
 static const float SAME_ANGLE = 0.001745329238474369f;
 static const float FULL_ROTATION = 6.283185307179586f;
 
-float SubRots(float rot1, float rot2, int turnDir)
+float SubRots(float rot1, float rot2, int32_t turnDir)
 {
     float delta = FastSubRots(rot1, rot2);
     if (!turnDir || delta * turnDir > 0.0f)
@@ -1237,9 +1238,9 @@ float SubRots(float rot1, float rot2, int turnDir)
     return delta + FULL_ROTATION;
 }
 
-float SubRots(float target, float angle, int direction);
+float SubRots(float target, float angle, int32_t direction);
 
-float DeltAng(float &val, float target, float speed, int turnDir)
+float DeltAng(float &val, float target, float speed, int32_t turnDir)
 {
     float delta = SubRots(target, val, turnDir);
     if (delta > speed)
@@ -1252,7 +1253,7 @@ float DeltAng(float &val, float target, float speed, int turnDir)
 
 enum { TURN_DIRECTION_AUTO = 2 };
 
-float AccelDeltAng(float &val, float target, float &speed, float gain, float damp, float limit, int turnDir)
+float AccelDeltAng(float &val, float target, float &speed, float gain, float damp, float limit, int32_t turnDir)
 {
     if (turnDir == TURN_DIRECTION_AUTO) {
         if ((target > 0.0f && val < 0.0f) || (target < 0.0f && val > 0.0f))
@@ -1318,48 +1319,48 @@ float OrganicDeltAng(float *value, float target, float *velocity, float accelera
 // Retail alignment words after OrganicDeltAng.
 TEXT_PADDING(0x00000000, 0x00000000);
 
-unsigned int Float_To_RGBA(float r, float g, float b, float alpha)
+uint32_t Float_To_RGBA(float r, float g, float b, float alpha)
 {
-    int redByte = FastFloatToInt(r * 255.0f) & 0xFF;
-    int greenByte = FastFloatToInt(g * 255.0f) & 0xFF;
-    int blueByte = FastFloatToInt(b * 255.0f) & 0xFF;
-    unsigned int alphaByte = FastFloatToInt(alpha * 255.0f);
+    int32_t redByte = FastFloatToInt(r * 255.0f) & 0xFF;
+    int32_t greenByte = FastFloatToInt(g * 255.0f) & 0xFF;
+    int32_t blueByte = FastFloatToInt(b * 255.0f) & 0xFF;
+    uint32_t alphaByte = FastFloatToInt(alpha * 255.0f);
 
     return redByte | (greenByte << 8) | (blueByte << 16) | (alphaByte << 24);
 }
 
 enum { SWAP_RED_GREEN = 1, SWAP_GREEN_BLUE = 2, SWAP_BLUE_RED = 4 };
 
-void ReorderRGB_Swap(int *red, int *green, int *blue, int mask)
+void ReorderRGB_Swap(int32_t *red, int32_t *green, int32_t *blue, int32_t mask)
 {
     if (mask & SWAP_RED_GREEN) {
-        int saved = *red;
+        int32_t saved = *red;
         *red = *green;
         *green = saved;
     }
 
     if (mask & SWAP_GREEN_BLUE) {
-        int saved = *green;
+        int32_t saved = *green;
         *green = *blue;
         *blue = saved;
     }
 
     if (mask & SWAP_BLUE_RED) {
-        int saved = *blue;
+        int32_t saved = *blue;
         *blue = *red;
         *red = saved;
     }
 }
 
-unsigned int ReorderRGB(unsigned int rgba, int mask)
+uint32_t ReorderRGB(uint32_t rgba, int32_t mask)
 {
     if (!mask)
         return rgba;
 
-    int red = rgba & 0xFF;
-    int green = (int)(rgba & 0xFF00) >> 8;
-    int blue = (rgba >> 16) & 0xFF;
-    unsigned int alpha = rgba >> 24;
+    int32_t red = rgba & 0xFF;
+    int32_t green = (int32_t)(rgba & 0xFF00) >> 8;
+    int32_t blue = (rgba >> 16) & 0xFF;
+    uint32_t alpha = rgba >> 24;
 
     ReorderRGB_Swap(&red, &green, &blue, mask);
     return (alpha << 24) | (blue << 16) | (green << 8) | red;
@@ -1368,18 +1369,18 @@ unsigned int ReorderRGB(unsigned int rgba, int mask)
 void MB_NormalizeMtx3Columns(Mtx4 *matrix)
 {
     float (*rows)[4] = (float (*)[4])matrix;
-    for (int column = 0; column < 3; column++) {
+    for (int32_t column = 0; column < 3; column++) {
         Vec4 normal;
         normal.w = 0;
-        for (int row = 0; row < 3; row++)
+        for (int32_t row = 0; row < 3; row++)
             ((float *)&normal)[row] = rows[row][column];
         FastVec3Normalize(&normal, &normal, 1.0f);
-        for (int row = 0; row < 3; row++)
+        for (int32_t row = 0; row < 3; row++)
             rows[row][column] = ((float *)&normal)[row];
     }
 }
 
-float MB_GetNormalizedMtxElem(Vec4 *origin, Mtx4 *rotation, Vec4 *position, int component)
+float MB_GetNormalizedMtxElem(Vec4 *origin, Mtx4 *rotation, Vec4 *position, int32_t component)
 {
     float delta[4];
     float localDelta[4];
@@ -1431,7 +1432,7 @@ ReactVars *MB_GetReactVars(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MistDeathEffect);
 
-void MB_StartKick(MobyInstance *moby, KickVars *kick, int animation, int flags, int frame, float direction)
+void MB_StartKick(MobyInstance *moby, KickVars *kick, int32_t animation, int32_t flags, int32_t frame, float direction)
 {
     enum { KICK_NO_COLLISION = 0x20, KICK_ANIMATION_AT_FRAME = 2, KICK_TIMEOUT = 300 };
     kick->kickVel.x = FastAngleSinF(direction) * kick->xySpeed;
@@ -1458,7 +1459,7 @@ void MB_StartKick(MobyInstance *moby, KickVars *kick, int animation, int flags, 
         MB_SetAnimation(moby, animation, frame, flags);
 }
 
-int MB_UpdateKick(MobyInstance *moby, KickVars *motion)
+int32_t MB_UpdateKick(MobyInstance *moby, KickVars *motion)
 {
     enum { MOTION_RISING = 0, MOTION_FALLING = 1, MOTION_GROUNDED = 2 };
     Vec4 sweepStart;
@@ -1471,10 +1472,10 @@ int MB_UpdateKick(MobyInstance *moby, KickVars *motion)
 
     Vec4 *collisionPosition;
     COLLOUTPUT *collisionResult;
-    int resultFlags = 0;
+    int32_t resultFlags = 0;
 
     float coordinateScale, groundHeight, landingTicks, targetValue, animationStep, unitLength;
-    int hitCount, hitIndex;
+    int32_t hitCount, hitIndex;
 
     motion->kickVel.z = motion->kickVel.z - motion->grav;
     if (motion->effectType == 1) {
@@ -1578,7 +1579,7 @@ int MB_UpdateKick(MobyInstance *moby, KickVars *motion)
     hitCount = CollMobySphere(FastIntToFloat(motion->radius) * 0.0010742187732830644f, &predictedPosition, 16, moby, 0);
     if (hitIndex < hitCount) {
         MobyInstance **hitMoby = HeroSphereQueryResults;
-        int remainingHits = hitCount;
+        int32_t remainingHits = hitCount;
         do {
             if (MB_isCrate(*hitMoby) == 0) {
                 if (motion->flag & KICK_STOP_AFTER_COLLISION) {
@@ -1714,18 +1715,18 @@ void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *rotation)
 
 void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transition)
 {
-    int previous = transition->timer;
+    int32_t previous = transition->timer;
     if (!previous || transition->restart) {
         transition->timer = FastScaleRoundInt(transition->duration);
         transition->restart = 0;
         if (previous) {
-            int duration = FastScaleRoundInt(transition->duration);
+            int32_t duration = FastScaleRoundInt(transition->duration);
             float oldDuration = FastIntToFloat(FastScaleRoundInt(transition->previousDuration));
             transition->timer = FastFloatToInt((float)duration * ((float)previous / oldDuration));
             if (transition->timer <= 0)
                 transition->timer = 1;
         } else {
-            int red, green, blue;
+            int32_t red, green, blue;
             GetColorOfMoby(moby, &red, &green, &blue);
             transition->red = red;
             transition->green = green;
@@ -1736,7 +1737,7 @@ void MB_UpdateLightsTransition(MobyInstance *moby, MobyColorTransition *transiti
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ColorDyingMoby);
 
-int MB_PathStepIndex(MobyPath *path, int index, int step, int wrap)
+int32_t MB_PathStepIndex(MobyPath *path, int32_t index, int32_t step, int32_t wrap)
 {
     if (wrap)
         index = (index + step + path->pointCount) % path->pointCount;
@@ -1777,7 +1778,7 @@ float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end)
     float *projected = &out->x;
     float *startAxis = &start->x;
     float *endAxis = &end->x;
-    int axis;
+    int32_t axis;
     for (axis = 0; axis < 2; axis++) {
         if ((projected[axis] > startAxis[axis] && projected[axis] > endAxis[axis]) || (projected[axis] < startAxis[axis] && projected[axis] < endAxis[axis]))
             break;
@@ -1810,7 +1811,7 @@ float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float toler
     float planarDistance;
     float queryDot;
     float startDot;
-    int axis;
+    int32_t axis;
 
     if (tolerance > 0.0f && FastAbsF(point->z - start->z) < tolerance && FastAbsF(point->z - end->z) < tolerance) {
         planarDistance = MB_SegmentPushDist2D(out, point, start, end);
@@ -1861,24 +1862,24 @@ float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float toler
 
 
 float MB_DistIgnoreSmallZ(Vec4 *first, Vec4 *second, float tolerance);
-int MB_PathMoveDist(MobyPath *path, Vec4 *position, int *segment, float *fraction, float distance, int wrap);
-int MB_PathStepIndex(MobyPath *path, int index, int step, int wrap);
+int32_t MB_PathMoveDist(MobyPath *path, Vec4 *position, int32_t *segment, float *fraction, float distance, int32_t wrap);
+int32_t MB_PathStepIndex(MobyPath *path, int32_t index, int32_t step, int32_t wrap);
 float MB_SegmentPush(Vec4 *nearest, Vec4 *point, Vec4 *start, Vec4 *end, float tolerance);
 
-int MB_PathFollowToPos(MobyPath *path, Vec4 *point, Vec4 *nearest, int *segment, float *fraction, int wrap, float limit, float step, float tolerance)
+int32_t MB_PathFollowToPos(MobyPath *path, Vec4 *point, Vec4 *nearest, int32_t *segment, float *fraction, int32_t wrap, float limit, float step, float tolerance)
 {
     Vec4 points[4];
-    int current = 0;
-    int pointCount;
-    int crossed;
+    int32_t current = 0;
+    int32_t pointCount;
+    int32_t crossed;
     float currentFraction = 0.0f;
     float nextDist;
     float bestFraction;
     float dist;
-    int bestSegment;
+    int32_t bestSegment;
     float expandedLimit;
-    int start;
-    int end;
+    int32_t start;
+    int32_t end;
     float prevDist;
 
     CopyVec4Inline(&points[0], &path->points[0]);
@@ -1942,7 +1943,7 @@ int MB_PathFollowToPos(MobyPath *path, Vec4 *point, Vec4 *nearest, int *segment,
 
     if (bestSegment > 0 || wrap) {
         float segmentDist;
-        int previous;
+        int32_t previous;
 
         pointCount = path->pointCount;
         previous = pointCount - 1;
@@ -1991,15 +1992,15 @@ float MB_WrapRot(float ang)
     return wrapped - 3.14159274f;
 }
 
-int MB_isCrate(MobyInstance *moby);
+int32_t MB_isCrate(MobyInstance *moby);
 enum { MOBY_CLASS_502 = 502 };
 
-int MB_IsInvalidOrClass502(MobyInstance *moby)
+int32_t MB_IsInvalidOrClass502(MobyInstance *moby)
 {
     if (!moby)
         return 0;
     if (MB_isCrate(moby)) {
-        short oClass = moby->oClass;
+        int16_t oClass = moby->oClass;
         return oClass == MOBY_CLASS_502;
     }
 
@@ -2010,7 +2011,7 @@ extern MobyInstance *MobyInstanceEnd;
 
 enum { OCLASS_CRATE_FIRST = 500, OCLASS_CRATE_LAST = 540 };
 
-int MB_isCrate(MobyInstance *pMoby)
+int32_t MB_isCrate(MobyInstance *pMoby)
 {
     if (!pMoby)
         return 0;
@@ -2018,7 +2019,7 @@ int MB_isCrate(MobyInstance *pMoby)
     if (pMoby < MobyInstances || pMoby > MobyInstanceEnd)
         return 0;
 
-    return (unsigned int)(pMoby->oClass - OCLASS_CRATE_FIRST) <= OCLASS_CRATE_LAST - OCLASS_CRATE_FIRST;
+    return (uint32_t)(pMoby->oClass - OCLASS_CRATE_FIRST) <= OCLASS_CRATE_LAST - OCLASS_CRATE_FIRST;
 }
 
 enum {
@@ -2034,7 +2035,7 @@ enum {
 
 bool MB_isAmmo(MobyInstance *moby)
 {
-    short oClass = moby->oClass;
+    int16_t oClass = moby->oClass;
 
     if (oClass == OCLASS_BOMB_GLOVE_AMMO || oClass == OCLASS_DEVASTATOR_AMMO || oClass == OCLASS_VISIBOMB_AMMO || oClass == OCLASS_BLASTER_AMMO || oClass == OCLASS_PYROCITOR_AMMO || oClass == OCLASS_MINE_GLOVE_AMMO || oClass == OCLASS_TESLA_CLAW_AMMO || oClass == OCLASS_GLOVE_OF_DOOM_AMMO)
         return true;
@@ -2042,15 +2043,15 @@ bool MB_isAmmo(MobyInstance *moby)
     return false;
 }
 
-void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float damageRadius, float damageHp, int burstCount, int particlePairCount, int smokeCount, float glowScale, float whiteGlowScale, float minGlowDistance, float scale, int sound, float pointlightRadius, int shakeCamera, int debrisCount, int reductionLevel, unsigned char colorSwap)
+void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float damageRadius, float damageHp, int32_t burstCount, int32_t particlePairCount, int32_t smokeCount, float glowScale, float whiteGlowScale, float minGlowDistance, float scale, int32_t sound, float pointlightRadius, int32_t shakeCamera, int32_t debrisCount, int32_t reductionLevel, uint8_t colorSwap)
 {
     Vec4 baseVelocity;
     Vec4 cameraDelta;
     float cameraDistance;
     float frameLoad;
     float speedReduction;
-    int nearbyPairCount;
-    int particleIndex;
+    int32_t nearbyPairCount;
+    int32_t particleIndex;
 
     ClearVec4(&cameraDelta);
     cameraDelta.z = frameTime * 8.0f * scale;
@@ -2073,7 +2074,7 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
             SetCollDamIn(damage, pMoby, EXPLOSION_DAMAGE_FLAGS, damageHp);
             damage.damageClass = EXPLOSION_DAMAGE_CLASS;
             damage.damageStrength = EXPLOSION_DAMAGE_STRENGTH;
-            damage.damageIndex = ((unsigned short)pMoby->oClass);
+            damage.damageIndex = ((uint16_t)pMoby->oClass);
             CollMobySphere(damageRadius, pos, 0x10, pMoby, &damage);
         }
     }
@@ -2098,7 +2099,7 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
         if (debrisCount != 0) {
             Vec4 nearbyVelocity;
             Vec4 randomVelocity;
-            int particleIndex;
+            int32_t particleIndex;
             ClearVec4(&randomVelocity);
             randomVelocity.x = MB_randRangeFloat(-1.0f, 1.0f);
             randomVelocity.y = MB_randRangeFloat(-1.0f, 1.0f);
@@ -2116,7 +2117,7 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
             for (particleIndex = 0; particleIndex < debrisCount; particleIndex++) {
                 float elevation;
                 float azimuth;
-                int variant;
+                int32_t variant;
                 elevation = MB_randRangeFloat(0.2617994f, 1.3089969f);
                 azimuth = MB_randRot();
                 MB_SphericalToVector(&randomVelocity, scale * (MB_randRangeFloat(7.0f, 10.5f) * frameTime), azimuth, elevation);
@@ -2139,7 +2140,7 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
     if (cameraDistance < 7.0f)
         speedReduction = 7.0f - cameraDistance;
     {
-        int particleIndex;
+        int32_t particleIndex;
         for (particleIndex = 0; particleIndex < nearbyPairCount; particleIndex++) {
             ExplosionColorPalette beginColor;
             ExplosionColorPalette endColor;
@@ -2154,14 +2155,14 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
         }
     }
     {
-        int particleIndex;
+        int32_t particleIndex;
         for (particleIndex = 0; particleIndex < smokeCount; particleIndex++) {
             ExplosionColorPalette beginColor = ExplosionStartColors;
             ExplosionColorPalette endColor = ExplosionEndColors;
             Vec4 smokeVelocity;
             Vec4 randomVelocity;
-            int beginRGBA;
-            int endRGBA;
+            int32_t beginRGBA;
+            int32_t endRGBA;
             ClearVec4(&randomVelocity);
             randomVelocity.x = MB_randRangeFloat(-1.0f, 1.0f);
             randomVelocity.y = MB_randRangeFloat(-1.0f, 1.0f);
@@ -2175,10 +2176,10 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
     }
 
     if (pMoby != 0 && glowScale > 0.0f) {
-        int firstGlowRed = 150;
-        int firstGlowBlue = 150;
-        int laterGlowRed = 127;
-        int laterGlowByte;
+        int32_t firstGlowRed = 150;
+        int32_t firstGlowBlue = 150;
+        int32_t laterGlowRed = 127;
+        int32_t laterGlowByte;
         if (colorSwap) {
             firstGlowRed = 70;
             firstGlowBlue = 70;
@@ -2249,10 +2250,10 @@ void ClampVec3Magnitude(Vec4 *vector, float maximum)
         FastVec3Normalize(vector, vector, maximum);
 }
 
-void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity)
+void MB_AddMobyToDynamicGroup(MobyInstance *moby, int16_t *group, int16_t capacity)
 {
-    short index = moby - MobyInstances;
-    for (int slot = 1; slot <= group[0]; slot++)
+    int16_t index = moby - MobyInstances;
+    for (int32_t slot = 1; slot <= group[0]; slot++)
         if (group[slot] == index)
             return;
     if (group[0] < capacity) {
@@ -2261,9 +2262,9 @@ void MB_AddMobyToDynamicGroup(MobyInstance *moby, short *group, short capacity)
     }
 }
 
-void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, short *group)
+void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, int16_t *group)
 {
-    int entry;
+    int32_t entry;
 
     for (entry = 1; entry <= group[0]; entry++) {
         if (&MobyInstances[group[entry]] == moby) {
@@ -2274,10 +2275,10 @@ void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, short *group)
     }
 }
 
-MobyInstance *MB_FindMobyByVarId(int id)
+MobyInstance *MB_FindMobyByVarId(int32_t id)
 {
-    for (int entry = 1; entry <= MobyIdListA[0]; entry++) {
-        MobyInstance *moby = (MobyInstance *)(MobyIdListA[entry] * sizeof(MobyInstance) + (int)MobyInstances);
+    for (int32_t entry = 1; entry <= MobyIdListA[0]; entry++) {
+        MobyInstance *moby = (MobyInstance *)(MobyIdListA[entry] * sizeof(MobyInstance) + (int32_t)MobyInstances);
         if (((MobyVarId *)moby->pVar)->id == id)
             return moby;
     }
@@ -2296,7 +2297,7 @@ void MB_randOffset(Vec4 *vector, float range)
 
 void FastVecMtx3Mult(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
 
-int MB_IsPntInCuboid(Vec4 *point, int index)
+int32_t MB_IsPntInCuboid(Vec4 *point, int32_t index)
 {
     if (index == -1)
         return 0;
@@ -2316,7 +2317,7 @@ int MB_IsPntInCuboid(Vec4 *point, int index)
 }
 
 
-int MB_IsPntInCylinder(Vec4 *point, int index)
+int32_t MB_IsPntInCylinder(Vec4 *point, int32_t index)
 {
     if (index < 0)
         return 0;
@@ -2337,7 +2338,7 @@ int MB_IsPntInCylinder(Vec4 *point, int index)
 
 void FastVecMtx3Mult(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
 
-int MB_IsPntInSphere(Vec4 *point, int index)
+int32_t MB_IsPntInSphere(Vec4 *point, int32_t index)
 {
     if (index < 0)
         return 0;
@@ -2406,7 +2407,7 @@ TrackVars *MB_GetTrackVars(MobyInstance *moby)
     return ((SubVars *)moby->pVar)->trVars;
 }
 
-int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+int32_t MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
     TrackVars *track = MB_GetTrackVars(platform);
     if (!track)
@@ -2425,7 +2426,7 @@ int MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *
     return 1;
 }
 
-int MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+int32_t MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
     Mtx4 platformMatrix;
     Mtx4 objectMatrix;
@@ -2455,7 +2456,7 @@ int MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4 *po
     return 1;
 }
 
-int MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+int32_t MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
     if (!MB_GetTrackVars(platform))
         return 0;
@@ -2485,9 +2486,9 @@ void MB_GetOrientation(Vec4 *rotation, Vec4 *position, Vec4 *firstRotation, Vec4
     CopyVec4Inline(rotation + 1, position);
 }
 
-int FastBsphereCheck(Vec4 *sphere, float radius);
+int32_t FastBsphereCheck(Vec4 *sphere, float radius);
 
-int MB_ScaledVecWrapper(Vec4 *vector, float radius)
+int32_t MB_ScaledVecWrapper(Vec4 *vector, float radius)
 {
     Vec4 scaled;
 
@@ -2495,10 +2496,10 @@ int MB_ScaledVecWrapper(Vec4 *vector, float radius)
     return FastBsphereCheck(&scaled, radius);
 }
 
-void MB_UnlockLevel(int level)
+void MB_UnlockLevel(int32_t level)
 {
-    int unlockedCount = 0;
-    int slot;
+    int32_t unlockedCount = 0;
+    int32_t slot;
 
     if (g_SeenPlanets[level] == 0) {
         for (slot = 0; slot < 20; slot++) {
@@ -2516,14 +2517,14 @@ void MB_UnlockLevel(int level)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_UnlockItem);
 
-void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned int dropFlags, int splineIndex)
+void MB_DistributeBolts(MobyInstance *moby, int32_t minimum, int32_t maximum, uint32_t dropFlags, int32_t splineIndex)
 {
     Vec4 baseVelocity, position, velocity, spread, landing, pathPoint, quarter;
     float firstRoot, secondRoot;
-    int counted;
-    int total, remaining, sum, rate, roots, ones;
-    int upperTotal, upperFives, lowerTotal, upperTwenties, lowerTwenties, lowerFives, upperOnes, lowerFifties;
-    int lowerOnes, upperFifties, twenties, fives, fifties;
+    int32_t counted;
+    int32_t total, remaining, sum, rate, roots, ones;
+    int32_t upperTotal, upperFives, lowerTotal, upperTwenties, lowerTwenties, lowerFives, upperOnes, lowerFifties;
+    int32_t lowerOnes, upperFifties, twenties, fives, fifties;
     TargetVars *sourceVars;
     float time;
     float gravity, rise, height, angle;
@@ -2533,7 +2534,7 @@ void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned i
     fifties = 0;
     FastVecZero(&baseVelocity);
     if (!(dropFlags & BOLT_DROP_UNCOUNTED)) {
-        if (moby->levelFlagIdx != 0xFF && (unsigned)((unsigned short)moby->oClass - 0x1F4) >= 0x29)
+        if (moby->levelFlagIdx != 0xFF && (uint32_t)((uint16_t)moby->oClass - 0x1F4) >= 0x29)
             CountAdaptiveBolts = CheckpointLevelFlags[moby->levelFlagIdx] == 0xFF;
     }
 
@@ -2560,7 +2561,7 @@ void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned i
         total <<= 1;
     if (total < 0x1F4) {
         if (counted && AdaptiveBoltFrames) {
-            rate = (int)((float)FastScaleRoundInt(0x3C) * 60.0f) * AdaptiveBoltCount / AdaptiveBoltFrames;
+            rate = (int32_t)((float)FastScaleRoundInt(0x3C) * 60.0f) * AdaptiveBoltCount / AdaptiveBoltFrames;
             if (GoodiesMenuUnlocked || ChallengeMode)
                 rate /= 2;
             if (rate < 0x96) {
@@ -2755,7 +2756,7 @@ void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned i
     }
 }
 
-void SetNtscPalTiming(int pal)
+void SetNtscPalTiming(int32_t pal)
 {
     if (pal == 0) {
         videoModePal = 0;
@@ -2784,7 +2785,7 @@ void SetNtscPalTiming(int pal)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276378);
 
-void MB_compressVector(Vec4 *vector, unsigned int *packed)
+void MB_compressVector(Vec4 *vector, uint32_t *packed)
 {
     float largest = FastAbsF(vector->x);
     float second = FastAbsF(vector->y);
@@ -2799,7 +2800,7 @@ void MB_compressVector(Vec4 *vector, unsigned int *packed)
     else
         maximum = third;
 
-    int scale = FastFloatToInt(maximum * 10000.0f / 63.0f);
+    int32_t scale = FastFloatToInt(maximum * 10000.0f / 63.0f);
     if (scale >= 256)
         scale = 255;
 
@@ -2815,7 +2816,7 @@ void MB_compressVector(Vec4 *vector, unsigned int *packed)
     *packed = FastVectorToPackedChars(&result);
 }
 
-void MB_decompressVector(Vec4 *vector, unsigned int *packed)
+void MB_decompressVector(Vec4 *vector, uint32_t *packed)
 {
     struct PackedVectorWork {
         Vec4 vector;
@@ -2832,9 +2833,9 @@ void MB_decompressVector(Vec4 *vector, unsigned int *packed)
     FastVec3Scale(vector, &work.vector, scale);
 }
 
-float MB_RoundToDecimals(float value, int digits)
+float MB_RoundToDecimals(float value, int32_t digits)
 {
-    int scale = 1;
+    int32_t scale = 1;
     if (digits > 0) {
         do {
             scale *= 10;
@@ -2849,9 +2850,9 @@ float MB_RoundToDecimals(float value, int digits)
 }
 
 float MB_BlendAnimFrame(MobyInstance *moby);
-float MB_RoundToDecimals(float value, int digits);
+float MB_RoundToDecimals(float value, int32_t digits);
 
-int MB_MayaFrameTrigger(MobyInstance *pMoby, float frameTrig)
+int32_t MB_MayaFrameTrigger(MobyInstance *pMoby, float frameTrig)
 {
     float current = MB_BlendAnimFrame(pMoby);
     float offset = MB_RoundToDecimals(current - frameTrig, 4);
@@ -2865,7 +2866,7 @@ int MB_MayaFrameTrigger(MobyInstance *pMoby, float frameTrig)
     return 0;
 }
 
-int MB_LineCrossesSpline(int pathIndex, Vec4 *start, Vec4 *end)
+int32_t MB_LineCrossesSpline(int32_t pathIndex, Vec4 *start, Vec4 *end)
 {
     Mtx3 basis;
     Vec4 previousPoint;
@@ -2873,7 +2874,7 @@ int MB_LineCrossesSpline(int pathIndex, Vec4 *start, Vec4 *end)
     Vec4 *previous;
     Vec4 *current;
     MobyPath **pathSlot;
-    int index = 1;
+    int32_t index = 1;
     float crossing;
     float zero;
 
@@ -2917,16 +2918,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineCross
 enum { SPLINE_MASK_BITS = 32 };
 extern MobyPath *Splines[];
 
-unsigned int MB_SplineSegmentsReachable(int spline, unsigned int targets, unsigned int from)
+uint32_t MB_SplineSegmentsReachable(int32_t spline, uint32_t targets, uint32_t from)
 {
     MobyPath *path = Splines[spline];
-    int reached = from;
-    for (int step = 0; step < SPLINE_MASK_BITS; ++step) {
+    int32_t reached = from;
+    for (int32_t step = 0; step < SPLINE_MASK_BITS; ++step) {
         if (targets & reached)
             return targets & reached;
 
-        int expanded = reached;
-        for (int node = 0; node < SPLINE_MASK_BITS; ++node) {
+        int32_t expanded = reached;
+        for (int32_t node = 0; node < SPLINE_MASK_BITS; ++node) {
             if ((reached >> node) & 1)
                 expanded |= path->nodes[node].mask;
         }
@@ -2941,11 +2942,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollideSpli
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineFindRouteNode);
 
-void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int *node, float *remaining, Vec4 *out)
+void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int32_t *node, float *remaining, Vec4 *out)
 {
     Vec4 point;
 
-    int segment = FastFloatToInt(distance / spacing);
+    int32_t segment = FastFloatToInt(distance / spacing);
     *node = segment;
 
     if (segment >= path->pointCount - 1) {
@@ -3000,7 +3001,7 @@ void CreateMotionBlur(MobyInstance *pMoby, MotionBlur *blur)
     }
 }
 
-void AddMotionBlurElem(MotionBlur *blur, int alpha, int delay)
+void AddMotionBlurElem(MotionBlur *blur, int32_t alpha, int32_t delay)
 {
     if (blur->count == 4)
         return;
@@ -3008,7 +3009,7 @@ void AddMotionBlurElem(MotionBlur *blur, int alpha, int delay)
     if (delay >= 9)
         return;
 
-    MobyInstance *copy = CreateMoby((short)blur->pMoby->oClass);
+    MobyInstance *copy = CreateMoby((int16_t)blur->pMoby->oClass);
     if (!copy)
         return;
 
@@ -3019,7 +3020,7 @@ void AddMotionBlurElem(MotionBlur *blur, int alpha, int delay)
     copy->updateDistance = 0;
     copy->collision = 0;
 
-    if ((short)copy->oClass == 0)
+    if ((int16_t)copy->oClass == 0)
         copy->lodTransition = 0;
 
     copy->alpha = alpha;
@@ -3033,7 +3034,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", UpdateMotionBl
 
 void DeleteMotionBlur(MotionBlur *blur)
 {
-    int slot;
+    int32_t slot;
 
     if (blur->active != 0) {
         for (slot = 0; slot < blur->count; slot++) {
@@ -3086,9 +3087,9 @@ void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, fl
     FastVec3Add(out, &offset, origin);
 }
 
-void MB_ToastMessageByIndex(int index)
+void MB_ToastMessageByIndex(int32_t index)
 {
-    int messageIds[19] = {0, 6, 0x3F1, 0x3F2, 0xBC6, 0x177B, 0xFA6, 0x1394, 0x1B58, 0x1F47, 0x1F48, 0x2719, 0x271A, 0x2EE5, 0x32C9, 0x36B1, 0x3AA1, 0x3AA2, 0x4269};
+    int32_t messageIds[19] = {0, 6, 0x3F1, 0x3F2, 0xBC6, 0x177B, 0xFA6, 0x1394, 0x1B58, 0x1F47, 0x1F48, 0x2719, 0x271A, 0x2EE5, 0x32C9, 0x36B1, 0x3AA1, 0x3AA2, 0x4269};
 
     if (index < 0)
         index = 0;
@@ -3101,7 +3102,7 @@ void MB_ToastMessageByIndex(int index)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathEvalSpline);
 
-int MB_HeroStandingOnMoby(MobyInstance *moby)
+int32_t MB_HeroStandingOnMoby(MobyInstance *moby)
 {
     if (Hero.stateType == HERO_STATE_TYPE_LEDGE || Hero.state == HERO_STATE_LEDGE_JUMP) {
         if (Hero.ledgeMoby == moby)
@@ -3120,13 +3121,13 @@ float MB_SampleByteGrid(Vec4 *position)
 {
     Vec4 sample;
     CopyVec4(&sample, position);
-    int row = sample.y;
-    int column = sample.x;
+    int32_t row = sample.y;
+    int32_t column = sample.x;
 
     return (byteGridMax - byteGridMin) * (1.0f - (byteGridData + byteGridStride * row)[column] / 255.0f) + byteGridMin;
 }
 
-extern void SpawnPart_001(Vec4 *, int);
+extern void SpawnPart_001(Vec4 *, int32_t);
 void MB_SpawnGridParticles(Vec4 *position)
 {
     float step = (byteGridMax - byteGridMin) * 0.00390625f;
@@ -3140,7 +3141,7 @@ void MB_SpawnGridParticles(Vec4 *position)
         if (CollLine(&start, &end, 0x12, 0, 0)) {
             Vec4 delta;
             FastSubVec3(&delta, &MemSlots.collisionPoint, &GameCamera.position);
-            unsigned char alpha = (int)(FastVec3Length(&delta.x) / 60.0f * 191.0f + 64.0f);
+            uint8_t alpha = (int32_t)(FastVec3Length(&delta.x) / 60.0f * 191.0f + 64.0f);
             SpawnPart_001(&MemSlots.collisionPoint, alpha);
         }
     }
@@ -3162,7 +3163,7 @@ void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBonePartFx);
 
-void MB_ToggleManipulator(MobyInstance *moby, int animJoint, Manipulator *manipulator, float scale)
+void MB_ToggleManipulator(MobyInstance *moby, int32_t animJoint, Manipulator *manipulator, float scale)
 {
     if (CheatsActivated[CHEAT_BIG_HEAD] != 0) {
         if (manipulator->state == 0)
@@ -3183,11 +3184,11 @@ enum { BOLTS_SPAWN = 2 };
 
 extern Vec4 HeroPosition __attribute__((section(".data")));
 float FastVec3DistLen(Vec4 *first, Vec4 *second);
-void MB_DistributeBolts(MobyInstance *moby, int minimum, int maximum, unsigned int flags, int splineIndex);
+void MB_DistributeBolts(MobyInstance *moby, int32_t minimum, int32_t maximum, uint32_t flags, int32_t splineIndex);
 
 void MB_DistributeBoltsNearHero(MobyInstance *moby)
 {
-    int flags = 0;
+    int32_t flags = 0;
     if (FastVec3DistLen(&moby->pos, &HeroPosition) < 7.0f)
         flags = BOLTS_SPAWN;
 
@@ -3200,8 +3201,8 @@ void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocit
     PartInstance *particle;
     Part023 *trail;
 
-    for (int spark = 0; spark < 2; spark++) {
-        int magnitude = MB_randInt(16);
+    for (int32_t spark = 0; spark < 2; spark++) {
+        int32_t magnitude = MB_randInt(16);
         particle = SpawnPart_023(firstPosition, MB_randInt(2) == 0 ? magnitude : -magnitude, velocity, 0.1f, 1.0f, 0.9f, firstScale, 0x7F204080);
         if (particle) {
             trail = (Part023 *)particle->update;
@@ -3213,8 +3214,8 @@ void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocit
         }
     }
 
-    int spin = 16;
-    for (int spark = 0; spark < 3; spark++) {
+    int32_t spin = 16;
+    for (int32_t spark = 0; spark < 3; spark++) {
         particle = SpawnPart_023(secondPosition, spin, velocity, 0.05f, 1.0f, 0.97f, secondScale, 0x7FFFFFFF);
         spin = -spin;
         if (particle) {
@@ -3230,10 +3231,10 @@ void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocit
 }
 
 
-extern int ToastMsgTimer;
+extern int32_t ToastMsgTimer;
 extern char ToastMsgBuff[];
 
-void MB_ToastMessage(int message, int time)
+void MB_ToastMessage(int32_t message, int32_t time)
 {
     if (time == -1)
         time = FastScaleRoundInt(0xB4);
@@ -3242,7 +3243,7 @@ void MB_ToastMessage(int message, int time)
     ToastMsgTimer = time;
 }
 
-void MB_ToastMessageFmt(int message, int value, int frames)
+void MB_ToastMessageFmt(int32_t message, int32_t value, int32_t frames)
 {
     if (frames == -1)
         frames = FastScaleRoundInt(180);
@@ -3254,7 +3255,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278AD0)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnDebrisMoby);
 
-void MB_SpawnReplacementMoby(MobyInstance *moby, int oClass)
+void MB_SpawnReplacementMoby(MobyInstance *moby, int32_t oClass)
 {
     MobyInstance *replacement = CreateMoby(oClass);
     if (replacement) {
@@ -3287,7 +3288,7 @@ void MB_HandleGameplayHud(void)
         Hud_SetEntryMinValueById(PersistentMessageHudHandle, 10);
 }
 
-int MB_ShowPersistentMessage(int selector, int messageId)
+int32_t MB_ShowPersistentMessage(int32_t selector, int32_t messageId)
 {
     if (ItemSelectorDisabled == selector) {
         if (messageId)
@@ -3311,9 +3312,9 @@ int MB_ShowPersistentMessage(int selector, int messageId)
     return 0;
 }
 
-int MB_RequestHelpMessage(int selector, int messageId)
+int32_t MB_RequestHelpMessage(int32_t selector, int32_t messageId)
 {
-    int result = MB_ShowPersistentMessage(selector, messageId);
+    int32_t result = MB_ShowPersistentMessage(selector, messageId);
     if (!result) {
         if (messageId)
             GetHelpLen(msg_string(messageId));
@@ -3327,7 +3328,7 @@ int MB_RequestHelpMessage(int selector, int messageId)
     return result;
 }
 
-int MB_ClearHelpMessage(int selector)
+int32_t MB_ClearHelpMessage(int32_t selector)
 {
     if (ItemSelectorDisabled == selector) {
         if (PersistentMessageHudHandle == -1)
@@ -3345,10 +3346,10 @@ int MB_ClearHelpMessage(int selector)
 
 enum { GOLD_WEAPON_GOLD_BOLT_COST = 4 };
 
-int MB_GetUnspentGoldBolts(void)
+int32_t MB_GetUnspentGoldBolts(void)
 {
-    int goldBolts = MB_CountGoldBolts();
-    int balance = goldBolts - MB_CountGoldWeapons() * GOLD_WEAPON_GOLD_BOLT_COST;
+    int32_t goldBolts = MB_CountGoldBolts();
+    int32_t balance = goldBolts - MB_CountGoldWeapons() * GOLD_WEAPON_GOLD_BOLT_COST;
 
     if (balance < 0)
         balance = 0;
@@ -3357,13 +3358,13 @@ int MB_GetUnspentGoldBolts(void)
     return balance;
 }
 
-int MB_CountGoldBolts(void)
+int32_t MB_CountGoldBolts(void)
 {
-    int count = 0;
+    int32_t count = 0;
 
-    for (int level = 0; level < GOLD_BOLT_LEVEL_COUNT; ++level) {
-        unsigned char *flag = GoldBoltFlags[level];
-        for (int slot = GOLD_BOLT_SLOTS_PER_LEVEL - 1; slot >= 0; --slot) {
+    for (int32_t level = 0; level < GOLD_BOLT_LEVEL_COUNT; ++level) {
+        uint8_t *flag = GoldBoltFlags[level];
+        for (int32_t slot = GOLD_BOLT_SLOTS_PER_LEVEL - 1; slot >= 0; --slot) {
             if (*flag++)
                 ++count;
         }
@@ -3376,11 +3377,11 @@ int MB_CountGoldBolts(void)
     return count;
 }
 
-int MB_CountGoldWeapons(void)
+int32_t MB_CountGoldWeapons(void)
 {
-    int count = 0;
+    int32_t count = 0;
 
-    for (int index = 0; index < GOLD_WEAPON_FLAG_COUNT; ++index) {
+    for (int32_t index = 0; index < GOLD_WEAPON_FLAG_COUNT; ++index) {
         if (GoldWeaponFlags[index])
             ++count;
     }
@@ -3392,11 +3393,11 @@ int MB_CountGoldWeapons(void)
     return count;
 }
 
-int MB_CountSkillPoints(void)
+int32_t MB_CountSkillPoints(void)
 {
-    int count = 0;
+    int32_t count = 0;
 
-    for (int index = 0; index < SKILL_POINT_FLAG_COUNT; ++index) {
+    for (int32_t index = 0; index < SKILL_POINT_FLAG_COUNT; ++index) {
         if (SkillPointFlags[index])
             ++count;
     }
@@ -3408,10 +3409,10 @@ int MB_CountSkillPoints(void)
     return count;
 }
 
-void SetupMobyFunctions(int oClass)
+void SetupMobyFunctions(int32_t oClass)
 {
     MobyClass *mobyClass = MobyClasses[MobyClassIndex];
-    int index = 0;
+    int32_t index = 0;
     while (mobyupdate_vtbl.entries[index].oClass != -1 && mobyupdate_vtbl.entries[index].oClass != oClass)
         index++;
     MobyClassUpdate[MobyClassIndex] = mobyupdate_vtbl.entries[index].update;

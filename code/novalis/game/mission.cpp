@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "vuchain.h"
 #include "map.h"
@@ -28,7 +29,7 @@ enum MissionCondKind {
 
 enum { MISSION_OBJECT_STATE_COUNT = 121 };
 
-int MissionCond(short kind, int operand)
+int32_t MissionCond(int16_t kind, int32_t operand)
 {
     switch (kind) {
     case MISSION_COND_ALWAYS:
@@ -59,7 +60,7 @@ int MissionCond(short kind, int operand)
         return ItemFlags[operand] != 0;
 
     case MISSION_COND_CALLBACK:
-        return ((int (*)(void))operand)() != 0;
+        return ((int32_t (*)(void))operand)() != 0;
 
     case MISSION_COND_GOLD_BOLT:
         return GoldBoltFlags[operand >> 16][operand & 0xFFFF] != 0;
@@ -101,13 +102,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D68);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", func_00262D78);
 
-void UpdateMissionDisplay(int level, int flag)
+void UpdateMissionDisplay(int32_t level, int32_t flag)
 {
     char labelText[128];
     float mapX;
     float mapY;
     MapIcon *icon;
-    int iconIndex;
+    int32_t iconIndex;
 
     if (level < 19 && LevelVisited[level] != 0) {
         Map.icons = MapIconsByLevel[level];
@@ -117,11 +118,11 @@ void UpdateMissionDisplay(int level, int flag)
 
     if (Hero.position.z != 0.0f && level == Level && flag) {
         Map_WorldToMapCoords(Hero.position.x, Hero.position.y, &mapX, &mapY, MapUseAlternateLayer ? level + 100 : level);
-        Map.panX[level] = (int)(mapX * 4096.0f) << 16;
-        Map.panY[level] = (int)(mapY * 4096.0f) << 16;
+        Map.panX[level] = (int32_t)(mapX * 4096.0f) << 16;
+        Map.panY[level] = (int32_t)(mapY * 4096.0f) << 16;
     } else {
         
-        int *panResetBase = MapPanReset;
+        int32_t *panResetBase = MapPanReset;
         if (panResetBase == 0) {
             panResetBase[level] = 0x8000000;
             panResetBase[level + 20] = 0x8000000;
@@ -188,8 +189,8 @@ void UpdateMissionDisplay(int level, int flag)
             icon->active = 0;
         }
         if (Map.icons[iconIndex].labelTextId != 0) {
-            int labelHeight_changed = 0;
-            short previous_labelHeight;
+            int32_t labelHeight_changed = 0;
+            int16_t previous_labelHeight;
 
             Map.icons[iconIndex].flags |= 0x10;
             Map_GetIconLabel(iconIndex, labelText);

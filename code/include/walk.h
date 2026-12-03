@@ -1,6 +1,8 @@
 #ifndef WALK_H
 #define WALK_H
 
+#include "stdint.h"
+
 #include "moby.h"
 
 // One leg of a two-legged walker (DL's w_legData, 0xB0 bytes). The hip and ankle manipulators
@@ -10,8 +12,8 @@ struct w_legData {
     char jiHeel;           // 0x01
     char jiAnkle;          // 0x02
     char jiHip;            // 0x03
-    short idle;            // 0x04
-    short _2mainIdle;      // 0x06
+    int16_t idle;            // 0x04
+    int16_t _2mainIdle;      // 0x06
     float frDest;          // 0x08 yaw the foot was planted with
     float arAct;           // 0x0C ankle twist
     float arSpeed;         // 0x10
@@ -19,7 +21,7 @@ struct w_legData {
     float hrSpeed;         // 0x18
     float twistLow;        // 0x1C limits of both twists
     float twistHigh;       // 0x20
-    int pad24[3];          // 0x24
+    int32_t pad24[3];          // 0x24
     Manipulator MAnkle;    // 0x30
     Manipulator MHip;      // 0x70
 };
@@ -27,12 +29,12 @@ struct w_legData {
 // One animation of a two-legged walker (w_2legData::anims[], DL's w_2legAnim). walk_init2LegAnim
 // fills in speed, frame0, frames and the ranges. Index [0] and [1] are leg 0 and leg 1.
 struct w_2legAnim {
-    int anim;              // 0x00 sequence, negative when unused
+    int32_t anim;              // 0x00 sequence, negative when unused
     float stride;          // 0x04 distance covered by one cycle
     float speed;           // 0x08 stride per frame of the cycle
     float frame0;          // 0x0C first frame
     float frames;          // 0x10 length of the cycle
-    int fromIdle;          // 0x14 frame to start from when leaving idle
+    int32_t fromIdle;          // 0x14 frame to start from when leaving idle
     float move1Reset;      // 0x18
     float move2Reset;      // 0x1C
     float heelRange[2];    // 0x20 frames the heel is down for
@@ -110,15 +112,15 @@ struct w_2legData {
     Vec4 fpos[6];          // 0x000 foot0, heel0, foot1, heel1, move1 and move2 in world space
     Vec4 jumpPos;          // 0x060 where a jump lands, w is the heading of the jump
     w_2legAnim *anims[WALK_ANIM_COUNT]; // 0x070
-    int pad_A4[3];         // 0x0A4
-    unsigned char idle;             // 0x0B0 sequences
-    unsigned char stand;            // 0x0B1
-    unsigned char jumpc;            // 0x0B2
-    unsigned char rjumpc;           // 0x0B3 the sequence played in the air
-    unsigned char moveJoint1;       // 0x0B4 joints
-    unsigned char moveJoint2;       // 0x0B5
-    unsigned char onground; // 0x0B6 WalkContact bits
-    unsigned char state;   // 0x0B7 WalkState
+    int32_t pad_A4[3];         // 0x0A4
+    uint8_t idle;             // 0x0B0 sequences
+    uint8_t stand;            // 0x0B1
+    uint8_t jumpc;            // 0x0B2
+    uint8_t rjumpc;           // 0x0B3 the sequence played in the air
+    uint8_t moveJoint1;       // 0x0B4 joints
+    uint8_t moveJoint2;       // 0x0B5
+    uint8_t onground; // 0x0B6 WalkContact bits
+    uint8_t state;   // 0x0B7 WalkState
     float yrot;            // 0x0B8 pitch of the ground, which rotation.y follows
     float yrSpeed;         // 0x0BC
     float speed;           // 0x0C0
@@ -132,19 +134,19 @@ struct w_2legData {
     float stepHeight;      // 0x0E0
     float stepZ;           // 0x0E4 ground height ahead of the leading foot
     float collZAdj;        // 0x0E8 raises the collision pill while stepping
-    short counter;         // 0x0EC
-    unsigned short flags;  // 0x0EE WalkFlag bits
+    int16_t counter;         // 0x0EC
+    uint16_t flags;  // 0x0EE WalkFlag bits
     w_legData legs[2];     // 0x0F0
 };
 
 // The anims[] index each WalkState plays, -1 for none.
-extern int WalkStateAnim[21];
+extern int32_t WalkStateAnim[21];
 
-unsigned int walk_GetLegRangeMask(w_2legAnim *anim, float frame);
+uint32_t walk_GetLegRangeMask(w_2legAnim *anim, float frame);
 void walk_ResetLegTwist(w_2legData *walker);
 float walk_SolveStepTiming(MobyInstance *moby, w_2legData *walker);
 void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance *moby,
-                             w_2legData *walker, unsigned int contacts);
+                             w_2legData *walker, uint32_t contacts);
 
 // Older, simpler layouts of the same walker structs, kept for reference. They do not match retail
 // (no anims[] table, no jumpPos, 16-bit onground/state, one twist per leg), so nothing uses them.

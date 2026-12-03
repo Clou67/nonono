@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "vtbl.h"
 #include "moby.h"
@@ -22,7 +23,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby577", FUN_002e
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby577", FUN_002efb48);
 
-int MB_BeginSucking(MobyInstance *moby);
+int32_t MB_BeginSucking(MobyInstance *moby);
 enum { M577_SUCKING = 14 };
 
 void M577_BeginSucking(MobyInstance *moby)

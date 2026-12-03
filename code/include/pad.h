@@ -1,6 +1,8 @@
 #ifndef PAD_H
 #define PAD_H
 
+#include "stdint.h"
+
 #define PAD_L2 0x0001
 #define PAD_R2 0x0002
 #define PAD_L1 0x0004
@@ -46,68 +48,68 @@
 
 // DL struct PAD; the later build has more members after repeatCounter.
 struct PAD {
-    unsigned char unk_000[0x100] __attribute__((aligned(16)));
+    uint8_t unk_000[0x100] __attribute__((aligned(16)));
     float analog[PAD_ANALOG_COUNT];
     float hudAnalog[PAD_ANALOG_COUNT];
-    unsigned char profile[PAD_PROFILE_SIZE];
-    unsigned char vib_profile[PAD_PROFILE_SIZE];
-    unsigned char act_direct[PAD_PROFILE_SIZE];
-    short invalidTimer;
-    short ringIndex;
-    int ringValidSize;
-    int socket;
-    int phase;
-    int state;
-    int bits;
-    int bitsOn;
-    int bitsOff;
-    int bitsPrev;
-    int digitalBits;
-    int digitalBitsOn;
-    int digitalBitsOff;
-    int digitalBitsPrev;
-    int hudBits;
-    int hudBitsOn;
-    int hudBitsOff;
-    int hudDivert;
-    int handsOff;
-    int handsOffStick;
-    int useAnalog;
-    int term_id;
-    int bitsOnRing[PAD_RING_LENGTH];
+    uint8_t profile[PAD_PROFILE_SIZE];
+    uint8_t vib_profile[PAD_PROFILE_SIZE];
+    uint8_t act_direct[PAD_PROFILE_SIZE];
+    int16_t invalidTimer;
+    int16_t ringIndex;
+    int32_t ringValidSize;
+    int32_t socket;
+    int32_t phase;
+    int32_t state;
+    int32_t bits;
+    int32_t bitsOn;
+    int32_t bitsOff;
+    int32_t bitsPrev;
+    int32_t digitalBits;
+    int32_t digitalBitsOn;
+    int32_t digitalBitsOff;
+    int32_t digitalBitsPrev;
+    int32_t hudBits;
+    int32_t hudBitsOn;
+    int32_t hudBitsOff;
+    int32_t hudDivert;
+    int32_t handsOff;
+    int32_t handsOffStick;
+    int32_t useAnalog;
+    int32_t term_id;
+    int32_t bitsOnRing[PAD_RING_LENGTH];
     float analogAngRing[PAD_RING_LENGTH];
     float analogMagRing[PAD_RING_LENGTH];
-    int unmaskedBits;
-    unsigned char port;
-    unsigned char repeatDelay;
-    unsigned char repeatSpeed;
-    unsigned char repeatCounter;
+    int32_t unmaskedBits;
+    uint8_t port;
+    uint8_t repeatDelay;
+    uint8_t repeatSpeed;
+    uint8_t repeatCounter;
 };
 
 typedef char PadSizeCheck[sizeof(PAD) == 0x350 ? 1 : -1];
-typedef char PadRepeatCheck[((int)&((PAD *)0)->repeatCounter) == 0x34F ? 1 : -1];
-typedef char PadAngCheck[((int)&((PAD *)0)->analogMagRing) == 0x2D0 ? 1 : -1];
+typedef char PadRepeatCheck[((int32_t)&((PAD *)0)->repeatCounter) == 0x34F ? 1 : -1];
+typedef char PadAngCheck[((int32_t)&((PAD *)0)->analogMagRing) == 0x2D0 ? 1 : -1];
 
 // Options for the socket the pad library opens on the PAD buffer.
 struct Pad2SocketParam {
-    int mode;
-    int enabled;
-    int unk_08[6];
+    int32_t mode;
+    int32_t enabled;
+    int32_t unk_08[6];
 };
 
 extern PAD padState;
 extern Pad2SocketParam PadSocketParam;
 // One flag per cheat; these are set by Hero_CheckCheatSequences.
-extern unsigned char CheatsActivated[CHEAT_COUNT] __attribute__((section(".sdata")));
+extern uint8_t CheatsActivated[CHEAT_COUNT] __attribute__((section(".sdata")));
 
 void InitPadRing(void);
-int PadRingBitsOn(int bits, int frames, int *frame);
-int PadRingCoincidentBitsOn(int firstBits, int secondBits, int frames, int window);
-float PadRingAng(int frames);
+int32_t PadRingBitsOn(int32_t bits, int32_t frames, int32_t *frame);
+int32_t PadRingCoincidentBitsOn(int32_t firstBits, int32_t secondBits, int32_t frames, int32_t window);
+float PadRingAng(int32_t frames);
 void pad_Init(void);
 void UpdatePadEx(PAD *pad);
 void ClearPadInput(PAD *pad);
-void ProcessPadInput(PAD *pad, unsigned char *data, int length);
+void ProcessPadInput(PAD *pad, uint8_t *data, int32_t length);
 void UpdatePad(void);
 
 #endif

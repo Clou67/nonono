@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "moby.h"
 
@@ -7,11 +8,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby849", FUN_0030
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby849", FUN_003028c8);
 
-int M849_CallClassCallback0C(MobyInstance *moby)
+int32_t M849_CallClassCallback0C(MobyInstance *moby)
 {
     MobyClassCallback callback = moby->pClass->callbacks->callback0C;
 
-    int result;
+    int32_t result;
     if (!callback)
         result = 1;
 
@@ -21,11 +22,11 @@ int M849_CallClassCallback0C(MobyInstance *moby)
     return result;
 }
 
-int M849_CallClassCallback04(MobyInstance *moby)
+int32_t M849_CallClassCallback04(MobyInstance *moby)
 {
     MobyClassCallback callback = moby->pClass->callbacks->callback04;
 
-    int result;
+    int32_t result;
     if (!callback)
         result = 1;
 

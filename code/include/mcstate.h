@@ -1,6 +1,8 @@
 #ifndef MCSTATE_H
 #define MCSTATE_H
 
+#include "stdint.h"
+
 #include "memcard.h"
 #include "freeze.h"
 
@@ -46,10 +48,10 @@ enum mcstate_t {
 #define MCSTATE_FLAG_LOAD_FAILED 0x100
 #define MCSTATE_FLAG_DO_SAVE 0x200
 
-extern int mc_state;
-extern int mcstate_flags;
-extern int mcstate_time;
-extern int InFrontEnd;
+extern int32_t mc_state;
+extern int32_t mcstate_flags;
+extern int32_t mcstate_time;
+extern int32_t InFrontEnd;
 extern void (*state_functions[CS_EOL])(void);
 
 void UpdateMCState(void);

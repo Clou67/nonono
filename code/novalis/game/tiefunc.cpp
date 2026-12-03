@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "tie.h"
 #include "draw.h"
@@ -21,13 +22,13 @@ void DmaTieTextures(void)
     DmaTag *start = vu1_bufPtr.tag++;
 
     TieVu1Marker.tag->tag = DMA_TAG_NEXT;
-    TieVu1Marker.tag->addr = (unsigned int)vu1_bufPtr.tag;
+    TieVu1Marker.tag->addr = (uint32_t)vu1_bufPtr.tag;
     TieVu1Marker.tag->vif0 = 0;
     TieVu1Marker.tag->vif1 = 0;
 
     if (drawConfig.tie) {
         if (drawConfig.tie_texture_paging) {
-            int gsEnd = BuildTieTextureDma(GSloc);
+            int32_t gsEnd = BuildTieTextureDma(GSloc);
 
             VU1_texFlush();
 
@@ -41,25 +42,25 @@ void DmaTieTextures(void)
 
     // Return from the texture uploads to the packets after the opening marker.
     vu1_bufPtr.tag->tag = DMA_TAG_NEXT;
-    vu1_bufPtr.tag->addr = (unsigned int)(TieVu1Marker.tag + 1);
+    vu1_bufPtr.tag->addr = (uint32_t)(TieVu1Marker.tag + 1);
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0;
     vu1_bufPtr.tag++;
 
     // The first link jumps over the uploads to this point.
     start->tag = DMA_TAG_NEXT;
-    start->addr = (unsigned int)vu1_bufPtr.tag;
+    start->addr = (uint32_t)vu1_bufPtr.tag;
     start->vif0 = 0;
     start->vif1 = 0;
 }
 
 void PatchTieGifs(void)
 {
-    int *rectify;
+    int32_t *rectify;
     TieClass *tieClass;
     TieDraw *draw;
     GsTextureLoc *location;
-    int drawIndex;
+    int32_t drawIndex;
 
     for (rectify = TieClassRectify; *rectify >= 0; rectify++) {
         tieClass = TieClasses[*rectify];
@@ -118,8 +119,8 @@ void DrawTie(void)
 void DrawTiesEx(void)
 {
     {
-        int classIndex;
-        int classCount = TieClassIndex;
+        int32_t classIndex;
+        int32_t classCount = TieClassIndex;
 
         for (classIndex = 1; classIndex < classCount; classIndex += 2)
             TieClasses[classIndex]->mode_bits |= TIE_CLASS_HIDDEN;
@@ -150,16 +151,16 @@ void DrawTiesEx(void)
     FastMemCopy16(TieGsLocStashOdd, TieGsLocStash, sizeof(TieGsLocStash));
 
     {
-        int classIndex;
-        int classCount = TieClassIndex;
+        int32_t classIndex;
+        int32_t classCount = TieClassIndex;
 
         for (classIndex = 1; classIndex < classCount; classIndex += 2)
             TieClasses[classIndex]->mode_bits &= ~TIE_CLASS_HIDDEN;
     }
 
     {
-        int classIndex;
-        int classCount = TieClassIndex;
+        int32_t classIndex;
+        int32_t classCount = TieClassIndex;
 
         for (classIndex = 0; classIndex < classCount; classIndex += 2)
             TieClasses[classIndex]->mode_bits |= TIE_CLASS_HIDDEN;
@@ -184,8 +185,8 @@ void DrawTiesEx(void)
     DmaTieTextures();
 
     {
-        int classIndex;
-        int classCount = TieClassIndex;
+        int32_t classIndex;
+        int32_t classCount = TieClassIndex;
 
         for (classIndex = 0; classIndex < classCount; classIndex += 2)
             TieClasses[classIndex]->mode_bits &= ~TIE_CLASS_HIDDEN;

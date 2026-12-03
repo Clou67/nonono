@@ -1,18 +1,20 @@
 #ifndef LIBMC_H
 #define LIBMC_H
 
+#include "stdint.h"
+
 // Sony memory card library (libmc). Written in C, so it keeps C linkage.
 
 // One directory entry filled in by sceMcGetDir.
 struct sceMcTblGetDir {
-    unsigned char Create[8];
-    unsigned char Modify[8];
-    unsigned int FileSizeByte;
-    unsigned short AttrFile;
-    unsigned short Reserve1;
-    unsigned int Reserve2;
-    unsigned int PdaAplNo;
-    unsigned char EntryName[32];
+    uint8_t Create[8];
+    uint8_t Modify[8];
+    uint32_t FileSizeByte;
+    uint16_t AttrFile;
+    uint16_t Reserve1;
+    uint32_t Reserve2;
+    uint32_t PdaAplNo;
+    uint8_t EntryName[32];
 };
 
 // sceMcOpen modes.
@@ -26,20 +28,20 @@ struct sceMcTblGetDir {
 #define SCE_SEEK_CUR 1
 
 extern "C" {
-int sceMcInit(void);
-int sceMcSync(int mode, int *cmd, int *result);
-int sceMcGetInfo(int port, int slot, int *type, int *free, int *format);
-int sceMcFormat(int port, int slot);
-int sceMcUnformat(int port, int slot);
-int sceMcChdir(int port, int slot, const char *newDir, char *oldDir);
-int sceMcOpen(int port, int slot, const char *name, int mode);
-int sceMcRead(int fd, void *buffer, int size);
-int sceMcWrite(int fd, const void *buffer, int size);
-int sceMcClose(int fd);
-int sceMcSeek(int fd, int offset, int mode);
-int sceMcMkdir(int port, int slot, const char *name);
-int sceMcDelete(int port, int slot, const char *name);
-int sceMcGetDir(int port, int slot, const char *name, unsigned int mode, int maxent, sceMcTblGetDir *table);
+int32_t sceMcInit(void);
+int32_t sceMcSync(int32_t mode, int32_t *cmd, int32_t *result);
+int32_t sceMcGetInfo(int32_t port, int32_t slot, int32_t *type, int32_t *free, int32_t *format);
+int32_t sceMcFormat(int32_t port, int32_t slot);
+int32_t sceMcUnformat(int32_t port, int32_t slot);
+int32_t sceMcChdir(int32_t port, int32_t slot, const char *newDir, char *oldDir);
+int32_t sceMcOpen(int32_t port, int32_t slot, const char *name, int32_t mode);
+int32_t sceMcRead(int32_t fd, void *buffer, int32_t size);
+int32_t sceMcWrite(int32_t fd, const void *buffer, int32_t size);
+int32_t sceMcClose(int32_t fd);
+int32_t sceMcSeek(int32_t fd, int32_t offset, int32_t mode);
+int32_t sceMcMkdir(int32_t port, int32_t slot, const char *name);
+int32_t sceMcDelete(int32_t port, int32_t slot, const char *name);
+int32_t sceMcGetDir(int32_t port, int32_t slot, const char *name, uint32_t mode, int32_t maxent, sceMcTblGetDir *table);
 }
 
 #endif

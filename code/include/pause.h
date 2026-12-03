@@ -1,6 +1,8 @@
 #ifndef PAUSE_H
 #define PAUSE_H
 
+#include "stdint.h"
+
 #include "moby.h"
 
 struct MobyInstance;
@@ -10,28 +12,28 @@ struct MenuScreen;
 struct WadEntry;
 
 struct MenuPage {
-    int backdropAnimations[14];      // animation of each page backdrop moby
+    int32_t backdropAnimations[14];      // animation of each page backdrop moby
     MenuPage *back;
-    int state;                       // 0x3C: pause state the page opens in
+    int32_t state;                       // 0x3C: pause state the page opens in
     MenuScreen *focus;
     MenuScreen *screens[14];         // 0x44: the screen drawn on each page backdrop
     char unk7C[4];
     MenuScreen *pendingFocus;        // 0x80: screen to move the focus to
-    int confirmed;
+    int32_t confirmed;
 };
 
 struct MenuTextItem {
-    short text;
-    short action;
+    int16_t text;
+    int16_t action;
     union {
-        int value;
+        int32_t value;
         struct {
-            unsigned short lo;
-            short hi;
+            uint16_t lo;
+            int16_t hi;
         } half;
     } param;
-    short subtext;
-    short fadeTimer;
+    int16_t subtext;
+    int16_t fadeTimer;
 };
 
 // What choosing a text list item does.
@@ -59,36 +61,36 @@ enum {
 };
 
 struct MenuTextListData {
-    int flags;
+    int32_t flags;
     MenuTextItem *items;
     MenuScreen *up;
     MenuScreen *down;
-    int selected;
-    int scroll;
+    int32_t selected;
+    int32_t scroll;
 };
 
 // A vertical list of icons; the list scrolls to keep the cursor in view.
 struct MenuIconListData {
     char unk00[0xC];
-    int cursor;
-    int count;
+    int32_t cursor;
+    int32_t count;
     char unk14[0x18];
-    int firstY;     // 0x2C: y of the first icon row
-    int firstShown; // 0x30: first icon row that is visible
+    int32_t firstY;     // 0x2C: y of the first icon row
+    int32_t firstShown; // 0x30: first icon row that is visible
 };
 
 struct WeaponMenuItem {
-    short icon;
-    short frame;
-    short kind;
-    short item;
-    short index; // position in the full list of gold weapon candidates
+    int16_t icon;
+    int16_t frame;
+    int16_t kind;
+    int16_t item;
+    int16_t index; // position in the full list of gold weapon candidates
 };
 
 struct WeaponMenuListData {
     char unk00[0xC];
-    int selected;
-    int count;
+    int32_t selected;
+    int32_t count;
     char unk14[4];
     WeaponMenuItem *items;
 };
@@ -96,21 +98,21 @@ struct WeaponMenuListData {
 // A grid of cells; each cell can name the resource to stream while it is selected.
 struct MenuGridCell {
     char unk00[6];
-    short itemId;
-    short resource;
+    int16_t itemId;
+    int16_t resource;
 };
 
 struct MenuGridData {
     char unk00[0xC];
-    int selectedCell;
-    int rows;
+    int32_t selectedCell;
+    int32_t rows;
     char unk14[4];
     MenuGridCell *cells;
 };
 
 struct MenuSaveSlotData {
     char unk00[0x10];
-    int slot;
+    int32_t slot;
 };
 
 // Where a menu stream widget takes the index of the resource to show from.
@@ -142,31 +144,31 @@ enum {
 // A widget that streams one disc resource per selection into two alternating buffers.
 struct MenuStreamData {
     WadEntry *entries;
-    int flags;
+    int32_t flags;
     char unk08[8];
-    int *languageBase;
-    int state;
+    int32_t *languageBase;
+    int32_t state;
     void *buffers[2];
-    int loadedEntry[2];
-    int fixedEntry;
-    int elapsedFrames;
-    int readOffset;
+    int32_t loadedEntry[2];
+    int32_t fixedEntry;
+    int32_t elapsedFrames;
+    int32_t readOffset;
 };
 
 // MenuScreen::data.map.flags
 enum { MENU_MAP_NO_INPUT = 0x40, MENU_MAP_NO_TEXTURE_UPLOAD = 0x80 };
 
 struct MenuScreen {
-    int (*update)(MenuScreen *);
-    int (*draw)(MenuScreen *);
-    void (*enter)(MenuScreen *, int);
-    void (*leave)(MenuScreen *, int);
-    int flags;
+    int32_t (*update)(MenuScreen *);
+    int32_t (*draw)(MenuScreen *);
+    void (*enter)(MenuScreen *, int32_t);
+    void (*leave)(MenuScreen *, int32_t);
+    int32_t flags;
     MobyInstance *moby;
-    int x;
-    int y;
-    int width;
-    int height;
+    int32_t x;
+    int32_t y;
+    int32_t width;
+    int32_t height;
     char unk_28[8];
     union {
         MenuTextListData list;
@@ -181,8 +183,8 @@ struct MenuScreen {
             MobyInstance *secondMoby;
         } preview;
         struct {
-            int unk00;
-            int flags;
+            int32_t unk00;
+            int32_t flags;
         } map;
     } data;
 };
@@ -190,20 +192,20 @@ struct MenuScreen {
 // Shared pause-menu state and stream-loading status.
 // A queued request to play a preview animation, filled by MenuHero_FreeResources.
 struct MenuPreviewRequest {
-    int status;
-    int animation;
-    int triggerMode;
-    int delayFrames;
-    int itemIndex;
-    int itemAnimation;
-    int attachment0Class;
-    int attachment0Animation;
-    int attachment1Class;
-    int attachment1Animation;
-    int attachment2Class;
-    int attachment2Animation;
-    int firstResource;
-    int resourceCount;
+    int32_t status;
+    int32_t animation;
+    int32_t triggerMode;
+    int32_t delayFrames;
+    int32_t itemIndex;
+    int32_t itemAnimation;
+    int32_t attachment0Class;
+    int32_t attachment0Animation;
+    int32_t attachment1Class;
+    int32_t attachment1Animation;
+    int32_t attachment2Class;
+    int32_t attachment2Animation;
+    int32_t firstResource;
+    int32_t resourceCount;
 };
 
 enum { MENU_PREVIEW_REQUEST_COUNT = 8 };
@@ -211,57 +213,57 @@ enum { MENU_PREVIEW_REQUEST_COUNT = 8 };
 extern MenuPreviewRequest MenuPreviewRequests[];
 
 struct PauseMenuState {
-    int state;                      // 0x000
+    int32_t state;                      // 0x000
     MenuPage *current;               // 0x004
     MenuPage *next;
-    int closeAction;                // 0x00C
+    int32_t closeAction;                // 0x00C
     void *graphicsWorkspace;        // 0x010: where the GS memory is stashed while the menu is open
-    int transitionTimer;            // 0x014: frames left of the page or closing transition
-    int savedTextureStart;          // 0x018
-    int previewGadget;              // 0x01C: item whose animation the preview hero plays
+    int32_t transitionTimer;            // 0x014: frames left of the page or closing transition
+    int32_t savedTextureStart;          // 0x018
+    int32_t previewGadget;              // 0x01C: item whose animation the preview hero plays
     char unk_020[0x10];
-    int equippedItems[4];           // 0x030
+    int32_t equippedItems[4];           // 0x030
     Vec4 savedCameraPosition;       // 0x040
     Vec4 savedCameraAngles;         // 0x050
     char unk_060[0x40];
     void *streamBuffers[2];         // 0x0A0
-    int firstAnimationResource; // 0xA8
-    int animationResourceCount; // 0xAC
+    int32_t firstAnimationResource; // 0xA8
+    int32_t animationResourceCount; // 0xAC
     void *previewBuffers[3];        // 0x0B0
-    int readOffset;                 // 0x0BC: where the archive sits inside the stream buffer
+    int32_t readOffset;                 // 0x0BC: where the archive sits inside the stream buffer
     char unk_0C0[8];
-    unsigned char loadedAnimation[2]; // 0x0C8: animation held by each stream buffer
-    unsigned char readBufferIndex;
-    unsigned char pendingBuffer;
-    int streamedAnimationBase;      // 0x0CC: first animation that comes from the streamed archive
+    uint8_t loadedAnimation[2]; // 0x0C8: animation held by each stream buffer
+    uint8_t readBufferIndex;
+    uint8_t pendingBuffer;
+    int32_t streamedAnimationBase;      // 0x0CC: first animation that comes from the streamed archive
     MenuPage *previousPage;         // 0x0D0
     char unk_0D4[4];
-    int goodiesPageShown;           // 0x0D8: the goodies backdrop is drawn
+    int32_t goodiesPageShown;           // 0x0D8: the goodies backdrop is drawn
     char unk_0DC[4];
     char *saveSlot;                 // 0x0E0: the game block restored from
-    int travelLevel;                // 0x0E4
+    int32_t travelLevel;                // 0x0E4
     float savedTanHalfFov;          // 0x0E8
     MobyInstance *targetMoby;       // 0x0EC: moby the closing action points the camera at
     MenuPage *pendingPage;          // 0x0F0: page to open instead of the state's default one
-    int pendingState;               // 0x0F4
+    int32_t pendingState;               // 0x0F4
     char unk_0F8[4];
     void *firstBufferEnd;           // 0x0FC
     void *secondBufferEnd;          // 0x100
     void *previewWorkspace;         // 0x104
     void *helpTextBuffer;           // 0x108
     void *streamBufferBase;         // 0x10C
-    int frameCount;                 // 0x110
+    int32_t frameCount;                 // 0x110
     char unk_114[4];
-    int modelRefBuffer;             // 0x118: reference buffer of the preview item's model
-    int requestedItemClass;         // 0x11C
-    int loadedItemClass;            // 0x120: class whose model has finished loading
-    int closeLocked;
+    int32_t modelRefBuffer;             // 0x118: reference buffer of the preview item's model
+    int32_t requestedItemClass;         // 0x11C
+    int32_t loadedItemClass;            // 0x120: class whose model has finished loading
+    int32_t closeLocked;
     char unk_128[8];
-    int savedDecodeMode;            // 0x130
+    int32_t savedDecodeMode;            // 0x130
     char unk_134[8];
-    int hideActivityIcon;           // 0x13C
-    int modelClass;                 // 0x140
-    int lastModelRefBuffer;         // 0x144
+    int32_t hideActivityIcon;           // 0x13C
+    int32_t modelClass;                 // 0x140
+    int32_t lastModelRefBuffer;         // 0x144
 };
 
 // The page backdrop mobys of the open pause menu.
@@ -270,11 +272,11 @@ extern MobyInstance *PauseMenuPageMobys[14];
 extern PauseMenuState PauseMenu;
 
 // Level highlighted on the galaxy map and level select.
-extern int SelectedLevel[];
+extern int32_t SelectedLevel[];
 
 // Levels in galaxy map order, zero terminated.
-extern int GalacticMap[];
-extern int *GalacticMapIds;
+extern int32_t GalacticMap[];
+extern int32_t *GalacticMapIds;
 
 enum {
     PREVIEW_REQUEST_IDLE = 0,
@@ -291,27 +293,27 @@ enum {
 };
 
 struct PreviewAttachment {
-    int oClass;
-    int animation;
+    int32_t oClass;
+    int32_t animation;
 };
 
 // A queued change of the menu hero's preview animation, its item and the item's attachments.
 struct PreviewRequest {
-    int status;
-    int animation;
-    int triggerMode;
-    int delayFrames;
-    int itemIndex;
-    int itemAnimation;
+    int32_t status;
+    int32_t animation;
+    int32_t triggerMode;
+    int32_t delayFrames;
+    int32_t itemIndex;
+    int32_t itemAnimation;
     PreviewAttachment attachments[3];
-    int firstResource;
-    int resourceCount;
+    int32_t firstResource;
+    int32_t resourceCount;
 };
 
 extern PreviewRequest MenuPreviewQueued;
 extern PreviewRequest MenuPreviewActive;
 
-int LoadMenuRatchetModel(MobyInstance *sourceMoby, MobyInstance *primaryItemMoby, MobyInstance *secondaryItemMoby, MobyInstance **attachment0, MobyInstance **attachment1, MobyInstance **attachment2);
+int32_t LoadMenuRatchetModel(MobyInstance *sourceMoby, MobyInstance *primaryItemMoby, MobyInstance *secondaryItemMoby, MobyInstance **attachment0, MobyInstance **attachment1, MobyInstance **attachment2);
 
 // The menu's preview hero, the item mobys it holds and their per-frame timers.
 struct MenuHeroState {
@@ -332,17 +334,17 @@ struct MenuHeroState {
             MobyInstance *droneMobys[8];         // 0x78
         };
     };
-    unsigned char timers[0x18];                  // 0xA4: frames each moby stays hidden
+    uint8_t timers[0x18];                  // 0xA4: frames each moby stays hidden
 };
 
 // The menu animations and attachments of one gadget.
 struct MenuGadgetAnimation {
-    int firstResource;
-    int resourceCount;
-    int animation;
-    int secondAnimationDelay;
-    int itemAnimation;
-    int secondAnimation;
+    int32_t firstResource;
+    int32_t resourceCount;
+    int32_t animation;
+    int32_t secondAnimationDelay;
+    int32_t itemAnimation;
+    int32_t secondAnimation;
     PreviewAttachment attachments[3];
 };
 
@@ -353,14 +355,14 @@ extern Manipulator MenuPairManipulatorB;
 extern float MenuDroneOffsets[8];
 extern float MenuDroneVelocities[8];
 
-int MenuHero_Update(MenuHeroState *hero);
-int MenuHero_Draw(MenuHeroState *hero);
+int32_t MenuHero_Update(MenuHeroState *hero);
+int32_t MenuHero_Draw(MenuHeroState *hero);
 void MenuHero_MobyUpdateA(MobyInstance *moby);
 void MenuHero_MobyUpdateB(MobyInstance *moby);
 void MenuHero_MobyUpdateC(MobyInstance *moby);
 void MenuHero_MobyUpdateD(MobyInstance *moby);
 void MenuHero_MobyUpdateF(MobyInstance *moby);
-int MenuHero_FreeResources(int animation, int triggerMode, int delayFrames, int itemIndex, int itemAnimation, int attachment0Class, int attachment0Animation, int attachment1Class, int attachment1Animation, int attachment2Class, int attachment2Animation, int firstResource, int resourceCount);
+int32_t MenuHero_FreeResources(int32_t animation, int32_t triggerMode, int32_t delayFrames, int32_t itemIndex, int32_t itemAnimation, int32_t attachment0Class, int32_t attachment0Animation, int32_t attachment1Class, int32_t attachment1Animation, int32_t attachment2Class, int32_t attachment2Animation, int32_t firstResource, int32_t resourceCount);
 
 enum { GAME_COMPLETE_MOBY_COUNT = 24 };
 
@@ -379,7 +381,7 @@ struct GoldBoltWidget {
 // Screen that previews the help desk lady moby while a stream buffer loads.
 struct HelpdeskLadyWidget {
     char unk_00[0x34];
-    int state;
+    int32_t state;
     char unk_38[4];
     void *streamBuffer;
     char unk_40[4];
@@ -388,8 +390,8 @@ struct HelpdeskLadyWidget {
 
 struct HelpdeskLadyPreviewVars {
     HelpdeskLadyWidget *widget;
-    int unk_04;
-    int unk_08;
+    int32_t unk_04;
+    int32_t unk_08;
 };
 
 enum { HELPDESK_LADY_SETUP_FAILED = 3 };
@@ -398,16 +400,16 @@ enum { MENU_IMAGE_FORCE_LARGE_STREAM = 0x200 };
 
 struct ImageWidget {
     char unk_00[0x34];
-    int flags;
-    int width;
-    int height;
+    int32_t flags;
+    int32_t width;
+    int32_t height;
     char unk_40[4];
-    int image;
+    int32_t image;
     void *streamBuffers[2];
-    int unk_50;
-    int unk_54;
+    int32_t unk_50;
+    int32_t unk_54;
     char unk_58[4];
-    int unk_5C;
+    int32_t unk_5C;
 };
 
 enum { MENU_STREAM_BUFFER_COUNT = 5, MENU_STREAM_LARGE = 1, MENU_STREAM_BUSY = 2, MENU_STREAM_LOCKED = 4 };
@@ -416,9 +418,9 @@ enum { MENU_STREAM_BUFFER_COUNT = 5, MENU_STREAM_LARGE = 1, MENU_STREAM_BUSY = 2
 extern MenuTextItem HudTableItems[10];
 
 struct HudTableTextData {
-    int labels[5];
-    int unlockTexts[4];
-    int unk_24;
+    int32_t labels[5];
+    int32_t unlockTexts[4];
+    int32_t unk_24;
 };
 
 extern HudTableTextData HudTableTexts;
@@ -427,17 +429,17 @@ void BeginMenu_InitHudTables(void);
 
 struct MenuStreamBuffer {
     void *data;
-    int flags;
+    int32_t flags;
 };
 
 extern MenuStreamBuffer MenuStreamBuffers[MENU_STREAM_BUFFER_COUNT];
 
 struct MenuClipWidget {
     char unk_00[0x18];
-    int x;
-    int y;
-    int width;
-    int height;
+    int32_t x;
+    int32_t y;
+    int32_t width;
+    int32_t height;
 };
 
 struct HelpMsg;
@@ -445,11 +447,11 @@ enum { MUSIC_WIDGET_HIDDEN = 4 };
 
 struct MusicWidget {
     char unk00[0x10];
-    int flags;
+    int32_t flags;
     char unk14[0x24];
-    int previousHelpSize;
+    int32_t previousHelpSize;
     char unk3C[0x14];
-    int state;
+    int32_t state;
     HelpMsg *previousHelpMessages;
 };
 
@@ -461,7 +463,7 @@ struct MessageBoxWidget {
 struct SaveLoadWidget {
     char unk_00[0x48];
     void *streamBuffer;
-    int unk_4C;
+    int32_t unk_4C;
 };
 
 struct ItemViewWidget {
@@ -470,132 +472,132 @@ struct ItemViewWidget {
     MobyInstance *otherMoby;
 };
 
-extern int pauseActionListMode;
+extern int32_t pauseActionListMode;
 
 enum { MAP_CACHE_SLOT_COUNT = 5 };
 struct MapIcon;
 struct MapHighlightCell {
-    int cell;              // grid cell (y * 16 + x), -1 = none
+    int32_t cell;              // grid cell (y * 16 + x), -1 = none
     char unk4[0xC];
 };
 
 // Offsets of the parts of a level map image, from the start of its header.
 struct MapImageHeader {
-    int maskOffset;
-    int coverageOffset;
-    int pixelsOffset;
-    int paletteOffset;
-    int textureOffsets[3];
+    int32_t maskOffset;
+    int32_t coverageOffset;
+    int32_t pixelsOffset;
+    int32_t paletteOffset;
+    int32_t textureOffsets[3];
 };
 
 struct MapPageState {
     char unk0[8];
     void *scratch;         // 0x08
-    unsigned char *mask;   // 0x0C: reveal mask of the current level
+    uint8_t *mask;   // 0x0C: reveal mask of the current level
     char unk10[4];
-    int scanLength;        // 0x14: bytes of the reveal mask that FastCharScan covers
-    int z;                 // 0x18: sprite Z for the map quads
-    int markers;           // 0x1C: draw the mission markers over the map
+    int32_t scanLength;        // 0x14: bytes of the reveal mask that FastCharScan covers
+    int32_t z;                 // 0x18: sprite Z for the map quads
+    int32_t markers;           // 0x1C: draw the mission markers over the map
     MapIcon *icons;
-    int mapReady;
-    int available;
-    int highlight;         // 0x2C: draw the highlighted cells
+    int32_t mapReady;
+    int32_t available;
+    int32_t highlight;         // 0x2C: draw the highlighted cells
     MapHighlightCell highlighted[8]; // 0x30
     char unkB0[4];
     float zoom[20];        // 0xB4
-    int panX[20];
-    int panY[20];
+    int32_t panX[20];
+    int32_t panY[20];
     char unk1A4[0x80];
-    int level;
-    int shownLevel;        // 0x228: level whose map is shown, -1 = none
-    int currentMapData;    // 0x22C: stash slot of the current level's map
-    int currentMapShifted; // 0x230
-    int currentMapSize;    // 0x234
+    int32_t level;
+    int32_t shownLevel;        // 0x228: level whose map is shown, -1 = none
+    int32_t currentMapData;    // 0x22C: stash slot of the current level's map
+    int32_t currentMapShifted; // 0x230
+    int32_t currentMapSize;    // 0x234
     char unk238[4];
     MapImageHeader *header; // 0x23C
-    int imageVram;         // 0x240: GS address of the map image
-    int clutVram;          // 0x244
-    int textureVram[4];    // 0x248
-    unsigned long textures[3]; // 0x258
+    int32_t imageVram;         // 0x240: GS address of the map image
+    int32_t clutVram;          // 0x244
+    int32_t textureVram[4];    // 0x248
+    uint64_t textures[3]; // 0x258
     char unk270[8];
     void *cacheBuffers[MAP_CACHE_SLOT_COUNT];
-    int cacheIds[MAP_CACHE_SLOT_COUNT];
-    int loadingSlot;       // 0x2A0: cache slot being streamed in, -1 = none
-    int cacheSizes[MAP_CACHE_SLOT_COUNT];
+    int32_t cacheIds[MAP_CACHE_SLOT_COUNT];
+    int32_t loadingSlot;       // 0x2A0: cache slot being streamed in, -1 = none
+    int32_t cacheSizes[MAP_CACHE_SLOT_COUNT];
 };
 
 enum { MAP_CACHE_KEEP_IN_SLOT = 0x1000 };
 
 extern MapPageState Map;
-extern int pauseActionList[];
+extern int32_t pauseActionList[];
 
-int MenuText_OnEnterResetBuffers(void);
+int32_t MenuText_OnEnterResetBuffers(void);
 
 void ItemView_SpinMobyUpdate(MobyInstance *moby);
 
 void GoldBolt_SpinMobyUpdate(MobyInstance *moby);
 
-int MapPage_Draw(void);
+int32_t MapPage_Draw(void);
 
-int GameComplete_Draw(GameCompleteWidget *widget);
+int32_t GameComplete_Draw(GameCompleteWidget *widget);
 
-int GoldBoltWidget_DeleteMoby(GoldBoltWidget *widget);
+int32_t GoldBoltWidget_DeleteMoby(GoldBoltWidget *widget);
 
-int ImageWidget_OnExit(ImageWidget *widget);
+int32_t ImageWidget_OnExit(ImageWidget *widget);
 
-int Menu_GetStreamBufferSize(void *data);
+int32_t Menu_GetStreamBufferSize(void *data);
 
-int Menu_SetClipRect(MenuClipWidget *widget);
+int32_t Menu_SetClipRect(MenuClipWidget *widget);
 
-int MessageBox_OnExit(MessageBoxWidget *widget);
+int32_t MessageBox_OnExit(MessageBoxWidget *widget);
 
-int SaveLoad_OnEnter(SaveLoadWidget *widget);
+int32_t SaveLoad_OnEnter(SaveLoadWidget *widget);
 
-int SaveLoad_OnExit(SaveLoadWidget *widget);
+int32_t SaveLoad_OnExit(SaveLoadWidget *widget);
 
-int ItemView_OnExit(ItemViewWidget *widget);
+int32_t ItemView_OnExit(ItemViewWidget *widget);
 
 void Menu_InitSpriteRect(FontWindow *window, MenuClipWidget *widget);
 
 void Respawn_IncCounter(void);
 
-int DrawSkillPointsFrame(MenuScreen *menu);
-void DrawFlatOverlay(int x, int y, int enabled);
+int32_t DrawSkillPointsFrame(MenuScreen *menu);
+void DrawFlatOverlay(int32_t x, int32_t y, int32_t enabled);
 
-int GetMenuFadeColor(int timer, int first, int second);
-int DrawPauseStrings(MenuScreen *menu);
-extern int FontShadowX;
-extern int FontShadowY;
+int32_t GetMenuFadeColor(int32_t timer, int32_t first, int32_t second);
+int32_t DrawPauseStrings(MenuScreen *menu);
+extern int32_t FontShadowX;
+extern int32_t FontShadowY;
 
-int Menu_LockStreamBuffer(void *data);
+int32_t Menu_LockStreamBuffer(void *data);
 
-int Menu_UnlockStreamBuffer(void *data);
+int32_t Menu_UnlockStreamBuffer(void *data);
 
-void *Menu_AllocStreamBuffer(int flags);
-int MessageBox_OnEnter(MessageBoxWidget *widget);
+void *Menu_AllocStreamBuffer(int32_t flags);
+int32_t MessageBox_OnEnter(MessageBoxWidget *widget);
 
-void Menu_InitStreamBuffers(int mode);
-int ItemView_Draw(MenuScreen *screen);
-int MusicWidget_OnEnter(MusicWidget *widget);
-int MusicWidget_OnExit(MusicWidget *widget);
+void Menu_InitStreamBuffers(int32_t mode);
+int32_t ItemView_Draw(MenuScreen *screen);
+int32_t MusicWidget_OnEnter(MusicWidget *widget);
+int32_t MusicWidget_OnExit(MusicWidget *widget);
 
-extern int MenuStreamLoadState __attribute__((section(".data")));
-extern int MenuStreamLoadTimer;
-int Menu_StopStreamLoad(void);
+extern int32_t MenuStreamLoadState __attribute__((section(".data")));
+extern int32_t MenuStreamLoadTimer;
+int32_t Menu_StopStreamLoad(void);
 
-int ImageWidget_OnEnter(ImageWidget *widget);
+int32_t ImageWidget_OnEnter(ImageWidget *widget);
 
 void ResetMenuCamera(void);
 void Map_OnPauseMenuOpen(void);
 
-int WeaponView_Draw(ItemViewWidget *widget);
+int32_t WeaponView_Draw(ItemViewWidget *widget);
 
 struct MenuHeroVars { MenuHeroState *hero; };
 
 // The weapon preview's state: the widget that spins it and the weapon it shows.
 struct WeaponViewBinding {
     char unk_00[0x30];
-    unsigned int flags; // bit 0 selects the alternate x offset
+    uint32_t flags; // bit 0 selects the alternate x offset
     char unk_34[4];
     float rotation;
 };
@@ -603,7 +605,7 @@ struct WeaponViewBinding {
 struct WeaponViewVars {
     WeaponViewBinding *binding;
     char unk_04[8];
-    int item;
+    int32_t item;
 };
 
 // Where each weapon sits in front of the camera.
@@ -622,60 +624,60 @@ void WeaponView_MobyUpdate(MobyInstance *moby);
 
 void MenuHero_MobyUpdateE(MobyInstance *moby);
 
-int ExitSelectPrompt_Draw(void);
+int32_t ExitSelectPrompt_Draw(void);
 
-int HelpControls_Draw(ImageWidget *widget);
+int32_t HelpControls_Draw(ImageWidget *widget);
 
 MobyInstance *Menu_DeleteMoby(MobyInstance *moby);
 void *Menu_FreeStreamBuffer(void *buffer);
 
-int UpdateAfterEquipGadget(MenuHeroState *hero);
+int32_t UpdateAfterEquipGadget(MenuHeroState *hero);
 
 void MenuHero_SetupMobyList(void);
-int GameComplete_OnExit(GameCompleteWidget *widget);
+int32_t GameComplete_OnExit(GameCompleteWidget *widget);
 
-void *Menu_AllocStreamBuffer(int large);
+void *Menu_AllocStreamBuffer(int32_t large);
 
-extern int FrameOverrun;
-extern int ElapsedTime __attribute__((section(".sdata")));
+extern int32_t FrameOverrun;
+extern int32_t ElapsedTime __attribute__((section(".sdata")));
 void Respawn_IncCounter(void);
 
-int HudTableHandleExit(MenuScreen *screen);
+int32_t HudTableHandleExit(MenuScreen *screen);
 
-MobyInstance *Menu_CreateMoby(int oClass);
+MobyInstance *Menu_CreateMoby(int32_t oClass);
 struct GoldBoltPreviewVars { GoldBoltWidget *widget; };
-int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget);
-int Spawn_Moby1957_HelpdeskLady(HelpdeskLadyWidget *widget);
+int32_t GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget);
+int32_t Spawn_Moby1957_HelpdeskLady(HelpdeskLadyWidget *widget);
 void HelpdeskLady_MobyUpdate(MobyInstance *moby);
 
-extern int MenuMapMarkerColor, MenuFadeFrames;
-void DrawFlatOverlay(int x, int y, int selected);
+extern int32_t MenuMapMarkerColor, MenuFadeFrames;
+void DrawFlatOverlay(int32_t x, int32_t y, int32_t selected);
 
-int GetMenuFadeColor(int timer, int first, int second);
+int32_t GetMenuFadeColor(int32_t timer, int32_t first, int32_t second);
 
 struct MenuCycle30Widget {
     char unk00[0x14];
     MobyInstance *moby;
     char unk18[0x28];
-    int selected;
+    int32_t selected;
 };
-int MenuCycle30_Update(MenuCycle30Widget *widget);
+int32_t MenuCycle30_Update(MenuCycle30Widget *widget);
 
 struct MenuCycle12Widget {
     char unk00[0x14];
     MobyInstance *moby;
     char unk18[0x3C];
-    int selected;
+    int32_t selected;
 };
-int MenuCycle12_Update(MenuCycle12Widget *widget);
+int32_t MenuCycle12_Update(MenuCycle12Widget *widget);
 
-void SaveGame_Write(char *buffer, int slot);
+void SaveGame_Write(char *buffer, int32_t slot);
 
 void *Menu_FreeStreamBuffer(void *buffer);
 
 struct MenuAnimationResource {
-    int oClass;
-    int animation;
+    int32_t oClass;
+    int32_t animation;
 };
 
 extern MenuAnimationResource MenuAnimationResources[];
@@ -685,9 +687,9 @@ extern WeaponMenuItem GoldWeaponItemsB[3];
 extern WeaponMenuItem GoldWeaponItemsC[3];
 extern WeaponMenuItem GoldWeaponItemsD[2];
 extern WeaponMenuItem GoldWeaponMenuItems[];
-extern int GoldWeaponNameTexts[];
-extern int GoldWeaponDescriptionTexts[];
+extern int32_t GoldWeaponNameTexts[];
+extern int32_t GoldWeaponDescriptionTexts[];
 extern MenuScreen GoldWeaponsScreen;
-int GoldWeapons_OnEnter(void);
+int32_t GoldWeapons_OnEnter(void);
 
 #endif

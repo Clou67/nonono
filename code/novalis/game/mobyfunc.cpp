@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "env.h"
 #include "vuchain.h"
@@ -12,11 +13,11 @@
 #include "mathfunc_inline.h"
 #include "initlevel.h"
 
-extern int worldUpdateTime;
+extern int32_t worldUpdateTime;
 extern MobyInstance *MobyInstancePermEnd;
 extern MobyInstance *MobyInstanceEnd;
 extern MobyInstance *MobyInstances;
-extern int numSpawnableMobys;
+extern int32_t numSpawnableMobys;
 void UpdateMobyFrameData(MobyInstance *moby);
 
 void UpdateNumSpawnableMobys(void)
@@ -27,7 +28,7 @@ void UpdateNumSpawnableMobys(void)
     numSpawnableMobys = 0;
 
     for (moby = MobyInstancePermEnd; moby < MobyInstanceEnd; moby++) {
-        if (moby->state >= 0xfe && moby->lights <= (unsigned long)(unsigned int)worldUpdateTime || pastEnd) {
+        if (moby->state >= 0xfe && moby->lights <= (uint64_t)(uint32_t)worldUpdateTime || pastEnd) {
             numSpawnableMobys++;
 
             if (moby->state == MOBY_LIST_END) {
@@ -37,18 +38,18 @@ void UpdateNumSpawnableMobys(void)
     }
 }
 
-extern unsigned char *mobyVars;
+extern uint8_t *mobyVars;
 
-void InitMobyInstance(MobyInstance *moby, int oClass);
+void InitMobyInstance(MobyInstance *moby, int32_t oClass);
 
-MobyInstance *CreateMoby(int oClass)
+MobyInstance *CreateMoby(int32_t oClass)
 {
     for (MobyInstance *moby = MobyInstancePermEnd; moby < MobyInstanceEnd; ++moby) {
-        unsigned char state = moby->state;
+        uint8_t state = moby->state;
         if (state < 0xFE)
             continue;
 
-        if (moby->lights > (unsigned int)worldUpdateTime)
+        if (moby->lights > (uint32_t)worldUpdateTime)
             continue;
 
         if (state == MOBY_LIST_END)
@@ -70,11 +71,11 @@ MobyInstance *CreateMoby(int oClass)
     return 0;
 }
 
-void InitMobyInstance(MobyInstance *moby, int oClass)
+void InitMobyInstance(MobyInstance *moby, int32_t oClass)
 {
-    int index;
+    int32_t index;
     MobyClass *mobyClass;
-    unsigned char classIndex;
+    uint8_t classIndex;
 
     FastMemSet(moby, 0, 0x100);
     classIndex = MobyClassLookup[oClass];
@@ -86,7 +87,7 @@ void InitMobyInstance(MobyInstance *moby, int oClass)
     moby->unk71 = 0xFF;
     moby->lodTransition = 0xFF;
     moby->oClass = oClass;
-    moby->lights = (((unsigned long)0x8080 << 0x10) | 0x8000) << 0x17;
+    moby->lights = (((uint64_t)0x8080 << 0x10) | 0x8000) << 0x17;
 
     index = ((char *)moby - (char *)MobyInstances) >> 8;
     moby->occlIndex = 0x7F80;
@@ -110,7 +111,7 @@ void InitMobyInstance(MobyInstance *moby, int oClass)
         moby->pClass = mobyClass;
         moby->lodTransition = mobyClass->lodTransition;
         moby->modeBits |= mobyClass->modeBits;
-        moby->collision = (unsigned short *)mobyClass->collision;
+        moby->collision = (uint16_t *)mobyClass->collision;
         moby->scale = mobyClass->scale;
         moby->animIScale = 1.0f;
         moby->animSpeed = 1.0f;
@@ -156,7 +157,7 @@ void InitMobyInstance(MobyInstance *moby, int oClass)
 }
 
 
-void UpdateMobyGrids(MobyInstance *moby, unsigned int bounds);
+void UpdateMobyGrids(MobyInstance *moby, uint32_t bounds);
 
 void DeleteMoby(MobyInstance *pMoby)
 {
@@ -166,11 +167,11 @@ void DeleteMoby(MobyInstance *pMoby)
     else
         pMoby->state = 0xFE;
 
-    pMoby->lights = (unsigned long)(worldUpdateTime + 2);
+    pMoby->lights = (uint64_t)(worldUpdateTime + 2);
     UpdateMobyGrids(pMoby, 0x80807F7F);
 }
 
-extern unsigned char debugFontBuffer[] __attribute__((section(".data")));
+extern uint8_t debugFontBuffer[] __attribute__((section(".data")));
 
 void UpdateMobyFrameData(MobyInstance *moby)
 {
@@ -184,7 +185,7 @@ void UpdateMobyFrameData(MobyInstance *moby)
     } else {
         moby->soundDesired = moby->updateId;
         moby->trigsCnt = 0;
-        moby->pPreviousAnimationData = (void *)&((unsigned char *)debugFontBuffer)[moby->previousAnimationFrame << 11];
+        moby->pPreviousAnimationData = (void *)&((uint8_t *)debugFontBuffer)[moby->previousAnimationFrame << 11];
     }
 
     moby->pCurrentAnimationData = moby->pClass->animations[moby->animationId]->frames[moby->animationFrame];
@@ -192,7 +193,7 @@ void UpdateMobyFrameData(MobyInstance *moby)
 
 void MB_PlayMobyDesiredSound(MobyInstance* pMoby)
 {
-    int channel;
+    int32_t channel;
     SoundVoiceWindow* voice;
 
     if (pMoby->soundChannel != 0xFF) {
@@ -215,11 +216,11 @@ void MB_PlayMobyDesiredSound(MobyInstance* pMoby)
 
 enum { ANIM_TICKS_PER_FRAME = 16 };
 
-int MB_FindNearestAnimTrigger(MobySeq *sequence, float time)
+int32_t MB_FindNearestAnimTrigger(MobySeq *sequence, float time)
 {
-    short key = FastFloatToInt(time * ANIM_TICKS_PER_FRAME);
-    for (int index = 0; index < sequence->frameCount; ++index) {
-        int frameTime = sequence->frames[index]->time;
+    int16_t key = FastFloatToInt(time * ANIM_TICKS_PER_FRAME);
+    for (int32_t index = 0; index < sequence->frameCount; ++index) {
+        int32_t frameTime = sequence->frames[index]->time;
         if (frameTime > key) {
             if (index > 0 && key - sequence->frames[index - 1]->time < frameTime - key)
                 --index;
@@ -261,10 +262,10 @@ void FastEulerToMtx1(Mtx4 *out, Vec4 *euler);
 void FastScaleVec4(float scale, Vec4 *out, Vec4 *in);
 void FastVec3Scale(float scale, Vec4 *out, Vec4 *in);
 float FastVec3Length2(Vec4 *vector);
-void MobyComputeJointMtxs(MobyInstance *moby, int count, Mtx4 *out);
+void MobyComputeJointMtxs(MobyInstance *moby, int32_t count, Mtx4 *out);
 #define SPAD_JOINTS ((Vec4 *)0x70000000)
 
-int MB_GetCollPrimWorld(MobyInstance* pMoby, int idx, unsigned int* pType, Vec4* pCenter, float* pRadius, float* pLength)
+int32_t MB_GetCollPrimWorld(MobyInstance* pMoby, int32_t idx, uint32_t* pType, Vec4* pCenter, float* pRadius, float* pLength)
 {
     CollPrim* primitive = (CollPrim*)pMoby->collision;
     float scale;
@@ -275,7 +276,7 @@ int MB_GetCollPrimWorld(MobyInstance* pMoby, int idx, unsigned int* pType, Vec4*
     }
 
     /* skip the 0x10-byte MobyCollHeader, then index 32-byte prims */
-    primitive = (CollPrim*)((unsigned char*)primitive + 0x10) + idx;
+    primitive = (CollPrim*)((uint8_t*)primitive + 0x10) + idx;
     *pType = primitive->collType;
     scale = pMoby->scale * 0.0009765625f;   /* 1/1024 */
 
@@ -339,14 +340,14 @@ void FastMtx3Transpose(Mtx4 *, Mtx4 *);
 void FastSubVec3(Vec4 *, Vec4 *, Vec4 *);
 void FastTransformVec4(Vec4 *, Vec4 *, Mtx4 *);
 
-void MB_SetCollPrimFromWorld(MobyInstance* pMoby, int idx, Vec4* pos, float rad, float len)
+void MB_SetCollPrimFromWorld(MobyInstance* pMoby, int32_t idx, Vec4* pos, float rad, float len)
 {
     Mtx4 mtx;
     Vec4 localPos;
     float invScale;
     CollPrim* prim;
 
-    prim = (CollPrim*)((unsigned char*)pMoby->collision + ((idx << 5) + 0x10));
+    prim = (CollPrim*)((uint8_t*)pMoby->collision + ((idx << 5) + 0x10));
     invScale = 1024.0f / pMoby->scale;
 
     FastMtx3Transpose(&mtx, &pMoby->transform);
@@ -359,17 +360,17 @@ void MB_SetCollPrimFromWorld(MobyInstance* pMoby, int idx, Vec4* pos, float rad,
     prim->offset.w = rad * invScale;
 }
 
-void MB_AddShortPairOffset(MobyClass* pClass, int x, int y)
+void MB_AddShortPairOffset(MobyClass* pClass, int32_t x, int32_t y)
 {
-    int packetCount = pClass->packetCount0 + pClass->packetCount1;
-    unsigned char* packet = (unsigned char*)pClass->packets;
+    int32_t packetCount = pClass->packetCount0 + pClass->packetCount1;
+    uint8_t* packet = (uint8_t*)pClass->packets;
 
-    for (int packetIndex = 0; packetIndex < packetCount; packetIndex++, packet += 16) {
-        unsigned short* data = *(unsigned short**)packet;
-        int count = ((unsigned char*)data)[2];
+    for (int32_t packetIndex = 0; packetIndex < packetCount; packetIndex++, packet += 16) {
+        uint16_t* data = *(uint16_t**)packet;
+        int32_t count = ((uint8_t*)data)[2];
         data += 2;
 
-        for (int pair = 0; pair < count; pair++) {
+        for (int32_t pair = 0; pair < count; pair++) {
             data[0] += x;
             data[1] += y;
             data += 2;
@@ -377,15 +378,15 @@ void MB_AddShortPairOffset(MobyClass* pClass, int x, int y)
     }
 }
 
-extern unsigned char AnimLayerJointBuf[6][0x1500];
+extern uint8_t AnimLayerJointBuf[6][0x1500];
 extern AnimLayer AnimLayerPool[6];
 
 enum { NUM_ANIM_LAYERS = 6 };
 
-AnimLayer* MB_AllocAnimLayer(MobyInstance* pMoby, int joint)
+AnimLayer* MB_AllocAnimLayer(MobyInstance* pMoby, int32_t joint)
 {
     AnimLayer* layer;
-    int layerIndex = 0;
+    int32_t layerIndex = 0;
 
     for (layerIndex = 0; layerIndex < NUM_ANIM_LAYERS; layerIndex++) {
         if (!AnimLayerPool[layerIndex].inUse)
@@ -396,11 +397,11 @@ AnimLayer* MB_AllocAnimLayer(MobyInstance* pMoby, int joint)
 
     layer->inUse = 1;
     layer->joint = joint;
-    joint = (short)joint;
+    joint = (int16_t)joint;
     layer->jointBuf = AnimLayerJointBuf[layerIndex];
     layer->pClass = pMoby->pClass;
 
-    unsigned char* jointData = ((unsigned char **)pMoby->pClass->animationJoints)[joint + 1];
+    uint8_t* jointData = ((uint8_t **)pMoby->pClass->animationJoints)[joint + 1];
 
     layer->jointCount = jointData[2];
     layer->jointMap = jointData + (jointData[0] + 4);
@@ -428,13 +429,13 @@ void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layerPtr)
 }
 
 void MB_BlendJointFrames(AnimLayer *layer);
-void MB_InitAnimLayerBuffer(AnimLayer *layer, int seq, int frame, MobySeqFrame *seqFrame);
+void MB_InitAnimLayerBuffer(AnimLayer *layer, int32_t seq, int32_t frame, MobySeqFrame *seqFrame);
 
 void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer)
 {
     float speed;
     float newBlend, overflow, len;
-    int curFromBuf;
+    int32_t curFromBuf;
 
     layer->stepped = 0;
     speed = layer->speed;
@@ -454,7 +455,7 @@ void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer)
                     layer->prevFromBuffer = curFromBuf;
                     layer->stepped |= 1;
                     layer->prevFrame = layer->curFrame;
-                    if ((unsigned char)curFromBuf != 0) {
+                    if ((uint8_t)curFromBuf != 0) {
                         layer->prevFrameData = layer->curFrameData;
                     }
 
@@ -490,7 +491,7 @@ void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer)
     MB_BlendJointFrames(layer);
 }
 
-void MB_StartAnimLayer(MobyInstance* pMoby, AnimLayer* layer, int seq, int frame, int frames, int update)
+void MB_StartAnimLayer(MobyInstance* pMoby, AnimLayer* layer, int32_t seq, int32_t frame, int32_t frames, int32_t update)
 {
     layer->prevSeq = pMoby->animationId;
     layer->prevFrame = pMoby->animationFrame;
@@ -506,55 +507,55 @@ void MB_StartAnimLayer(MobyInstance* pMoby, AnimLayer* layer, int seq, int frame
 }
 
 
-void FastMemSetZero(void *destination, int size);
+void FastMemSetZero(void *destination, int32_t size);
 
-void MB_InitAnimLayerBuffer(AnimLayer *layer, int seq, int frame, MobySeqFrame *seqFrame)
+void MB_InitAnimLayerBuffer(AnimLayer *layer, int32_t seq, int32_t frame, MobySeqFrame *seqFrame)
 {
     MobyClass *sourceClass = layer->animClass;
     MobyClass *destinationClass = layer->pClass;
-    int sourceJointCount = sourceClass->jointCount;
-    int destinationJointCount = destinationClass->jointCount;
+    int32_t sourceJointCount = sourceClass->jointCount;
+    int32_t destinationJointCount = destinationClass->jointCount;
     MobySeqFrame *source = sourceClass->animations[seq]->frames[frame];
 
     FastMemSetZero(seqFrame, ((destinationJointCount + 3) * 8) & 0xFF0);
 
-    int numKeys = destinationJointCount + source->scaleKeys;
+    int32_t numKeys = destinationJointCount + source->scaleKeys;
     numKeys += source->transKeys;
     seqFrame->jointBytes = destinationJointCount * 8;
     {
-        void *restSource = &((unsigned long *)source)[sourceJointCount + 2];
+        void *restSource = &((uint64_t *)source)[sourceJointCount + 2];
 
         seqFrame->qwords = (numKeys + 1) >> 1;
-        unsigned short scaleKeys = source->scaleKeys;
+        uint16_t scaleKeys = source->scaleKeys;
         seqFrame->scaleKeys = scaleKeys;
         seqFrame->transOffset = (scaleKeys + destinationJointCount) * 8;
         seqFrame->transKeys = source->transKeys;
 
-        int restBytes = source->qwords * 16 - sourceJointCount * 8;
+        int32_t restBytes = source->qwords * 16 - sourceJointCount * 8;
         if (restBytes != 0)
-            FastMemCopy32(&((unsigned long *)seqFrame)[destinationJointCount + 2], restSource, restBytes);
+            FastMemCopy32(&((uint64_t *)seqFrame)[destinationJointCount + 2], restSource, restBytes);
     }
 
-    unsigned char *jointMap = (unsigned char *)layer->animClass->animationJoints + 4;
-    unsigned long *sourceJoints = source->joints;
+    uint8_t *jointMap = (uint8_t *)layer->animClass->animationJoints + 4;
+    uint64_t *sourceJoints = source->joints;
     if (sourceJointCount != 0) {
-        int remaining = sourceJointCount;
+        int32_t remaining = sourceJointCount;
         do {
             remaining--;
-            ((unsigned long *)seqFrame)[*jointMap + 2] = *sourceJoints;
+            ((uint64_t *)seqFrame)[*jointMap + 2] = *sourceJoints;
             jointMap++;
             sourceJoints++;
         } while (remaining != 0);
     }
 
-    unsigned long *lastQword = (unsigned long *)((char *)seqFrame + seqFrame->qwords * 16);
+    uint64_t *lastQword = (uint64_t *)((char *)seqFrame + seqFrame->qwords * 16);
     if (*lastQword == 0)
         *lastQword = 1;
 
     FlushCache(0);
 }
 
-void AttachManipulator(MobyInstance *pMoby, int animJoint, Manipulator *pManip)
+void AttachManipulator(MobyInstance *pMoby, int32_t animJoint, Manipulator *pManip)
 {
     if (pManip->state == 0) {
         pManip->animJoint = animJoint;
@@ -565,7 +566,7 @@ void AttachManipulator(MobyInstance *pMoby, int animJoint, Manipulator *pManip)
         pManip->scale.y = 1.0f;
         pManip->scale.z = 1.0f;
 
-        unsigned char *joint = *(unsigned char **)((unsigned char *)pMoby->pClass->animationJoints + pManip->animJoint * 4 + 4);
+        uint8_t *joint = *(uint8_t **)((uint8_t *)pMoby->pClass->animationJoints + pManip->animJoint * 4 + 4);
         pManip->jointId = joint[*joint + 4] * 0x40 + 0x70000000;
 
         pManip->pChain = pMoby->pManipulators;
@@ -598,9 +599,9 @@ void DetachManipulator(MobyInstance *pMoby, Manipulator *pManip)
     FastMemSet(pManip, 0, sizeof(Manipulator));
 }
 
-int AnimCache_Register(MobyInstance *moby)
+int32_t AnimCache_Register(MobyInstance *moby)
 {
-    int index = 0;
+    int32_t index = 0;
     MobyInstance **entry = AnimationCacheRegistry;
 
     for (; index < ANIM_CACHE_COUNT; ++index, ++entry) {
@@ -615,19 +616,19 @@ int AnimCache_Register(MobyInstance *moby)
 
 void CleanAnimationCache(void)
 {
-    for (int slot = 0; slot < ANIM_CACHE_COUNT; ++slot) {
+    for (int32_t slot = 0; slot < ANIM_CACHE_COUNT; ++slot) {
         MobyInstance *moby = AnimationCacheRegistry[slot];
         if (moby != 0 && ((moby->state & 0x80) || moby->updateId != 0xFF))
             AnimationCacheRegistry[slot] = 0;
     }
 }
 
-void MobyComputeSelectedJoints(MobyInstance *moby, int count, int *indices, Mtx4 *joints);
+void MobyComputeSelectedJoints(MobyInstance *moby, int32_t count, int32_t *indices, Mtx4 *joints);
 void FastMtx3x4Copy(Mtx4 *out, Mtx4 *source);
 void FastMtxTransform(Mtx4 *out, Mtx4 *left, Mtx4 *right);
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
 
-void MB_GetBoneTransformation(MobyInstance *moby, int index, Mtx4 *out)
+void MB_GetBoneTransformation(MobyInstance *moby, int32_t index, Mtx4 *out)
 {
     Mtx4 world;
     float scale = moby->scale * (1.0f / 1024.0f);
@@ -639,11 +640,11 @@ void MB_GetBoneTransformation(MobyInstance *moby, int index, Mtx4 *out)
     FastVec3Add(&out->v3, &out->v3, &moby->pos);
 }
 
-void MobyComputeSelectedJoints(MobyInstance *moby, int count, int *indices, Mtx4 *joints);
+void MobyComputeSelectedJoints(MobyInstance *moby, int32_t count, int32_t *indices, Mtx4 *joints);
 void FastVecMtx3Mult(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
 
-void MB_GetBonePos(MobyInstance *moby, int index, Vec4 *out)
+void MB_GetBonePos(MobyInstance *moby, int32_t index, Vec4 *out)
 {
     Mtx4 joint;
     float scale = moby->scale * (1.0f / 1024.0f);
@@ -654,10 +655,10 @@ void MB_GetBonePos(MobyInstance *moby, int index, Vec4 *out)
     FastVec3Add(out, out, &moby->pos);
 }
 
-void MB_ComputeSelectedJointPos(MobyInstance *moby, int count, int *joints, Vec4 *out);
+void MB_ComputeSelectedJointPos(MobyInstance *moby, int32_t count, int32_t *joints, Vec4 *out);
 void FastVec3Add(Vec4 *out, Vec4 *left, Vec4 *right);
 
-void GetMobyJointsWorldPos(MobyInstance *moby, int count, int *joints, Vec4 *out)
+void GetMobyJointsWorldPos(MobyInstance *moby, int32_t count, int32_t *joints, Vec4 *out)
 {
     float scale = moby->scale * (1.0f / 1024.0f);
     MB_ComputeSelectedJointPos(moby, count, joints, out);
@@ -672,14 +673,14 @@ void GetMobyJointsWorldPos(MobyInstance *moby, int count, int *joints, Vec4 *out
     }
 }
 
-void MB_GetJointsWorldMtx(MobyInstance *moby, int count, int *indices, Mtx4 *joints)
+void MB_GetJointsWorldMtx(MobyInstance *moby, int32_t count, int32_t *indices, Mtx4 *joints)
 {
     Mtx4 world;
     float scale = moby->scale * (1.0f / 1024.0f);
 
     FastMtx3x4Copy(&world, &moby->transform);
     MobyComputeSelectedJoints(moby, count, indices, joints);
-    for (int index = 0; index < count; ++index) {
+    for (int32_t index = 0; index < count; ++index) {
         Mtx4 *joint = &joints[index];
         FastMtxTransform(joint, &world, joint);
         FastVec3Scale(&joint->v3, &joint->v3, scale);
@@ -688,15 +689,15 @@ void MB_GetJointsWorldMtx(MobyInstance *moby, int count, int *indices, Mtx4 *joi
 }
 
 extern DmaTag *MobyVu1Marker;
-extern int GSloc;
-int BuildMobyTextureDma(unsigned int gsBase);
+extern int32_t GSloc;
+int32_t BuildMobyTextureDma(uint32_t gsBase);
 
 void DmaMobyTextures(void)
 {
     DmaTag *start = vu1_bufPtr.tag++;
 
     VU1_CURSOR(MobyVu1Marker).tag->tag = DMA_TAG_NEXT;
-    VU1_CURSOR(MobyVu1Marker).tag->addr = (unsigned int)vu1_bufPtr.tag;
+    VU1_CURSOR(MobyVu1Marker).tag->addr = (uint32_t)vu1_bufPtr.tag;
     VU1_CURSOR(MobyVu1Marker).tag->vif0 = 0;
     VU1_CURSOR(MobyVu1Marker).tag->vif1 = 0;
 
@@ -708,35 +709,35 @@ void DmaMobyTextures(void)
     }
 
     vu1_bufPtr.tag->tag = DMA_TAG_NEXT;
-    vu1_bufPtr.tag->addr = (unsigned int)(VU1_CURSOR(MobyVu1Marker).tag + 1);
+    vu1_bufPtr.tag->addr = (uint32_t)(VU1_CURSOR(MobyVu1Marker).tag + 1);
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0;
     vu1_bufPtr.tag++;
 
     start->tag = DMA_TAG_NEXT;
-    start->addr = (unsigned int)vu1_bufPtr.tag;
+    start->addr = (uint32_t)vu1_bufPtr.tag;
     start->vif0 = 0;
     start->vif1 = 0;
 }
 
-extern int MobyClassRectify[];
+extern int32_t MobyClassRectify[];
 extern GsTextureLoc MobyGsLocStash[256];
 
 #define GS_TEXTURE_ADDRESS_MASK 0xFFFFC000
 
 void PatchMobyGifs(void)
 {
-    int *rectify;
+    int32_t *rectify;
     MobyGifUsage *entry;
     MobyDraw *draw;
     GsTextureLoc *location;
-    unsigned char *stash;
+    uint8_t *stash;
 
     for (rectify = MobyClassRectify; *rectify >= 0; rectify++) {
         entry = (MobyGifUsage *)MobyClasses[*rectify]->gifUsage;
 
         for (;; entry++) {
-            draw = (MobyDraw *)((int)entry->draws & 0x7FFFFFFF);
+            draw = (MobyDraw *)((int32_t)entry->draws & 0x7FFFFFFF);
 
             for (stash = entry->stash; *stash != 0xFF; stash++) {
                 location = &MobyGsLocStash[*stash];
@@ -750,7 +751,7 @@ void PatchMobyGifs(void)
                 draw++;
             }
 
-            if ((int)entry->draws < 0)
+            if ((int32_t)entry->draws < 0)
                 break;
         }
     }
@@ -769,11 +770,11 @@ void MB_UpdateLightAngle(void)
     LightDirection.z = -0.99f;
 }
 
-extern int MobyShadowCnt;
-extern int ShadowScratchPad[];
+extern int32_t MobyShadowCnt;
+extern int32_t ShadowScratchPad[];
 extern Vu1ChainCursor MobyVu1ShadowMarker;
 
-void DrawShadow(int *list);
+void DrawShadow(int32_t *list);
 void ShadowDrawStencil(void);
 
 void ProcessMobyShadows(void)
@@ -795,7 +796,7 @@ void ProcessMobyShadows(void)
     vu1_bufPtr.tag = tag;
 
     MobyVu1ShadowMarker.tag->tag = DMA_TAG_NEXT;
-    MobyVu1ShadowMarker.tag->addr = (unsigned int)vu1_bufPtr.tag;
+    MobyVu1ShadowMarker.tag->addr = (uint32_t)vu1_bufPtr.tag;
     MobyVu1ShadowMarker.tag->vif0 = 0;
     MobyVu1ShadowMarker.tag->vif1 = 0;
 
@@ -803,13 +804,13 @@ void ProcessMobyShadows(void)
     DrawShadow(ShadowScratchPad);
 
     vu1_bufPtr.tag->tag = DMA_TAG_NEXT;
-    vu1_bufPtr.tag->addr = (unsigned int)(MobyVu1ShadowMarker.tag + 1);
+    vu1_bufPtr.tag->addr = (uint32_t)(MobyVu1ShadowMarker.tag + 1);
     vu1_bufPtr.tag->vif0 = 0;
     vu1_bufPtr.tag->vif1 = 0;
     vu1_bufPtr.tag++;
 
     start->tag = DMA_TAG_NEXT;
-    start->addr = (unsigned int)vu1_bufPtr.tag;
+    start->addr = (uint32_t)vu1_bufPtr.tag;
     start->vif0 = 0;
     start->vif1 = 0;
 
@@ -817,7 +818,7 @@ void ProcessMobyShadows(void)
 }
 
 extern char cs_table[];
-void MobyAnimProc(unsigned char *scratchPad, unsigned char *skinBuffer);
+void MobyAnimProc(uint8_t *scratchPad, uint8_t *skinBuffer);
 
 void ProcessMobyAnimData(void)
 {
@@ -828,7 +829,7 @@ void ProcessMobyAnimData(void)
 
 enum { DEFAULT_MOBY_CLASS_DISTANCE = 0x40000000, MOBY_CLASS_DISTS_SIZE = 0x380 };
 
-static int *const MobyClassDists = (int *)0x70003A00;
+static int32_t *const MobyClassDists = (int32_t *)0x70003A00;
 
 void InitMobyClassDists(void)
 {
@@ -845,40 +846,40 @@ void RestoreMobyClassDists(void)
     FastMemCopy16(MobyClassDists, StashedMobyClassDists, MOBY_CLASS_DISTS_SIZE);
 }
 
-extern int mobyVu1State;
+extern int32_t mobyVu1State;
 extern DmaTag *MobyVu1Marker;
-extern int GSloc;
-extern int GSbase;
-extern int vu1_bufLimit;
+extern int32_t GSloc;
+extern int32_t GSbase;
+extern int32_t vu1_bufLimit;
 extern Vu1ChainCursor MobyVu1ShadowMarker;
-extern int MobyBuff;
+extern int32_t MobyBuff;
 
 void DrawMobysSetup(void)
 {
-    int packet;
+    int32_t packet;
 
     VU1_addDataRef(MobyVU1Data, MobyVu1HeaderData.qwc);
     mobyVu1State = 6;
     VU0_loadMicroProgram(MobyVU0Program);
     VU1_addGSregister(0x47, 0x5360B);
 
-    packet = (int)vu1_bufPtr.bytes;
-    VU1_CURSOR(MobyVu1Marker).bytes = (unsigned char *)packet;
+    packet = (int32_t)vu1_bufPtr.bytes;
+    VU1_CURSOR(MobyVu1Marker).bytes = (uint8_t *)packet;
     GSloc = GSbase;
     packet += 0x10;
-    vu1_bufPtr.bytes = (unsigned char *)packet;
+    vu1_bufPtr.bytes = (uint8_t *)packet;
 
     printf_stub3("moby texs", 1);
 
     MobyVu1ShadowMarker.tag = 0;
-    vu1_bufLimit = (int)SkinVertexCache - 0x10000;
-    MobyBuff = (int)EngScratchPad;
+    vu1_bufLimit = (int32_t)SkinVertexCache - 0x10000;
+    MobyBuff = (int32_t)EngScratchPad;
 }
 
-extern int MobyBuff;
-int MobyProc(MobyInstance *moby, int buffer, int count, long full);
+extern int32_t MobyBuff;
+int32_t MobyProc(MobyInstance *moby, int32_t buffer, int32_t count, int64_t full);
 
-void DrawMobyListProc(MobyInstance* moby, int count)
+void DrawMobyListProc(MobyInstance* moby, int32_t count)
 {
     VU1_addGSregister(0x47, 0x5360B);
     FlushCache(0);
@@ -889,7 +890,7 @@ void DrawMobyListProc(MobyInstance* moby, int count)
 }
 
 extern Vu1ChainCursor MobyVu1ShadowMarker;
-extern int MobyTexMarker;
+extern int32_t MobyTexMarker;
 
 void DmaMobyTextures(void);
 void ProcessMobyShadows(void);
@@ -914,7 +915,7 @@ void DrawMobysCleanup(void)
 }
 
 extern MobyInstance *MobyInstances;
-extern int vu1_bufLimit;
+extern int32_t vu1_bufLimit;
 
 void DrawMobysSetup(void);
 void DrawMobysCleanup(void);
@@ -927,7 +928,7 @@ void DrawMobys(void)
         InitMobyClassDists();
         MobyBuff = MobyProc(MobyInstances, MobyBuff, -1, 1);
 
-        if ((int)vu1_bufPtr.bytes > vu1_bufLimit)
+        if ((int32_t)vu1_bufPtr.bytes > vu1_bufLimit)
             printf_stub("vu chain overflow - mobys dropped\n");
     }
 
@@ -944,8 +945,8 @@ void MB_SetVarsFromEnvSample(MobyInstance *moby)
     Vec4 diff;
     float distSq;
     float bestDistSq = 999999.0f;
-    int bestIdx = -1;
-    int sampleIndex;
+    int32_t bestIdx = -1;
+    int32_t sampleIndex;
 
     for (sampleIndex = 0; sampleIndex < EnvSampleCnt; sampleIndex++) {
         FastSubVec3(&diff, &moby->pos, &EnvSamples[sampleIndex].pos);
@@ -964,7 +965,7 @@ void MB_SetVarsFromEnvSample(MobyInstance *moby)
 
     SetMobyLights(moby, moby->colorManipulator = (EnvSamples[bestIdx].colorB << 16) + (EnvSamples[bestIdx].colorG << 8) +  EnvSamples[bestIdx].colorR, 0, 0, 0);
 
-    *(int *)&moby->lights = EnvSamples[bestIdx].lights;
+    *(int32_t *)&moby->lights = EnvSamples[bestIdx].lights;
 
     if (EnvSamples[bestIdx].hasReverb != 0) {
         audioState.reverb_depth = EnvSamples[bestIdx].reverbDepth;
@@ -977,16 +978,16 @@ void MB_SetVarsFromEnvSample(MobyInstance *moby)
     if (EnvSamples[bestIdx].musicTrack >= 0) {
         if (musicGlobals.play.status == 0) {
             if ((musicGlobals.transitionRequest & 0xFFFFFF) == 0xFF0000) {
-                musicGlobals.play.track = (unsigned short)EnvSamples[bestIdx].musicTrack;
+                musicGlobals.play.track = (uint16_t)EnvSamples[bestIdx].musicTrack;
             }
         }
     }
 }
 
-extern int Level;
-extern unsigned char occlCharTable[][16];
+extern int32_t Level;
+extern uint8_t occlCharTable[][16];
 
-void SetLevelFlag(int flag)
+void SetLevelFlag(int32_t flag)
 {
     if (flag != 0xFF)
         occlCharTable[Level][flag] = 0xFF;
@@ -994,52 +995,52 @@ void SetLevelFlag(int flag)
 
 // mobyfunc.cpp's small data after its timer labels, in retail order. Defined last so every function above
 // reaches it with lui, as retail does.
-int numSpawnableMobys = 0;
-int MobyClassIndex = 0;
-int MobySdata15FFC4 = 0;
-int MobyTextureCount = 0;
+int32_t numSpawnableMobys = 0;
+int32_t MobyClassIndex = 0;
+int32_t MobySdata15FFC4 = 0;
+int32_t MobyTextureCount = 0;
 DmaTag *MobyVu1Marker = 0;
-int MobySdata15FFD0 = 0;
-int MobyBuff = 0;
+int32_t MobySdata15FFD0 = 0;
+int32_t MobyBuff = 0;
 MobyInstance *MobyInstances = 0;
 MobyInstance *MobyInstancePermEnd = 0;
 MobyInstance *MobyInstanceEnd = 0;
-int MobyUpdateChainStart = 0;
-unsigned char *mobyVars = 0;
-int MobySdata15FFEC = 0;
-int MobyDrawDist = 0;
-int MobySdata15FFF4 = 0;
-int MobyTexMarker = 0;
-int MobyShadowCnt = 0;
+int32_t MobyUpdateChainStart = 0;
+uint8_t *mobyVars = 0;
+int32_t MobySdata15FFEC = 0;
+int32_t MobyDrawDist = 0;
+int32_t MobySdata15FFF4 = 0;
+int32_t MobyTexMarker = 0;
+int32_t MobyShadowCnt = 0;
 Vu1ChainCursor MobyVu1ShadowMarker = { 0 };
-int savedLevelSoundBank = 0;
-int MobyRefCnt = 0;
-int MobyRefCurrent = 0;
-int MobyRefBuffer = 0;
-int EnvSampleCnt = 0;
-int MobySdata160018 = 0;
-int MobySdata16001C = 0;
-int MobySdata160020 = 0;
-int MobySdata160024 = 0;
-int MobySdata160028 = 0;
-int MobySdata16002C = 0;
-int MobySdata160030 = 0;
-int MobySdata160034 = 0;
-int MobySdata160038 = 0;
-int MobySdata16003C = 0;
+int32_t savedLevelSoundBank = 0;
+int32_t MobyRefCnt = 0;
+int32_t MobyRefCurrent = 0;
+int32_t MobyRefBuffer = 0;
+int32_t EnvSampleCnt = 0;
+int32_t MobySdata160018 = 0;
+int32_t MobySdata16001C = 0;
+int32_t MobySdata160020 = 0;
+int32_t MobySdata160024 = 0;
+int32_t MobySdata160028 = 0;
+int32_t MobySdata16002C = 0;
+int32_t MobySdata160030 = 0;
+int32_t MobySdata160034 = 0;
+int32_t MobySdata160038 = 0;
+int32_t MobySdata16003C = 0;
 EnvSample *EnvSamples = 0;
-int MobySdata160044 = 0;
-int MobySdata160048 = 0;
-int MobySdata16004C = 0;
-int MobySdata160050 = 0;
-int MobySdata160054 = 0;
-int MobySdata160058 = 0;
-int MobySdata16005C = 0;
-int MobySdata160060 = 0;
-int MobySdata160064 = 0;
-int MobySdata160068 = 0;
-int MobySdata16006C = 0;
-int MobySdata160070 = 0;
-int MobySdata160074 = 0;
-int MobySdata160078 = 0;
-int MobySdata16007C = 0;
+int32_t MobySdata160044 = 0;
+int32_t MobySdata160048 = 0;
+int32_t MobySdata16004C = 0;
+int32_t MobySdata160050 = 0;
+int32_t MobySdata160054 = 0;
+int32_t MobySdata160058 = 0;
+int32_t MobySdata16005C = 0;
+int32_t MobySdata160060 = 0;
+int32_t MobySdata160064 = 0;
+int32_t MobySdata160068 = 0;
+int32_t MobySdata16006C = 0;
+int32_t MobySdata160070 = 0;
+int32_t MobySdata160074 = 0;
+int32_t MobySdata160078 = 0;
+int32_t MobySdata16007C = 0;

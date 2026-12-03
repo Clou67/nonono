@@ -1,31 +1,32 @@
+#include "stdint.h"
 #include "common.h"
 #include "fastfunc.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/actuator", func_0020C600);
 
 struct ActuatorWave {
-    short type;          // 0 = unused, 1 = square, 2 = triangle, 3 = ramp up, 4 = ramp down, 5 = sine
-    unsigned char side;  // which motor (0 or 1) the wave drives
-    unsigned char scale; // nonzero: scales the other waves on this motor instead of adding to them
-    short delay;
-    short lifeSpan;
-    short timer;
-    short on;
-    short off;
-    unsigned char power;
-    unsigned char minpower;
+    int16_t type;          // 0 = unused, 1 = square, 2 = triangle, 3 = ramp up, 4 = ramp down, 5 = sine
+    uint8_t side;  // which motor (0 or 1) the wave drives
+    uint8_t scale; // nonzero: scales the other waves on this motor instead of adding to them
+    int16_t delay;
+    int16_t lifeSpan;
+    int16_t timer;
+    int16_t on;
+    int16_t off;
+    uint8_t power;
+    uint8_t minpower;
 };
 
 extern ActuatorWave ActuatorWaves[];
 
-int actuator_CalcPower(int *out)
+int32_t actuator_CalcPower(int32_t *out)
 {
     // Rows: summed scale waves, scale wave counts, output wave counts.
-    int scratch[3][4];
-    int *outputCount;
-    int *scaleCount;
-    int active;
-    int index;
+    int32_t scratch[3][4];
+    int32_t *outputCount;
+    int32_t *scaleCount;
+    int32_t active;
+    int32_t index;
 
     active = 0;
     scaleCount = scratch[1];
@@ -40,9 +41,9 @@ int actuator_CalcPower(int *out)
 
     for (index = 0; index < 8; index++) {
         ActuatorWave *wave;
-        int phase;
-        int value;
-        unsigned short duration;
+        int32_t phase;
+        int32_t value;
+        uint16_t duration;
 
         if (ActuatorWaves[index].type == 0)
             continue;
@@ -52,7 +53,7 @@ int actuator_CalcPower(int *out)
         duration = ActuatorWaves[index].lifeSpan;
         ActuatorWaves[index].lifeSpan = duration - 1;
 
-        if ((short)duration <= 0)
+        if ((int16_t)duration <= 0)
             wave->type = 0;
 
         if (ActuatorWaves[index].delay != 0) {
@@ -117,7 +118,7 @@ int actuator_CalcPower(int *out)
         }
 
         if (wave->scale != 0) {
-            int *count;
+            int32_t *count;
 
             scratch[0][wave->side] = scratch[0][wave->side] + value;
             count = scaleCount + wave->side;
@@ -125,7 +126,7 @@ int actuator_CalcPower(int *out)
         }
 
         else {
-            int *count;
+            int32_t *count;
 
             out[wave->side] = out[wave->side] + value;
             count = outputCount + wave->side;

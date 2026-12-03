@@ -1,24 +1,26 @@
 #ifndef WAD_H
 #define WAD_H
 
+#include "stdint.h"
+
 // Where a file lives on the disc: start sector and length in sectors.
 struct WadEntry {
-    int offset;
-    int length;
+    int32_t offset;
+    int32_t length;
 };
 
 // Disc sectors of one npc scene's chunks; chunk i spans [i, i + 1). Where the
 // PAL table starts is known, the split of the rest of the 0x250 bytes is a guess.
 struct NpcSceneSectors {
-    int chunkSectors[71];       // 0x000
-    int palChunkSectors[77];    // 0x11C
+    int32_t chunkSectors[71];       // 0x000
+    int32_t palChunkSectors[77];    // 0x11C
 };
 
 // The disc table of contents (DL g_wad.misc; Wrench RacWadInfo, whose offsets match);
 // only the entries known so far.
 struct BootAssets {
-    int version;                    // 0x0000
-    int headerSize;                 // 0x0004
+    int32_t version;                    // 0x0000
+    int32_t headerSize;                 // 0x0004
     WadEntry debugFont;             // 0x0008
     WadEntry savegame;              // 0x0010
     char unk_18[0x1A0 - 0x18];
@@ -30,7 +32,7 @@ struct BootAssets {
     char unk_500[0x8B8 - 0x500];
     WadEntry mapArchivesShifted[19]; // 0x08B8: per level, the images with the map-o-matic overlay
     char unk_950[0xF00 - 0x950];
-    int qwarkSpeech[40][6]; // 0x0F00
+    int32_t qwarkSpeech[40][6]; // 0x0F00
     WadEntry startupArchive; // 0x12C0
     WadEntry spaceships[4];         // 0x12C8
     WadEntry spaceScenes[10];       // 0x12E8 (Wrench anim_looking_thing_2[20]: NTSC then PAL)
@@ -66,7 +68,7 @@ struct BootAssets {
     WadEntry gameplayPal;           // 0x2978
     char unk_2980[8];
     WadEntry bindataSpeech[36]; // 0x2988
-    int musicTracks[21]; // 0x2AA8
+    int32_t musicTracks[21]; // 0x2AA8
     NpcSceneSectors scenes[1];  // 0x2AFC; count unknown
 };
 

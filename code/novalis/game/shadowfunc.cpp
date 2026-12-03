@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "shadowfunc.h"
 #include "fastfunc.h"
@@ -61,11 +62,11 @@ ShadowClipRecord *ShadowClipTest(ShadowClipRecord *record)
     return record;
 }
 
-int ShadowVolumeColors[2] = {0x7F8080FF, (int)0x8280FF80};
-void ShadowVisibleTest(int selector, int colorSlot, int depthTest)
+int32_t ShadowVolumeColors[2] = {0x7F8080FF, (int32_t)0x8280FF80};
+void ShadowVisibleTest(int32_t selector, int32_t colorSlot, int32_t depthTest)
 {
     vu1_bufPtr.tag->tag = DMA_TAG_REF | 3;
-    vu1_bufPtr.tag->addr = (unsigned int)&ShadowDepthTestPackets[depthTest];
+    vu1_bufPtr.tag->addr = (uint32_t)&ShadowDepthTestPackets[depthTest];
     vu1_bufPtr.tag->vif0 = VIF_FLUSHA;
     vu1_bufPtr.tag->vif1 = VIF_DIRECT | 3;
     vu1_bufPtr.tag++;

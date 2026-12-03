@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "debug.h"
 #include "draw.h"
@@ -19,25 +20,25 @@
 extern char bss_start[];
 extern char bss_end[];
 
-extern int g_newlevel;
-extern int FramesSinceStateChange;
+extern int32_t g_newlevel;
+extern int32_t FramesSinceStateChange;
 extern float FrameLoad;
-extern int FrameOverrun;
-extern short g_SceneRecording[]; // incomplete type: retail loads it with lui/lh, not $gp
-extern unsigned long frm_clock_time;
-extern int gsFrame;
+extern int32_t FrameOverrun;
+extern int16_t g_SceneRecording[]; // incomplete type: retail loads it with lui/lh, not $gp
+extern uint64_t frm_clock_time;
+extern int32_t gsFrame;
 
 extern "C" void snd_UnkFunction_0012eaf0(void);
 extern "C" void snd_UnkFunction_0012eb00(void);
 
 void Stash_InitOnce(void);
 void InitLevel(void);
-int InitLevelFromWad(int full, int keep);
+int32_t InitLevelFromWad(int32_t full, int32_t keep);
 void map_LoadPlanetMap(void);
 void hud_InitBanks(void);
 void LoadHudSeqs(void);
 void space_StartLevelArrival(void);
-void music_StartTrack(int track, int unpause, int volume);
+void music_StartTrack(int32_t track, int32_t unpause, int32_t volume);
 void music_Unpause(void);
 void music_Stop(void);
 void ResetLevelCounters(void);
@@ -71,16 +72,16 @@ void DoSpaceTransition(void);
 // Loads the level and runs the main loop until another level is asked for.
 void startLevel(void)
 {
-    int byteIndex;
-    int mode;
-    int reloadLevel;
-    int reloadMode;
-    int one;
-    int per;
+    int32_t byteIndex;
+    int32_t mode;
+    int32_t reloadLevel;
+    int32_t reloadMode;
+    int32_t one;
+    int32_t per;
     float angle;
 
     // Clear the level's .bss (bss_start..End): with FastMemSetZero when it is quadword aligned, else a byte at a time.
-    if (((bss_end - bss_start) & 15) == 0 && ((unsigned int)bss_start & 15) == 0) {
+    if (((bss_end - bss_start) & 15) == 0 && ((uint32_t)bss_start & 15) == 0) {
         FastMemSetZero(bss_start, bss_end - bss_start);
     } else {
         printf_stub("crap\n");
@@ -204,7 +205,7 @@ void startLevel(void)
         memcard_Update();
         UpdateMCState();
         if ((g_memcard.stage >= 3 || g_memcard.nextstage >= 0) && !PauseMenu.hideActivityIcon) {
-            int spinFrames = 55;
+            int32_t spinFrames = 55;
             float size;
 
             FlipAndExploreTimersVU1(0);
@@ -228,13 +229,13 @@ void startLevel(void)
 
         if (!Hero.outOfBounds) {
             if (gameMode == GAME_MODE_NORMAL || gameMode == GAME_MODE_SCENE) {
-                int limit = 9600;
+                int32_t limit = 9600;
 
                 if (videoModePal) {
                     limit = 11520;
                 }
                 // The frame overran its budget: run one more update to catch up.
-                if (limit < (int)*T1_COUNT) {
+                if (limit < (int32_t)*T1_COUNT) {
                     if (gameMode == GAME_MODE_NORMAL) {
                         UpdatePad();
                         UpdateGameplay();

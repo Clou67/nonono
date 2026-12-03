@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "pad.h"
 #include "font.h"
@@ -52,13 +53,13 @@ void ResetMenuCamera(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", BeginMenu);
 
-int MenuMapMarkerColor = 0x80100808;
-int MenuFadeFrames = 10;
-int FontShadowX = 2;
-int FontShadowY = 2;
+int32_t MenuMapMarkerColor = 0x80100808;
+int32_t MenuFadeFrames = 10;
+int32_t FontShadowX = 2;
+int32_t FontShadowY = 2;
 Vec4 MenuLightDirection = { 0.7155f, 0.5367f, -0.4472f, 0.0f };
 Vec4 MenuLightColor = { 0.9f, 0.9f, 0.6f, -0.25f };
-int *GalacticMapIds = GalacticMap;
+int32_t *GalacticMapIds = GalacticMap;
 
 // Pause menu states that open a page of their own.
 enum {
@@ -101,30 +102,30 @@ extern MenuPage MenuPageState39;
 extern MenuPage MenuPageState40;
 extern MenuPage MenuPageState44;
 extern char LevelTransitionMessage[];
-extern int MobyRefCurrent;
-extern int FramesSinceStateChange;
-void StartLeaveLevelCutscene(int level);
+extern int32_t MobyRefCurrent;
+extern int32_t FramesSinceStateChange;
+void StartLeaveLevelCutscene(int32_t level);
 void mode_creditsInit(void);
 void UpdateMobyChain(void);
 void Menu_UnlockLevelWidget(void);
 void FrontEnd_InitMenu(void);
-extern int decodeMode;
-extern int GSbase;
-extern int GSmemDraw;
-extern int EquippedItems[4];
+extern int32_t decodeMode;
+extern int32_t GSbase;
+extern int32_t GSmemDraw;
+extern int32_t EquippedItems[4];
 // Sectors of the frame buffer stash; declared unsized so it is not small data, as it lives in the core.
-extern int FrameBufferSectors[];
+extern int32_t FrameBufferSectors[];
 void UpdateMoby_1138(MobyInstance *moby);
 
 void FrontEnd_UpdateMenu(void)
 {
     PauseMenuState *menu = &PauseMenu;
     MenuPage *page;
-    int smallBuffers = 0;
-    int state;
-    int index;
-    int slotIndex;
-    int itemIndex;
+    int32_t smallBuffers = 0;
+    int32_t state;
+    int32_t index;
+    int32_t slotIndex;
+    int32_t itemIndex;
 
     CollOutput.collCount |= 0x80000000;
     state = menu->state;
@@ -177,7 +178,7 @@ void FrontEnd_UpdateMenu(void)
 
 
     if (PauseMenu.pendingPage != 0) {
-        int pendingState;
+        int32_t pendingState;
 
         decodeMode = PauseMenu.savedDecodeMode;
         PauseMenu.current = PauseMenu.pendingPage;
@@ -226,10 +227,10 @@ void FrontEnd_UpdateMenu(void)
     gsFrame = gsFrame + 1;
 
     if (smallBuffers) {
-        unsigned char *preview = MemSlots.vu1_chain[0] + 0x30000;
-        unsigned char *graphics = MemSlots.vu1_chain[1] + 0x30000;
-        unsigned char *helpText = preview + 0x3C000;
-        unsigned char *streamBase = graphics + 0xE0000;
+        uint8_t *preview = MemSlots.vu1_chain[0] + 0x30000;
+        uint8_t *graphics = MemSlots.vu1_chain[1] + 0x30000;
+        uint8_t *helpText = preview + 0x3C000;
+        uint8_t *streamBase = graphics + 0xE0000;
 
         PauseMenu.firstBufferEnd = helpText + 0x11800;
         vu1_bufSize = 0x30000;
@@ -242,12 +243,12 @@ void FrontEnd_UpdateMenu(void)
     }
 
     else {
-        unsigned char *preview = MemSlots.vu1_chain[0] + 0x60000;
-        unsigned char *graphics = MemSlots.vu1_chain[1] + 0x60000;
-        unsigned char *helpText = preview + 0x3C000;
-        unsigned char *streamBase = graphics + 0xE0000;
-        unsigned char *firstEnd = helpText + 0xC1000;
-        unsigned char *secondEnd = streamBase + 0x11800;
+        uint8_t *preview = MemSlots.vu1_chain[0] + 0x60000;
+        uint8_t *graphics = MemSlots.vu1_chain[1] + 0x60000;
+        uint8_t *helpText = preview + 0x3C000;
+        uint8_t *streamBase = graphics + 0xE0000;
+        uint8_t *firstEnd = helpText + 0xC1000;
+        uint8_t *secondEnd = streamBase + 0x11800;
 
         PauseMenu.firstBufferEnd = firstEnd;
         vu1_bufSize = 0x60000;
@@ -277,14 +278,14 @@ void FrontEnd_UpdateMenu(void)
     PauseMenu.savedTextureStart = GSbase;
 
     if (PauseMenu.state == PAUSE_STATE_MAP || PauseMenu.state == PAUSE_STATE_TRAVEL_MAP) {
-        int clut = PauseMenu.savedTextureStart + 0x40000;
+        int32_t clut = PauseMenu.savedTextureStart + 0x40000;
 
         Map.imageVram = PauseMenu.savedTextureStart;
         Map.clutVram = clut;
         GSbase = clut + 0x400;
 
         for (slotIndex = 0; slotIndex < 4; slotIndex++) {
-            int vram = GSbase;
+            int32_t vram = GSbase;
 
             Map.textureVram[slotIndex] = vram;
             GSbase = vram + 0x4000;
@@ -292,8 +293,8 @@ void FrontEnd_UpdateMenu(void)
     }
 
     else {
-        int *slot;
-        int count;
+        int32_t *slot;
+        int32_t count;
 
         Map.imageVram = 0;
         Map.clutVram = 0;
@@ -319,7 +320,7 @@ void FrontEnd_UpdateMenu(void)
             PauseMenuPageMobys[index] = moby;
 
             if (moby != 0) {
-                int animation;
+                int32_t animation;
 
                 moby->modeBits &= ~NO_UPDATE;
                 PauseMenuPageMobys[index]->pUpdate = UpdateMoby_1138;
@@ -345,13 +346,13 @@ void UpdatePause(void)
     MenuPage *nextPage;
     MenuScreen *screen;
     MenuScreen **screens;
-    int oldDecodeMode;
-    int reverse;
-    int animation;
-    int index;
-    int mobyIndex;
-    int screenIndex;
-    int state;
+    int32_t oldDecodeMode;
+    int32_t reverse;
+    int32_t animation;
+    int32_t index;
+    int32_t mobyIndex;
+    int32_t screenIndex;
+    int32_t state;
 
     PauseMenu.frameCount++;
 
@@ -460,7 +461,7 @@ void UpdatePause(void)
         FrontEnd_UpdateMenu();
 
     if ((mcstate_flags & 1) && FramesSinceStateChange >= 8) {
-        mode_freezeInit(3, (int)PauseMenu.current);
+        mode_freezeInit(3, (int32_t)PauseMenu.current);
         return;
     }
 
@@ -528,7 +529,7 @@ void UpdatePause(void)
 
         for (screenIndex = 0; screenIndex < PAUSE_PAGE_MOBY_COUNT; screenIndex++) {
             if (screens != 0 && screens[screenIndex] != 0 && screens[screenIndex]->update != 0 && screens[screenIndex]->update(screens[screenIndex]) != 0)
-                PauseMenu.closeAction = (unsigned int)(PauseMenu.state - PAUSE_STATE_TRAVEL_MAP) < 2 ? PAUSE_CLOSE_TRAVEL : PAUSE_CLOSE_RESUME;
+                PauseMenu.closeAction = (uint32_t)(PauseMenu.state - PAUSE_STATE_TRAVEL_MAP) < 2 ? PAUSE_CLOSE_TRAVEL : PAUSE_CLOSE_RESUME;
         }
 
         if (PauseMenu.current != 0 && PauseMenu.current->pendingFocus != 0) {
@@ -555,7 +556,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", FrontEnd_DrawMenu
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028D768);
 
-int HudTableHandleExit(MenuScreen *screen)
+int32_t HudTableHandleExit(MenuScreen *screen)
 {
     if (PauseMenu.current->focus != screen)
         return 0;
@@ -575,13 +576,13 @@ int HudTableHandleExit(MenuScreen *screen)
     return 0;
 }
 
-int IconList_Update(MenuScreen *screen)
+int32_t IconList_Update(MenuScreen *screen)
 {
-    int buttons;
-    int previousCursor;
-    int listHeight;
-    int visibleRows;
-    int lastRowOffset;
+    int32_t buttons;
+    int32_t previousCursor;
+    int32_t listHeight;
+    int32_t visibleRows;
+    int32_t lastRowOffset;
 
     if ((padState.hudBitsOn & (PAD_START | PAD_SELECT | PAD_R3)) && !PauseMenu.closeLocked)
         return 1;
@@ -646,16 +647,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028DD20);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawHudTables);
 
-int UpdatePauseMenu(MenuScreen *menu)
+int32_t UpdatePauseMenu(MenuScreen *menu)
 {
-    int focused;
-    int index;
-    int count;
-    int previousSelection;
-    int flags;
-    int buttons;
-    short fadeTimer;
-    short targetIndex;
+    int32_t focused;
+    int32_t index;
+    int32_t count;
+    int32_t previousSelection;
+    int32_t flags;
+    int32_t buttons;
+    int16_t fadeTimer;
+    int16_t targetIndex;
 
     focused = PauseMenu.current->focus == menu;
 
@@ -831,33 +832,33 @@ int UpdatePauseMenu(MenuScreen *menu)
 }
 
 
-int DrawPauseStrings(MenuScreen *menu)
+int32_t DrawPauseStrings(MenuScreen *menu)
 {
-    int focused;
-    unsigned char *glyphs;
-    int fontTextureIndex;
-    int rowHeight;
-    int halfWidth;
-    int maximumTextWidth;
-    int selectionIndex;
-    int fontHeight;
-    int entryCount;
+    int32_t focused;
+    uint8_t *glyphs;
+    int32_t fontTextureIndex;
+    int32_t rowHeight;
+    int32_t halfWidth;
+    int32_t maximumTextWidth;
+    int32_t selectionIndex;
+    int32_t fontHeight;
+    int32_t entryCount;
     MenuTextItem *entryCountCursor;
     MenuTextItem *scanEntry;
-    int entryIndex;
-    int selectedEntry;
-    int enabled;
-    int color;
+    int32_t entryIndex;
+    int32_t selectedEntry;
+    int32_t enabled;
+    int32_t color;
     char *textId;
     char *secondaryText;
-    int x;
-    int y;
-    int textWidth;
-    int flags;
-    int menuWidth;
+    int32_t x;
+    int32_t y;
+    int32_t textWidth;
+    int32_t flags;
+    int32_t menuWidth;
     MenuTextItem *selectedItem;
-    int shadowY;
-    int shadowX;
+    int32_t shadowY;
+    int32_t shadowX;
     fontHeight = 12;
     fontTextureIndex = 1;
     glyphs = FontNormalMetrics;
@@ -922,7 +923,7 @@ int DrawPauseStrings(MenuScreen *menu)
             if (focused) {
                 selectedEntry = menu->data.list.selected == selectionIndex;
             }
-            selectedItem = (MenuTextItem *)((unsigned int)(entryIndex * sizeof(MenuTextItem)) + (unsigned int)menu->data.list.items);
+            selectedItem = (MenuTextItem *)((uint32_t)(entryIndex * sizeof(MenuTextItem)) + (uint32_t)menu->data.list.items);
             enabled = selectedItem->action != 0;
             if (menu->data.list.flags & 2) {
                 color = 0x80FFA888;
@@ -979,7 +980,7 @@ int DrawPauseStrings(MenuScreen *menu)
     return 2;
 }
 
-int GetMenuFadeColor(int timer, int first, int second)
+int32_t GetMenuFadeColor(int32_t timer, int32_t first, int32_t second)
 {
     if (timer < 0)
         timer = 0;
@@ -1001,7 +1002,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuButton_Update
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_0028F7A0);
 
-int MapPage_OnExit(void)
+int32_t MapPage_OnExit(void)
 {
     if (musicGlobals.read_state == 0) {
         if (Map.loadingSlot != -1) {
@@ -1028,27 +1029,27 @@ extern WadEntry MapArchives[];
 extern WadEntry MapArchivesShifted[];
 extern MenuPage MenuPageMapDetails;
 
-int MapPage_Update(MenuScreen *screen)
+int32_t MapPage_Update(MenuScreen *screen)
 {
-    int previousLevel;
-    int levelIndex;
-    int nextLevel;
-    int mapId;
-    int slot;
-    int evictedSlot;
+    int32_t previousLevel;
+    int32_t levelIndex;
+    int32_t nextLevel;
+    int32_t mapId;
+    int32_t slot;
+    int32_t evictedSlot;
     MapImageHeader *header;
-    unsigned char *palette;
-    unsigned char *pixels;
-    unsigned char *maskBuffer;
-    unsigned char *headerBase;
-    unsigned char *maskData;
-    unsigned char *textureBlock;
-    unsigned char *textureBase;
-    unsigned char *secondPixels;
-    unsigned char *thirdPixels;
-    int freeSlot;
-    int nextMap;
-    int currentId;
+    uint8_t *palette;
+    uint8_t *pixels;
+    uint8_t *maskBuffer;
+    uint8_t *headerBase;
+    uint8_t *maskData;
+    uint8_t *textureBlock;
+    uint8_t *textureBase;
+    uint8_t *secondPixels;
+    uint8_t *thirdPixels;
+    int32_t freeSlot;
+    int32_t nextMap;
+    int32_t currentId;
     WadEntry *archive;
 
     Map_UpdateZoomPan();
@@ -1124,12 +1125,12 @@ int MapPage_Update(MenuScreen *screen)
 
         WadDecompress(Map.cacheBuffers[slot], Map.header);
         header = Map.header;
-        pixels = (unsigned char *)header + header->pixelsOffset;
-        palette = (unsigned char *)header + header->paletteOffset;
-        maskBuffer = (unsigned char *)Menu_AllocStreamBuffer(0);
+        pixels = (uint8_t *)header + header->pixelsOffset;
+        palette = (uint8_t *)header + header->paletteOffset;
+        maskBuffer = (uint8_t *)Menu_AllocStreamBuffer(0);
 
         if (maskBuffer != 0) {
-            headerBase = (unsigned char *)Map.header;
+            headerBase = (uint8_t *)Map.header;
             maskData = headerBase + header->maskOffset + 8;
 
             if (Map.level == Level)
@@ -1137,7 +1138,7 @@ int MapPage_Update(MenuScreen *screen)
 
             else {
                 if (LevelVisited[Map.level] != 0)
-                    Map_DecompressMapImage(maskBuffer, (unsigned char *)MapRevealMasks + (Map.level << 11), (int)(headerBase + header->coverageOffset));
+                    Map_DecompressMapImage(maskBuffer, (uint8_t *)MapRevealMasks + (Map.level << 11), (int32_t)(headerBase + header->coverageOffset));
 
                 else
                     Map_DecodeLayer(maskBuffer, maskData, maskData, headerBase);
@@ -1147,7 +1148,7 @@ int MapPage_Update(MenuScreen *screen)
         }
 
         if (!(screen->data.map.flags & MENU_MAP_NO_TEXTURE_UPLOAD)) {
-            textureBase = (unsigned char *)Map.header;
+            textureBase = (uint8_t *)Map.header;
             textureBlock = textureBase + header->textureOffsets[0];
             secondPixels = textureBase + header->textureOffsets[1] + 0x420;
             thirdPixels = textureBase + header->textureOffsets[2] + 0x420;
@@ -1235,9 +1236,9 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002904A0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002904D0);
 
-void Menu_InitStreamBuffers(int reset);
+void Menu_InitStreamBuffers(int32_t reset);
 
-int MenuText_OnEnterResetBuffers(void)
+int32_t MenuText_OnEnterResetBuffers(void)
 {
     Menu_InitStreamBuffers(1);
     return 0;
@@ -1253,14 +1254,14 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00290B70);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00290BF8);
 
-int MusicWidget_OnEnter(MusicWidget *widget)
+int32_t MusicWidget_OnEnter(MusicWidget *widget)
 {
     Menu_InitStreamBuffers(1);
     widget->previousHelpMessages = 0;
     widget->previousHelpSize = 0;
 
-    for (int bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
-        if (MenuStreamBuffers[bufferIndex].data && (unsigned int)MenuStreamBuffers[bufferIndex].data < (unsigned int)PauseMenu.streamBufferBase)
+    for (int32_t bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
+        if (MenuStreamBuffers[bufferIndex].data && (uint32_t)MenuStreamBuffers[bufferIndex].data < (uint32_t)PauseMenu.streamBufferBase)
             MenuStreamBuffers[bufferIndex].flags |= MENU_STREAM_BUSY;
     }
 
@@ -1277,7 +1278,7 @@ int MusicWidget_OnEnter(MusicWidget *widget)
     return 0;
 }
 
-int MusicWidget_OnExit(MusicWidget *widget)
+int32_t MusicWidget_OnExit(MusicWidget *widget)
 {
     if (CdReadActive[0] && widget->state == 1)
         music_StopLoad();
@@ -1289,7 +1290,7 @@ int MusicWidget_OnExit(MusicWidget *widget)
     return 0;
 }
 
-int MusicWidget_Update(MusicWidget *widget)
+int32_t MusicWidget_Update(MusicWidget *widget)
 {
     switch (widget->state) {
     case 0:
@@ -1303,18 +1304,18 @@ int MusicWidget_Update(MusicWidget *widget)
 
     case 1:
         if (musicGlobals.read_state == 0) {
-            int *archive = (int *)PauseMenu.helpTextBuffer;
-            int *language = (int *)((char *)archive + archive[gameLanguage]);
-            int messageCount = *language++;
-            int byteCount = *language++;
+            int32_t *archive = (int32_t *)PauseMenu.helpTextBuffer;
+            int32_t *language = (int32_t *)((char *)archive + archive[gameLanguage]);
+            int32_t messageCount = *language++;
+            int32_t byteCount = *language++;
 
             FastMemCopy32(archive, language, ((byteCount + 3) & ~3) - 8);
             widget->previousHelpMessages = HelpMsgs;
             widget->previousHelpSize = Help.num_message;
             Help.num_message = messageCount;
             HelpMsgs = (HelpMsg *)PauseMenu.helpTextBuffer;
-            for (int index = 0; index < Help.num_message; index++) {
-                int delta = (int)HelpMsgs - 8;
+            for (int32_t index = 0; index < Help.num_message; index++) {
+                int32_t delta = (int32_t)HelpMsgs - 8;
 
                 HelpMsgs[index].text += delta;
             }
@@ -1332,25 +1333,25 @@ int MusicWidget_Update(MusicWidget *widget)
     return 0;
 }
 
-int DrawSkillPointsFrame(MenuScreen *menu)
+int32_t DrawSkillPointsFrame(MenuScreen *menu)
 {
     enum {
         MENU_LIST_FONT_TEXTURE_NORMAL = 1, MENU_LIST_FONT_TEXTURE_SMALL = 2, MENU_LIST_FONT_TEXTURE_LARGE = 3 };
-    int fontSize;
-    int fontKind;
-    int focused;
-    unsigned char *font;
-    int itemCount;
+    int32_t fontSize;
+    int32_t fontKind;
+    int32_t focused;
+    uint8_t *font;
+    int32_t itemCount;
     MenuTextItem *itemCountCursor;
-    int rowHeight;
-    unsigned long glyphTexture;
-    int rowIndex;
-    int selected;
-    int enabled;
-    int color;
+    int32_t rowHeight;
+    uint64_t glyphTexture;
+    int32_t rowIndex;
+    int32_t selected;
+    int32_t enabled;
+    int32_t color;
     char *text;
-    int rowBottom;
-    int y;
+    int32_t rowBottom;
+    int32_t y;
 
     fontSize = 12;
     fontKind = MENU_LIST_FONT_TEXTURE_NORMAL;
@@ -1454,11 +1455,11 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuButton_Draw);
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002917D8);
 
 // Which preview mobys MenuHero_Draw draws.
-extern int MenuHeroDrawEnabled[24];
+extern int32_t MenuHeroDrawEnabled[24];
 
-int MenuHero_Draw(MenuHeroState *hero)
+int32_t MenuHero_Draw(MenuHeroState *hero)
 {
-    int index;
+    int32_t index;
 
     for (index = 0; index < 24; index++) {
         if (hero->mobys[index] == 0)
@@ -1470,7 +1471,7 @@ int MenuHero_Draw(MenuHeroState *hero)
         if (MenuHeroDrawEnabled[index] == 0)
             continue;
 
-        if (index == 7 && (short)hero->mobys[7]->oClass == OCLASS_MINE_74) {
+        if (index == 7 && (int16_t)hero->mobys[7]->oClass == OCLASS_MINE_74) {
             MobyInstance *source = hero->mobys[0];
 
             if (source->updateId != source->animationId)
@@ -1487,7 +1488,7 @@ int MenuHero_Draw(MenuHeroState *hero)
         case 11:
         case 12:
             // Read as one doubleword from the animation frames: the hero playing animation 0x99 between frames 0x4D and 0x91 hides these.
-            if ((*(unsigned long *)&hero->mobys[0]->previousAnimationFrame & 0xFFFF0000UL) == 0x99990000UL && hero->mobys[0]->previousAnimationFrame >= 0x4D && hero->mobys[0]->previousAnimationFrame < 0x92)
+            if ((*(uint64_t *)&hero->mobys[0]->previousAnimationFrame & 0xFFFF0000UL) == 0x99990000UL && hero->mobys[0]->previousAnimationFrame >= 0x4D && hero->mobys[0]->previousAnimationFrame < 0x92)
                 continue;
 
             break;
@@ -1505,24 +1506,24 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00291938);
 
 MobyInstance *Menu_DeleteMoby(MobyInstance *moby);
 
-int ItemView_OnExit(ItemViewWidget *widget)
+int32_t ItemView_OnExit(ItemViewWidget *widget)
 {
     widget->moby = Menu_DeleteMoby(widget->moby);
     widget->otherMoby = Menu_DeleteMoby(widget->moby);
     return 0;
 }
 
-int ItemView_Update(MenuScreen *screen)
+int32_t ItemView_Update(MenuScreen *screen)
 {
     MenuScreen *grid = PauseMenu.current->focus;
-    int item = grid->data.grid.cells[grid->data.grid.selectedCell].itemId;
-    short currentClass;
+    int32_t item = grid->data.grid.cells[grid->data.grid.selectedCell].itemId;
+    int16_t currentClass;
     if (screen->data.preview.moby != 0)
         currentClass = screen->data.preview.moby->oClass;
     else
         currentClass = -1;
 
-    short wanted = Gadgets[item].previewOClass;
+    int16_t wanted = Gadgets[item].previewOClass;
     if (wanted != -1 && currentClass == -1) {
         MobyInstance *moby = Menu_CreateMoby(wanted);
         if (moby != 0) {
@@ -1555,7 +1556,7 @@ int ItemView_Update(MenuScreen *screen)
     return 0;
 }
 
-int ItemView_Draw(MenuScreen *screen)
+int32_t ItemView_Draw(MenuScreen *screen)
 {
     MenuScreen *grid = PauseMenu.current->focus;
     if (UnlockableItems[grid->data.grid.cells[grid->data.grid.selectedCell].itemId] == 0)
@@ -1587,10 +1588,10 @@ void ItemView_SpinMobyUpdate(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", WeaponView_Update);
 
-int WeaponView_Draw(ItemViewWidget *widget)
+int32_t WeaponView_Draw(ItemViewWidget *widget)
 {
     MenuScreen *menu = PauseMenu.current->focus;
-    int item = menu->data.weapons.items[menu->data.weapons.selected].item;
+    int32_t item = menu->data.weapons.items[menu->data.weapons.selected].item;
     if (!UnlockableItems[item])
         return 0;
     if (widget->moby)
@@ -1604,8 +1605,8 @@ void WeaponView_MobyUpdate(MobyInstance *moby)
 {
     WeaponViewVars *vars = (WeaponViewVars *)moby->pVar;
     WeaponViewBinding *binding = vars->binding;
-    int item = vars->item;
-    int flags = binding->flags;
+    int32_t item = vars->item;
+    int32_t flags = binding->flags;
 
     moby->rotation.z = binding->rotation;
 
@@ -1630,7 +1631,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002921D0);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PlanetInfo_Draw);
 
-int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget)
+int32_t GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget)
 {
     MobyInstance *moby = Menu_CreateMoby(OCLASS_GOLD_BOLT);
     if (moby) {
@@ -1649,7 +1650,7 @@ int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget)
 
 MobyInstance *Menu_DeleteMoby(MobyInstance *moby);
 
-int GoldBoltWidget_DeleteMoby(GoldBoltWidget *widget)
+int32_t GoldBoltWidget_DeleteMoby(GoldBoltWidget *widget)
 {
     widget->moby = Menu_DeleteMoby(widget->moby);
     return 0;
@@ -1669,7 +1670,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ItemInfo_DrawCost
 void DrawMapFrame(void);
 enum { MAP_ALPHA_BLEND = 0x44, MAP_DRAW_RESULT = 8 };
 
-int MapPage_Draw(void)
+int32_t MapPage_Draw(void)
 {
     VU1_addGSregister(GS_REG_ALPHA_1, MAP_ALPHA_BLEND);
     VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL);
@@ -1680,7 +1681,7 @@ int MapPage_Draw(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapMenu_DrawOptions);
 
-int ExitSelectPrompt_Draw(void)
+int32_t ExitSelectPrompt_Draw(void)
 {
     VU1_addGSregister(0x42, 0x44);
     VU1_addGSregister(0x47, 0xb);
@@ -1693,7 +1694,7 @@ int ExitSelectPrompt_Draw(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawMissionsFrame);
 
-void DrawFlatOverlay(int x, int y, int selected)
+void DrawFlatOverlay(int32_t x, int32_t y, int32_t selected)
 {
     Hud_DrawFlatRectFixed(x - 5, y - 5, x + 5, y + 5, 0x80FFA888UL, 0);
     Hud_DrawFlatRectFixed(x - 4, y - 4, x + 4, y + 4, MenuMapMarkerColor, 0);
@@ -1703,7 +1704,7 @@ void DrawFlatOverlay(int x, int y, int selected)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_Update);
 
-int ImageWidget_Draw(ImageWidget *widget)
+int32_t ImageWidget_Draw(ImageWidget *widget)
 {
     if (widget->image < 2)
         return 0;
@@ -1713,7 +1714,7 @@ int ImageWidget_Draw(ImageWidget *widget)
     return 0x10;
 }
 
-int ImageWidget_OnEnter(ImageWidget *widget)
+int32_t ImageWidget_OnEnter(ImageWidget *widget)
 {
     widget->image = 0;
     widget->streamBuffers[0] = Menu_AllocStreamBuffer(widget->flags & MENU_IMAGE_FORCE_LARGE_STREAM);
@@ -1732,7 +1733,7 @@ int ImageWidget_OnEnter(ImageWidget *widget)
 
 void *Menu_FreeStreamBuffer(void *buffer);
 
-int ImageWidget_OnExit(ImageWidget *widget)
+int32_t ImageWidget_OnExit(ImageWidget *widget)
 {
     widget->streamBuffers[0] = Menu_FreeStreamBuffer(widget->streamBuffers[0]);
     widget->streamBuffers[1] = Menu_FreeStreamBuffer(widget->streamBuffers[1]);
@@ -1745,17 +1746,17 @@ int ImageWidget_OnExit(ImageWidget *widget)
 
 // Start of each language's resources in a language-dependent menu stream.
 struct MenuLanguageOffsets {
-    int offsets[6];
+    int32_t offsets[6];
 };
 
 extern const MenuLanguageOffsets MenuStreamLanguageOffsets;
 const MenuLanguageOffsets MenuStreamLanguageOffsets = { { 0, 0, 12, 36, 48, 24 } };
 
-int UpdateOptionsMenus(MenuScreen *widget)
+int32_t UpdateOptionsMenus(MenuScreen *widget)
 {
     MenuLanguageOffsets languageOffsets;
-    int selectFlags;
-    int resource;
+    int32_t selectFlags;
+    int32_t resource;
 
     selectFlags = widget->data.stream.flags;
     widget->data.stream.elapsedFrames = widget->data.stream.elapsedFrames + 1;
@@ -1842,10 +1843,10 @@ int UpdateOptionsMenus(MenuScreen *widget)
         if (buffer != 0 && CdReadActive[0] == 0) {
             if (widget->data.stream.entries[resource].length != 0) {
                 char *readAddress = (char *)buffer;
-                int started;
+                int32_t started;
 
                 if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
-                    int readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
+                    int32_t readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
 
                     widget->data.stream.readOffset = readOffset;
                     readAddress += readOffset;
@@ -1877,7 +1878,7 @@ int UpdateOptionsMenus(MenuScreen *widget)
         if (CdReadActive[0] == 0) {
             if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
                 void **readBuffer = &widget->data.stream.buffers[0];
-                int secondBuffer = widget->data.stream.state == MENU_STREAM_WAIT_SECOND;
+                int32_t secondBuffer = widget->data.stream.state == MENU_STREAM_WAIT_SECOND;
                 char *data;
 
                 readBuffer += secondBuffer;
@@ -1909,10 +1910,10 @@ int UpdateOptionsMenus(MenuScreen *widget)
                 else if (CdReadActive[0] == 0) {
                     if (widget->data.stream.entries[resource].length != 0) {
                         char *readAddress = (char *)buffer;
-                        int started;
+                        int32_t started;
 
                         if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
-                            int readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
+                            int32_t readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
 
                             widget->data.stream.readOffset = readOffset;
                             readAddress += readOffset;
@@ -1953,10 +1954,10 @@ int UpdateOptionsMenus(MenuScreen *widget)
                 else if (CdReadActive[0] == 0) {
                     if (widget->data.stream.entries[resource].length != 0) {
                         char *readAddress = (char *)buffer;
-                        int started;
+                        int32_t started;
 
                         if (widget->data.stream.flags & MENU_STREAM_COMPRESSED) {
-                            int readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
+                            int32_t readOffset = Menu_GetStreamBufferSize(buffer) - (widget->data.stream.entries[resource].length << 11);
 
                             widget->data.stream.readOffset = readOffset;
                             readAddress += readOffset;
@@ -1990,7 +1991,7 @@ int UpdateOptionsMenus(MenuScreen *widget)
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_DrawWithText);
 
 // Streams the two controls help images in one after the other; the state counts up to 4 when both are loaded.
-int HelpControls_Update(ImageWidget *widget)
+int32_t HelpControls_Update(ImageWidget *widget)
 {
     switch (widget->image) {
         case 0:
@@ -2039,14 +2040,14 @@ int HelpControls_Update(ImageWidget *widget)
     return 0;
 }
 
-unsigned long QueuePifLoad(PifHeader *pif);
-int HelpControls_Draw(ImageWidget *widget)
+uint64_t QueuePifLoad(PifHeader *pif);
+int32_t HelpControls_Draw(ImageWidget *widget)
 {
     if (widget->image < 4)
         return 0;
-    unsigned long color = 0x80808080UL;
+    uint64_t color = 0x80808080UL;
     FlipAndExploreTimersVU1(0);
-    unsigned long tex0 = QueuePifLoad((PifHeader *)widget->streamBuffers[0]);
+    uint64_t tex0 = QueuePifLoad((PifHeader *)widget->streamBuffers[0]);
     DrawSprite(0, 0, 256, 256, 0, 0, 256, 256, color, tex0);
     tex0 = QueuePifLoad((PifHeader *)widget->streamBuffers[1]);
     DrawSprite(256, 0, 256, 256, 0, 0, 256, 256, color, tex0);
@@ -2068,12 +2069,12 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawCameraSetting
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295000);
 
-int GoldWeapons_OnEnter(void)
+int32_t GoldWeapons_OnEnter(void)
 {
-    int count = 0;
+    int32_t count = 0;
 
-    for (int candidate = 0; candidate < 14; candidate++) {
-        int item;
+    for (int32_t candidate = 0; candidate < 14; candidate++) {
+        int32_t item;
 
         if (candidate < 6)
             item = GoldWeaponItemsA[candidate].item;
@@ -2112,16 +2113,16 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295208);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295310);
 
-void DrawGalaxyMap(int left, int right, int top, int bottom);
+void DrawGalaxyMap(int32_t left, int32_t right, int32_t top, int32_t bottom);
 enum { MENU_WIDGET_DRAW_CLIPPED = 2 };
 
-int Menu_SetClipRect(MenuClipWidget *widget)
+int32_t Menu_SetClipRect(MenuClipWidget *widget)
 {
     DrawGalaxyMap(widget->x, widget->x + widget->width, widget->y, widget->y + widget->height);
     return MENU_WIDGET_DRAW_CLIPPED;
 }
 
-int PlanetSelect_Update(MenuScreen *menu)
+int32_t PlanetSelect_Update(MenuScreen *menu)
 {
     if (padState.hudBitsOn & PAD_TRIANGLE) {
         if (PauseMenu.current->back != 0)
@@ -2152,14 +2153,14 @@ int PlanetSelect_Update(MenuScreen *menu)
     return 0;
 }
 
-int MessageBox_OnEnter(MessageBoxWidget *widget)
+int32_t MessageBox_OnEnter(MessageBoxWidget *widget)
 {
     PauseMenu.current->confirmed = 0;
     widget->streamBuffer = Menu_AllocStreamBuffer(0);
     return 0;
 }
 
-int MessageBox_OnExit(MessageBoxWidget *widget)
+int32_t MessageBox_OnExit(MessageBoxWidget *widget)
 {
     widget->streamBuffer = Menu_FreeStreamBuffer(widget->streamBuffer);
     return 0;
@@ -2171,7 +2172,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MessageBox_Draw);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295730);
 
-int MenuCycle30_Update(MenuCycle30Widget *widget)
+int32_t MenuCycle30_Update(MenuCycle30Widget *widget)
 {
     if ((padState.hudBitsOn & (PAD_START | PAD_SELECT | PAD_R3)) && !PauseMenu.closeLocked)
         return 1;
@@ -2182,7 +2183,7 @@ int MenuCycle30_Update(MenuCycle30Widget *widget)
         else if (!PauseMenu.closeLocked)
             return -1;
     }
-    int old = widget->selected;
+    int32_t old = widget->selected;
     if (padState.bitsOn & PAD_CROSS)
         widget->selected = (old + 1) % 30;
     else if (padState.bitsOn & PAD_CIRCLE)
@@ -2192,7 +2193,7 @@ int MenuCycle30_Update(MenuCycle30Widget *widget)
     return 0;
 }
 
-int MenuCycle12_Update(MenuCycle12Widget *widget)
+int32_t MenuCycle12_Update(MenuCycle12Widget *widget)
 {
     if ((padState.hudBitsOn & (PAD_START | PAD_SELECT | PAD_R3)) && !PauseMenu.closeLocked)
         return 1;
@@ -2215,10 +2216,10 @@ int MenuCycle12_Update(MenuCycle12Widget *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuIconText_Draw);
 
-int LevelFilter_Draw(MenuScreen *screen)
+int32_t LevelFilter_Draw(MenuScreen *screen)
 {
     MenuScreen *list = PauseMenu.current->focus;
-    int level = list->data.list.items[list->data.list.selected].param.value;
+    int32_t level = list->data.list.items[list->data.list.selected].param.value;
 
     FlipAndExploreTimersVU1(0);
 
@@ -2235,17 +2236,17 @@ int LevelFilter_Draw(MenuScreen *screen)
 }
 
 extern char DrekDefeatSavePage[];
-extern int GoodiesMenuUnlocked;
-void PrepareChallengeModeSave(int level);
+extern int32_t GoodiesMenuUnlocked;
+void PrepareChallengeModeSave(int32_t level);
 void ClearCheckpointData(void);
 
 // The screen after the Drek defeat: circle leaves it (through the save prompt when the card is
 // ready), cross reloads the save, keeping the Veldin 2 gold bolts and the skill point flag.
-int ShowScreenAfterDrekDefeat(void)
+int32_t ShowScreenAfterDrekDefeat(void)
 {
     if (padState.bitsOn & PAD_CIRCLE) {
         if (mc_state == CS_GOOD_SAVE || mc_state == CS_NEWCARD)
-            pauseActionList[0] = (int)DrekDefeatSavePage;
+            pauseActionList[0] = (int32_t)DrekDefeatSavePage;
 
         else {
             PrepareChallengeModeSave(-1);
@@ -2255,16 +2256,16 @@ int ShowScreenAfterDrekDefeat(void)
     }
 
     else if (padState.bitsOn & PAD_CROSS) {
-        unsigned char goldBolts[4];
-        unsigned char skillPoint = SkillPointFlags[0x1D];
+        uint8_t goldBolts[4];
+        uint8_t skillPoint = SkillPointFlags[0x1D];
 
-        for (int index = 0; index < 4; index++)
+        for (int32_t index = 0; index < 4; index++)
             goldBolts[index] = GoldBoltFlags[18][index];
 
         memcard_RestoreGame(PauseMenu.saveSlot);
         SkillPointFlags[0x1D] = skillPoint;
 
-        for (int index = 0; index < 4; index++)
+        for (int32_t index = 0; index < 4; index++)
             GoldBoltFlags[18][index] = goldBolts[index];
 
         GoodiesMenuUnlocked = 1;
@@ -2285,20 +2286,20 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SecretMenu_Update
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SecretMenu_Draw);
 
 // Unused: two lines of text, each with an icon, for a completed game.
-int DrawUnusedCompletedGameFrame(MenuScreen *menu)
+int32_t DrawUnusedCompletedGameFrame(MenuScreen *menu)
 {
     FontWindow window;
     FontWindow initialWindow;
-    short endY;
+    int16_t endY;
 
     memset(&initialWindow, 0, sizeof(initialWindow));
-    int firstY = 4;
+    int32_t firstY = 4;
     initialWindow.win_bot = menu->height;
     initialWindow.win_right = menu->width;
     initialWindow.line_spacing = 0x10;
 
     window = initialWindow;
-    short textX = 0x18;
+    int16_t textX = 0x18;
     FlipAndExploreTimersVU1(0);
     Hud_DrawTexQuad(HudTex_GetFrame(0xE99A, 6), 4, 0xC, 0x10, 0x10, 0x80);
 
@@ -2317,9 +2318,9 @@ int DrawUnusedCompletedGameFrame(MenuScreen *menu)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Draw_GameCompletedFrame);
 
-int SaveSlotInfo_Draw(MenuScreen *screen)
+int32_t SaveSlotInfo_Draw(MenuScreen *screen)
 {
-    int level = g_memcard.memcards[0].info[PauseMenu.current->focus->data.save.slot].level;
+    int32_t level = g_memcard.memcards[0].info[PauseMenu.current->focus->data.save.slot].level;
     FlipAndExploreTimersVU1(0);
     if (g_memcard.stage < MC_STAGE_FORMAT && g_memcard.nextstage < 0 && g_memcard.memcards[0].type == 2) {
         if (level == -1) {
@@ -2334,9 +2335,9 @@ int SaveSlotInfo_Draw(MenuScreen *screen)
     return 2;
 }
 
-void *Menu_AllocStreamBuffer(int flags);
+void *Menu_AllocStreamBuffer(int32_t flags);
 
-int SaveLoad_OnEnter(SaveLoadWidget *widget)
+int32_t SaveLoad_OnEnter(SaveLoadWidget *widget)
 {
     Menu_InitStreamBuffers(1);
     widget->streamBuffer = Menu_AllocStreamBuffer(0);
@@ -2345,7 +2346,7 @@ int SaveLoad_OnEnter(SaveLoadWidget *widget)
     return 0;
 }
 
-int SaveLoad_OnExit(SaveLoadWidget *widget)
+int32_t SaveLoad_OnExit(SaveLoadWidget *widget)
 {
     widget->streamBuffer = Menu_FreeStreamBuffer(widget->streamBuffer);
     return 0;
@@ -2363,9 +2364,9 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawTVTextures);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SpawnHeroInMenu);
 
-int UpdateAfterEquipGadget(MenuHeroState *hero)
+int32_t UpdateAfterEquipGadget(MenuHeroState *hero)
 {
-    for (int slot = 0; slot < 24; slot++)
+    for (int32_t slot = 0; slot < 24; slot++)
         hero->mobys[slot] = Menu_DeleteMoby(hero->mobys[slot]);
 
     PauseMenu.streamBuffers[0] = Menu_FreeStreamBuffer(PauseMenu.streamBuffers[0]);
@@ -2375,35 +2376,35 @@ int UpdateAfterEquipGadget(MenuHeroState *hero)
     PauseMenu.readBufferIndex = 0;
     MenuHero_SetupMobyList();
 
-    for (int slot = 0; slot < 3; slot++)
+    for (int32_t slot = 0; slot < 3; slot++)
         PauseMenu.previewBuffers[slot] = Menu_FreeStreamBuffer(PauseMenu.previewBuffers[slot]);
 
     return 0;
 }
 
-int MenuHero_Update(MenuHeroState *hero)
+int32_t MenuHero_Update(MenuHeroState *hero)
 {
     MobyInstance *moby;
-    int previousPrimaryClass;
-    int previousSecondaryClass;
-    int previousPairedClass;
-    int previousExtraClass;
-    int previousPersuaderClass;
-    int previousMapperClass;
-    int previousClass;
-    int requestedClass;
-    int primaryClass;
-    int primaryItem;
-    int loadedItem;
-    int droneIndex;
-    int velocityOffset;
+    int32_t previousPrimaryClass;
+    int32_t previousSecondaryClass;
+    int32_t previousPairedClass;
+    int32_t previousExtraClass;
+    int32_t previousPersuaderClass;
+    int32_t previousMapperClass;
+    int32_t previousClass;
+    int32_t requestedClass;
+    int32_t primaryClass;
+    int32_t primaryItem;
+    int32_t loadedItem;
+    int32_t droneIndex;
+    int32_t velocityOffset;
     float *droneOffset;
-    int primaryClassLoaded;
+    int32_t primaryClassLoaded;
     MobyInstance **droneSlot;
 
     loadedItem = 0;
     moby = hero->primaryItemMoby;
-    previousPrimaryClass = (moby != 0) ? (short)moby->oClass : -1;
+    previousPrimaryClass = (moby != 0) ? (int16_t)moby->oClass : -1;
     primaryItem = PauseMenu.equippedItems[0];
     primaryClass = Gadgets[primaryItem].oClass;
     primaryClassLoaded = primaryClass == PauseMenu.loadedItemClass;
@@ -2423,7 +2424,7 @@ int MenuHero_Update(MenuHeroState *hero)
         PauseMenu.modelRefBuffer = MobyRefBuffer;
         PauseMenu.modelClass = primaryClass;
         PauseMenu.lastModelRefBuffer = MobyRefBuffer;
-        MobyClasses[(unsigned char)MobyClassLookup[primaryClass]]->soundCount = 0;
+        MobyClasses[(uint8_t)MobyClassLookup[primaryClass]]->soundCount = 0;
         moby = Menu_CreateMoby(primaryClass);
 
         if (moby != 0) {
@@ -2448,7 +2449,7 @@ int MenuHero_Update(MenuHeroState *hero)
     }
 
     moby = hero->secondaryItemMoby;
-    previousSecondaryClass = (moby != 0) ? (short)moby->oClass : -1;
+    previousSecondaryClass = (moby != 0) ? (int16_t)moby->oClass : -1;
     requestedClass = Gadgets[PauseMenu.equippedItems[2]].oClass;
 
     if (previousSecondaryClass != requestedClass) {
@@ -2469,7 +2470,7 @@ int MenuHero_Update(MenuHeroState *hero)
     }
 
     moby = hero->pairedItemMobys[0];
-    previousPairedClass = (moby != 0) ? (short)moby->oClass : -1;
+    previousPairedClass = (moby != 0) ? (int16_t)moby->oClass : -1;
     requestedClass = Gadgets[PauseMenu.equippedItems[1]].oClass;
 
     if (previousPairedClass != requestedClass) {
@@ -2512,7 +2513,7 @@ int MenuHero_Update(MenuHeroState *hero)
     }
 
     moby = hero->extraItemMoby;
-    previousExtraClass = (moby != 0) ? (short)moby->oClass : -1;
+    previousExtraClass = (moby != 0) ? (int16_t)moby->oClass : -1;
     requestedClass = Gadgets[PauseMenu.equippedItems[3]].oClass;
 
     if (previousExtraClass != requestedClass) {
@@ -2526,7 +2527,7 @@ int MenuHero_Update(MenuHeroState *hero)
                 moby->pUpdate = MenuHero_MobyUpdateD;
                 moby->modeBits = NO_POST_UPDATE;
 
-                if ((short)moby->oClass == OCLASS_HELIPACK_607) {
+                if ((int16_t)moby->oClass == OCLASS_HELIPACK_607) {
                     if (moby->animationId != 6)
                         MB_SetAnimation(moby, 6, 0, 10);
 
@@ -2539,7 +2540,7 @@ int MenuHero_Update(MenuHeroState *hero)
     }
 
     moby = hero->persuaderMoby;
-    previousPersuaderClass = (moby != 0) ? (short)moby->oClass : -1;
+    previousPersuaderClass = (moby != 0) ? (int16_t)moby->oClass : -1;
     requestedClass = UnlockableItems[GADGET_PERSUADER] ? OCLASS_PERSUADER_407 : -1;
 
     if (previousPersuaderClass != requestedClass) {
@@ -2559,7 +2560,7 @@ int MenuHero_Update(MenuHeroState *hero)
     }
 
     moby = hero->mapperMoby;
-    previousMapperClass = (moby != 0) ? (short)moby->oClass : -1;
+    previousMapperClass = (moby != 0) ? (int16_t)moby->oClass : -1;
     requestedClass = UnlockableItems[GADGET_MAPOMATIC] ? OCLASS_MAPPER : -1;
 
     if (previousMapperClass != requestedClass) {
@@ -2579,7 +2580,7 @@ int MenuHero_Update(MenuHeroState *hero)
     }
 
     moby = hero->magnetizerMoby;
-    previousClass = (moby != 0) ? (short)moby->oClass : -1;
+    previousClass = (moby != 0) ? (int16_t)moby->oClass : -1;
     requestedClass = UnlockableItems[GADGET_BOLT_GRABBER] ? OCLASS_ARMOR_MAGNETIZER : -1;
 
     if (previousClass != requestedClass) {
@@ -2604,7 +2605,7 @@ int MenuHero_Update(MenuHeroState *hero)
 
     do {
         moby = *droneSlot;
-        previousClass = (moby != 0) ? (short)moby->oClass : -1;
+        previousClass = (moby != 0) ? (int16_t)moby->oClass : -1;
         requestedClass = (droneIndex < Hero.droneCount) ? OCLASS_DRONE : -1;
 
         if (previousClass != requestedClass) {
@@ -2614,7 +2615,7 @@ int MenuHero_Update(MenuHeroState *hero)
                 moby = Menu_CreateMoby(requestedClass);
                 velocityOffset = droneIndex * 4;
                 *droneOffset = (droneIndex < Hero.dronesLaunched) ? 0.0f : 3.0f;
-                *(int *)((unsigned char *)MenuDroneVelocities + velocityOffset) = 0;
+                *(int32_t *)((uint8_t *)MenuDroneVelocities + velocityOffset) = 0;
 
                 if (moby != 0) {
                     ((MenuHeroVars *)moby->pVar)->hero = hero;
@@ -2667,7 +2668,7 @@ void MenuHero_MobyUpdateD(MobyInstance *moby)
     Mtx4 bone;
 
     if (moby->animationFlags & MOBY_ANIMATION_ENDED) {
-        if ((short)moby->oClass == 0x25F) {
+        if ((int16_t)moby->oClass == 0x25F) {
             if (moby->updateId == 6) {
                 if (--moby->state == 0) {
                     if (moby->animationId != 1)
@@ -2700,7 +2701,7 @@ void MenuHero_MobyUpdateE(MobyInstance *moby)
     UpdateMobyAnimFrame(moby);
     PostUpdateMoby(moby);
     Mtx4 bone;
-    MB_GetBoneTransformation(parent, (short)moby->oClass == OCLASS_PERSUADER_407 ? 30 : 29, &bone);
+    MB_GetBoneTransformation(parent, (int16_t)moby->oClass == OCLASS_PERSUADER_407 ? 30 : 29, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     FastMtx4Copy(&moby->transform, &bone);
     MB_NormalizeMtx3Columns(&moby->transform);
@@ -2709,9 +2710,9 @@ void MenuHero_MobyUpdateE(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateF);
 
-MobyInstance *Menu_CreateMoby(int oClass)
+MobyInstance *Menu_CreateMoby(int32_t oClass)
 {
-    if ((unsigned char)MobyClassLookup[oClass] == 0xFF)
+    if ((uint8_t)MobyClassLookup[oClass] == 0xFF)
         return 0;
 
     MobyInstance *moby = CreateMoby(oClass);
@@ -2745,7 +2746,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_UnlockLevelW
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00299188);
 
-int Spawn_Moby1957_HelpdeskLady(HelpdeskLadyWidget *widget)
+int32_t Spawn_Moby1957_HelpdeskLady(HelpdeskLadyWidget *widget)
 {
     MobyInstance *moby = Menu_CreateMoby(OCLASS_HELPDESK_LADY_CREDITS);
     widget->state = 0;
@@ -2774,27 +2775,27 @@ int Spawn_Moby1957_HelpdeskLady(HelpdeskLadyWidget *widget)
     return 0;
 }
 
-int GameComplete_OnExit(GameCompleteWidget *widget)
+int32_t GameComplete_OnExit(GameCompleteWidget *widget)
 {
     MobyInstance **moby = widget->mobys;
-    for (int remaining = GAME_COMPLETE_MOBY_COUNT - 1; remaining >= 0; remaining--, moby++)
+    for (int32_t remaining = GAME_COMPLETE_MOBY_COUNT - 1; remaining >= 0; remaining--, moby++)
         *moby = Menu_DeleteMoby(*moby);
     widget->streamBuffer = Menu_FreeStreamBuffer(widget->streamBuffer);
-    if ((unsigned int)((unsigned short)musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
+    if ((uint32_t)((uint16_t)musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
         musicGlobals.speech.status = MUSIC_STATE_STOPPING;
     return 0;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", M1957_Update_GirlwadOnGameComplete);
 
-void DrawMobyListProc(MobyInstance *moby, int count);
+void DrawMobyListProc(MobyInstance *moby, int32_t count);
 enum { MENU_WIDGET_DRAW_COMPLETE = 4 };
 
-int GameComplete_Draw(GameCompleteWidget *widget)
+int32_t GameComplete_Draw(GameCompleteWidget *widget)
 {
     MobyInstance **moby = widget->mobys;
 
-    for (int remaining = GAME_COMPLETE_MOBY_COUNT - 1; remaining >= 0; --remaining, ++moby) {
+    for (int32_t remaining = GAME_COMPLETE_MOBY_COUNT - 1; remaining >= 0; --remaining, ++moby) {
         if (*moby)
             DrawMobyListProc(*moby, 1);
     }
@@ -2808,9 +2809,9 @@ void HelpdeskLady_MobyUpdate(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_InitStreamBuffers);
 
-void *Menu_AllocStreamBuffer(int large)
+void *Menu_AllocStreamBuffer(int32_t large)
 {
-    for (int bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
+    for (int32_t bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
         if ((large ? MenuStreamBuffers[bufferIndex].flags ^ MENU_STREAM_LARGE : MenuStreamBuffers[bufferIndex].flags) & MENU_STREAM_LARGE)
             continue;
 
@@ -2826,7 +2827,7 @@ void *Menu_AllocStreamBuffer(int large)
 
 void *Menu_FreeStreamBuffer(void *buffer)
 {
-    for (int bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
+    for (int32_t bufferIndex = 0; bufferIndex < MENU_STREAM_BUFFER_COUNT; bufferIndex++) {
         if (MenuStreamBuffers[bufferIndex].data == buffer && (MenuStreamBuffers[bufferIndex].flags & MENU_STREAM_BUSY)) {
             if (MenuStreamBuffers[bufferIndex].flags & MENU_STREAM_LOCKED) {
                 MenuStreamBuffers[bufferIndex].flags ^= MENU_STREAM_LOCKED;
@@ -2842,11 +2843,11 @@ void *Menu_FreeStreamBuffer(void *buffer)
     return 0;
 }
 
-int Menu_GetStreamBufferSize(void *data)
+int32_t Menu_GetStreamBufferSize(void *data)
 {
     MenuStreamBuffer *buffer = MenuStreamBuffers;
 
-    for (int slot = 0; slot < MENU_STREAM_BUFFER_COUNT; ++slot, ++buffer) {
+    for (int32_t slot = 0; slot < MENU_STREAM_BUFFER_COUNT; ++slot, ++buffer) {
         if (buffer->data == data) {
             return buffer->flags & MENU_STREAM_LARGE ? 0x4F000 : 0x11800;
         }
@@ -2855,9 +2856,9 @@ int Menu_GetStreamBufferSize(void *data)
     return -1;
 }
 
-int Menu_LockStreamBuffer(void *data)
+int32_t Menu_LockStreamBuffer(void *data)
 {
-    for (int index = 0; index < MENU_STREAM_BUFFER_COUNT; index++) {
+    for (int32_t index = 0; index < MENU_STREAM_BUFFER_COUNT; index++) {
         if (MenuStreamBuffers[index].data == data) {
             MenuStreamBuffers[index].flags |= MENU_STREAM_LOCKED;
             return 0;
@@ -2866,9 +2867,9 @@ int Menu_LockStreamBuffer(void *data)
     return 1;
 }
 
-int Menu_UnlockStreamBuffer(void *data)
+int32_t Menu_UnlockStreamBuffer(void *data)
 {
-    for (int index = 0; index < MENU_STREAM_BUFFER_COUNT; index++) {
+    for (int32_t index = 0; index < MENU_STREAM_BUFFER_COUNT; index++) {
         if (MenuStreamBuffers[index].data == data) {
             MenuStreamBuffers[index].flags &= ~MENU_STREAM_LOCKED;
             return 0;
@@ -2879,9 +2880,9 @@ int Menu_UnlockStreamBuffer(void *data)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadMenuRatchetModel);
 
-int MenuHero_FreeResources(int animation, int triggerMode, int delayFrames, int itemIndex, int itemAnimation, int attachment0Class, int attachment0Animation, int attachment1Class, int attachment1Animation, int attachment2Class, int attachment2Animation, int firstResource, int resourceCount)
+int32_t MenuHero_FreeResources(int32_t animation, int32_t triggerMode, int32_t delayFrames, int32_t itemIndex, int32_t itemAnimation, int32_t attachment0Class, int32_t attachment0Animation, int32_t attachment1Class, int32_t attachment1Animation, int32_t attachment2Class, int32_t attachment2Animation, int32_t firstResource, int32_t resourceCount)
 {
-    int slot = MenuStreamLoadTimer;
+    int32_t slot = MenuStreamLoadTimer;
 
     if (slot >= MENU_PREVIEW_REQUEST_COUNT)
         return -1;
@@ -2907,10 +2908,10 @@ int MenuHero_FreeResources(int animation, int triggerMode, int delayFrames, int 
     return 0;
 }
 
-int MenuHero_LoadAnimSet(void)
+int32_t MenuHero_LoadAnimSet(void)
 {
     // Pops the first request by shifting the queue down.
-    int slot = 1;
+    int32_t slot = 1;
 
     do {
         MenuPreviewRequests[slot - 1] = MenuPreviewRequests[slot];
@@ -2922,7 +2923,7 @@ int MenuHero_LoadAnimSet(void)
     return 0;
 }
 
-int Menu_StopStreamLoad(void)
+int32_t Menu_StopStreamLoad(void)
 {
     if (CdReadActive[0] && PauseMenu.pendingBuffer) {
         music_StopLoad();
@@ -2949,9 +2950,9 @@ void Menu_InitSpriteRect(FontWindow *window, MenuClipWidget *widget)
 
 void MenuHero_SetupMobyList(void)
 {
-    for (int resource = PauseMenu.firstAnimationResource; resource < PauseMenu.firstAnimationResource + PauseMenu.animationResourceCount; resource++) {
+    for (int32_t resource = PauseMenu.firstAnimationResource; resource < PauseMenu.firstAnimationResource + PauseMenu.animationResourceCount; resource++) {
         MenuAnimationResource *entry = &MenuAnimationResources[resource];
-        int classIndex = (unsigned char)MobyClassLookup[entry->oClass];
+        int32_t classIndex = (uint8_t)MobyClassLookup[entry->oClass];
         MobyClass *mobyClass = MobyClasses[classIndex];
         mobyClass->animations[entry->animation] = 0;
     }
@@ -2961,10 +2962,10 @@ void MenuHero_SetupMobyList(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_StashImage);
 
-void SaveGame_SaveMapState(char *buffer, int slot)
+void SaveGame_SaveMapState(char *buffer, int32_t slot)
 {
     memcard_globals *card = &g_memcard;
-    int saving = 1;
+    int32_t saving = 1;
 
     sceCdReadClock(&LastSaveTime);
     sceScfGetLocalTimefromRTC(&LastSaveTime);
@@ -2982,7 +2983,7 @@ void SaveGame_SaveMapState(char *buffer, int slot)
     }
 }
 
-void SaveGame_Write(char *buffer, int slot)
+void SaveGame_Write(char *buffer, int32_t slot)
 {
     memcard_ResetGame();
     sceCdReadClock(&LastSaveTime);
@@ -3003,10 +3004,10 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PrepareChallengeM
 
 void Respawn_IncCounter(void)
 {
-    int previousTime = ElapsedTime;
+    int32_t previousTime = ElapsedTime;
     if (!FrameOverrun) {
-        int period = 50;
-        int nextTime = previousTime + 1;
+        int32_t period = 50;
+        int32_t nextTime = previousTime + 1;
         ElapsedTime = nextTime;
         if (nextTime % period == 0 && videoModePal)
             ElapsedTime = previousTime + 11;
@@ -3015,9 +3016,9 @@ void Respawn_IncCounter(void)
 
 void BeginMenu_InitHudTables(void)
 {
-    int hasSkillPoints15 = MB_CountSkillPoints() >= 15;
-    int hasSkillPoints30 = MB_CountSkillPoints() >= 30;
-    int hasGoldWeapons10 = MB_CountGoldWeapons() >= 10;
+    int32_t hasSkillPoints15 = MB_CountSkillPoints() >= 15;
+    int32_t hasSkillPoints30 = MB_CountSkillPoints() >= 30;
+    int32_t hasGoldWeapons10 = MB_CountGoldWeapons() >= 10;
 
     HudTableItems[5].action = hasSkillPoints15 ? MENU_ITEM_OPEN_PAGE : MENU_ITEM_BACK_SOUND;
     HudTableItems[6].action = hasSkillPoints30 ? MENU_ITEM_OPEN_PAGE : MENU_ITEM_BACK_SOUND;

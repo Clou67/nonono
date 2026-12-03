@@ -1,15 +1,17 @@
 #ifndef STASH_H
 #define STASH_H
 
+#include "stdint.h"
+
 void Stash_Init(void);
 void Stash_InitOnce(void);
 
-int Stash_SendData(void *source, int transferQwords, int reserveQwords, char *comment);
+int32_t Stash_SendData(void *source, int32_t transferQwords, int32_t reserveQwords, char *comment);
 
-int Stash_Upload(void *source, unsigned int slot, int offset, int qwords);
+int32_t Stash_Upload(void *source, uint32_t slot, int32_t offset, int32_t qwords);
 
-int Stash_GetSize(unsigned int slot);
+int32_t Stash_GetSize(uint32_t slot);
 
-int Stash_Copy(void *destination, unsigned int slot, int offset, int qwords, int mode);
+int32_t Stash_Copy(void *destination, uint32_t slot, int32_t offset, int32_t qwords, int32_t mode);
 
 #endif

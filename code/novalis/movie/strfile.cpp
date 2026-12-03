@@ -1,23 +1,24 @@
+#include "stdint.h"
 #include "sce.h"
 #include "strfile.h"
 
-int strFileBegin(StrFile *file, int sector, int fileSize)
+int32_t strFileBegin(StrFile *file, int32_t sector, int32_t fileSize)
 {
     file->sector = sector;
     file->size = fileSize;
     return 1;
 }
 
-int strFileDelete(StrFile *file)
+int32_t strFileDelete(StrFile *file)
 {
     return 1;
 }
 
-int strFileRead(StrFile *file, unsigned char *destination, int size, int asynchronous)
+int32_t strFileRead(StrFile *file, uint8_t *destination, int32_t size, int32_t asynchronous)
 {
-    const int sectorShift = 11;
-    int sectors = size >> sectorShift;
-    int bytesRead = 0;
+    const int32_t sectorShift = 11;
+    int32_t sectors = size >> sectorShift;
+    int32_t bytesRead = 0;
     sceCdRMode mode;
 
     mode.trycount = 100;

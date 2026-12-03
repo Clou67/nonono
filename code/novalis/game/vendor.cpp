@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "gameglobals.h"
 #include "debug.h"
@@ -40,7 +41,7 @@ Vec4 VendorSdata1610D0 __attribute__((section(".sdata"))) = {-0.42f, -0.7f, -0.5
 Vec4 VendorSdata1610E0 __attribute__((section(".sdata"))) = {0.9f, 0.9f, 0.6f, -0.25f};
 Vec4 VendorSdata1610F0 __attribute__((section(".sdata"))) = {4.0f, 0.0f, 0.0f, 0.0f};
 Vec4 VendorSdata161100 __attribute__((section(".sdata"))) = {0.0f, 6.0f, 0.0f, 0.0f};
-int VendorSdata161110[6] __attribute__((section(".sdata"))) = {100, 100, 200, 100, 44, 100};
+int32_t VendorSdata161110[6] __attribute__((section(".sdata"))) = {100, 100, 200, 100, 44, 100};
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", ProjectBoxToScreen);
 
@@ -49,12 +50,12 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", ProjectBoxToScre
 void Vendor_ParseMobySeqs(void)
 {
     void *compressed = (char *)VendorMenu.animationData + 0x80000;
-    int sequence = 0;
+    int32_t sequence = 0;
     FlushCache(0);
     WadDecompress(compressed, VendorMenu.animationData);
     FlushCache(0);
-    MobyClass *mobyClass = MobyClasses[(unsigned char)MobyClassLookup[OCLASS_VENDOR_GUY]];
-    unsigned int *offset = VendorMenu.animationData;
+    MobyClass *mobyClass = MobyClasses[(uint8_t)MobyClassLookup[OCLASS_VENDOR_GUY]];
+    uint32_t *offset = VendorMenu.animationData;
     do {
         if (*offset) {
             mobyClass->animations[sequence] = (MobySeq *)((char *)VendorMenu.animationData + *offset);
@@ -69,7 +70,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", LoadVendorItems)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Spawn_Moby11_Vendor);
 
-void Vendor_RestoreHero(int exitCutsceneCompleted)
+void Vendor_RestoreHero(int32_t exitCutsceneCompleted)
 {
     enum { VENDOR_ACTIVE = 1, CAMERA_RESET_VENDOR = 2, VENDOR_SOUND_GROUP = 0x1D };
     Vec4 position;
@@ -110,7 +111,7 @@ void Vendor_RestoreHero(int exitCutsceneCompleted)
     {
         VendorMenuState *state = &VendorMenu;
         state->vendorMoby->state = VENDOR_ACTIVE;
-        if ((unsigned short)(musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
+        if ((uint16_t)(musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2)
             musicGlobals.speech.status = MUSIC_STATE_STOPPING;
     
         if (state->ammoDiscount)
@@ -147,7 +148,7 @@ void Vendor_SetScrollText(void)
 
     HudStub();
 
-    if ((unsigned short)(musicGlobals.speech.status - 6) >= 2)
+    if ((uint16_t)(musicGlobals.speech.status - 6) >= 2)
         musicGlobals.speech.status = 5;
 
     snd_ContinueAllSoundsInGroup(0x1D);
@@ -165,7 +166,7 @@ void Vendor_CopyScrollString(char *text)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_UpdateDude);
 
-void Vendor_PlayDudeSpeech(int event)
+void Vendor_PlayDudeSpeech(int32_t event)
 {
     enum { VENDOR_SELECTION_CHANGED = 0, VENDOR_DUDE_READY = 1, VENDOR_ITEM_PURCHASE = 2, VENDOR_AMMO_PURCHASE = 3 };
     enum { VENDOR_DUDE_IDLE = 0, VENDOR_DUDE_WAIT = 2, VENDOR_READY_REACTION = 10, VENDOR_SELECTION_REACTION = 11 };
@@ -176,12 +177,12 @@ void Vendor_PlayDudeSpeech(int event)
     MobyInstance *dude = menu->auxiliaryMoby;
     switch (event) {
     case VENDOR_SELECTION_CHANGED: {
-        int state = dude->state;
+        int32_t state = dude->state;
         if (state == VENDOR_DUDE_WAIT || state == VENDOR_DUDE_IDLE) {
             if (MB_randInt(4) == 0) {
                 if (menu->auxiliaryReactionTime + FastScaleRoundInt(360) < gsFrame) {
                     menu->auxiliaryReactionTime = gsFrame;
-                    int variant = MB_randInt(2);
+                    int32_t variant = MB_randInt(2);
                     menu->auxiliaryReactionVariant = variant;
                     VendorReactionStarted = 1;
                     VendorReactionTimer = 0;
@@ -193,7 +194,7 @@ void Vendor_PlayDudeSpeech(int event)
         break;
     }
     case VENDOR_DUDE_READY: {
-        int variant = MB_randInt(2);
+        int32_t variant = MB_randInt(2);
         menu->auxiliaryReactionVariant = variant;
         VendorReactionStarted = event;
         VendorReactionTimer = 0;
@@ -206,7 +207,7 @@ void Vendor_PlayDudeSpeech(int event)
     }
     case VENDOR_ITEM_PURCHASE:
     case VENDOR_AMMO_PURCHASE: {
-        int state = dude->state;
+        int32_t state = dude->state;
         if (state == VENDOR_DUDE_WAIT || state == VENDOR_DUDE_IDLE) {
             VendorMenuState *state = &VendorMenu;
             state->unk_34 = 0;
@@ -219,22 +220,22 @@ void Vendor_PlayDudeSpeech(int event)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_SpawnPreviewMoby);
 
-int VendorPurchaseConfirmed __attribute__((section(".sbss"))) = 0;
-int VendorAmmoAdjustable __attribute__((section(".sbss"))) = 0;
-extern int VendorAmmoDecreaseHeld;
-extern int VendorAmmoIncreaseHeld;
-extern int VendorPrevButtons;
-extern int AmmoBoughtCounts[];
-extern unsigned char VendorItem18Purchased[];
-void LoadVendorItems(int ammoOnly);
+int32_t VendorPurchaseConfirmed __attribute__((section(".sbss"))) = 0;
+int32_t VendorAmmoAdjustable __attribute__((section(".sbss"))) = 0;
+extern int32_t VendorAmmoDecreaseHeld;
+extern int32_t VendorAmmoIncreaseHeld;
+extern int32_t VendorPrevButtons;
+extern int32_t AmmoBoughtCounts[];
+extern uint8_t VendorItem18Purchased[];
+void LoadVendorItems(int32_t ammoOnly);
 void Vendor_SpawnPreviewMoby(void);
 void Draw_AmmoCounter(HudEntry *entry);
 
 void PurchaseHandler(void)
 {
     u_long128 spawnOffset;
-    int purchaseState;
-    int purchaseCost, ammoCount, lastRowIndex;
+    int32_t purchaseState;
+    int32_t purchaseCost, ammoCount, lastRowIndex;
 
     purchaseState = VendorMenu.purchaseState;
 
@@ -255,7 +256,7 @@ void PurchaseHandler(void)
             MB_SetAnimationNoBlend(&menuMobys[4], 0, 0);
         }
 
-        if (((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] < 2) {
+        if (((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] < 2) {
             VendorMenu.menuMobys[4].animIScale = 0.0f;
             VendorMenu.menuMobys[4].animationFrame = 0;
             UpdateMobyFrameData(&VendorMenu.menuMobys[4]);
@@ -269,7 +270,7 @@ void PurchaseHandler(void)
             sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
 
         else if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-            int price = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice;
+            int32_t price = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice;
 
             if (HeroBolts < price)
                 sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
@@ -279,7 +280,7 @@ void PurchaseHandler(void)
         }
 
         else {
-            int price = UnlockableItems[GADGET_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
+            int32_t price = UnlockableItems[GADGET_PERSUADER] ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedBolts : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].bolts;
 
             if (HeroBolts < price)
                 sound_PlayMobySound(2, 0, VendorMenu.vendorMoby);
@@ -314,9 +315,9 @@ void PurchaseHandler(void)
 
             if ((padState.hudBitsOn & PAD_RIGHT) || (VendorAmmoIncreaseHeld >= 0x10 && (VendorAmmoIncreaseHeld & 0x7) == 0) || VendorAmmoIncreaseHeld >= 0x30) {
                 if ((VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice) > 0) {
-                    int maxPurchaseQuantity = HeroBolts / (VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice);
-                    int itemIndex = VendorMenu.rows[VendorMenu.cursor].item;
-                    int ammoRoom = VendorPrices[itemIndex].maxAmmo - WeaponAmmo[itemIndex];
+                    int32_t maxPurchaseQuantity = HeroBolts / (VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice);
+                    int32_t itemIndex = VendorMenu.rows[VendorMenu.cursor].item;
+                    int32_t ammoRoom = VendorPrices[itemIndex].maxAmmo - WeaponAmmo[itemIndex];
 
                     if (ammoRoom < maxPurchaseQuantity)
                         maxPurchaseQuantity = ammoRoom;
@@ -335,7 +336,7 @@ void PurchaseHandler(void)
             if (!(VendorPrevButtons & PAD_TRIANGLE)) {
                 VendorMenu.purchaseState = 3;
                 VendorPurchaseConfirmed = 0;
-                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 1);
+                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 1);
                 PostUpdateMoby(&VendorMenu.menuMobys[4]);
                 return;
             }
@@ -345,7 +346,7 @@ void PurchaseHandler(void)
             if (!(VendorPrevButtons & PAD_CROSS)) {
                 VendorMenu.purchaseState = 3;
                 VendorPurchaseConfirmed = 1;
-                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((unsigned char *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 8);
+                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 8);
                 PostUpdateMoby(&VendorMenu.menuMobys[4]);
                 return;
             }
@@ -379,7 +380,7 @@ void PurchaseHandler(void)
 
     if (VendorMenu.menuMobys[4].animationFlags & 2) {
         if (VendorPurchaseConfirmed == 1) {
-            int requiredBolts;
+            int32_t requiredBolts;
 
             if (VendorMenu.rows[VendorMenu.cursor].isAmmo == VendorPurchaseConfirmed)
                 requiredBolts = VendorMenu.ammoDiscount ? VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].discountedAmmoPrice * VendorAmmoQuantity : VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].ammoPrice * VendorAmmoQuantity;
@@ -394,7 +395,7 @@ void PurchaseHandler(void)
                 sound_PlayMobySound(0, 0, VendorMenu.vendorMoby);
 
             else if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                int itemIndex;
+                int32_t itemIndex;
                 VendorPrice *selectedPrice;
 
                 if (WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] < (selectedPrice = &VendorPrices[VendorMenu.rows[VendorMenu.cursor].item])->maxAmmo) {
@@ -447,7 +448,7 @@ void PurchaseHandler(void)
                     VendorMenu.itemText = -1;
 
                     if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1) {
-                        int itemIndex = VendorMenu.rows[VendorMenu.cursor].item;
+                        int32_t itemIndex = VendorMenu.rows[VendorMenu.cursor].item;
 
                         VendorMenu.itemText = RegisterHUDCallback(0x30, 0xEA60 + itemIndex, HudEntry_RoundFixed, HudEntry_UpdateCounter, Draw_AmmoCounter, &WeaponAmmo[itemIndex], VendorPrices[itemIndex].maxAmmo);
                     }
@@ -483,9 +484,9 @@ void PurchaseHandler(void)
 
 // Sound and help text of each vendor item.
 struct VendorSound {
-    int sound;
+    int32_t sound;
     float unk4[3];
-    int message; // 0x10
+    int32_t message; // 0x10
 };
 
 // Placement of an item's preview parts.
@@ -510,24 +511,24 @@ struct VendorItemSlot30 {
     Vec4 offset; // 0x20
 };
 
-extern int VendorDudeVisible;
-extern int VendorSdata16118C;
+extern int32_t VendorDudeVisible;
+extern int32_t VendorSdata16118C;
 extern char VendorMobyUpdateLabel[];
 extern char VendorHeroUpdateLabel[];
 extern char VendorPartUpdateLabel[];
-extern int VendorCloseDelay;
-extern int VendorClosePending;
-extern int VendorOpenCountdown;
-extern int VendorOpenCountdownActive;
+extern int32_t VendorCloseDelay;
+extern int32_t VendorClosePending;
+extern int32_t VendorOpenCountdown;
+extern int32_t VendorOpenCountdownActive;
 extern float VendorDisplayAngle;
-extern int VendorSelectionChanged;
+extern int32_t VendorSelectionChanged;
 extern Manipulator VendorManipulators[4];
 extern Vec4 VendorExitCameraBasis[3];
 extern VendorSound VendorSounds[];
 extern VendorItemSlot40 VendorItemParts[];
 extern VendorItemSlot30 VendorItemTransforms[];
-extern int VendorExitCutsceneIds[];
-extern short CdReadActive[];
+extern int32_t VendorExitCutsceneIds[];
+extern int16_t CdReadActive[];
 extern float transStepScale;
 void camPolarInit(Mtx4 *matrix);
 void camPolarRot0(Mtx4 *out, Mtx4 *in, float angle);
@@ -547,7 +548,7 @@ void HeroUpdate(void);
 void FUN_00316dd0(Vec4 *position);
 void FUN_00316e28(Vec4 *rotation);
 void Vendor_EndWeaponCutscene(void);
-void Vendor_RestoreHero(int cutsceneDone);
+void Vendor_RestoreHero(int32_t cutsceneDone);
 void Vendor_SetScrollText(void);
 void DeleteMoby(MobyInstance *moby);
 
@@ -570,12 +571,12 @@ void vendor_PreUpdate(void)
     Vec4 basePosition;
     Vec4 blendPosition;
     float cameraRotation[4][4];
-    int menuState;
-    int hasExitCutscene;
-    int mobyIndex;
-    int removeIndex;
-    int manipulatorIndex;
-    int sceneAnimFrame;
+    int32_t menuState;
+    int32_t hasExitCutscene;
+    int32_t mobyIndex;
+    int32_t removeIndex;
+    int32_t manipulatorIndex;
+    int32_t sceneAnimFrame;
     float spinSpeedX;
     float tiltY;
     float spinSpeedZ;
@@ -587,8 +588,8 @@ void vendor_PreUpdate(void)
     MobyInstance *sceneMoby;
     MobyInstance *removedMoby;
     Vec4 *keyPositions;
-    int chunkFrameThreshold;
-    unsigned char cameraKeyFlag;
+    int32_t chunkFrameThreshold;
+    uint8_t cameraKeyFlag;
 
     switch (VendorMenu.state) {
     case VENDOR_STATE_OPENING:
@@ -903,7 +904,7 @@ void vendor_PreUpdate(void)
                 VendorMenu.frames = 0;
 
                 if (Hero.items[0].moby != 0) {
-                    LoadMobyModel((short)((MobyInstance *)Hero.items[0].moby)->oClass, -1);
+                    LoadMobyModel((int16_t)((MobyInstance *)Hero.items[0].moby)->oClass, -1);
                     ((MobyInstance *)Hero.items[0].moby)->pClass = MobyClasses[((MobyInstance *)Hero.items[0].moby)->mClass];
                     UpdateMobyFrameData(Hero.items[0].moby);
                 }
@@ -975,7 +976,7 @@ void vendor_PreUpdate(void)
 
         cameraKey = &scene->cameraFrames[scene->cameraFrame];
         cameraKeyRotation = &cameraKey->rotX;
-        cameraKeyFlag = *(unsigned char *)&cameraKey->flags;
+        cameraKeyFlag = *(uint8_t *)&cameraKey->flags;
         VC.xratio = cameraKeyRotation[3];
         UpdateViewContext();
         CopyVec4Inline(&GameCamera.position, &cameraKey->position);
@@ -1020,7 +1021,7 @@ void vendor_PreUpdate(void)
             if (sceneMoby->shadow)
                 MB_SetZBoundsFromFloorCeil(sceneMoby);
 
-            if ((short)sceneMoby->oClass == 0)
+            if ((int16_t)sceneMoby->oClass == 0)
                 Hero_UpdateInScene(sceneMoby);
         }
 
@@ -1038,7 +1039,7 @@ void Vendor_UpdateScrollText(MobyInstance *vendorMoby)
 {
     DrawFilledRectGS(0, 0, 512, 128, 512, 128, 0);
 
-    if ((int)strlen(VendorMenu.scratchBuffer) - VendorMenu.scrollOffset / 20 > 0)
+    if ((int32_t)strlen(VendorMenu.scratchBuffer) - VendorMenu.scrollOffset / 20 > 0)
         VendorMenu.scrollOffset += 2;
 
     else
@@ -1050,8 +1051,8 @@ void Vendor_UpdateScrollText(MobyInstance *vendorMoby)
     DrawFilledRectGS(226, 0, 230, 64, 512, 128, 0);
 }
 
-void DrawMobyListProc(MobyInstance *moby, int count);
-extern int VendorDudeVisible;
+void DrawMobyListProc(MobyInstance *moby, int32_t count);
+extern int32_t VendorDudeVisible;
 enum { VENDOR_PREVIEW_WIDTH = 512, VENDOR_PREVIEW_HEIGHT = 128 };
 
 void Vendor_DrawDudeMoby(MobyInstance *vendorMoby)
@@ -1064,7 +1065,7 @@ void Vendor_DrawDudeMoby(MobyInstance *vendorMoby)
 extern char VendorBoltsThousandsFormat[];
 extern char VendorBoltsFormat[];
 
-int Vendor_FormatBolts(char *text, int bolts)
+int32_t Vendor_FormatBolts(char *text, int32_t bolts)
 {
     if (bolts < 1000)
         return sprintf(text, VendorBoltsFormat, bolts);
@@ -1079,8 +1080,8 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", DrawBuyButton);
 
 void DrawExitButton(MobyInstance *vendorMoby)
 {
-    int messageId;
-    int cost;
+    int32_t messageId;
+    int32_t cost;
 
     DrawFilledRectGS(0, 0, 0x200, 0x80, 0x200, 0x80, 0);
 
@@ -1121,20 +1122,20 @@ void DrawExitButton(MobyInstance *vendorMoby)
         FontPrintCenterSmall(0x28, 0x14, 0x80F0F0F0L, msg_string(HELP_STR_EXIT), -1);
 }
 
-void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
+void Vendor_DrawItemInfo(MobyInstance *moby, int32_t x, int32_t y)
 {
     FontWindow box;
     char text[256];
-    int cost;
-    int messageId;
-    int textX;
-    unsigned short ammoCost;
+    int32_t cost;
+    int32_t messageId;
+    int32_t textX;
+    uint16_t ammoCost;
     char *format;
-    int total;
+    int32_t total;
 
     DrawFilledRectGS(0, 0, 0x200, 0x80, 0x200, 0x80, 0);
     {
-        int boxByteCount = sizeof(box);
+        int32_t boxByteCount = sizeof(box);
         memset(&box, 0, boxByteCount);
     }
     box.text_x = x / 2;
@@ -1143,8 +1144,8 @@ void Vendor_DrawItemInfo(MobyInstance *moby, int x, int y)
     box.max_height = y - 8;
     box.line_spacing = 0x10;
     box.flags = 3;
-    box.win_bot = (short)y;
-    box.win_right = (short)x;
+    box.win_bot = (int16_t)y;
+    box.win_right = (int16_t)x;
 
     if (VendorMenu.rows[VendorMenu.cursor].isAmmo == 1 && WeaponAmmo[VendorMenu.rows[VendorMenu.cursor].item] >= VendorPrices[VendorMenu.rows[VendorMenu.cursor].item].maxAmmo) {
         messageId = HELP_STR_YOURE_MAXED_OUT;
@@ -1209,14 +1210,14 @@ char VendorBoltsFormat[] = "%d";
 // Arrows around the selected item's name.
 char VendorArrowLeft[] = "<";
 char VendorArrowRight[] = ">";
-int VendorSdata161178[3] = { 0, 1, 2 };
+int32_t VendorSdata161178[3] = { 0, 1, 2 };
 float VendorSdata161184 = 0.0f;
-int VendorDudeVisible = 0;
-int VendorSdata16118C = 0;
-int VendorReactionStarted = 0;
-int VendorReactionTimer = 0;
-int VendorSdata161198 = 0;
-int VendorSdata16119C = 0;
+int32_t VendorDudeVisible = 0;
+int32_t VendorSdata16118C = 0;
+int32_t VendorReactionStarted = 0;
+int32_t VendorReactionTimer = 0;
+int32_t VendorSdata161198 = 0;
+int32_t VendorSdata16119C = 0;
 
 
 
@@ -1224,9 +1225,9 @@ int VendorSdata16119C = 0;
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_DrawFlickerText);
 
-void Vendor_SetupScreenRender(int widthLog2, int heightLog2, float fov)
+void Vendor_SetupScreenRender(int32_t widthLog2, int32_t heightLog2, float fov)
 {
-    int sizeLog2 = widthLog2 + heightLog2;
+    int32_t sizeLog2 = widthLog2 + heightLog2;
 
     if (sizeLog2 > 16)
         sizeLog2 = 16;
@@ -1250,7 +1251,7 @@ void Vendor_HudUpdate(MobyInstance *vendorMoby)
     Vec4 axisY;
     Vec4 origin;
     Vec4 joints[3];
-    int jointIds[3];
+    int32_t jointIds[3];
     Vec4 offset;
     Vec4 corners[4];
     // Unused; it keeps the locals below at retail's stack offsets.
@@ -1268,10 +1269,10 @@ void Vendor_HudUpdate(MobyInstance *vendorMoby)
     float length;
     float scale;
     float shrink;
-    int panel;
-    int openCountdownActive;
-    unsigned long auxTex0;
-    int *jointIdList = jointIds;
+    int32_t panel;
+    int32_t openCountdownActive;
+    uint64_t auxTex0;
+    int32_t *jointIdList = jointIds;
 
     for (panel = 0; panel < VENDOR_PANEL_COUNT; panel++) {
         jointIds[0] = panel * 4;
@@ -1348,7 +1349,7 @@ void Vendor_HudUpdate(MobyInstance *vendorMoby)
             break;
 
         case 3:
-            DrawBuyButton(vendorMoby, (int)innerWidth, (int)innerHeight);
+            DrawBuyButton(vendorMoby, (int32_t)innerWidth, (int32_t)innerHeight);
             break;
 
         case 4:
@@ -1369,10 +1370,10 @@ void Vendor_HudUpdate(MobyInstance *vendorMoby)
         auxTex0 = AuxBufferTex0;
 
         if (videoModePal != 0)
-            DrawSpriteF(innerX, innerY, innerWidth, innerHeight, 0, 0, (int)(outerWidth - 1.0f), FastFloatToInt(outerHeight * 0.92857146f - 1.0f), 0x80808080, auxTex0);
+            DrawSpriteF(innerX, innerY, innerWidth, innerHeight, 0, 0, (int32_t)(outerWidth - 1.0f), FastFloatToInt(outerHeight * 0.92857146f - 1.0f), 0x80808080, auxTex0);
 
         else
-            DrawSpriteF(innerX, innerY, innerWidth, innerHeight, 0, 0, (int)(outerWidth - 1.0f), (int)(outerHeight - 1.0f), 0x80808080, auxTex0);
+            DrawSpriteF(innerX, innerY, innerWidth, innerHeight, 0, 0, (int32_t)(outerWidth - 1.0f), (int32_t)(outerHeight - 1.0f), 0x80808080, auxTex0);
 
         VU1_addGSregister(GS_REG_CLAMP_1, 0);
     }

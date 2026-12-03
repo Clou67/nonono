@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "mathfunc_inline.h"
 #include "draw.h"
@@ -22,24 +23,24 @@
 #include "helpstrings.h"
 
 float HeroSdata15F670 __attribute__((section(".sdata"))) = 270.0f;
-int HeroR1DoubleTapTimer __attribute__((section(".sdata"))) = 0;
-int R1RepeatTimer __attribute__((section(".sdata"))) = 0;
+int32_t HeroR1DoubleTapTimer __attribute__((section(".sdata"))) = 0;
+int32_t R1RepeatTimer __attribute__((section(".sdata"))) = 0;
 float HeroScreenFadeStep __attribute__((section(".sdata"))) = 0.1f;
-int HeroScreenFadeActive __attribute__((section(".sdata"))) = 0;
-int HeroScreenFadePhase __attribute__((section(".sdata"))) = 0;
-int HelpHintTimer __attribute__((section(".sdata"))) = 0;
-int HeroSdata15F68C __attribute__((section(".sdata"))) = 0;
-int HeroSdata15F690[4] __attribute__((section(".sdata"))) = {1, 11, 0, 0};
-int HeroGadgetLayerSlots[2] = {12, 13};
-int HeroSdata15F6A8[2] __attribute__((section(".sdata"))) = {7, 8};
-int HeroSdata15F6B0 __attribute__((section(".sdata"))) = 10;
-int HeroSdata15F6B4 __attribute__((section(".sdata"))) = -1;
+int32_t HeroScreenFadeActive __attribute__((section(".sdata"))) = 0;
+int32_t HeroScreenFadePhase __attribute__((section(".sdata"))) = 0;
+int32_t HelpHintTimer __attribute__((section(".sdata"))) = 0;
+int32_t HeroSdata15F68C __attribute__((section(".sdata"))) = 0;
+int32_t HeroSdata15F690[4] __attribute__((section(".sdata"))) = {1, 11, 0, 0};
+int32_t HeroGadgetLayerSlots[2] = {12, 13};
+int32_t HeroSdata15F6A8[2] __attribute__((section(".sdata"))) = {7, 8};
+int32_t HeroSdata15F6B0 __attribute__((section(".sdata"))) = 10;
+int32_t HeroSdata15F6B4 __attribute__((section(".sdata"))) = -1;
 HeroBackpackAnim HeroBackpackAnimsHydro[6] __attribute__((section(".sdata"))) = {
     {101, 3, 16}, {101, 4, 17}, {-1, 0, 0}, {0, 0, 0}, {0, 0, 0}, {1, 0, 0}
 };
-int HeroSdata15F6D0[2] __attribute__((section(".sdata"))) = {5, 0};
+int32_t HeroSdata15F6D0[2] __attribute__((section(".sdata"))) = {5, 0};
 
-int HeroSlideAnimFrames[4] __attribute__((section(".sdata"))) = {8, 0, 11, 16};
+int32_t HeroSlideAnimFrames[4] __attribute__((section(".sdata"))) = {8, 0, 11, 16};
 
 HeroVelocityKey HeroPackJumpVelocityKeys[1] __attribute__((section(".sdata"))) = {
     {48.0f, 0.0f, 1000}
@@ -65,26 +66,26 @@ void Hero_InitStuff(void)
     Hero_InitBodyState(HERO_STATE_IDLE, 1);
 }
 
-int Hero_GetIdleAnim(int allowFiring)
+int32_t Hero_GetIdleAnim(int32_t allowFiring)
 {
     if (Hero.type == HERO_TYPE_HOLOGUISE)
         return 0;
     if (Hero.health == 1)
         return HERO_ANIM_LOW_HEALTH_IDLE;
     if (allowFiring && Hero.itemAnimActive && Hero.weaponUp && !Hero.weaponLowered) {
-        int item = Hero_GetGadgetMoby(0);
+        int32_t item = Hero_GetGadgetMoby(0);
         return Gadgets[item].animation;
     }
     return 0;
 }
 
-int Hero_GetAnim(int animation)
+int32_t Hero_GetAnim(int32_t animation)
 {
     return animation;
 }
 
 
-void TakeDamage(int damage)
+void TakeDamage(int32_t damage)
 {
     if (damage) {
         if (damage > 1)
@@ -98,7 +99,7 @@ void TakeDamage(int damage)
     }
 }
 
-MobyInstance *Hero_GetTweakerMoby(int which)
+MobyInstance *Hero_GetTweakerMoby(int32_t which)
 {
     if (which == 0 || which == 2 || which == 3 || which == 4)
         return Hero.moby;
@@ -117,12 +118,12 @@ void Hero_UpdateTweakers(void)
     do {
         hero_SetManipulator(tweaker);
         tweaker++;
-    } while ((int)tweaker < (int)(HeroTweaks + 31));
+    } while ((int32_t)tweaker < (int32_t)(HeroTweaks + 31));
 }
 
 void Hero_ResetTweakers(void)
 {
-    for (int slot = 0; slot < 31; slot++) {
+    for (int32_t slot = 0; slot < 31; slot++) {
         if (HeroTweaks[slot].manip.state != 0) {
             MobyInstance *tweakerMoby = Hero_GetTweakerMoby(HeroTweaks[slot].whichMoby);
 
@@ -148,9 +149,9 @@ void Hero_UpdateBlinkTimer(void)
         else if (worldUpdateTime > hero->randTimer.deadline) {
             hero->randTimer.fired = 1;
 
-            int baseDelay = FastScaleRoundInt(20);
-            int firstDelay = MB_randInt(hero->randTimer.range);
-            int secondDelay = MB_randInt(hero->randTimer.range);
+            int32_t baseDelay = FastScaleRoundInt(20);
+            int32_t firstDelay = MB_randInt(hero->randTimer.range);
+            int32_t secondDelay = MB_randInt(hero->randTimer.range);
             hero->randTimer.deadline = worldUpdateTime + baseDelay + firstDelay + secondDelay;
         }
     }
@@ -164,14 +165,14 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", MetalDetectorUpda
 
 enum { OCLASS_MAGNEBOOTS = 0xAD };
 
-int sound_FootstepPlay(int groundType, int whichFoot, int magneboots, int flags, MobyInstance *moby);
+int32_t sound_FootstepPlay(int32_t groundType, int32_t whichFoot, int32_t magneboots, int32_t flags, MobyInstance *moby);
 
-void Hero_PlayFootStep(int groundType, int whichFoot, int playSound)
+void Hero_PlayFootStep(int32_t groundType, int32_t whichFoot, int32_t playSound)
 {
     if (playSound) {
-        int magneboots = 0;
+        int32_t magneboots = 0;
         if (Hero.items[1].moby)
-            magneboots = (short)Hero.items[1].moby->oClass == OCLASS_MAGNEBOOTS;
+            magneboots = (int16_t)Hero.items[1].moby->oClass == OCLASS_MAGNEBOOTS;
 
         sound_FootstepPlay(groundType, whichFoot, magneboots, 0, Hero.moby);
     }
@@ -182,7 +183,7 @@ void Hero_FeetSounds(void)
     if (Hero.state == HERO_STATE_WALK && Hero.stateTimer < FastScaleRoundInt(15))
         return;
 
-    int groundType = Hero.groundSoundClass;
+    int32_t groundType = Hero.groundSoundClass;
     if (Hero.state == HERO_STATE_WALK && Hero.stateTimer == FastScaleRoundInt(22))
         Hero_PlayFootStep(groundType, 0, 1);
 
@@ -235,9 +236,9 @@ void Hero_DisplayHelpMsgs(void)
     if (ActionUsageStats[USAGE_ACTION_QUICK_SELECT_HINT].count != 0)
         return;
 
-    int gadgetCount = 0;
+    int32_t gadgetCount = 0;
 
-    for (int item = 0; item < TOTAL_GADGETS; item++) {
+    for (int32_t item = 0; item < TOTAL_GADGETS; item++) {
         if (Gadgets[item].slot == 0 && item != GADGET_WRENCH && item != GADGET_DEFENSE_DROIDS && UnlockableItems[item] != 0)
             gadgetCount++;
     }
@@ -253,8 +254,8 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", HeroUpdate);
 void Hero_SyncGadgetColors(void)
 {
     HeroState *hero = &Hero;
-    int slot;
-    int mobyIndex;
+    int32_t slot;
+    int32_t mobyIndex;
 
     for (slot = 0; slot < 7; slot++) {
         for (mobyIndex = 0; mobyIndex < 2; mobyIndex++) {
@@ -271,12 +272,12 @@ void Hero_SyncGadgetColors(void)
     }
 }
 
-void SetColorOfMoby_Part(MobyInstance *moby, int red, int green, int blue);
+void SetColorOfMoby_Part(MobyInstance *moby, int32_t red, int32_t green, int32_t blue);
 
 void Hero_SetLightsFromMoby(MobyInstance *moby, MobyInstance *source)
 {
-    unsigned char *sourceRgb = (unsigned char *)&source->lights;
-    int brightness = sourceRgb[4] + sourceRgb[5] + sourceRgb[6];
+    uint8_t *sourceRgb = (uint8_t *)&source->lights;
+    int32_t brightness = sourceRgb[4] + sourceRgb[5] + sourceRgb[6];
     Vec4 lightColor;
 
     SetMobyLights(moby, brightness * 4 / 10 + ((brightness * 3 / 10) << 8), 12, 12, 0);
@@ -294,10 +295,10 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_AddPulsingMo
 
 void Hero_UpdateColorEffects(void)
 {
-    int red;
-    int green;
-    int blue;
-    int blink = 0;
+    int32_t red;
+    int32_t green;
+    int32_t blue;
+    int32_t blink = 0;
 
     if (Hero.state == HERO_STATE_ELECTRIC_DEATH || Hero.state == HERO_STATE_ELECTRIC_DEATH_UNDER)
         blink = Hero.stateTimer < FastScaleRoundInt(30);
@@ -390,9 +391,9 @@ void Hero_RegisterGlowDraw(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_DrawGlows);
 
-void Hero_SetGadgetColor(Vec4 *position, int color, float scale, float fade)
+void Hero_SetGadgetColor(Vec4 *position, int32_t color, float scale, float fade)
 {
-    int index = Hero.glowCount;
+    int32_t index = Hero.glowCount;
     CopyVec4Inline(&Hero.glowPos[index], position);
     Hero.glowRgba[index] = color;
     Hero.glowScale[Hero.glowCount] = scale;
@@ -418,9 +419,9 @@ void Hero_UpdateGadgetGlows(void)
         u_long128 bits;
     } glowPos;
     MobyInstance *itemMoby;
-    int i;
-    int channel;
-    int green;
+    int32_t i;
+    int32_t channel;
+    int32_t green;
 
     if (Hero.items[2].itemId == 5) {
         MobyInstance *sourceMoby = Hero.items[2].moby;
@@ -440,10 +441,10 @@ void Hero_UpdateGadgetGlows(void)
     if (itemMoby != 0 && ((itemMoby->modeBits ^ DISABLED) & DISABLED)) {
         switch (Hero.items[0].itemId) {
         case ITEM_GLOW_PULSE_GRAY: {
-            int target;
-            int red;
-            int blue;
-            int color;
+            int32_t target;
+            int32_t red;
+            int32_t blue;
+            int32_t color;
             float redFloat;
             float phase = FastAddRots(Hero.items[0].glowPhase, frameTime * 4.36332321f);
 
@@ -460,10 +461,10 @@ void Hero_UpdateGadgetGlows(void)
             glowPos.vector.z = 0.0962345004f;
             FastVecMtx3Mult(&glowPos.vector, &glowPos.vector, &itemMoby->transform);
             FastVec3Add(&glowPos.vector, &glowPos.vector, &itemMoby->pos);
-            channel = ((unsigned char *)&itemMoby->glowRgba)[0];
-            green = ((unsigned char *)&itemMoby->glowRgba)[1];
+            channel = ((uint8_t *)&itemMoby->glowRgba)[0];
+            green = ((uint8_t *)&itemMoby->glowRgba)[1];
             redFloat = (float)channel;
-            channel = ((unsigned char *)&itemMoby->glowRgba)[2];
+            channel = ((uint8_t *)&itemMoby->glowRgba)[2];
             red = FastFloatToInt(redFloat * 0.2f);
             blue = FastFloatToInt((float)channel * 0.2f);
             color = ((green << 5) / 200) << 24;
@@ -479,13 +480,13 @@ void Hero_UpdateGadgetGlows(void)
             if (FastScaleRoundInt(50) < Hero.items[0].readyFrames) {
                 float rate;
                 float phase;
-                int red;
-                int blue;
-                int alpha;
-                int color;
-                int target;
-                int blueBits;
-                int greenBits;
+                int32_t red;
+                int32_t blue;
+                int32_t alpha;
+                int32_t color;
+                int32_t target;
+                int32_t blueBits;
+                int32_t greenBits;
 
                 rate = frameTime * 3.14159274f;
 
@@ -499,7 +500,7 @@ void Hero_UpdateGadgetGlows(void)
                 blue = FastFloatToInt(FastAngleCosF(phase) * 20.0f) + 30;
 
                 if (Hero.itemAnimActive != 0) {
-                    int savedRed = red;
+                    int32_t savedRed = red;
 
                     red = green;
                     green = savedRed;
@@ -525,10 +526,10 @@ void Hero_UpdateGadgetGlows(void)
         case ITEM_GLOW_RED_BLUE: {
             float rate;
             float phase;
-            int red;
-            int green;
-            int blue;
-            int color;
+            int32_t red;
+            int32_t green;
+            int32_t blue;
+            int32_t color;
 
             rate = frameTime * 2.26892805f;
 
@@ -559,10 +560,10 @@ void Hero_UpdateGadgetGlows(void)
         }
 
         case ITEM_GLOW_PULSE_BRIGHT_GRAY: {
-            int target;
-            int red;
-            int blue;
-            int color;
+            int32_t target;
+            int32_t red;
+            int32_t blue;
+            int32_t color;
             float redFloat;
             float phase = FastAddRots(Hero.items[0].glowPhase, frameTime * 4.36332321f);
 
@@ -579,10 +580,10 @@ void Hero_UpdateGadgetGlows(void)
             glowPos.vector.z = 0.140954122f;
             FastVecMtx3Mult(&glowPos.vector, &glowPos.vector, &itemMoby->transform);
             FastVec3Add(&glowPos.vector, &glowPos.vector, &itemMoby->pos);
-            channel = ((unsigned char *)&itemMoby->glowRgba)[0];
-            green = ((unsigned char *)&itemMoby->glowRgba)[1];
+            channel = ((uint8_t *)&itemMoby->glowRgba)[0];
+            green = ((uint8_t *)&itemMoby->glowRgba)[1];
             redFloat = (float)channel;
-            channel = ((unsigned char *)&itemMoby->glowRgba)[2];
+            channel = ((uint8_t *)&itemMoby->glowRgba)[2];
             red = FastFloatToInt(redFloat * 0.2f);
             blue = FastFloatToInt((float)channel * 0.2f);
             color = ((green << 5) / 200) << 24;
@@ -595,7 +596,7 @@ void Hero_UpdateGadgetGlows(void)
         }
 
         case ITEM_GLOW_PULSE_RED_GREEN: {
-            int target;
+            int32_t target;
             float phase = FastAddRots(Hero.items[0].glowPhase, frameTime * 4.71238899f);
 
             target = 0x2814D214;
@@ -683,11 +684,11 @@ void Hero_GetAnimFrameBlend(float frame, float ratio, float gain, float smoothin
     }
 }
 
-float Hero_GetLoopedAnimFrame(float *frames, int count)
+float Hero_GetLoopedAnimFrame(float *frames, int32_t count)
 {
- int frame = FastFloatToInt(Hero.animFrame);
- int lastFrame = count - 1;
- int previous = (frame + lastFrame) % count;
+ int32_t frame = FastFloatToInt(Hero.animFrame);
+ int32_t lastFrame = count - 1;
+ int32_t previous = (frame + lastFrame) % count;
  if (Hero.animFlags & 2) previous = lastFrame;
  float whole;
  float fraction = FastFrac(&whole, Hero.animFrame);
@@ -738,7 +739,7 @@ void Hero_GetJoint9Mtx(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_BuildPoseFromJoints);
 
-void Hero_SpawnWaterRings(int resetRange, int interval)
+void Hero_SpawnWaterRings(int32_t resetRange, int32_t interval)
 {
     HeroState *hero = &Hero;
 
@@ -751,17 +752,17 @@ void Hero_SpawnWaterRings(int resetRange, int interval)
         ringPosition.y = hero->position.y + MB_randRangeFloat(low, high);
         ringPosition.z = hero->waterHeight;
         float scale = MB_randRangeFloat(0.4f, 0.6f);
-        SpawnPart_045(&ringPosition, (int)&hero->waterHeight, -1, scale, 5250.0f);
+        SpawnPart_045(&ringPosition, (int32_t)&hero->waterHeight, -1, scale, 5250.0f);
         hero->waterRingTimer = MB_randInt(resetRange);
     }
 }
 
-void Hero_SpawnWaterWake(int resetRange, int interval)
+void Hero_SpawnWaterWake(int32_t resetRange, int32_t interval)
 {
     Vec4 velocity;
     Vec4 position;
     float angle;
-    int side;
+    int32_t side;
     HeroState *hero;
 
     if (interval < ++Hero.waterWakeTimer) {
@@ -787,7 +788,7 @@ void Hero_SpawnWaterWake(int resetRange, int interval)
             if (side == 0)
                 speed = 2.0f;
 
-            SpawnPart_046(&position, &velocity, (int)&hero->waterHeight, scale, speed);
+            SpawnPart_046(&position, &velocity, (int32_t)&hero->waterHeight, scale, speed);
 
             if (resetRange)
                 hero->waterWakeTimer = MB_randInt(resetRange);
@@ -798,7 +799,7 @@ void Hero_SpawnWaterWake(int resetRange, int interval)
     }
 }
 
-void Hero_SpawnWaterDrops(int resetRange, int interval)
+void Hero_SpawnWaterDrops(int32_t resetRange, int32_t interval)
 {
     HeroState *hero = &Hero;
 
@@ -807,7 +808,7 @@ void Hero_SpawnWaterDrops(int resetRange, int interval)
         Vec4 velocity;
         float angle;
         float speed;
-        int timer;
+        int32_t timer;
 
         position.x = hero->position.x + MB_randRangeFloat(-0.15f, 0.15f) + hero->displacement.x * 8.0f;
         position.y = hero->position.y + MB_randRangeFloat(-0.15f, 0.15f) + hero->displacement.y * 8.0f;
@@ -830,11 +831,11 @@ void Hero_SpawnWaterDrops(int resetRange, int interval)
     }
 }
 
-void Hero_SpawnWaterBubbles(int count, int mode)
+void Hero_SpawnWaterBubbles(int32_t count, int32_t mode)
 {
     Vec4 position;
     Vec4 velocity;
-    int index;
+    int32_t index;
     HeroState *hero;
 
     for (index = 0; index < count; index++) {
@@ -904,7 +905,7 @@ void Hero_SetTweaker3(float gain, float damp)
     HeroTweaks[3].damp = damp;
 }
 
-int Hero_ProbeLineHit(float *distance, float height, float length)
+int32_t Hero_ProbeLineHit(float *distance, float height, float length)
 {
     Vec4 start, end;
     Hero_GetPolarOffset(&start, Hero.collRadius - 0.02f, 0.0f, height);
@@ -922,7 +923,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCrateT
 void Hero_ClearBlock(void)
 {
     HeroState *hero = &Hero;
-    int i;
+    int32_t i;
 
     hero->idlePitchTarget = 0.0f;
     hero->idleYawTarget = 0.0f;
@@ -939,8 +940,8 @@ void Hero_ClearBlock(void)
 void Hero_UpdateCheatTweaks(void)
 {
     float pitchTargetRadians, randomBlendFactor;
-    int animSequence;
-    int minDelayFrames;
+    int32_t animSequence;
+    int32_t minDelayFrames;
 
     if (CheatsActivated[3] != 0 && Hero.items[3].moby2 != 0) {
         HeroTweaks[18].scale = HeroItemScale;
@@ -966,11 +967,11 @@ void Hero_UpdateCheatTweaks(void)
     if (Hero.state != HERO_STATE_IDLE)
         return;
     animSequence = Hero.moby->animationId;
-    if ((unsigned char)animSequence >= 3 && (unsigned char)animSequence != 0x3A)
+    if ((uint8_t)animSequence >= 3 && (uint8_t)animSequence != 0x3A)
         return;
     if (Hero.trackedTargetMoby != 0)
         return;
-    if ((unsigned int)(animSequence - 1) < 2) {
+    if ((uint32_t)(animSequence - 1) < 2) {
         minDelayFrames = FastScaleRoundInt(40);
         Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(70));
     }
@@ -984,7 +985,7 @@ void Hero_UpdateCheatTweaks(void)
         Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(200));
         Hero.headLookTimer += FastFloatToInt((float)FastScaleRoundInt(80) * randomBlendFactor);
     }
-    if ((unsigned int) Hero.moby->animationId - 1 < 2) {
+    if ((uint32_t) Hero.moby->animationId - 1 < 2) {
         if (0.34906584f < Hero.idleYawTarget)
             Hero.idleYawTarget = 0.34906584f;
         else if (Hero.idleYawTarget < -0.34906584f)
@@ -1023,12 +1024,12 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CheckLedgeGr
 
 
 
-int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
+int32_t Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
 {
     Vec4 probe, top, low, wall, edge;
     float drop, fwd, probeHeight, reach;
     float yawToLedge, wallYaw, wallNormalOffset, step, topMargin, maxSlope, one, five, half, inc, limit;
-    int found, hit, forwardProbeIndex, wallProbeIndex, material;
+    int32_t found, hit, forwardProbeIndex, wallProbeIndex, material;
 
     if (Hero.onMagnerail == 2)
         return 0;
@@ -1126,7 +1127,7 @@ int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
     return 0;
 }
 
-MobyInstance *Hero_HandGadgetID(int slot)
+MobyInstance *Hero_HandGadgetID(int32_t slot)
 {
     // Steps the whole Hero by one item slot so items[0] lands on items[slot].
     HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
@@ -1137,7 +1138,7 @@ MobyInstance *Hero_HandGadgetID(int slot)
     return 0;
 }
 
-int Hero_GetGadgetMoby(int slot)
+int32_t Hero_GetGadgetMoby(int32_t slot)
 {
     // Steps the whole Hero by one item slot so items[0] lands on items[slot].
     HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
@@ -1148,38 +1149,38 @@ int Hero_GetGadgetMoby(int slot)
     return -1;
 }
 
-int Hero_GetGadgetMoby(int slot);
+int32_t Hero_GetGadgetMoby(int32_t slot);
 
-int Hero_IsWeaponGroupB(int slot)
+int32_t Hero_IsWeaponGroupB(int32_t slot)
 {
-    int gadget = Hero_GetGadgetMoby(slot);
+    int32_t gadget = Hero_GetGadgetMoby(slot);
     if (gadget == GADGET_MINE_GLOVE || gadget == GADGET_BOMB_GLOVE || gadget == GADGET_GLOVE_OF_DOOM || gadget == GADGET_INFLATO_RATCHET)
         return 1;
 
     return 0;
 }
 
-int Hero_GetGadgetMoby(int slot);
+int32_t Hero_GetGadgetMoby(int32_t slot);
 
-int Hero_IsWeaponGroupA(int slot)
+int32_t Hero_IsWeaponGroupA(int32_t slot)
 {
-    return (unsigned int)(Hero_GetGadgetMoby(slot) - GADGET_SONIC_SUMMONER) < 3;
+    return (uint32_t)(Hero_GetGadgetMoby(slot) - GADGET_SONIC_SUMMONER) < 3;
 }
 
-int Hero_IsWearingBoots(int slot)
+int32_t Hero_IsWearingBoots(int32_t slot)
 {
-    return (unsigned int)(Hero_GetGadgetMoby(slot) - GADGET_MAGNE_BOOTS) < 2;
+    return (uint32_t)(Hero_GetGadgetMoby(slot) - GADGET_MAGNE_BOOTS) < 2;
 }
 
-int Hero_IsInSpecialMovementState(void)
+int32_t Hero_IsInSpecialMovementState(void)
 {
-    if ((unsigned int)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.state == HERO_STATE_DROWN || Hero.state == HERO_STATE_ELECTRIC_DEATH_UNDER || Hero.state == HERO_STATE_GET_HIT_UNDER || Hero.state == HERO_STATE_GET_HIT_SURF)
+    if ((uint32_t)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2 || Hero.state == HERO_STATE_DROWN || Hero.state == HERO_STATE_ELECTRIC_DEATH_UNDER || Hero.state == HERO_STATE_GET_HIT_UNDER || Hero.state == HERO_STATE_GET_HIT_SURF)
         return 1;
 
     return 0;
 }
 
-int Hero_DefaultByteIfFF(MobyInstance *moby, int animation)
+int32_t Hero_DefaultByteIfFF(MobyInstance *moby, int32_t animation)
 {
     if (animation == 0xFF)
         animation = moby->previousAnimationId;
@@ -1191,7 +1192,7 @@ extern const HeroJointSelection HeroJoint9Selection __attribute__((section(".rod
     {0, 1, 2, 3, 4, 5, 6, 29, 30}
 };
 
-int Hero_GetGadgetAnimBlend(int animation, float *pitch)
+int32_t Hero_GetGadgetAnimBlend(int32_t animation, float *pitch)
 {
     *pitch = 0.0f;
     switch (animation) {
@@ -1220,7 +1221,7 @@ int Hero_GetGadgetAnimBlend(int animation, float *pitch)
 
 enum { HERO_HISTORY_COUNT = 32 };
 
-float Hero_GetRotationHistory(int framesAgo)
+float Hero_GetRotationHistory(int32_t framesAgo)
 {
     if (framesAgo >= HERO_HISTORY_COUNT)
         framesAgo = HERO_HISTORY_COUNT - 1;
@@ -1232,20 +1233,20 @@ float Hero_GetRotationHistory(int framesAgo)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ComputeTargetScore);
 
-float Hero_ComputeTargetScore(MobyInstance *moby, float heading, float range, float coneAngle, float elevationLimit, int *rejected);
+float Hero_ComputeTargetScore(MobyInstance *moby, float heading, float range, float coneAngle, float elevationLimit, int32_t *rejected);
 
 MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle, float elevationLimit)
 {
     MobyInstance *best = 0;
     float bestScore = 1.0e8f;
-    int index = 0;
+    int32_t index = 0;
     MobyInstance *candidate;
 
     while ((candidate = ActiveMobies[index]) != 0) {
         TargetVars *targetVars = MB_GetTargetVars(candidate);
 
         if (targetVars != 0 && targetVars->hitPoints != 0.0f && (candidate->modeBits & CAN_BE_AUTO_TARGETED)) {
-            int rejected;
+            int32_t rejected;
             float score = Hero_ComputeTargetScore(candidate, heading, range, coneAngle, elevationLimit, &rejected);
 
             if (rejected == 0 && score < bestScore) {
@@ -1260,7 +1261,7 @@ MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle
     return best;
 }
 
-int Hero_GetOverlayAnimId(int overlay)
+int32_t Hero_GetOverlayAnimId(int32_t overlay)
 {
     switch (overlay) {
     case 1:
@@ -1276,28 +1277,28 @@ int Hero_GetOverlayAnimId(int overlay)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateOverlayAnimLayer);
 
-AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int slot);
+AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int32_t slot);
 void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
-void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int seq, int frame, int frames, int update);
+void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int32_t seq, int32_t frame, int32_t frames, int32_t update);
 
 // Joint frame buffers of the gadget arm layers: two frames of 0x400 bytes per layer.
-extern unsigned char HeroGadgetLayerFrames[0x1000];
+extern uint8_t HeroGadgetLayerFrames[0x1000];
 
 // Blends the arm animation layers that follow the held gadget in and out, and keeps their frames in step with the hero's.
 void Hero_UpdateGadgetAnimLayers(void)
 {
-    int layerIndex;
+    int32_t layerIndex;
 
     for (layerIndex = 0; layerIndex < 2; layerIndex++) {
         HeroState *hero = &Hero;
         AnimLayer *layer;
-        int sequenceChanged;
+        int32_t sequenceChanged;
         struct {
-            short value;
+            int16_t value;
         } changing;
-        int aiming;
-        int index;
-        int frame;
+        int32_t aiming;
+        int32_t index;
+        int32_t frame;
         float aimPitch;
         AnimLayer *current = Hero.gadgetAnimLayers[layerIndex];
 
@@ -1307,8 +1308,8 @@ void Hero_UpdateGadgetAnimLayers(void)
         }
 
         else {
-            int animationCount = hero->heldItemAnimations;
-            int wanted = 0;
+            int32_t animationCount = hero->heldItemAnimations;
+            int32_t wanted = 0;
 
             if (animationCount != 0 && (layerIndex == 0 || animationCount == 2))
                 wanted = 1;
@@ -1335,7 +1336,7 @@ void Hero_UpdateGadgetAnimLayers(void)
 
                     Hero.gadgetAnimLayers[layerIndex] = allocated;
                     allocated->weight = 0.0f;
-                    Hero.gadgetAnimLayers[layerIndex]->animClass = MobyClasses[(unsigned char)MobyClassLookup[layerIndex + 1]];
+                    Hero.gadgetAnimLayers[layerIndex]->animClass = MobyClasses[(uint8_t)MobyClassLookup[layerIndex + 1]];
                 }
             }
 
@@ -1376,7 +1377,7 @@ void Hero_UpdateGadgetAnimLayers(void)
             HeroState *owner = &Hero;
 
             if (owner->animChanging != 0) {
-                int target = Hero_GetAnim(layer->curSeq);
+                int32_t target = Hero_GetAnim(layer->curSeq);
 
                 if (target != Hero_GetAnim(owner->moby->animationId))
                     changing.value = layer->prevSeq != layer->curSeq;
@@ -1442,8 +1443,8 @@ void Hero_UpdateGadgetAnimLayers(void)
                 layer->speed = 1.0f;
 
             for (frame = 0; frame < 2; frame++) {
-                unsigned char *sequences = &layer->prevSeq;
-                unsigned char *fromBuffer = &layer->prevFromBuffer;
+                uint8_t *sequences = &layer->prevSeq;
+                uint8_t *fromBuffer = &layer->prevFromBuffer;
 
                 if (sequences[frame] < 0x17) {
                     fromBuffer[frame] = 1;
@@ -1464,10 +1465,10 @@ void Hero_UpdateGadgetAnimLayers(void)
                 for (index = 0; index < 2; index++) {
                     if (!sequenceChanged || index == 1) {
                         MobyInstance *heroMoby = owner->moby;
-                        unsigned char *sequences = &layer->prevSeq;
+                        uint8_t *sequences = &layer->prevSeq;
 
                         // The moby is offset by the index first, so index 0 reads updateId and 1 animationId.
-                        sequences[index] = Hero_DefaultByteIfFF(heroMoby, ((MobyInstance *)((unsigned char *)heroMoby + index))->updateId);
+                        sequences[index] = Hero_DefaultByteIfFF(heroMoby, ((MobyInstance *)((uint8_t *)heroMoby + index))->updateId);
                     }
                 }
             }
@@ -1501,8 +1502,8 @@ void Hero_UpdateGadgetAnimLayers(void)
             }
 
             for (frame = 0; frame < 2; frame++) {
-                unsigned char *sequences = &layer->prevSeq;
-                unsigned char *fromBuffer = &layer->prevFromBuffer;
+                uint8_t *sequences = &layer->prevSeq;
+                uint8_t *fromBuffer = &layer->prevFromBuffer;
 
                 if (sequences[frame] < 0x17) {
                     fromBuffer[frame] = 1;
@@ -1518,7 +1519,7 @@ void Hero_UpdateGadgetAnimLayers(void)
     }
 }
 
-void Hero_UpdateWeaponReadyAnim(int previous, int current)
+void Hero_UpdateWeaponReadyAnim(int32_t previous, int32_t current)
 {
     if (Hero.type != 0)
         return;
@@ -1535,12 +1536,12 @@ void Hero_UpdateWeaponReadyAnim(int previous, int current)
     if (current == 0)
         return;
 
-    int item = Hero_GetGadgetMoby(0);
-    int animation = Gadgets[item].readyAnimation;
+    int32_t item = Hero_GetGadgetMoby(0);
+    int32_t animation = Gadgets[item].readyAnimation;
     if (animation == -1)
         return;
 
-    for (int i = 0; i < 2; i++) {
+    for (int32_t i = 0; i < 2; i++) {
         if (Hero.heldItemAnimLayer[i] != 0)
             continue;
 
@@ -1561,23 +1562,23 @@ void Hero_UpdateWeaponReadyAnim(int previous, int current)
 void Hero_PlayFiringAnim()
 {
     enum { FIRING_ITEM_INVALID = -1, FIRING_ITEM_NONE = 0 };
-    int item = Hero_GetGadgetMoby(0);
+    int32_t item = Hero_GetGadgetMoby(0);
     if (item == FIRING_ITEM_INVALID || item == FIRING_ITEM_NONE)
         return;
 
     HeroState *hero = &Hero;
     hero->itemAnimItemId = item;
-    int bodyAnimation = Gadgets[item].animation;
-    int layerAnimation = Gadgets[item].readyAnimation;
+    int32_t bodyAnimation = Gadgets[item].animation;
+    int32_t layerAnimation = Gadgets[item].readyAnimation;
     if (hero->stateType == HERO_STATE_TYPE_CROUCH)
         layerAnimation = Gadgets[item].crouchReadyAnimation;
 
     hero->itemAnimActive = 1;
     {
-        int weaponUp = Gadgets[item].weaponUp;
+        int32_t weaponUp = Gadgets[item].weaponUp;
         hero->weaponUp = weaponUp;
     }
-    int blendFrames = FastScaleRoundInt(10);
+    int32_t blendFrames = FastScaleRoundInt(10);
     if (Gadgets[item].animationCount == 0)
         blendFrames = FastScaleRoundInt(11);
 
@@ -1589,7 +1590,7 @@ void Hero_PlayFiringAnim()
     if (layerAnimation == -1)
         return;
 
-    for (int layerIndex = 0; layerIndex < 2 && (layerIndex != 1 || Hero.heldItemAnimations == 2); layerIndex++) {
+    for (int32_t layerIndex = 0; layerIndex < 2 && (layerIndex != 1 || Hero.heldItemAnimations == 2); layerIndex++) {
         if (Hero.heldItemAnimLayer[layerIndex] != 0)
             MB_FreeAnimLayer(Hero.moby, &Hero.heldItemAnimLayer[layerIndex]);
 
@@ -1614,7 +1615,7 @@ void Hero_PlayBackpackIdle(void)
 
         else if (hero->state == HERO_STATE_IDLE) {
             if (hero->moby->animationId == hero->itemHoldAnim) {
-                int animation = Hero_GetIdleAnim(0);
+                int32_t animation = Hero_GetIdleAnim(0);
                 Hero_TransAnim(animation, 0, -2.0f);
             }
         }
@@ -1638,24 +1639,24 @@ void Hero_UpdateAnimLayers(void)
 }
 
 // Equipped-item globals saved with the game: the wrench and thruster pack were the last items chosen for slots 0 and 3.
-extern int SavedWrenchSelected;
-extern int SavedThrusterPackSelected;
-void ThrusterPack_SpawnFlame(int side);
+extern int32_t SavedWrenchSelected;
+extern int32_t SavedThrusterPackSelected;
+void ThrusterPack_SpawnFlame(int32_t side);
 
 // Spawns the mobys of the hero's held items that are missing.
 void EquipItem(void)
 {
     MobyInstance *moby;
-    int handItem;
-    int slot;
+    int32_t handItem;
+    int32_t slot;
     HeroState *slotOwner;
-    int ease;
+    int32_t ease;
     MobyInstance *secondaryMoby;
     MobyInstance *mapperMoby;
     MobyInstance *magnetizerMoby;
     MobyInstance *persuaderMoby;
-    int backItem;
-    int equipped;
+    int32_t backItem;
+    int32_t equipped;
 
     if (Hero.items[0].moby == 0 && gsFrame > Hero.items[0].respawnFrame && (Hero.pendingItem[0] == 0 || Hero.pendingItem[0] == 0x24)) {
         handItem = Hero.selectedItem[0];
@@ -1861,10 +1862,10 @@ void EquipItem(void)
 float Mtx3_AbsDiffSum(Mtx3 *reference, Mtx3 *matrix)
 {
     float sum = 0.0f;
-    for (int row = 0; row < 3; row++) {
-        float *matrixElement = (float *)(row * sizeof(Vec4) + (int)matrix);
-        float *referenceElement = (float *)(row * sizeof(Vec4) + (int)reference);
-        for (int element = 2; element >= 0; element--)
+    for (int32_t row = 0; row < 3; row++) {
+        float *matrixElement = (float *)(row * sizeof(Vec4) + (int32_t)matrix);
+        float *referenceElement = (float *)(row * sizeof(Vec4) + (int32_t)reference);
+        for (int32_t element = 2; element >= 0; element--)
             sum += FastAbsF(*referenceElement++ - *matrixElement++);
     }
 
@@ -1875,7 +1876,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_PushGadgetMt
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGadgetMobys);
 
-void Hero_KillGadget(int slot, int instant)
+void Hero_KillGadget(int32_t slot, int32_t instant)
 {
     {
         // Steps the whole Hero by one item slot so items[0] lands on items[slot].
@@ -1906,7 +1907,7 @@ void Hero_KillGadget(int slot, int instant)
     }
 }
 
-void Hero_SetGadgetSwitchTimerA(int itemId)
+void Hero_SetGadgetSwitchTimerA(int32_t itemId)
 {
     switch (itemId) {
     case GADGET_SUCK_CANNON:
@@ -1921,7 +1922,7 @@ void Hero_SetGadgetSwitchTimerA(int itemId)
     }
 }
 
-void Hero_SetGadgetSwitchTimerB(int itemId)
+void Hero_SetGadgetSwitchTimerB(int32_t itemId)
 {
     switch (itemId) {
     case GADGET_SUCK_CANNON:
@@ -1940,14 +1941,14 @@ void Hero_SetGadgetSwitchTimerB(int itemId)
     }
 }
 
-int Hero_CanSwitchGadget(void)
+int32_t Hero_CanSwitchGadget(void)
 {
     if (Hero_GetSpecialStateKind())
         return 0;
     if (gameMode)
         return 0;
     HeroState *hero = &Hero;
-    if (hero->type == HERO_TYPE_RATCHET && ((unsigned int)hero->stateType < HERO_STATE_TYPE_LEDGE || hero->stateType == HERO_STATE_TYPE_JUMP))
+    if (hero->type == HERO_TYPE_RATCHET && ((uint32_t)hero->stateType < HERO_STATE_TYPE_LEDGE || hero->stateType == HERO_STATE_TYPE_JUMP))
         return !hero->hotSpotWater;
     return 0;
 }
@@ -1958,7 +1959,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGadget
 
 void Hero_UpdateGadgets(void)
 {
-    if (Hero.onMagnerail == 1 || (unsigned int)(Hero.stateType - 0x15) < 2 || Hero_IsInSpecialMovementState()) {
+    if (Hero.onMagnerail == 1 || (uint32_t)(Hero.stateType - 0x15) < 2 || Hero_IsInSpecialMovementState()) {
         Hero.itemSelectBlocked = 1;
         Hero.itemUseLocked = 1;
     }
@@ -1976,7 +1977,7 @@ void Hero_UpdateGadgets(void)
     Hero_UpdateGadgetSlots();
 }
 
-void SetHeroType(int type, int state, MobyInstance *moby)
+void SetHeroType(int32_t type, int32_t state, MobyInstance *moby)
 {
     Hero_PlayBackpackIdle();
     Hero.forceFirstGadget = 1;
@@ -2002,7 +2003,7 @@ void SetHeroType(int type, int state, MobyInstance *moby)
     Hero.requestedState = state;
 
     if (type == HERO_TYPE_CLANK) {
-        Hero.vehicleSavedHealth = (unsigned short)Hero.health;
+        Hero.vehicleSavedHealth = (uint16_t)Hero.health;
         Hero.health = Hero.clankMaxNanotech;
     }
 
@@ -2033,7 +2034,7 @@ void Hero_RevertToRatchet(void)
 
 void FastVec3RSqrtScale(Vec4 *out, Vec4 *direction, float scale);
 
-void Hero_NormalizeThrust(Vec4 *direction, float horizontal, float vertical, int scaleComponents)
+void Hero_NormalizeThrust(Vec4 *direction, float horizontal, float vertical, int32_t scaleComponents)
 {
     if (scaleComponents) {
         direction->x *= horizontal;
@@ -2051,12 +2052,12 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_HandleDamage
 
 void HandleHeroDeath(void)
 {
-    int level = Level;
+    int32_t level = Level;
 
     LevelDeathCounts[level]++;
     TotalDeathCount++;
 
-    if (Hero.lastDamager != 0 && (short)Hero.lastDamager->oClass == 0x4D && level == 15)
+    if (Hero.lastDamager != 0 && (int16_t)Hero.lastDamager->oClass == 0x4D && level == 15)
         KilledByLevel15BossFlag = 1;
 
     Help_ClearUsedSinceDeath();
@@ -2074,12 +2075,12 @@ void HandleHeroDeath(void)
 
 enum { WRENCH_CLASS = 0x47 };
 
-int Hero_isMobyWrench(MobyInstance *moby)
+int32_t Hero_isMobyWrench(MobyInstance *moby)
 {
     if (!moby)
         return 0;
 
-    return (short)moby->oClass == WRENCH_CLASS;
+    return (int16_t)moby->oClass == WRENCH_CLASS;
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCollisionSize);
@@ -2096,7 +2097,7 @@ float Hero_GetPadMagnitude(void)
     return magnitude;
 }
 
-int Hero_AnimFrameInWindow(float frame)
+int32_t Hero_AnimFrameInWindow(float frame)
 {
     if (frame < Hero.animFrame)
         return Hero.animFrame - frame <= Hero.animFrameWindow;
@@ -2113,7 +2114,7 @@ void Hero_ZeroThrustVars(void)
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetIdealThrustFromPad);
 
 extern HeroJumpSpeedTweaks HeroJumpSpeeds;
-void Hero_GetIdealThrustFromPad(float scale, int mode);
+void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
 
 void Hero_GetIdealThrustForWalk(void)
 {
@@ -2155,9 +2156,9 @@ void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle)
     MB_GetOrientationMtx(&orientation, &Hero.rotation);
 }
 
-float AccelDeltAng(float &angle, float target, float &speed, float gain, float damping, float limit, int direction);
+float AccelDeltAng(float &angle, float target, float &speed, float gain, float damping, float limit, int32_t direction);
 
-void Hero_Turn3D(float gain, float damping, float limit, int direction)
+void Hero_Turn3D(float gain, float damping, float limit, int32_t direction)
 {
     Vec4 localDirection;
     float zero = 0.0f;
@@ -2171,7 +2172,7 @@ void Hero_Turn3D(float gain, float damping, float limit, int direction)
     Hero_RotateByEuler(zero, zero, turnAngle);
 }
 
-void Hero_Turn(float gain, float damping, float limit, int direction)
+void Hero_Turn(float gain, float damping, float limit, int32_t direction)
 {
     if (Hero.gravityMode)
         Hero_Turn3D(gain, damping, limit, direction);
@@ -2294,7 +2295,7 @@ void Hero_WallSloopMotion(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_KneeBumpMotion);
 
-void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int relative, float below, float above)
+void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int32_t relative, float below, float above)
 {
     Vec4 offset;
     if (relative) {
@@ -2315,7 +2316,7 @@ void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int relative, float below, float 
     }
 }
 
-void Hero_GetGroundRay(Vec4 *start, Vec4 *end, int alongGravity, float startOffset, float length);
+void Hero_GetGroundRay(Vec4 *start, Vec4 *end, int32_t alongGravity, float startOffset, float length);
 
 // Kinds of ground under the hero (CollHotspot).
 enum { GROUND_TYPE_WATER = 0, GROUND_TYPE_SINK = 11, GROUND_TYPE_SINK_TRIGGER = 13 };
@@ -2331,11 +2332,11 @@ void Hero_GetGroundInfo(void)
     Vec4 sideAngles;
     Vec4 sideNormal;
     float drop;
-    int soundClass;
-    int side;
+    int32_t soundClass;
+    int32_t side;
     float sideAngle;
     TargetVars *target;
-    int alongGravity;
+    int32_t alongGravity;
     float startOffset;
 
     Hero.groundNormal.z = 1.0f;
@@ -2561,7 +2562,7 @@ void Hero_ResolveCollisionWithHistory(void)
 {
     enum { HERO_COLLISION_ATTEMPTS = 16, HERO_POSITION_HISTORY_COUNT = 32, HERO_COLLISION_RESOLVED = 1 };
 
-    int attempt = 0;
+    int32_t attempt = 0;
 
     do {
         if (Hero_ResolveCollision(attempt) == HERO_COLLISION_RESOLVED)
@@ -2724,7 +2725,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpThrustGr
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpTurnTrans);
 
 MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle, float elevationLimit);
-void Hero_GetIdealThrustFromPad(float scale, int mode);
+void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
 
 void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit)
 {
@@ -2955,19 +2956,19 @@ void Hero_AlignToGravityInAir(void);
 // to the gravity direction.
 void Hero_AlignToGravity(void)
 {
-    int mode = Hero.gravityMode;
+    int32_t mode = Hero.gravityMode;
     if (Hero.magnetWalkTimer)
         mode = 1;
 
     switch (mode) {
         case 0: {
             float tiltTargets[2];
-            int state = Hero.state;
+            int32_t state = Hero.state;
 
-            if ((unsigned int)(state - HERO_STATE_GRAPPLE_PULL) < 2)
+            if ((uint32_t)(state - HERO_STATE_GRAPPLE_PULL) < 2)
                 return;
 
-            int type = Hero.stateType;
+            int32_t type = Hero.stateType;
             if (type == 0x11 || type == 0x15 || type == 0x16)
                 return;
 
@@ -3006,7 +3007,7 @@ void Hero_ApplyFriction(float friction)
         FastVecZero(momentum);
 }
 
-int Hero_PlaySound(int soundId, int flags)
+int32_t Hero_PlaySound(int32_t soundId, int32_t flags)
 {
     if (Hero.type == HERO_TYPE_HOLOGUISE) {
         MobyInstance *soundMoby = Hero.ratchetMoby;
@@ -3025,9 +3026,9 @@ int Hero_PlaySound(int soundId, int flags)
 }
 
 enum { HERO_LOOP_SOUND_FLAGS = 4 };
-int sound_PlayMobySound(int soundId, int flags, MobyInstance *moby);
+int32_t sound_PlayMobySound(int32_t soundId, int32_t flags, MobyInstance *moby);
 
-void Hero_PlayLoopSound(int slot, MobyInstance *moby, int soundId)
+void Hero_PlayLoopSound(int32_t slot, MobyInstance *moby, int32_t soundId)
 {
     if (Hero.loopSounds[slot] == -1)
         Hero.loopSounds[slot] = sound_PlayMobySound(soundId, HERO_LOOP_SOUND_FLAGS, moby);
@@ -3035,12 +3036,12 @@ void Hero_PlayLoopSound(int slot, MobyInstance *moby, int soundId)
     Hero.loopSoundMobys[slot] = moby;
 }
 
-void Hero_QueueSound(int sound, int delay, int flags)
+void Hero_QueueSound(int32_t sound, int32_t delay, int32_t flags)
 {
     HeroState *hero = &Hero;
     HeroQueuedSound *entry = hero->soundQueue;
 
-    for (int slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++, entry++) {
+    for (int32_t slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++, entry++) {
         if (!entry->active) {
             entry->active = 1;
             entry->flags = flags;
@@ -3054,7 +3055,7 @@ void Hero_QueueSound(int sound, int delay, int flags)
 
 void Hero_UpdateQueuedSounds(void)
 {
-    for (int slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++) {
+    for (int32_t slot = 0; slot < HERO_SOUND_QUEUE_COUNT; slot++) {
         if (FastDecTimer(Hero.soundQueue[slot].timer) == 2) {
             Hero.soundQueue[slot].active = 0;
             Hero_PlaySound(Hero.soundQueue[slot].soundId, Hero.soundQueue[slot].flags);
@@ -3062,7 +3063,7 @@ void Hero_UpdateQueuedSounds(void)
     }
 }
 
-void Hero_Warp(float *position, float *rotation, int requestedState, int resetCamera)
+void Hero_Warp(float *position, float *rotation, int32_t requestedState, int32_t resetCamera)
 {
     Vec4 *heroPosition = &HeroPosition;
     Vec4 *heroRotation;
@@ -3113,7 +3114,7 @@ void Hero_Warp(float *position, float *rotation, int requestedState, int resetCa
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_EdgeStop);
 
-void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount)
+void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int32_t hitCount)
 {
     if (hitCount != 0) {
         if (Hero.meleeHit == 0) {
@@ -3121,9 +3122,9 @@ void Hero_JumpOrSnapJumpCheck(MobyInstance *moby, int hitCount)
             Hero.meleeHit = 1;
         }
 
-        for (int hitIndex = 0; hitIndex < hitCount; hitIndex++) {
+        for (int32_t hitIndex = 0; hitIndex < hitCount; hitIndex++) {
             MobyInstance *hit = HeroSphereQueryResults[hitIndex];
-            int classType = hit && hit->pClass ? hit->pClass->type : 0;
+            int32_t classType = hit && hit->pClass ? hit->pClass->type : 0;
 
             if (classType == 5 || classType == 9) {
                 Vec4 sparkPosition;
@@ -3145,47 +3146,47 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ThrowWrench)
 
 
 extern WaterTile *WaterTiles;
-void WaterTile_PutDrop(WaterTile *tile, int tiles, int mode, float x, float y, float radius, float height);
+void WaterTile_PutDrop(WaterTile *tile, int32_t tiles, int32_t mode, float x, float y, float radius, float height);
 
-int Hero_GetAnim(int animation);
-void Hero_TransAnim(int animation, int frame, float blend);
-int Hero_GetIdleAnim(int index);
+int32_t Hero_GetAnim(int32_t animation);
+void Hero_TransAnim(int32_t animation, int32_t frame, float blend);
+int32_t Hero_GetIdleAnim(int32_t index);
 void Hero_PlayBackpackIdle(void);
-int Hero_PlaySound(int soundId, int flags);
-void Hero_QueueSound(int soundId, int flags, int delay);
-void Hero_SpawnWaterSplash(int puffs, int debris, int flash);
+int32_t Hero_PlaySound(int32_t soundId, int32_t flags);
+void Hero_QueueSound(int32_t soundId, int32_t flags, int32_t delay);
+void Hero_SpawnWaterSplash(int32_t puffs, int32_t debris, int32_t flash);
 void Hero_KillLoopingSounds(void);
-int Hero_CheckGadgetReady(void);
+int32_t Hero_CheckGadgetReady(void);
 void Hero_ClearBlock(void);
 void Hero_ResetIfTypeThree(void);
-void Hero_UpdateWeaponReadyAnim(int previous, int current);
+void Hero_UpdateWeaponReadyAnim(int32_t previous, int32_t current);
 void Hero_ScaleMotion(float scale);
 void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit);
-void Hero_SetNextAnimFrame(int animation, int frame);
-void AddMotionBlurElem(MotionBlur *blur, int alpha, int delay);
+void Hero_SetNextAnimFrame(int32_t animation, int32_t frame);
+void AddMotionBlurElem(MotionBlur *blur, int32_t alpha, int32_t delay);
 void Hero_ToHeroRelative(Vec4 *out, Vec4 *in, float z);
 float Hero_RelativeXYLength(float *vector);
-MobyInstance *Hero_HandGadgetID(int slot);
-float Hero_GetRotationHistory(int back);
-int Hero_IsInSpecialMovementState(void);
-void Hero_GetIdealThrustFromPad(float scale, int mode);
-void MB_SetAnimation(MobyInstance *moby, int animation, int frame, int blend);
-COLL_DAM_OUT *MB_FindSlotByMask(MobyInstance *moby, int mask, int flag);
+MobyInstance *Hero_HandGadgetID(int32_t slot);
+float Hero_GetRotationHistory(int32_t back);
+int32_t Hero_IsInSpecialMovementState(void);
+void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
+void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend);
+COLL_DAM_OUT *MB_FindSlotByMask(MobyInstance *moby, int32_t mask, int32_t flag);
 float MB_randRangeSigned(float low, float high);
 extern float frameTime;
 extern float frameTimeSq;
-extern unsigned char optMirrorAnim;
-extern int Level;
-extern int videoModePal;
+extern uint8_t optMirrorAnim;
+extern int32_t Level;
+extern int32_t videoModePal;
 extern float transStepScale;
 
 // Small data of the hero code. Only the timers are named so far, the rest belongs to hero functions
 // that are not decompiled yet.
 // Callees of Hero_DoBehavior.
-void Hero_SpawnWaterRings(int first, int second);
-void Hero_SpawnWaterWake(int first, int second);
-void Hero_SpawnWaterDrops(int first, int second);
-void Hero_SpawnWaterBubbles(int first, int second);
+void Hero_SpawnWaterRings(int32_t first, int32_t second);
+void Hero_SpawnWaterWake(int32_t first, int32_t second);
+void Hero_SpawnWaterDrops(int32_t first, int32_t second);
+void Hero_SpawnWaterBubbles(int32_t first, int32_t second);
 void Hero_ThrustToMotion(float scale, float step);
 void Hero_EdgeStop(float first, float second);
 void Hero_GunTurnWalk(void);
@@ -3194,7 +3195,7 @@ void Hero_GetAnimFrameBlend(float a, float b, float c, float d);
 void Hero_ApplyFriction(float amount);
 void Hero_AddGravity(Vec4 *out, Vec4 *vector, float scale);
 void Hero_SubGravity(float scale, Vec4 *out, Vec4 *vector);
-void Hero_KneeBumpMotion(int mode);
+void Hero_KneeBumpMotion(int32_t mode);
 void Hero_WallSloopMotion(void);
 void Hero_ThrustToMotionFwd(float speed);
 void Hero_SurfBob(void);
@@ -3212,22 +3213,22 @@ float Hero_SinCosDot(Vec4 *vector);
 void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float z);
 void Hero_ForwardComponent(Vec4 *out, Vec4 *vector);
 float Hero_RelativeZComponent(Vec4 *vector);
-float Hero_GetLoopedAnimFrame(float *table, int frames);
+float Hero_GetLoopedAnimFrame(float *table, int32_t frames);
 void Hero_GetIdealThrustForWalk(void);
 float FastVec3DistLen(Vec4 *from, Vec4 *to);
 void FastSubVec3(Vec4 *out, Vec4 *minuend, Vec4 *subtrahend);
 float FastVec3Dot(Vec4 *first, Vec4 *second);
 void FastVec3Normalize(Vec4 *out, Vec4 *vector, float length);
-int FastVecNormalizeScaled(float scale, Vec4 *out, Vec4 *vector);
+int32_t FastVecNormalizeScaled(float scale, Vec4 *out, Vec4 *vector);
 float FastSubRots(float first, float second);
 float FastDiffRots(float first, float second);
 float FastVec3Length(Vec4 *vector);
-int CollMobySphere(float radius, Vec4 *center, int flags, MobyInstance *ignore, COLL_DAM_IN *damage);
+int32_t CollMobySphere(float radius, Vec4 *center, int32_t flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
-void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
-int SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
+void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
+int32_t SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
 void *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale);
-void UpdateMotionBlur(MotionBlur *blur, int count);
+void UpdateMotionBlur(MotionBlur *blur, int32_t count);
 
 
 
@@ -3302,9 +3303,9 @@ void Hero_DoBehavior(void)
 {
     HeroDoBehaviorScratch scratch;
     MobyInstance *moby;
-    int prevState;
-    int prevAnim;
-    int fast;
+    int32_t prevState;
+    int32_t prevAnim;
+    int32_t fast;
     Vec4 *heroVelocity;
 
     moby = Hero.moby;
@@ -3372,8 +3373,8 @@ void Hero_DoBehavior(void)
                     Hero_GunTurnWalk();
 
                 if (FastAbsF(Hero.turnSpeed) > frameTime * 0.34906584f) {
-                    int neg;
-                    int anim;
+                    int32_t neg;
+                    int32_t anim;
 
                     neg = 1;
 
@@ -3395,7 +3396,7 @@ void Hero_DoBehavior(void)
                 }
 
                 else if (Hero.turnSpeed == 0.0f) {
-                    int anim;
+                    int32_t anim;
 
                     anim = HERO_ANIM_CROUCH;
 
@@ -3553,7 +3554,7 @@ void Hero_DoBehavior(void)
         }
 
         if (Hero.splashEffectTimer != 0) {
-            int bubbleCount;
+            int32_t bubbleCount;
 
             FastDecTimer(Hero.splashEffectTimer);
             bubbleCount = Hero.splashEffectTimer >> 2;
@@ -3763,8 +3764,8 @@ void Hero_DoBehavior(void)
 
                 itemMoby = Hero.items[3].moby;
 
-                if (itemMoby != 0 && (short)itemMoby->oClass == 0x261) {
-                    int partIndex;
+                if (itemMoby != 0 && (int16_t)itemMoby->oClass == 0x261) {
+                    int32_t partIndex;
 
                     for (partIndex = 0; partIndex < 4; partIndex++) {
                         MB_GetBonePos(itemMoby, partIndex % 2, &scratch.particle.bonePos);
@@ -3856,7 +3857,7 @@ void Hero_DoBehavior(void)
         }
     } break;
     case HERO_STATE_GET_HIT_UNDER: {
-        int bubbleCount;
+        int32_t bubbleCount;
 
         bubbleCount = 0xA - Hero.stateTimer / 3;
 
@@ -3933,7 +3934,7 @@ void Hero_DoBehavior(void)
             Hero_SpawnWaterWake(0, 1);
 
         if (Hero.splashEffectTimer != 0) {
-            int bubbleCount;
+            int32_t bubbleCount;
 
             Hero.splashEffectTimer--;
             bubbleCount = Hero.splashEffectTimer >> 3;
@@ -3984,8 +3985,8 @@ void Hero_DoBehavior(void)
         Hero_SurfBob();
         break;
     case HERO_STATE_WAIT_FOR_ITEM_RELEASE_THEN_IDLE: {
-        int anim;
-        int frames;
+        int32_t anim;
+        int32_t frames;
 
         anim = -1;
         frames = 0;
@@ -4017,8 +4018,8 @@ void Hero_DoBehavior(void)
             Hero_TransAnim(Hero_GetIdleAnim(0), 0, FastScaleRoundInt(5));
     } break;
     case HERO_STATE_ROCKET_STOMP: {
-        int windowStart;
-        int windowEnd;
+        int32_t windowStart;
+        int32_t windowEnd;
         float targetVelocityZ;
         float stepSize;
 
@@ -4069,8 +4070,8 @@ void Hero_DoBehavior(void)
         }
     } break;
     case HERO_STATE_JUMP_ATTACK: {
-        int windowStart;
-        int windowEnd;
+        int32_t windowStart;
+        int32_t windowEnd;
         float targetVelocityZ;
         float acc;
 
@@ -4152,7 +4153,7 @@ void Hero_DoBehavior(void)
         }
     } break;
     case HERO_STATE_THROW_ATTACK: {
-        int skip;
+        int32_t skip;
 
         Hero.idealSpeed = 0.0f;
 
@@ -4166,7 +4167,7 @@ void Hero_DoBehavior(void)
 
         if (!skip) {
             if (Hero.headingLocked != 0 || Hero.meleeTarget != 0) {
-                int near;
+                int32_t near;
 
                 near = 1;
 
@@ -4197,7 +4198,7 @@ void Hero_DoBehavior(void)
             }
 
             else {
-                int canAutoAim;
+                int32_t canAutoAim;
 
                 canAutoAim = 1;
 
@@ -4314,7 +4315,7 @@ void Hero_DoBehavior(void)
         }
 
         else {
-            int canAutoAim;
+            int32_t canAutoAim;
 
             canAutoAim = 1;
 
@@ -4357,9 +4358,9 @@ void Hero_DoBehavior(void)
         Hero_Turn(transStepScaleSq * 0.05f, transStepScaleSq * 0.2f, frameTime * 15.009831f, 0);
         break;
     case HERO_STATE_WALLOPER_ATTACK: {
-        int windowStart;
-        int windowEnd;
-        int trailMode;
+        int32_t windowStart;
+        int32_t windowEnd;
+        int32_t trailMode;
 
         if (Hero.headingLocked != 0 || Hero.meleeTarget != 0) {
             Hero.idealRotZ = Hero.attackTargetYaw;
@@ -4476,7 +4477,7 @@ void Hero_DoBehavior(void)
         break;
     case HERO_STATE_WALK:
     case HERO_STATE_WADE: {
-        int quiet;
+        int32_t quiet;
         float thrustScale;
         float upThrust;
         float down;
@@ -4896,8 +4897,8 @@ void Hero_DoBehavior(void)
         }
 
         {
-            int timer;
-            int lim;
+            int32_t timer;
+            int32_t lim;
 
             timer = Hero.stateTimer;
             lim = Hero.takeoffFrame;
@@ -4992,7 +4993,7 @@ void Hero_DoBehavior(void)
             Hero_SetBankTwistSway();
 
         if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP || Hero.state == HERO_STATE_ROCKET_JUMP) {
-            int late;
+            int32_t late;
 
             late = Hero.stateTimer > FastScaleRoundInt(0xC);
             UpdateMotionBlur(&Hero.trail, late * 2);
@@ -5000,13 +5001,13 @@ void Hero_DoBehavior(void)
 
         if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && Hero.stateTimer > FastScaleRoundInt(8)) {
             if (Hero.animFrame < 28.0f) {
-                int hitCount;
+                int32_t hitCount;
 
                 Hero_GetHeroRelativePos(&scratch.crateSmash.center, 0.8f, 0.0f, 0.3f);
                 hitCount = CollMobySphere(0.9f, &scratch.crateSmash.center, 0, Hero.moby, 0);
 
                 if (hitCount != 0) {
-                    int crateIndex;
+                    int32_t crateIndex;
 
                     FastVec3Scale(&scratch.crateSmash.shove, &Hero.displacement, 7.0f);
 
@@ -5237,13 +5238,13 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMoveme
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateIdleDetect);
 
-int Hero_GetSnapJumpDir(void);
+int32_t Hero_GetSnapJumpDir(void);
 enum { SNAP_JUMP_SIDE_POS = 0, SNAP_JUMP_SIDE_NEG = 1, SNAP_JUMP_NO_HOLD = 2, SNAP_JUMP_STANDARD_HOLD = 3 };
 
-int Hero_GetJumpHoldTime(void)
+int32_t Hero_GetJumpHoldTime(void)
 {
-    int frames = FastScaleRoundInt(12);
-    int direction = Hero_GetSnapJumpDir();
+    int32_t frames = FastScaleRoundInt(12);
+    int32_t direction = Hero_GetSnapJumpDir();
 
     if (direction == SNAP_JUMP_NO_HOLD)
         frames = 0;
@@ -5253,9 +5254,9 @@ int Hero_GetJumpHoldTime(void)
     return frames;
 }
 
-int Hero_GetSnapJumpDir(void)
+int32_t Hero_GetSnapJumpDir(void)
 {
-    int direction = SNAP_JUMP_NO_HOLD;
+    int32_t direction = SNAP_JUMP_NO_HOLD;
     float stickYaw;
 
     Hero_GetIdealThrustFromPad(1.0f, 0);
@@ -5271,11 +5272,11 @@ int Hero_GetSnapJumpDir(void)
     return direction;
 }
 
-int Hero_InitBodyState(int state, int animMode)
+int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
 {
-    int savedSubState;
+    int32_t savedSubState;
     MobyInstance *moby;
-    int hadItemSelectBlocked;
+    int32_t hadItemSelectBlocked;
 
     {
         HeroState *hero = &Hero;
@@ -5321,7 +5322,7 @@ int Hero_InitBodyState(int state, int animMode)
         }
 
         if (hero->type == HERO_TYPE_HOLOGUISE) {
-            int currentState = hero->state;
+            int32_t currentState = hero->state;
 
             if (!(currentState >= HERO_STATE_HOLOGUISE_STANDING && currentState <= HERO_STATE_HOLOGUISE_WAVE) && !(currentState >= HERO_STATE_WALK_TO_POS && currentState <= HERO_STATE_IDLE_TO_POS) && currentState != HERO_STATE_IDLE && currentState != HERO_STATE_LOOK)
                 Hero_ResetIfTypeThree();
@@ -5393,7 +5394,7 @@ int Hero_InitBodyState(int state, int animMode)
     }
 
     case HERO_STATE_FIDGET_ALT: {
-        int blendFrames = FastScaleRoundInt(9);
+        int32_t blendFrames = FastScaleRoundInt(9);
 
         Hero_TransAnim(Hero_GetIdleAnim(0), 0, (float)blendFrames);
 
@@ -5475,7 +5476,7 @@ int Hero_InitBodyState(int state, int animMode)
 
         {
             HeroState *hero = &Hero;
-            int blendFrames;
+            int32_t blendFrames;
 
             hero->randTimer.range = 0x68;
             hero->swimEntryFrames = 0;
@@ -5490,7 +5491,7 @@ int Hero_InitBodyState(int state, int animMode)
 
     case HERO_STATE_CHARGEUNDER: {
         HeroState *hero = &Hero;
-        int blendFrames;
+        int32_t blendFrames;
 
         hero->stateType = HERO_STATE_TYPE_SWIM;
         hero->requestedCamType = 0xB;
@@ -5517,7 +5518,7 @@ int Hero_InitBodyState(int state, int animMode)
 
     case HERO_STATE_IDLEUNDER: {
         HeroState *hero = &Hero;
-        int blendFrames;
+        int32_t blendFrames;
 
         hero->stateType = HERO_STATE_TYPE_SWIM;
         hero->requestedCamType = 0xB;
@@ -5551,7 +5552,7 @@ int Hero_InitBodyState(int state, int animMode)
         }
 
         else if (hero->displacement.z < frameTime * -0.5f) {
-            int splashCount = FastFloatToInt(FastAbsF(hero->displacement.z) * 300.0f);
+            int32_t splashCount = FastFloatToInt(FastAbsF(hero->displacement.z) * 300.0f);
 
             Hero_SpawnWaterSplash(3, splashCount < 0x28 ? splashCount : 0x28, 1);
 
@@ -5631,7 +5632,7 @@ int Hero_InitBodyState(int state, int animMode)
             TakeDamage(1);
 
         {
-            int postHitInvinc = FastScaleRoundInt(0x4D);
+            int32_t postHitInvinc = FastScaleRoundInt(0x4D);
             HeroState *hero = &Hero;
 
             hero->postHitInvinc = postHitInvinc;
@@ -5737,7 +5738,7 @@ int Hero_InitBodyState(int state, int animMode)
 
     case HERO_STATE_LOOK: {
         HeroState *hero = &Hero;
-        int idleAnimation;
+        int32_t idleAnimation;
 
         hero->stateType = HERO_STATE_TYPE_IDLE;
         hero->requestedCamType = 4;
@@ -5838,7 +5839,7 @@ int Hero_InitBodyState(int state, int animMode)
             }
 
             else {
-                int blendFrames;
+                int32_t blendFrames;
 
                 hero->subState = 0;
                 hero->moveAlongStick = 0;
@@ -5937,7 +5938,7 @@ int Hero_InitBodyState(int state, int animMode)
         if (animMode) {
             HeroState *hero = &Hero;
             float frame = hero->animFrame;
-            int animation = 6;
+            int32_t animation = 6;
 
             if (Hero_GetAnim(moby->updateId) == HERO_ANIM_RUN && 3.0f < frame && frame < 16.0f)
                 animation = 5;
@@ -5957,7 +5958,7 @@ int Hero_InitBodyState(int state, int animMode)
         CopyVec4Inline(&hero->externalMomentum, &hero->resolvedVelocity);
 
         if (animMode) {
-            int animation = 6;
+            int32_t animation = 6;
             float frame = hero->animFrame;
 
             if (Hero_GetAnim(moby->updateId) == HERO_ANIM_RUN && 3.0f < frame && frame < 16.0f)
@@ -6149,7 +6150,7 @@ int Hero_InitBodyState(int state, int animMode)
 
     case HERO_STATE_ROCKET_HOVER: {
         HeroState *hero = &Hero;
-        int timingOverride = -2;
+        int32_t timingOverride = -2;
 
         hero->stateType = HERO_STATE_TYPE_RUN;
         hero->hoverLatch = 1;
@@ -6169,7 +6170,7 @@ int Hero_InitBodyState(int state, int animMode)
 
     case HERO_STATE_LAND: {
         HeroState *hero = &Hero;
-        int timingOverride = -2;
+        int32_t timingOverride = -2;
 
         hero->stateType = HERO_STATE_TYPE_LAND;
         hero->randTimer.range = 0x68;
@@ -6530,7 +6531,7 @@ int Hero_InitBodyState(int state, int animMode)
                 hero->fallStartDistance = hero->jumpHeight * 1.5f;
 
             if (animMode) {
-                int currentState = hero->state;
+                int32_t currentState = hero->state;
 
                 if (currentState == HERO_STATE_JUMP)
                     Hero_TransAnim(HERO_ANIM_JUMP, 0, (float)FastScaleRoundInt(5));
@@ -6539,8 +6540,8 @@ int Hero_InitBodyState(int state, int animMode)
                     Hero_TransAnim(HERO_ANIM_WATER_EXIT_JUMP, 1, -1.0f);
 
                 else if (currentState == HERO_STATE_RUN_JUMP) {
-                    int animation = 8;
-                    int frameIndex = FastFloatToInt(hero->animFrame);
+                    int32_t animation = 8;
+                    int32_t frameIndex = FastFloatToInt(hero->animFrame);
 
                     if (Hero_GetAnim(moby->updateId) == HERO_ANIM_RUN)
                         animation = HeroRunJumpAnims[frameIndex];
@@ -6579,7 +6580,7 @@ int Hero_InitBodyState(int state, int animMode)
                     Hero_TransAnim(HERO_ANIM_HIGH_JUMP_HELI, 0, (float)FastScaleRoundInt(5));
 
                 else if (currentState == HERO_STATE_FLIP_JUMP) {
-                    int animation;
+                    int32_t animation;
 
                     if (hero->jumpStickDirection == 2)
                         hero->jumpStickDirection = 0;
@@ -6650,7 +6651,7 @@ int Hero_InitBodyState(int state, int animMode)
 
             if (animMode) {
                 MobyInstance *gadget;
-                int blendFrames = FastScaleRoundInt(0xB);
+                int32_t blendFrames = FastScaleRoundInt(0xB);
 
                 if (hero->prevState == HERO_STATE_FLIP_JUMP && FastScaleRoundInt(0x2A) > hero->prevStateTimer)
                     blendFrames = FastScaleRoundInt(0x11);
@@ -6693,7 +6694,7 @@ int Hero_InitBodyState(int state, int animMode)
             hero->crouchSwingToggle = hero->crouchSwingToggle == 0;
 
             if (animMode) {
-                int blendFrames = FastScaleRoundInt(0xA);
+                int32_t blendFrames = FastScaleRoundInt(0xA);
 
                 if (hero->moby->animationId == HERO_ANIM_WRENCH_THROW)
                     blendFrames = FastScaleRoundInt(3);
@@ -6727,7 +6728,7 @@ int Hero_InitBodyState(int state, int animMode)
             UsageStat *stats = UsageStats;
             HeroState *hero;
             HeroAttackRow *attack;
-            int comboKind;
+            int32_t comboKind;
 
             if (stats[GADGET_WRENCH].count <= 0xFFFE)
                 stats[GADGET_WRENCH].count = stats[GADGET_WRENCH].count + 1;
@@ -6754,8 +6755,8 @@ int Hero_InitBodyState(int state, int animMode)
 
             if (animMode) {
                 MobyInstance *gadget;
-                int animOffset = 0;
-                int blendFrames;
+                int32_t animOffset = 0;
+                int32_t blendFrames;
 
                 if (comboKind == 0)
                     blendFrames = FastScaleRoundInt(5);
@@ -6818,8 +6819,8 @@ int Hero_InitBodyState(int state, int animMode)
         if (animMode) {
             MobyInstance *gadget;
             HeroAttackRow *attack = &HeroAttackTable[hero->attackRecord];
-            int comboKind = attack->kind;
-            int blendFrames;
+            int32_t comboKind = attack->kind;
+            int32_t blendFrames;
 
             if (attack->comboEnds == 1)
                 comboKind = 2;
@@ -7101,7 +7102,7 @@ int Hero_InitBodyState(int state, int animMode)
     case HERO_STATE_BOLT_CRANK: {
         HeroState *hero = &Hero;
         MobyInstance *gadget;
-        int blendFrames;
+        int32_t blendFrames;
 
         hero->stateType = HERO_STATE_TYPE_BUSY;
         hero->itemSelectBlocked = 1;
@@ -7195,7 +7196,7 @@ void Hero_TransitionToDefault(void)
     }
 }
 
-int Hero_IdleCycleFiringTransition(void)
+int32_t Hero_IdleCycleFiringTransition(void)
 {
     if ((Hero.state == HERO_STATE_WALK || Hero.state == HERO_STATE_SKID || Hero.state == HERO_STATE_IDLE) && Hero.itemAnimActive) {
         if (Hero.weaponReadyTimer < FastScaleRoundInt(6) && Hero.padMagnitude < 0.7f && !Hero.heldItemAnimations) {
@@ -7215,22 +7216,22 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SwimSurfTran
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SurfBob);
 
 void Hero_ThrowWrench(void);
-void Spawn_Moby11_Vendor(int arg);
+void Spawn_Moby11_Vendor(int32_t arg);
 
 struct HeldGadgetVars {
-    unsigned char pad_0[0xC];
-    int voice;
+    uint8_t pad_0[0xC];
+    int32_t voice;
 };
 
-int Hero_GadgetTransitions(void)
+int32_t Hero_GadgetTransitions(void)
 {
-    int wrenchPressAge;
-    int itemAnimPressAge;
-    int itemStatePressAge;
-    int savedStateTimer;
-    unsigned int buttons;
-    int frames;
-    int window;
+    int32_t wrenchPressAge;
+    int32_t itemAnimPressAge;
+    int32_t itemStatePressAge;
+    int32_t savedStateTimer;
+    uint32_t buttons;
+    int32_t frames;
+    int32_t window;
     MobyInstance *moby;
     HeroAttackRow *row;
     HeldGadgetVars *equippedGadgetVars;
@@ -7248,7 +7249,7 @@ int Hero_GadgetTransitions(void)
 
     switch (Hero.items[0].itemId) {
     case GADGET_WRENCH:
-        if ((unsigned int)Hero.stateType < 2 || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.dustHoverState != 0)) {
+        if ((uint32_t)Hero.stateType < 2 || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.dustHoverState != 0)) {
             if (Hero.onSlipGround == 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), &wrenchPressAge) != 0) {
                 moby = Hero.items[0].moby;
 
@@ -7312,7 +7313,7 @@ int Hero_GadgetTransitions(void)
 
         break;
     case GADGET_HOLO_GUISE:
-        if (Hero.type == HERO_TYPE_RATCHET && Hero_CanSwitchGadget() != 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), 0) != 0 && EquippedItems[0] == GADGET_HOLO_GUISE && (short)Hero.items[0].moby->oClass == 0x1e3 && Hero.vehicleToggleTimer == 0) {
+        if (Hero.type == HERO_TYPE_RATCHET && Hero_CanSwitchGadget() != 0 && PadRingBitsOn(buttons, FastScaleRoundInt(7), 0) != 0 && EquippedItems[0] == GADGET_HOLO_GUISE && (int16_t)Hero.items[0].moby->oClass == 0x1e3 && Hero.vehicleToggleTimer == 0) {
             Hero_PlaySound(0x18, 0);
             Hero.vehicleToggleTimer = 0x12;
             Hero.scalePulseStep = 1;
@@ -7320,7 +7321,7 @@ int Hero_GadgetTransitions(void)
 
         break;
     case GADGET_PDA:
-        if ((unsigned int)Hero.stateType < 3 || Hero.stateType == HERO_STATE_TYPE_JUMP || Hero.stateType == HERO_STATE_TYPE_LAND) {
+        if ((uint32_t)Hero.stateType < 3 || Hero.stateType == HERO_STATE_TYPE_JUMP || Hero.stateType == HERO_STATE_TYPE_LAND) {
             if (PadRingBitsOn(buttons, FastScaleRoundInt(8), 0) != 0)
                 Spawn_Moby11_Vendor(0);
         }
@@ -7349,7 +7350,7 @@ int Hero_GadgetTransitions(void)
     case GADGET_INFLATO_RATCHET:
         if ((Hero.stateType == HERO_STATE_TYPE_IDLE && Hero.state != HERO_STATE_WEAPON_FIRST_PERSON_VIEW) || Hero.stateType == HERO_STATE_TYPE_RUN || Hero.stateType == HERO_STATE_TYPE_CROUCH || Hero.stateType == HERO_STATE_TYPE_LAND || Hero.stateType == HERO_STATE_TYPE_GRIND || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.canUseItemInJump != 0) || (Hero.state == HERO_STATE_THROWING_ITEM && Hero.animFrame > 25.0f)) {
             if (Hero.itemAnimActive == 0) {
-                int hold;
+                int32_t hold;
                 window = FastScaleRoundInt(7);
                 hold = Hero.items[0].readyFrames;
 
@@ -7374,8 +7375,8 @@ int Hero_GadgetTransitions(void)
     case GADGET_WALLOPER:
         if (Hero.stateType == HERO_STATE_TYPE_IDLE || Hero.stateType == HERO_STATE_TYPE_RUN || (Hero.stateType == HERO_STATE_TYPE_JUMP && Hero.dustHoverState != 0)) {
             if (Hero.state != HERO_STATE_LOOK) {
-                int limit = FastScaleRoundInt(10);
-                int hold = Hero.items[0].readyFrames;
+                int32_t limit = FastScaleRoundInt(10);
+                int32_t hold = Hero.items[0].readyFrames;
                 if (PadRingBitsOn(buttons, hold < limit ? hold : limit, &itemStatePressAge) != 0 && Hero.items[0].moby != 0) {
                     Hero_InitBodyState(HERO_STATE_WALLOPER_ATTACK, 1);
 
@@ -7396,7 +7397,7 @@ int Hero_GadgetTransitions(void)
         if (Hero_GetGadgetMoby(3) == GADGET_ROCKET_PACK && Hero.state != HERO_STATE_ROCKET_HOVER && (Hero.onMagnerail == 0 || UnlockableItems[GADGET_MAGNE_BOOTS] == 0) && Hero.hasClank == 0) {
             FastDecTimer(HeroR1DoubleTapTimer);
 
-            if (HeroR1DoubleTapTimer != 0 && ((unsigned int)Hero.stateType < 2 || Hero.stateType == HERO_STATE_TYPE_CROUCH || ((Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP) && Hero.framesGroundedCnt != 0)) && (padState.bits & PAD_R1) != 0 && (padState.bitsOn & PAD_R1) != 0)
+            if (HeroR1DoubleTapTimer != 0 && ((uint32_t)Hero.stateType < 2 || Hero.stateType == HERO_STATE_TYPE_CROUCH || ((Hero.stateType == HERO_STATE_TYPE_FALL || Hero.stateType == HERO_STATE_TYPE_JUMP) && Hero.framesGroundedCnt != 0)) && (padState.bits & PAD_R1) != 0 && (padState.bitsOn & PAD_R1) != 0)
                 Hero_InitBodyState(HERO_STATE_ROCKET_HOVER, 1);
             if ((padState.bitsOn & PAD_R1) != 0 && Hero.state != HERO_STATE_ROCKET_HOVER)
                 HeroR1DoubleTapTimer = FastScaleRoundInt(0x1e);
@@ -7409,11 +7410,11 @@ int Hero_GadgetTransitions(void)
     return Hero.stateTimer < savedStateTimer;
 }
 
-int Hero_JumpCheckHeld(int frames, int requireFlip)
+int32_t Hero_JumpCheckHeld(int32_t frames, int32_t requireFlip)
 {
-    int frame;
+    int32_t frame;
     if (PadRingBitsOn(PAD_CROSS, frames, &frame)) {
-        int hold = Hero_GetJumpHoldTime();
+        int32_t hold = Hero_GetJumpHoldTime();
         if ((padState.bits & (PAD_R1 | PAD_R2)) && hold > 0 && PadRingCoincidentBitsOn(PAD_CROSS, PAD_DPAD | PAD_STICK_FLICK, frames + hold, hold)) {
             Hero_InitBodyState(HERO_STATE_FLIP_JUMP, 1);
             return 1;
@@ -7448,7 +7449,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpLandTran
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CrouchJumpTransitions);
 
-int Hero_ProbeCollAlongVelocity(void)
+int32_t Hero_ProbeCollAlongVelocity(void)
 {
     HeroState *hero = &Hero;
     Vec4 lineStart, lineEnd;
@@ -7476,20 +7477,20 @@ int Hero_ProbeCollAlongVelocity(void)
     return 0;
 }
 
-int Hero_CheckGadgetReady(void)
+int32_t Hero_CheckGadgetReady(void)
 {
     HeroState *hero = &Hero;
 
     if (!hero->itemAnimActive || !hero->weaponUp || hero->weaponLowered)
         return 0;
 
-    int gadgetId = Hero_GetGadgetMoby(0);
+    int32_t gadgetId = Hero_GetGadgetMoby(0);
     if (gadgetId != hero->itemAnimItemId) {
         Hero_PlayBackpackIdle();
         return 0;
     }
 
-    int animation = Gadgets[gadgetId].animation;
+    int32_t animation = Gadgets[gadgetId].animation;
     if (!Hero_InitBodyState(0, 0))
         return 0;
 
@@ -7504,68 +7505,68 @@ int Hero_CheckGadgetReady(void)
 
 
 extern float transStepScaleSq;
-extern int QuickSwapDefaultItem;
-extern int ItemSelectorDisabled;
+extern int32_t QuickSwapDefaultItem;
+extern int32_t ItemSelectorDisabled;
 extern float HeroYawReference[];
 extern HeroIdleFidget HeroIdleFidgets[5];
 extern GadgetModelEntry Gadgets[37];
 extern HeroJumpSpeedTweaks HeroJumpSpeeds;
 
-int Hero_HandleDamage(int damageMode);
-int Hero_GadgetTransitions(void);
-int Hero_SwimSurfTransition(void);
-int Hero_UnderwaterTransitions(void);
-int Hero_IdleCycleFiringTransition(void);
-int Hero_GetGadgetMoby(int slot);
-int Hero_GetSpecialIdle(int *index);
+int32_t Hero_HandleDamage(int32_t damageMode);
+int32_t Hero_GadgetTransitions(void);
+int32_t Hero_SwimSurfTransition(void);
+int32_t Hero_UnderwaterTransitions(void);
+int32_t Hero_IdleCycleFiringTransition(void);
+int32_t Hero_GetGadgetMoby(int32_t slot);
+int32_t Hero_GetSpecialIdle(int32_t *index);
 float FastScaleBySpeed(float value);
 void Hero_PlayBackpackIdleAnim(void);
-int Hero_JumpCheckHeld(int a, int b);
+int32_t Hero_JumpCheckHeld(int32_t a, int32_t b);
 void Hero_CleanupAttachedMobys(void);
-int Hero_CheckLedgeAhead(Vec4 *position, float *yaw);
-void Hero_PlayFootStep(int groundType, int whichFoot, int playSound);
+int32_t Hero_CheckLedgeAhead(Vec4 *position, float *yaw);
+void Hero_PlayFootStep(int32_t groundType, int32_t whichFoot, int32_t playSound);
 void Hero_GetIdealThrustForWalk(void);
 void Hero_JumpLandTransitions(void);
 void Hero_TransitionToDefault(void);
 float Hero_PredictLand(float a, float b, float c);
 void Hero_GetAnimFrameBlend(float a, float b, float c, float d);
-int Hero_CrouchJumpTransitions(void);
-void Hero_SetNextAnimBlend(int frames);
-int Hero_ProbeCollAlongVelocity(void);
+int32_t Hero_CrouchJumpTransitions(void);
+void Hero_SetNextAnimBlend(int32_t frames);
+int32_t Hero_ProbeCollAlongVelocity(void);
 void Hero_UpdateWalkAnim(void);
-void sound_KillChannel(int channel);
+void sound_KillChannel(int32_t channel);
 void HandleHeroDeath(void);
 float Hero_RelativeZComponent(Vec4 *vector);
-void Hero_SetTiltWobbleParams(float a, float b, short c, unsigned char d, unsigned char e, unsigned char f);
-float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *steps, float step);
-void Hero_HandleGadgetSwitching(int item);
+void Hero_SetTiltWobbleParams(float a, float b, int16_t c, uint8_t d, uint8_t e, uint8_t f);
+float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int32_t *steps, float step);
+void Hero_HandleGadgetSwitching(int32_t item);
 float FastVec3DistLen(Vec4 *from, Vec4 *to);
 float FastVec3Length(Vec4 *vector);
 float FastAngleSinF(float angle);
 float FastAngleCosF(float angle);
-int PadRingBitsOn(int bits, int frames, int *frame);
-int PadRingCoincidentBitsOn(int firstBits, int secondBits, int frames, int window);
-float PadRingAng(int frames);
+int32_t PadRingBitsOn(int32_t bits, int32_t frames, int32_t *frame);
+int32_t PadRingCoincidentBitsOn(int32_t firstBits, int32_t secondBits, int32_t frames, int32_t window);
+float PadRingAng(int32_t frames);
 float MB_randRangeFloat(float low, float high);
-int MB_randRange(int low, int high);
+int32_t MB_randRange(int32_t low, int32_t high);
 
 
 void Hero_Transitions(void)
 {
     MobyInstance *moby;
-    int previousStateType;
-    int previousSubState;
-    int previousAnimation;
+    int32_t previousStateType;
+    int32_t previousSubState;
+    int32_t previousAnimation;
 
     Vec4 ledgeProbePosition __attribute__((aligned(16)));
     Vec4 shimmyEntryProbe __attribute__((aligned(16)));
-    int fidgetIndex;
+    int32_t fidgetIndex;
     float ledgeHoldProbeYaw;
     float shimmyYawPositive;
     float shimmyYawNegative;
     float shimmyYawContinue;
-    int predictedSteps;
-    int jumpPressAge;
+    int32_t predictedSteps;
+    int32_t jumpPressAge;
 
     moby = Hero.moby;
     previousStateType = Hero.stateType;
@@ -7579,7 +7580,7 @@ void Hero_Transitions(void)
         else if (Hero_GadgetTransitions() == 0 && Hero_SwimSurfTransition() == 0 && Hero_UnderwaterTransitions() == 0 && Hero_IdleCycleFiringTransition() == 0) {
             if ((padState.bitsOn & PAD_TRIANGLE) || (padState.hudBitsOn & PAD_TRIANGLE)) {
                 if (Hero.items[0].switchLock != 2 && ItemSelectorDisabled == 0 && (Hero.itemUseLocked == 0 || Hero.type == HERO_TYPE_CLANK || Hero.allowQuickSelect != 0) && (Hero.itemSelectBlocked == 0 || Hero.type == HERO_TYPE_CLANK || Hero.allowQuickSelect != 0) && (Hero.type == HERO_TYPE_RATCHET || Hero.type == HERO_TYPE_HOLOGUISE)) {
-                    int hudHandle;
+                    int32_t hudHandle;
 
                     if (Hero.quickSwapTapWindow != 0)
                         Hero.itemSelectorTimer = FastScaleRoundInt(0x1B);
@@ -7606,9 +7607,9 @@ void Hero_Transitions(void)
                     Hero.quickSwapTapWindow = FastScaleRoundInt(0x14);
 
                 else {
-                    int quickSwapItem = QuickSwapDefaultItem;
-                    int quickSwapTarget = quickSwapItem;
-                    int currentItemId = Hero.items[0].itemId;
+                    int32_t quickSwapItem = QuickSwapDefaultItem;
+                    int32_t quickSwapTarget = quickSwapItem;
+                    int32_t currentItemId = Hero.items[0].itemId;
 
                     if (currentItemId == GADGET_WRENCH)
                         quickSwapTarget = EquippedItems[0];
@@ -7649,9 +7650,9 @@ void Hero_Transitions(void)
                     }
 
                     {
-                        int canFidget;
+                        int32_t canFidget;
                         MobyInstance *backpackMoby;
-                        int currentIdleAnimation;
+                        int32_t currentIdleAnimation;
 
                         canFidget = 1;
 
@@ -7706,7 +7707,7 @@ void Hero_Transitions(void)
                         }
 
                         else if (Hero.animFlags & 2) {
-                            int keepHoldAnimation = 0;
+                            int32_t keepHoldAnimation = 0;
 
                             if (Hero.itemAnimActive != 0 && Hero.weaponUp != 0) {
                                 if (Hero.moby->animationId == Hero.itemHoldAnim || Hero.heldItemAnimLayer[0] != 0)
@@ -7737,13 +7738,13 @@ void Hero_Transitions(void)
                     }
 
                     if (Hero.itemAnimActive != 0 && Hero.animChanging == 0 && Hero.weaponUp != 0 && Hero.weaponLowered == 0) {
-                        int gadgetItem = Hero_GetGadgetMoby(0);
+                        int32_t gadgetItem = Hero_GetGadgetMoby(0);
 
                         if (gadgetItem != Hero.itemAnimItemId)
                             Hero_PlayBackpackIdle();
 
                         else {
-                            int gadgetAnimation = Gadgets[gadgetItem].animation;
+                            int32_t gadgetAnimation = Gadgets[gadgetItem].animation;
 
                             if (Hero.moby->animationId != gadgetAnimation) {
                                 if (Hero.heldItemAnimLayer[0] != 0)
@@ -7781,7 +7782,7 @@ void Hero_Transitions(void)
                         break;
 
                     {
-                        int holdAllowed = 1;
+                        int32_t holdAllowed = 1;
 
                         if (Hero.prevState == HERO_STATE_LOOK || Hero.prevState == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
                             if (FastScaleRoundInt(5) > Hero.stateTimer)
@@ -7790,7 +7791,7 @@ void Hero_Transitions(void)
 
                         if (holdAllowed) {
                             if (Hero.onMagnerail != 1) {
-                                int jumpBufferFrames = FastScaleRoundInt(7);
+                                int32_t jumpBufferFrames = FastScaleRoundInt(7);
 
                                 if (Hero.jumpBufferLockout != 0)
                                     jumpBufferFrames = 1;
@@ -7816,7 +7817,7 @@ void Hero_Transitions(void)
                     }
 
                     {
-                        int walkAllowed = 1;
+                        int32_t walkAllowed = 1;
 
                         if (Hero.prevState == HERO_STATE_LOOK || Hero.prevState == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
                             if (FastScaleRoundInt(0x18) > Hero.stateTimer && Hero.onMagnerail == 0) {
@@ -7829,7 +7830,7 @@ void Hero_Transitions(void)
 
                         if (walkAllowed && 0.22f < Hero.padMagnitude) {
                             if (Level == LEVEL_HOVEN) {
-                                int groundSound = Hero.groundSoundClass;
+                                int32_t groundSound = Hero.groundSoundClass;
 
                                 Hero_PlayFootStep(groundSound, 0, 0);
                                 Hero_PlayFootStep(groundSound, 1, 0);
@@ -8093,7 +8094,7 @@ void Hero_Transitions(void)
                             }
 
                             else {
-                                int idleAnimation = Hero_GetIdleAnim(1);
+                                int32_t idleAnimation = Hero_GetIdleAnim(1);
 
                                 if (Hero.moby->animationId != idleAnimation)
                                     Hero_TransAnim(idleAnimation, 0, FastScaleRoundInt(8));
@@ -8103,7 +8104,7 @@ void Hero_Transitions(void)
 
                     {
                         MobyInstance *weaponMoby = Hero.items[0].moby;
-                        int idleAllowed = 1;
+                        int32_t idleAllowed = 1;
 
                         if (weaponMoby != 0 && Hero_isMobyWrench(weaponMoby) && weaponMoby->state != 0)
                             idleAllowed = 0;
@@ -8128,7 +8129,7 @@ void Hero_Transitions(void)
                     Hero_InitBodyState(HERO_STATE_IDLE, 0);
 
                     {
-                        int idleAnimation = Hero_GetIdleAnim(1);
+                        int32_t idleAnimation = Hero_GetIdleAnim(1);
 
                         if (Hero.moby->animationId != idleAnimation)
                             Hero_TransAnim(idleAnimation, 0, FastScaleRoundInt(8));
@@ -8162,7 +8163,7 @@ void Hero_Transitions(void)
                     break;
 
                 case HERO_STATE_ITEM_BUTTON_HOLD_ANIMATION_WAIT: {
-                    int itemButtonMask = Hero.items[0].buttonMask;
+                    int32_t itemButtonMask = Hero.items[0].buttonMask;
 
                     if (Hero.moby->updateId == 0x2E && Hero.animFrame > 28.0f) {
                         if (padState.bits & itemButtonMask) {
@@ -8178,8 +8179,8 @@ void Hero_Transitions(void)
                 case HERO_STATE_JUMP_ATTACK:
                 case HERO_STATE_THROW_ATTACK:
                     if (Hero.state == HERO_STATE_JUMP_ATTACK) {
-                        int slamInterceptFrames = FastFloatToInt(Hero_PredictLand( 60.0f, frameTimeSq * 130.0f, -1.0f));
-                        int slamEndFrame = 0x1A;
+                        int32_t slamInterceptFrames = FastFloatToInt(Hero_PredictLand( 60.0f, frameTimeSq * 130.0f, -1.0f));
+                        int32_t slamEndFrame = 0x1A;
 
                         if (Hero.slamDescending == 0.0f)
                             Hero.animSpeed = 0.33f;
@@ -8200,7 +8201,7 @@ void Hero_Transitions(void)
 
                     {
                         HeroAttackRow *attackRow = &HeroAttackTable[Hero.attackRecord];
-                        int comboWindowFrames = (FastFloatToInt(Hero.animFrame) - attackRow->baseFrame) * 2;
+                        int32_t comboWindowFrames = (FastFloatToInt(Hero.animFrame) - attackRow->baseFrame) * 2;
 
                         if ((float)attackRow->interruptFrame < Hero.animFrame && Hero.animChanging == 0 && !(Hero.state == HERO_STATE_THROW_ATTACK && Hero.onMagnerail != 0)) {
                             if (PadRingBitsOn(PAD_CROSS, comboWindowFrames, 0)) {
@@ -8263,7 +8264,7 @@ void Hero_Transitions(void)
                     }
 
                     {
-                        int jumpBufferFrames = FastScaleRoundInt(9);
+                        int32_t jumpBufferFrames = FastScaleRoundInt(9);
 
                         if (Hero.jumpBufferLockout != 0)
                             jumpBufferFrames = 1;
@@ -8537,7 +8538,7 @@ void Hero_Transitions(void)
                         Hero_InitBodyState(HERO_STATE_THRUSTER_PACK_FORWARD_JUMP, 1);
 
                     {
-                        int interceptFrames = FastFloatToInt(Hero_PredictLand( 60.0f, Hero.riseFallGravity, -1.0f));
+                        int32_t interceptFrames = FastFloatToInt(Hero_PredictLand( 60.0f, Hero.riseFallGravity, -1.0f));
                         Hero.predictedLandFrames = interceptFrames;
 
                         if (Hero.pastApex != 0.0f && Hero.framesOffGround != 0 && interceptFrames != 0) {
@@ -8677,8 +8678,8 @@ void Hero_Transitions(void)
                     }
 
                     if (Hero.framesNotGrounded == 0) {
-                        int landedOffMoby;
-                        int heavyLandSubState;
+                        int32_t landedOffMoby;
+                        int32_t heavyLandSubState;
 
                         Hero_PlayFootStep(Hero.groundSoundClass, 0, 1);
                         Hero_PlayFootStep(Hero.groundSoundClass, 1, 1);
@@ -8757,7 +8758,7 @@ void Hero_Transitions(void)
                     }
 
                     if (Hero.stillFrames > FastScaleRoundInt(0x14)) {
-                        int jumpBufferFrames = FastScaleRoundInt(6);
+                        int32_t jumpBufferFrames = FastScaleRoundInt(6);
 
                         if (Hero.jumpBufferLockout != 0)
                             jumpBufferFrames = 1;
@@ -8797,7 +8798,7 @@ void Hero_Transitions(void)
                     }
 
                     {
-                        int r1Repeated = 0;
+                        int32_t r1Repeated = 0;
 
                         FastDecTimer(R1RepeatTimer);
 
@@ -8840,7 +8841,7 @@ void Hero_Transitions(void)
                 case HERO_STATE_LAND:
                     if (Hero.wallJumpOk != 0) {
                         if (FastScaleRoundInt(9) > Hero.stateTimer) {
-                            int wasAirborne = 0;
+                            int32_t wasAirborne = 0;
 
                             if (Hero.prevState == HERO_STATE_JUMP || Hero.prevState == HERO_STATE_RUN_JUMP || Hero.prevState == HERO_STATE_DOUBLE_JUMP || Hero.prevState == HERO_STATE_WALL_JUMP)
                                 wasAirborne = 1;
@@ -8951,11 +8952,11 @@ void Hero_Transitions(void)
                 case HERO_STATE_TAKING_DAMAGE_LAVA:
                 case HERO_STATE_QUICKSAND_JUMP:
                     if (Hero.canChainHighJump != 0) {
-                        int jumpHoldFrames = Hero_GetJumpHoldTime();
+                        int32_t jumpHoldFrames = Hero_GetJumpHoldTime();
 
                         if (jumpHoldFrames > 0 && (Hero.stateTimer < jumpHoldFrames || Hero.dustHoverState != 0) && Hero.framesGroundedCnt != 0) {
                             if (Hero.state != HERO_STATE_FLIP_JUMP || PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(7), 0)) {
-                                int holdAllowed = 1;
+                                int32_t holdAllowed = 1;
 
                                 if (Hero.state == HERO_STATE_LEDGE_JUMP || Hero.dustHoverState != 0) {
                                     if (PadRingBitsOn(PAD_CROSS, FastScaleRoundInt(7), 0) == 0)
@@ -9027,7 +9028,7 @@ void Hero_Transitions(void)
                     }
 
                     {
-                        int earlyDoubleJumpAnim;
+                        int32_t earlyDoubleJumpAnim;
 
                         earlyDoubleJumpAnim = 0;
 
@@ -9077,7 +9078,7 @@ void Hero_Transitions(void)
                             Hero.dustHoverState = Hero.dustHoverState + 1;
 
                         else if (Hero.framesNotGrounded == 0 && Hero.pastJumpApex != 0 && !earlyDoubleJumpAnim) {
-                            int landAnimFrame;
+                            int32_t landAnimFrame;
 
                             Hero.dustHoverState = FastScaleRoundInt(1);
                             Hero_SetTiltWobbleParams(0.016f, 0.002f, 5, 2, 0, 1);
@@ -9096,13 +9097,13 @@ void Hero_Transitions(void)
                                     Delt(Hero.animSpeed, 1.0f, transStepScaleSq * 0.15f);
 
                                 else {
-                                    int jumpInterceptFrames = FastFloatToInt( Hero_PredictLand( 60.0f, Hero.jumpGravity, -1.0f));
+                                    int32_t jumpInterceptFrames = FastFloatToInt( Hero_PredictLand( 60.0f, Hero.jumpGravity, -1.0f));
                                     Hero.framesToLand = jumpInterceptFrames;
                                     Hero_GetAnimFrameBlend( Hero.targetAnimFrame, jumpInterceptFrames, Hero.jumpAnimRetimeScale, transStepScaleSq * 0.2f);
                                 }
 
                                 if (!earlyDoubleJumpAnim) {
-                                    int landAnimFrame = FastFloatToInt(Hero.jumpLandAnimFrame) + 2;
+                                    int32_t landAnimFrame = FastFloatToInt(Hero.jumpLandAnimFrame) + 2;
 
                                     if (Hero.animSpeed > 1.8f)
                                         Hero_TransAnim(Hero_GetAnim( moby->animationId), landAnimFrame, Hero.framesToLand + 3);
@@ -9168,14 +9169,14 @@ void Hero_Transitions(void)
                     }
 
                     {
-                        int inJumpState = 0;
+                        int32_t inJumpState = 0;
 
                         if (Hero.state == HERO_STATE_JUMP || Hero.state == HERO_STATE_RUN_JUMP || Hero.state == HERO_STATE_WALL_JUMP)
                             inJumpState = 1;
 
                         if (Hero.wallJumpOk != 0 && Hero.dustHoverState == 0 && inJumpState) {
                             if (Hero.state != HERO_STATE_WALL_JUMP || FastScaleRoundInt(0x19) < Hero.stateTimer) {
-                                int jumpPressWindow = FastScaleRoundInt(7);
+                                int32_t jumpPressWindow = FastScaleRoundInt(7);
 
                                 if (Hero.state == HERO_STATE_WALL_JUMP)
                                     jumpPressWindow = FastScaleRoundInt(7);
@@ -9196,8 +9197,8 @@ void Hero_Transitions(void)
                     }
 
                     {
-                        int jumpPackDelay;
-                        int jumpPressFrames;
+                        int32_t jumpPackDelay;
+                        int32_t jumpPressFrames;
 
                         jumpPackDelay = FastScaleRoundInt(0x14);
 
@@ -9421,7 +9422,7 @@ void Hero_Transitions(void)
                             }
 
                             else {
-                                int idleAnimation = Hero_GetIdleAnim(1);
+                                int32_t idleAnimation = Hero_GetIdleAnim(1);
 
                                 if (Hero.moby->animationId != idleAnimation)
                                     Hero_TransAnim(idleAnimation, 0, FastScaleRoundInt(8));
@@ -9433,7 +9434,7 @@ void Hero_Transitions(void)
                         break;
 
                     if (Hero.state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
-                        int idleAnimation;
+                        int32_t idleAnimation;
 
                         Hero_InitBodyState(HERO_STATE_IDLE, 0);
                         idleAnimation = Hero_GetIdleAnim(1);
@@ -9490,8 +9491,8 @@ void Hero_PlayBackpackIdleAnim(void)
     MobyInstance *first = Hero.items[3].moby;
     MobyInstance *second = Hero.items[3].moby2;
     if (first && second && first->animationId == 1) {
-        int firstAnimation;
-        int secondAnimation;
+        int32_t firstAnimation;
+        int32_t secondAnimation;
         if (Hero_GetBackpackAnim(0, &firstAnimation, &secondAnimation)) {
             MB_SetAnimation(first, firstAnimation, 0, FastScaleRoundInt(7));
             MB_SetAnimation(second, secondAnimation, 0, FastScaleRoundInt(7));
@@ -9499,7 +9500,7 @@ void Hero_PlayBackpackIdleAnim(void)
     }
 }
 
-int Hero_GetBackpackAnimTable(int key, int *outAnimation)
+int32_t Hero_GetBackpackAnimTable(int32_t key, int32_t *outAnimation)
 {
     HeroBackpackAnim *anim;
     HeroBackpackAnim *cursor;
@@ -9511,7 +9512,7 @@ int Hero_GetBackpackAnimTable(int key, int *outAnimation)
         anim = HeroBackpackAnimsThruster;
 
     else {
-        int hydro = Hero_GetGadgetMoby(3) ^ GADGET_HYDRO_PACK;
+        int32_t hydro = Hero_GetGadgetMoby(3) ^ GADGET_HYDRO_PACK;
 
         anim = HeroBackpackAnimsHydro;
         if (hydro != 0)
@@ -9537,7 +9538,7 @@ notFound:
     return 0;
 }
 
-void Hero_TransBackpackAnim(int animation, int frame, float blendFrames)
+void Hero_TransBackpackAnim(int32_t animation, int32_t frame, float blendFrames)
 {
     if (Hero.items[3].state != 2)
         return;
@@ -9547,18 +9548,18 @@ void Hero_TransBackpackAnim(int animation, int frame, float blendFrames)
     if (backpack == 0 || backpackExtra == 0)
         return;
 
-    int first;
-    int second;
+    int32_t first;
+    int32_t second;
     if (Hero_GetBackpackAnim(animation, &first, &second) != 0 && animation != 0) {
         if (backpack->animationId == first)
             return;
 
-        MB_SetAnimation(backpack, first, frame, (int)blendFrames);
-        MB_SetAnimation(backpackExtra, second, frame, (int)blendFrames);
+        MB_SetAnimation(backpack, first, frame, (int32_t)blendFrames);
+        MB_SetAnimation(backpackExtra, second, frame, (int32_t)blendFrames);
         return;
     }
 
-    int allowed = 1;
+    int32_t allowed = 1;
     if (Hero.stateType == 0 && Hero_GetBackpackAnimTable(backpack->animationId, &animation) != 0) {
         if (animation == 0)
             allowed = 0;
@@ -9567,7 +9568,7 @@ void Hero_TransBackpackAnim(int animation, int frame, float blendFrames)
     if (!allowed)
         return;
 
-    int blend = FastScaleRoundInt(7);
+    int32_t blend = FastScaleRoundInt(7);
     if (Hero.prevState == 8 && Hero_GetGadgetMoby(3) == GADGET_HELI_PACK)
         blend = FastScaleRoundInt(19);
 
@@ -9578,11 +9579,11 @@ void Hero_TransBackpackAnim(int animation, int frame, float blendFrames)
         MB_SetAnimation(backpackExtra, 1, 0, blend);
 }
 
-int Hero_GetBackpackAnim(int animation, int *first, int *second)
+int32_t Hero_GetBackpackAnim(int32_t animation, int32_t *first, int32_t *second)
 {
-    int choices[20];
-    int count = 0;
-    int heroAnimation = Hero_GetAnim(animation);
+    int32_t choices[20];
+    int32_t count = 0;
+    int32_t heroAnimation = Hero_GetAnim(animation);
     HeroBackpackAnim *table;
 
     if (Hero_GetGadgetMoby(3) == GADGET_HELI_PACK)
@@ -9599,15 +9600,15 @@ int Hero_GetBackpackAnim(int animation, int *first, int *second)
     }
 
     if (table) {
-        for (int index = 0; table[index].animation != -1; index++) {
+        for (int32_t index = 0; table[index].animation != -1; index++) {
             if (heroAnimation == table[index].animation)
                 choices[count++] = index;
         }
     }
 
     if (count) {
-        int choice = MB_randRange(0, count - 1);
-        int index = choices[choice];
+        int32_t choice = MB_randRange(0, count - 1);
+        int32_t index = choices[choice];
         *first = table[index].key;
         *second = table[index].unk3;
         return 1;
@@ -9619,8 +9620,8 @@ int Hero_GetBackpackAnim(int animation, int *first, int *second)
 
 void Hero_SyncBackpackAnimSpeed(void)
 {
-    int animation;
-    int secondAnimation;
+    int32_t animation;
+    int32_t secondAnimation;
     if (Hero.type == HERO_TYPE_RATCHET && Hero.items[3].state == 2) {
         if (Hero_GetBackpackAnim(Hero.moby->animationId, &animation, &secondAnimation)) {
             if (Hero.items[3].moby)
@@ -9638,12 +9639,12 @@ void Hero_ClearBoardMoby(void)
 }
 
 // Pairs of (animation, board animation), terminated by an animation of -1.
-extern short *BoardAnimTable[];
+extern int16_t *BoardAnimTable[];
 
-int Hero_GetBoardAnim(int animation, int *boardAnimation)
+int32_t Hero_GetBoardAnim(int32_t animation, int32_t *boardAnimation)
 {
-    short *table = BoardAnimTable[0];
-    short *pair;
+    int16_t *table = BoardAnimTable[0];
+    int16_t *pair;
 
     if (table == 0)
         return 0;
@@ -9667,22 +9668,22 @@ int Hero_GetBoardAnim(int animation, int *boardAnimation)
     return 0;
 }
 
-void Hero_TransBoardAnim(int animation, int frame, float blend)
+void Hero_TransBoardAnim(int32_t animation, int32_t frame, float blend)
 {
     if (Hero.animLinkMoby && Hero.animLinkTable) {
-        int boardAnimation;
+        int32_t boardAnimation;
         if (Hero_GetBoardAnim(animation, &boardAnimation))
-            MB_SetAnimation(Hero.animLinkMoby, boardAnimation, frame, (int)blend);
+            MB_SetAnimation(Hero.animLinkMoby, boardAnimation, frame, (int32_t)blend);
         else if (Hero.animLinkMoby->animationId)
             MB_SetAnimation(Hero.animLinkMoby, 0, 0, FastScaleRoundInt(7));
     }
 }
 
-int Hero_GetBoardAnim(int animation, int *boardAnimation);
+int32_t Hero_GetBoardAnim(int32_t animation, int32_t *boardAnimation);
 
 void Hero_SyncBoardAnimSpeed(void)
 {
-    int boardAnimation;
+    int32_t boardAnimation;
 
     if (Hero.animLinkMoby && Hero.animLinkTable && Hero_GetBoardAnim(Hero.moby->animationId, &boardAnimation))
         Hero.animLinkMoby->animIScale = Hero.animSpeed;
@@ -9708,7 +9709,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_TransAnim);
 
 void UpdateMobyFrameData(MobyInstance *moby);
 
-void Hero_SnapAnim(int animation, int frame)
+void Hero_SnapAnim(int32_t animation, int32_t frame)
 {
     MobyInstance *moby = Hero.moby;
 
@@ -9721,7 +9722,7 @@ void Hero_SnapAnim(int animation, int frame)
     UpdateMobyFrameData(moby);
 }
 
-void Hero_SetNextAnimFrame(int animation, int frame)
+void Hero_SetNextAnimFrame(int32_t animation, int32_t frame)
 {
     if (animation >= 0) {
         MobyInstance *moby = Hero.moby;
@@ -9738,7 +9739,7 @@ void Hero_ClearNextAnim(void)
     Hero.queuedFrameRequest = 0;
 }
 
-void Hero_SetNextAnimBlend(int frames)
+void Hero_SetNextAnimBlend(int32_t frames)
 {
     if (frames == -1)
         frames = FastScaleRoundInt(5);
@@ -9756,7 +9757,7 @@ void Hero_MakeInvisible(void)
 {
     Hero.ratchetMoby->modeBits |= DISABLED;
 
-    for (int slot = 0; slot < 7; slot++) {
+    for (int32_t slot = 0; slot < 7; slot++) {
         // Steps the whole Hero by one item slot so items[0] lands on items[slot].
         HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
 
@@ -9787,7 +9788,7 @@ void Hero_MakeVisible(void)
     enum { HERO_ITEM_HIDDEN_MODE = DISABLED | UNK_40 };
     Hero.ratchetMoby->modeBits &= ~DISABLED;
 
-    for (int slot = 0; slot < 7; slot++) {
+    for (int32_t slot = 0; slot < 7; slot++) {
         HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
 
         if (slotView->items[0].moby)
@@ -9836,7 +9837,7 @@ void Hero_ShowHeroMoby(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00248918);
 
-void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short updates, unsigned char count, unsigned char setFlags, unsigned char clearFlags)
+void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, int16_t updates, uint8_t count, uint8_t setFlags, uint8_t clearFlags)
 {
     Hero.items[6].effectUpdatesLeft = updates;
     Hero.items[6].effectCountPerPoint = count;
@@ -9847,11 +9848,11 @@ void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, short upd
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetThrustRelativeToGravity);
 
-int Hero_GetSpecialPadState(void)
+int32_t Hero_GetSpecialPadState(void)
 {
     HeroState *hero = &Hero;
-    int state = hero->state;
-    int onMagnerail = hero->onMagnerail;
+    int32_t state = hero->state;
+    int32_t onMagnerail = hero->onMagnerail;
 
     if (state == HERO_STATE_MAGNE_WALK || state == HERO_STATE_MAGNE_JUMP || state == HERO_STATE_MAGNE_ATTACK || (hero->onMagnetGround != 0 && UnlockableItems[GADGET_MAGNE_BOOTS] != 0 && state == 0 && hero->framesNotGrounded < FastScaleRoundInt(4)))
         onMagnerail = 1;
@@ -10052,11 +10053,11 @@ void Hero_SetRelativeZ(Vec4 *out, Vec4 *vector, float height)
     }
 }
 
-float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *frames, float gravity)
+float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int32_t *frames, float gravity)
 {
     switch (Hero.gravityMode) {
     case 0: {
-        int peakFrame = FastFloatToInt(velocity->z / gravity);
+        int32_t peakFrame = FastFloatToInt(velocity->z / gravity);
         float time = FastIntToFloat(peakFrame);
         float falling = FastIntToFloat((peakFrame * peakFrame + peakFrame) >> 1);
         float height = position->z + velocity->z * time - falling * gravity;
@@ -10067,7 +10068,7 @@ float Hero_GetJumpPeak(Vec4 *position, Vec4 *velocity, int *frames, float gravit
     }
     case 1:
     case 2: {
-        int peakFrame = FastFloatToInt(Hero_RelativeZComponent(velocity) / gravity);
+        int32_t peakFrame = FastFloatToInt(Hero_RelativeZComponent(velocity) / gravity);
         if (frames)
             *frames = peakFrame;
 
@@ -10094,13 +10095,13 @@ float Hero_RelativeZAngle(Vec4 *vector)
     return 0.0f;
 }
 
-int hero_ConsumeAmmo(int item, int count)
+int32_t hero_ConsumeAmmo(int32_t item, int32_t count)
 {
     if (item == -1)
         item = Hero.items[0].itemId;
     if (!VendorPrices[item].maxAmmo)
         return 1;
-    int ammo = WeaponAmmo[item];
+    int32_t ammo = WeaponAmmo[item];
     if (ammo < count)
         return 0;
     WeaponAmmo[item] = ammo - count;
@@ -10108,11 +10109,11 @@ int hero_ConsumeAmmo(int item, int count)
     return 1;
 }
 
-int hero_GiveAmmo(int item, int count)
+int32_t hero_GiveAmmo(int32_t item, int32_t count)
 {
     WeaponAmmo[item] += count;
     if (VendorPrices[item].maxAmmo) {
-        int excess = WeaponAmmo[item] - VendorPrices[item].maxAmmo;
+        int32_t excess = WeaponAmmo[item] - VendorPrices[item].maxAmmo;
         if (excess > 0) {
             WeaponAmmo[item] = VendorPrices[item].maxAmmo;
             return excess;
@@ -10121,7 +10122,7 @@ int hero_GiveAmmo(int item, int count)
     return 0;
 }
 
-int Hero_GetWeaponAmmo(int item)
+int32_t Hero_GetWeaponAmmo(int32_t item)
 {
     if (item == -1)
         item = Hero.items[0].itemId;
@@ -10132,17 +10133,17 @@ int Hero_GetWeaponAmmo(int item)
     return WeaponAmmo[item];
 }
 
-void Hero_StartHit(Vec4 *position, int option, float rotation)
+void Hero_StartHit(Vec4 *position, int32_t option, float rotation)
 {
     CopyVec4Inline(&Hero.targetPose, position);
     Hero.targetPose.w = rotation;
     Hero.stateEntryOption = option;
 
-    if ((unsigned int)(Hero.state - HERO_STATE_WALK_TO_POS) >= 3)
+    if ((uint32_t)(Hero.state - HERO_STATE_WALK_TO_POS) >= 3)
         Hero_InitBodyState(HERO_STATE_WALK_TO_POS, 1);
 }
 
-int Hero_GetSpecialStateKind(void)
+int32_t Hero_GetSpecialStateKind(void)
 {
     switch (Hero.state) {
     case HERO_STATE_WALK_TO_POS:
@@ -10157,7 +10158,7 @@ int Hero_GetSpecialStateKind(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_MoveWithPlatform);
 
-int MB_CollideSplineWall(int spline, float radius, Vec4 *position, Vec4 *out);
+int32_t MB_CollideSplineWall(int32_t spline, float radius, Vec4 *position, Vec4 *out);
 
 void Hero_CollideSplineWall(void)
 {
@@ -10170,9 +10171,9 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateManipu
 void Hero_UpdateGadgetsInScene(MobyInstance *moby)
 {
     if (gameMode == GAME_MODE_SCENE || gameMode == 6) {
-        for (int index = 0; index < SceneLoad.mobyCount; index++) {
+        for (int32_t index = 0; index < SceneLoad.mobyCount; index++) {
             MobyInstance *sceneMoby = SceneLoad.mobys[index];
-            if ((unsigned int)(sceneMoby->oClass - 0x509) < 2)
+            if ((uint32_t)(sceneMoby->oClass - 0x509) < 2)
                 sceneMoby->modeBits |= DISABLE_Z_WRITE;
         }
 
@@ -10192,7 +10193,7 @@ void Hero_UpdateGadgetsInScene(MobyInstance *moby)
     }
 }
 
-extern unsigned char SceneScratchA[];
+extern uint8_t SceneScratchA[];
 
 // Applies the hero's head scale to the moby in a scene or in space, and in a few levels to the
 // scene mobys that follow their class scale.
@@ -10210,12 +10211,12 @@ void Hero_UpdateInScene(MobyInstance *moby)
         manipulator->scale.z = scale;
     }
 
-    int level = Level;
+    int32_t level = Level;
     if (level == 2 || level == 9 || level == 11 || level == 13) {
-        for (int index = 0; index < SceneLoad.mobyCount; index++) {
+        for (int32_t index = 0; index < SceneLoad.mobyCount; index++) {
             MobyInstance *sceneMoby = SceneLoad.mobys[index];
             if (sceneMoby != 0) {
-                short oClass = sceneMoby->oClass;
+                int16_t oClass = sceneMoby->oClass;
                 if (oClass == 0x1B1 || oClass == 0x50A || oClass == 0x509)
                     sceneMoby->scale = sceneMoby->pClass->scale * scale;
             }
@@ -10240,14 +10241,14 @@ void SetPositionAfterMovie(void)
     CopyVec4Inline(&Hero.position, &position);
 }
 
-int Hero_RegisterHealthHud(void)
+int32_t Hero_RegisterHealthHud(void)
 {
     return RegisterHUDCallback(1, 0x7535, HudEntry_InitNanotech, HudEntry_DrawIcon, Draw_NanotechUI, &Hero.health, 8);
 }
 
-int Hero_FindHudEntry(int id)
+int32_t Hero_FindHudEntry(int32_t id)
 {
-    int index;
+    int32_t index;
     for (index = 0; Hud.icons[index].id != 0xffff && Hud.icons[index].id != id; index++)
         ;
     return index;

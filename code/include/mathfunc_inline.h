@@ -1,6 +1,8 @@
 #ifndef MATHFUNC_INLINE_H
 #define MATHFUNC_INLINE_H
 
+#include "stdint.h"
+
 #include "moby.h"
 #include "fastfunc.h"
 
@@ -11,7 +13,7 @@ static inline void CopyVec4Inline(Vec4 *destination, Vec4 *source)
 }
 
 // 128-bit integer type; assigning one compiles to lq/sq, as the original's whole-vector copies do.
-typedef int Vec4Quad __attribute__((mode(TI)));
+typedef int32_t Vec4Quad __attribute__((mode(TI)));
 
 // Copies a quadword vector through any free register.
 static inline void CopyVec4(Vec4 *destination, Vec4 *source)

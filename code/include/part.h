@@ -1,6 +1,8 @@
 #ifndef PART_H
 #define PART_H
 
+#include "stdint.h"
+
 #include "moby.h"
 
 struct PartInstance;
@@ -28,42 +30,42 @@ struct Part000Falling {
 
 // RaC1 timed-particle alpha, absent from the DL records.
 struct Part001 {
-    int alpha;
+    int32_t alpha;
 };
 
 struct Part002 {
-    unsigned int vel1;
-    unsigned int vel2;
-    int rgba1;
-    int rgba2;
-    short int shootTimer;
-    short int slowTimer;
-    short int fadeTimer;
-    short int initScale;
-    short int finalScale;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
+    uint32_t vel1;
+    uint32_t vel2;
+    int32_t rgba1;
+    int32_t rgba2;
+    int16_t shootTimer;
+    int16_t slowTimer;
+    int16_t fadeTimer;
+    int16_t initScale;
+    int16_t finalScale;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
 };
 
 struct Part003 {
     Vec4 vel;
     char *existFlag;
-    int state;
-    int numFlipColls;
-    int numFramesSinceColl;
+    int32_t state;
+    int32_t numFlipColls;
+    int32_t numFramesSinceColl;
 };
 
 struct Part004 {
     Vec4 vel;
-    int beginColor;
-    int endColor;
-    short int maxScale;
-    short int startScale;
-    int lifeSpan;
+    int32_t beginColor;
+    int32_t endColor;
+    int16_t maxScale;
+    int16_t startScale;
+    int32_t lifeSpan;
 };
 
 struct Part005 {
-    int fadeTimer;
+    int32_t fadeTimer;
     float scaleDelta;
 };
 
@@ -87,7 +89,7 @@ struct Part006Deltas {
     float maxr;
     float maxg;
     float maxb;
-    int flags;
+    int32_t flags;
     float minscale;
     float maxscale;
     MobyInstance *parent;
@@ -98,31 +100,31 @@ struct Part006 {
     struct Part006Deltas *d;
     float alpha;
     float rot;
-    unsigned char rf;
-    unsigned char gf;
-    unsigned char bf;
-    unsigned char flags;
+    uint8_t rf;
+    uint8_t gf;
+    uint8_t bf;
+    uint8_t flags;
 };
 
 struct Part007 {
-    int fadeTimer;
+    int32_t fadeTimer;
     float scaleDelta;
 };
 
 struct Part008 {
     Vec4 vel;
-    int beginRGBA;
-    int endRGBA;
-    int lifeSpan;
+    int32_t beginRGBA;
+    int32_t endRGBA;
+    int32_t lifeSpan;
     float scaleDelta;
 };
 
 struct Part009 {
-    int timer;
+    int32_t timer;
     MobyInstance *pParent;
     float rotRange;
     float curRot;
-    int alpha;
+    int32_t alpha;
 };
 
 struct Part010 {
@@ -135,20 +137,20 @@ struct Part010 {
 
 struct Part011 {
     Vec4 vel;
-    int beginRGBA;
-    int endRGBA;
-    unsigned char totalTime;
-    unsigned char stateFlags;
-    unsigned char generationCount;
-    unsigned char lifeSpan;
+    int32_t beginRGBA;
+    int32_t endRGBA;
+    uint8_t totalTime;
+    uint8_t stateFlags;
+    uint8_t generationCount;
+    uint8_t lifeSpan;
     float maxScale;
 };
 
 struct Part012 {
     Vec4 vel;
     float dist;
-    int initRGBA;
-    int finalRGBA;
+    int32_t initRGBA;
+    int32_t finalRGBA;
     char timer;
     char lifetime;
     char rotSpeed;
@@ -156,35 +158,35 @@ struct Part012 {
 };
 
 struct Part013 {
-    int timer;
-    int state;
-    int rotDir;
+    int32_t timer;
+    int32_t state;
+    int32_t rotDir;
     float scale;
     float zSpeed;
-    int rgb;
+    int32_t rgb;
 };
 
 struct Part014 {
-    int rot;
-    int state;
+    int32_t rot;
+    int32_t state;
     MobyInstance *pMoby;
 };
 
 struct Part015 {
     Vec4 vel;
-    int beginRGBA;
-    int endRGBA;
-    short int lifeSpan;
-    short int master;
+    int32_t beginRGBA;
+    int32_t endRGBA;
+    int16_t lifeSpan;
+    int16_t master;
     float maxScale;
 };
 
 struct Part016 {
     Vec4 vel;
-    int beginRGBA;
-    int endRGBA;
-    short lifeSpan;
-    short partClass;
+    int32_t beginRGBA;
+    int32_t endRGBA;
+    int16_t lifeSpan;
+    int16_t partClass;
     float maxScale;
 };
 
@@ -208,28 +210,28 @@ struct Part020 {
 
 struct Part021 {
     Vec4 vel;
-    int beginRGBA;
-    int endRGBA;
-    short int lifeSpan;
-    short int master;
+    int32_t beginRGBA;
+    int32_t endRGBA;
+    int16_t lifeSpan;
+    int16_t master;
     float maxScale;
 };
 
 struct Part022 {
     Vec4 vel;
-    int beginRGBA;
-    int endRGBA;
-    short int lifeSpan;
-    short int pad;
+    int32_t beginRGBA;
+    int32_t endRGBA;
+    int16_t lifeSpan;
+    int16_t pad;
     float dScale;
 };
 
 struct Part023 {
-    int rgb;
-    int state;
-    short int rotDir;
-    unsigned char initAlpha;
-    unsigned char initTimer;
+    int32_t rgb;
+    int32_t state;
+    int16_t rotDir;
+    uint8_t initAlpha;
+    uint8_t initTimer;
     float scale;
     Vec4 vel;
 };
@@ -253,17 +255,17 @@ struct Part025 {
 
 struct Part026 {
     MobyInstance *parent;
-    short int timer;
-    short int joint;
-    int lifeSpan;
-    int alpha;
+    int16_t timer;
+    int16_t joint;
+    int32_t lifeSpan;
+    int32_t alpha;
 };
 
 struct Part027 {
     Vec4 vel;
-    int timer;
-    int lifeSpan;
-    int alpha;
+    int32_t timer;
+    int32_t lifeSpan;
+    int32_t alpha;
 };
 
 struct Part028 {
@@ -279,8 +281,8 @@ struct Part029Attachment {
     MobyInstance *parent;
     float alpha;
     float rot;
-    short textureFrame;
-    short bone;
+    int16_t textureFrame;
+    int16_t bone;
     float alphaStep;
     float cameraOffset;
 };
@@ -297,8 +299,8 @@ struct Part030 {
     PartInstance *prev;
     PartInstance *next;
     float ground;
-    short grounded;
-    unsigned short type;
+    int16_t grounded;
+    uint16_t type;
 };
 
 struct Part031 {
@@ -334,62 +336,62 @@ struct Part034 {
 
 struct Part035 {
     Vec4 vel;
-    int type;
-    int timer;
+    int32_t type;
+    int32_t timer;
     float spawn_height;
     float gravity;
 };
 
 struct Part036 {
-    int *pLightOn;
+    int32_t *pLightOn;
     float ang;
     float thresh;
-    int rgba;
+    int32_t rgba;
     Vec4 pos;
 };
 
 struct Part037 {
     Vec4 pos;
-    int rgba;
-    int thresh;
-    unsigned char unk_18;
-    unsigned char unk_19;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    int32_t rgba;
+    int32_t thresh;
+    uint8_t unk_18;
+    uint8_t unk_19;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part038 {
     Vec4 vel;
     float scale_delta;
     float alpha;
-    unsigned char unk_18;
-    unsigned char unk_19;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    uint8_t unk_18;
+    uint8_t unk_19;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part039 {
     float alpha;
     MobyInstance *pMoby;
-    int texIdx;
+    int32_t texIdx;
 };
 
 struct Part040 {
     Vec4 vel;
     float rot;
-    short timer;
-    short posttimer;
-    unsigned char flags;
-    unsigned char scaleFactor;
-    short sPad;
+    int16_t timer;
+    int16_t posttimer;
+    uint8_t flags;
+    uint8_t scaleFactor;
+    int16_t sPad;
     MobyInstance *parent;
 };
 
@@ -400,10 +402,10 @@ struct Part041 {
 struct Part042 {
     Vec4 vel;
     float rot;
-    short timer;
-    short posttimer;
-    unsigned char flags;
-    unsigned char pad_19[3];
+    int16_t timer;
+    int16_t posttimer;
+    uint8_t flags;
+    uint8_t pad_19[3];
     MobyInstance *parent;
 };
 
@@ -414,40 +416,40 @@ struct Part043 {
     char g;
     char b;
     char a;
-    short int lifetime;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    int16_t lifetime;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part044 {
     Vec3 vel;
     float gravity;
     char rotSpeed;
-    unsigned char r;
-    unsigned char g;
-    unsigned char b;
+    uint8_t r;
+    uint8_t g;
+    uint8_t b;
     float scaleSpeed;
     float damp;
-    short int frames;
-    short int alpha;
+    int16_t frames;
+    int16_t alpha;
 };
 
 struct Part045 {
     Vec4 vel;
     float expandSpeed;
     float *zHeight;
-    unsigned char unk_18;
-    unsigned char unk_19;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    uint8_t unk_18;
+    uint8_t unk_19;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part046 {
@@ -455,19 +457,19 @@ struct Part046 {
     float rot;
     float spin;
     float *zHeight;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part048 {
     Vec4 vel;
     float invTimer;
-    int RGBA1;
-    int RGBA2;
+    int32_t RGBA1;
+    int32_t RGBA2;
     char rotSpeed;
-    unsigned char pad_1D[3];
+    uint8_t pad_1D[3];
 };
 
 struct Part049 {
@@ -484,12 +486,12 @@ struct Part049TwoPoint {
 struct Part050 {
     Vec4 vel;
     float height;
-    int rotSpeed;
+    int32_t rotSpeed;
     float gravity;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 // RaC1 uses a velocity-only record for this particle.
@@ -500,21 +502,21 @@ struct Part051 {
 struct Part052 {
     float initScale;
     float finalScale;
-    int initRGBA;
-    int finalRGBA;
+    int32_t initRGBA;
+    int32_t finalRGBA;
     float invTime;
 };
 
 struct Part053 {
     float initScale;
     float finalScale;
-    short int initTime;
+    int16_t initTime;
     char rotSpeed;
     char initAlpha;
     Vec3 vel;
     float gravity;
-    short int alphaSub;
-    short int pad;
+    int16_t alphaSub;
+    int16_t pad;
 };
 
 struct Part054 {
@@ -528,8 +530,8 @@ struct Part054 {
 
 struct Part055 {
     MobyInstance *pParent;
-    int joint;
-    int parent_oClass;
+    int32_t joint;
+    int32_t parent_oClass;
     float start_width;
 };
 
@@ -543,76 +545,76 @@ struct Part057 {
     Vec4 vel;
     float rot;
     float spin;
-    unsigned char unk_18;
-    unsigned char unk_19;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    uint8_t unk_18;
+    uint8_t unk_19;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part058 {
     Vec4 vel;
-    unsigned char type;
-    unsigned char fade_time;
-    unsigned char burst_time;
-    unsigned char spawn_rate;
-    unsigned char state;
-    unsigned char flame_time;
-    unsigned char alpha_top;
-    unsigned char pad;
+    uint8_t type;
+    uint8_t fade_time;
+    uint8_t burst_time;
+    uint8_t spawn_rate;
+    uint8_t state;
+    uint8_t flame_time;
+    uint8_t alpha_top;
+    uint8_t pad;
     MobyInstance *pParent;
     float damageHp;
 };
 
 struct Part059 {
     Vec4 ofs;
-    int type;
+    int32_t type;
     MobyInstance *hero;
-    int pad[2];
+    int32_t pad[2];
 };
 
 struct Part060 {
     Vec3 vel;
     MobyInstance *hero;
     Vec3 ofs;
-    int type;
+    int32_t type;
 };
 
 // RaC1 copies all four velocity components; DL uses the fourth word for a hero pointer.
 struct Part060Moving {
     Vec4 vel;
     Vec3 ofs;
-    int type;
+    int32_t type;
 };
 
 struct Part061 {
     MobyInstance *parent;
     float alpha;
     float rot;
-    short int frame;
-    short int joint;
+    int16_t frame;
+    int16_t joint;
     float dalpha;
     float dist;
 };
 
 struct Part062 {
-    short int alphaSub;
+    int16_t alphaSub;
     char type;
     char addHero;
     Vec3 vel;
     Vec3 pos;
-    short int maxTimer;
-    short int timer;
+    int16_t maxTimer;
+    int16_t timer;
 };
 
 struct Part064 {
     Vec4 vel;
     float height;
     float gravity;
-    int endRGBA;
+    int32_t endRGBA;
 };
 
 struct Part065 {
@@ -636,17 +638,17 @@ struct Part067 {
     MobyInstance *pParent;
     float tOuter;
     float tInner;
-    short int aliveTime;
-    short int alphaSub;
-    short int type;
-    short int timer;
+    int16_t aliveTime;
+    int16_t alphaSub;
+    int16_t type;
+    int16_t timer;
 };
 
 struct Part068 {
     MobyInstance *pParent;
     char joint;
-    unsigned char vary_percent;
-    short int parent_oClass;
+    uint8_t vary_percent;
+    int16_t parent_oClass;
     float start_width;
     float length;
 };
@@ -659,58 +661,58 @@ struct Part068TwoPoint {
 
 // Partial views of the RaC1 parent variable records used by the attachment modes.
 struct BeamSparkVarsView {
-    unsigned char unk_00[0xD0];
+    uint8_t unk_00[0xD0];
     Vec4 start;
-    unsigned char unk_E0[0x110];
+    uint8_t unk_E0[0x110];
     Vec4 end;
 };
 struct EmitterSparkVarsView {
-    unsigned char unk_00[0xE0];
+    uint8_t unk_00[0xE0];
     Vec4 position;
 };
 
 struct Part069 {
     Vec4 vel;
     float initTimerInv;
-    short int initAlpha;
-    short int state;
-    int color;
+    int16_t initAlpha;
+    int16_t state;
+    int32_t color;
     MobyInstance *pParent;
 };
 
 struct update78 {
     Vec4 closePt;
-    int generator;
-    int fadeTime;
-    int pad[2];
+    int32_t generator;
+    int32_t fadeTime;
+    int32_t pad[2];
 };
 
 struct Part071 {
-    unsigned int vel1;
-    unsigned int vel2;
-    int rgba1;
-    int rgba2;
-    short shootTimer;
-    short slowTimer;
-    short fadeTimer;
-    short pad_16;
+    uint32_t vel1;
+    uint32_t vel2;
+    int32_t rgba1;
+    int32_t rgba2;
+    int16_t shootTimer;
+    int16_t slowTimer;
+    int16_t fadeTimer;
+    int16_t pad_16;
     update78 *p78Var;
 };
 
 struct Part072 {
     Vec4 vel;
-    int type;
-    int spawnedSmoke;
-    int rot;
+    int32_t type;
+    int32_t spawnedSmoke;
+    int32_t rot;
     float scaleFactor;
 };
 
 struct Part074_fixed {
-    int beginColor;
-    int endColor;
-    short int maxScale;
-    short int startScale;
-    int lifeSpan;
+    int32_t beginColor;
+    int32_t endColor;
+    int16_t maxScale;
+    int16_t startScale;
+    int32_t lifeSpan;
 };
 
 struct Part074 {
@@ -722,17 +724,17 @@ struct Part074 {
 
 struct Part075 {
     Vec4 vel;
-    short int type;
-    short int rot;
+    int16_t type;
+    int16_t rot;
     float scaleFactor;
     float timerInv;
-    int alphaDec;
+    int32_t alphaDec;
 };
 
 struct Part078 {
     float initScale;
     float finalScale;
-    short int initTime;
+    int16_t initTime;
     char rotSpeed;
     char initAlpha;
     Vec3 vel;
@@ -747,12 +749,12 @@ struct Part079 {
 };
 
 struct Part080 {
-    int type;
+    int32_t type;
 };
 
 struct Part081 {
     Vec4 vel;
-    short int burst_time;
+    int16_t burst_time;
     char type;
     char spawn_rate;
     char state;
@@ -766,12 +768,12 @@ struct Part081 {
 struct Part082 {
     Vec4 vel;
     float rot;
-    short int timer;
-    short int posttimer;
+    int16_t timer;
+    int16_t posttimer;
     char flags;
-    unsigned char unk_19;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
+    uint8_t unk_19;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
     struct MobyInstance *parent;
 };
 
@@ -779,17 +781,17 @@ struct Part083 {
     Vec4 vel;
     float speed;
     float scale;
-    short int lifetimeCounter;
-    short int rot;
+    int16_t lifetimeCounter;
+    int16_t rot;
     float minZ;
 };
 
 struct Part084 {
     MobyInstance *parent;
-    short int timer;
-    short int period;
+    int16_t timer;
+    int16_t period;
     float scale;
-    int alpha;
+    int32_t alpha;
 };
 
 struct Part085 {
@@ -798,46 +800,46 @@ struct Part085 {
     float scaleDelt;
     char padC;
     char rotSp;
-    short int alphaDelt;
+    int16_t alphaDelt;
     float currAlpha;
     void *pFunc;
 };
 
 struct Part086_fixed {
-    int *frameColors;
-    short int *frameScales;
-    short int *frameTimes;
-    short int numFrames;
-    unsigned char unk_0E;
-    unsigned char unk_0F;
-    int lifeSpan;
+    int32_t *frameColors;
+    int16_t *frameScales;
+    int16_t *frameTimes;
+    int16_t numFrames;
+    uint8_t unk_0E;
+    uint8_t unk_0F;
+    int32_t lifeSpan;
     float damping;
 };
 
 struct Part086 {
     Vec4 vel;
     struct Part086_fixed *fixed;
-    short int currentFrame;
-    unsigned char unk_16;
-    unsigned char unk_17;
-    int rotSpeed;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    int16_t currentFrame;
+    uint8_t unk_16;
+    uint8_t unk_17;
+    int32_t rotSpeed;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part087 {
     MobyInstance *parent;
-    short int timer;
-    short int joint;
-    int color;
-    int pad;
+    int16_t timer;
+    int16_t joint;
+    int32_t color;
+    int32_t pad;
 };
 
 struct Part089 {
     MobyInstance *pMoby;
-    int jointIdx;
+    int32_t jointIdx;
     float pushOfs;
     char iUseNormal;
     char rotSp;
@@ -852,38 +854,38 @@ struct Part090 {
 
 struct Part091 {
     Vec4 vel;
-    int beginRGBA;
-    int endRGBA;
-    short int lifeSpan;
-    short int master;
+    int32_t beginRGBA;
+    int32_t endRGBA;
+    int16_t lifeSpan;
+    int16_t master;
     float maxScale;
 };
 
 struct Part092 {
     float initScale;
     float finalScale;
-    short int initTime;
+    int16_t initTime;
     char rotSpeed;
     char initAlpha;
     Vec3 vel;
-    int frameOfs;
-    short int alphaSub;
-    short int fastExpandFrames;
+    int32_t frameOfs;
+    int16_t alphaSub;
+    int16_t fastExpandFrames;
 };
 
 struct Part094 {
     Vec4 vel;
     float speed;
     float target;
-    short int rot;
-    short int pad;
-    int intPad;
+    int16_t rot;
+    int16_t pad;
+    int32_t intPad;
 };
 
 struct Part096 {
     Vec4 vel;
-    int fadeTime;
-    int rotSpeed;
+    int32_t fadeTime;
+    int32_t rotSpeed;
     float endSize;
     float grav;
 };
@@ -894,8 +896,8 @@ struct Part097 {
     float scaleDelt;
     char alphaDelt;
     char rotSp;
-    short int padS;
-    int pad;
+    int16_t padS;
+    int32_t pad;
     void *pFunc;
 };
 
@@ -905,16 +907,16 @@ struct Part098 {
     float scaleDelta;
     char alphaDelta;
     char rotationDelta;
-    short int padding1;
-    int alphaTexture;
+    int16_t padding1;
+    int32_t alphaTexture;
     void *pUpdateFunction;
 };
 
 struct Part099 {
     Vec4 vel;
     MobyInstance *pMoby;
-    short int fadeTime;
-    short int rotSpeed;
+    int16_t fadeTime;
+    int16_t rotSpeed;
     float endSize;
     float driftOsc;
 };
@@ -922,7 +924,7 @@ struct Part099 {
 struct Part100 {
     Vec4 vel;
     float height;
-    int rotSpeed;
+    int32_t rotSpeed;
     float gravity;
     Vec4 *refVel;
 };
@@ -933,42 +935,42 @@ struct Part101 {
     float theta;
     float angSpeed;
     float scaleInc;
-    short int rotSpeed;
-    unsigned char unk_16;
-    unsigned char unk_17;
+    int16_t rotSpeed;
+    uint8_t unk_16;
+    uint8_t unk_17;
 };
 
 struct Part101_Fixed {
     Vec4 center;
     float thetaMax;
-    unsigned char unk_14;
-    unsigned char unk_15;
-    unsigned char unk_16;
-    unsigned char unk_17;
-    unsigned char unk_18;
-    unsigned char unk_19;
-    unsigned char unk_1A;
-    unsigned char unk_1B;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    uint8_t unk_14;
+    uint8_t unk_15;
+    uint8_t unk_16;
+    uint8_t unk_17;
+    uint8_t unk_18;
+    uint8_t unk_19;
+    uint8_t unk_1A;
+    uint8_t unk_1B;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part102 {
     Vec4 vel;
     float estimatedGroundZ;
-    short int fadeTime;
-    short int rotSpeed;
+    int16_t fadeTime;
+    int16_t rotSpeed;
     float endSize;
     float driftOsc;
 };
 
 struct Part104 {
     Vec4 vel;
-    int alpha;
-    int onTrain;
-    int pad[2];
+    int32_t alpha;
+    int32_t onTrain;
+    int32_t pad[2];
 };
 
 struct Part105 {
@@ -977,14 +979,14 @@ struct Part105 {
     float scaleDelt;
     char alphaDelt;
     char rotSp;
-    short int padS;
-    int pad;
+    int16_t padS;
+    int32_t pad;
     void *pFunc;
 };
 
 struct Part106 {
     Vec3 devDir;
-    int endColor;
+    int32_t endColor;
     char rotSpeed;
     char lifetime;
     char startAlpha;
@@ -996,7 +998,7 @@ struct Part106 {
 
 struct Part107 {
     Vec3 devDir;
-    int endColor;
+    int32_t endColor;
     char rotSpeed;
     char lifetime;
     char startAlpha;
@@ -1024,16 +1026,16 @@ struct Part108 {
 
 struct Part109 {
     Vec4 vel;
-    int alpha;
-    int pad[3];
+    int32_t alpha;
+    int32_t pad[3];
 };
 
 struct Part110 {
     Vec4 vel;
-    int startAlpha;
-    int startColor;
-    int lifeTime;
-    int pad;
+    int32_t startAlpha;
+    int32_t startColor;
+    int32_t lifeTime;
+    int32_t pad;
 };
 
 struct Part112 {
@@ -1042,39 +1044,39 @@ struct Part112 {
     float scaleDelt;
     char alphaDelt;
     char rotSp;
-    short int padS;
-    int pad;
+    int16_t padS;
+    int32_t pad;
     void *pFunc;
 };
 
 struct Part114 {
     Vec4 vel;
-    int rgba1;
-    int rgba2;
-    short int maxLife;
+    int32_t rgba1;
+    int32_t rgba2;
+    int16_t maxLife;
     char postEffect;
     char pad[5];
 };
 
 struct Part115 {
-    short int startColor;
-    short int endColor;
-    signed char spinNum;
+    int16_t startColor;
+    int16_t endColor;
+    int8_t spinNum;
     char startOffsetAng;
     char startRadius;
     char endRadius;
-    short int travelDirx;
-    short int travelDiry;
-    short int travelDirz;
-    short unsigned int startScale;
-    short int startingPosx;
-    short int startingPosy;
-    short int startingPosz;
-    short unsigned int endScale;
-    short int perpDirx;
-    short int perpDiry;
-    short int perpDirz;
-    short unsigned int lifetimeMax;
+    int16_t travelDirx;
+    int16_t travelDiry;
+    int16_t travelDirz;
+    uint16_t startScale;
+    int16_t startingPosx;
+    int16_t startingPosy;
+    int16_t startingPosz;
+    uint16_t endScale;
+    int16_t perpDirx;
+    int16_t perpDiry;
+    int16_t perpDirz;
+    uint16_t lifetimeMax;
 };
 
 struct Part115Init {
@@ -1088,53 +1090,53 @@ struct Part115Init {
     char endG;
     char endB;
     char endA;
-    int lifeTime;
+    int32_t lifeTime;
     float startSwirlRadius;
     float endSwirlRadius;
     float startScale;
     float endScale;
     float spinNum;
-    int blendMode;
-    short int texMajor;
-    short int texMinor;
-    short int SpriteRotationSpeed;
+    int32_t blendMode;
+    int16_t texMajor;
+    int16_t texMinor;
+    int16_t SpriteRotationSpeed;
     char startRot;
     char startOffsetAng;
-    unsigned char unk_4C;
-    unsigned char unk_4D;
-    unsigned char unk_4E;
-    unsigned char unk_4F;
+    uint8_t unk_4C;
+    uint8_t unk_4D;
+    uint8_t unk_4E;
+    uint8_t unk_4F;
 };
 
 struct Part116 {
     float speed;
     float baseWidth;
     float endScale;
-    short int lifespan;
-    short int pad;
+    int16_t lifespan;
+    int16_t pad;
 };
 
 struct Part118 {
     float speed;
     float baseWidth;
     float endScale;
-    short int lifespan;
-    short int pad;
+    int16_t lifespan;
+    int16_t pad;
 };
 
 struct Part119 {
     float speed;
     float baseWidth;
     float endScale;
-    short int lifespan;
-    short int pad;
+    int16_t lifespan;
+    int16_t pad;
 };
 
 struct Part121 {
     Vec4 vel;
     MobyInstance *pMoby;
-    short int fadeTime;
-    short int rotSpeed;
+    int16_t fadeTime;
+    int16_t rotSpeed;
     float endSize;
     float driftOsc;
 };
@@ -1143,29 +1145,29 @@ struct Part122 {
     MobyInstance *pMoby;
     float initScale;
     float finalScale;
-    short int fadeTime;
-    short int lifeTime;
+    int16_t fadeTime;
+    int16_t lifeTime;
     float pushOfs;
     char jointIndex;
     char rotSpeed;
     char startAlpha;
     char pushAxis;
-    int pad[2];
+    int32_t pad[2];
 };
 
 struct Part123 {
     Vec4 vel;
-    short int timer;
-    short int initTimer;
-    unsigned char stage;
-    unsigned char shootTime;
-    unsigned char expandTime;
-    unsigned char fadeTime;
+    int16_t timer;
+    int16_t initTimer;
+    uint8_t stage;
+    uint8_t shootTime;
+    uint8_t expandTime;
+    uint8_t fadeTime;
     float maxSize;
-    unsigned char unk_1C;
-    unsigned char unk_1D;
-    unsigned char unk_1E;
-    unsigned char unk_1F;
+    uint8_t unk_1C;
+    uint8_t unk_1D;
+    uint8_t unk_1E;
+    uint8_t unk_1F;
 };
 
 struct Part124 {
@@ -1181,8 +1183,8 @@ struct Part124 {
 
 struct Part125 {
     float scaleDelta;
-    int initRGBA;
-    int finalRGBA;
+    int32_t initRGBA;
+    int32_t finalRGBA;
     float invTime;
 };
 
@@ -1201,9 +1203,9 @@ struct Part127 {
     float scaleDelt;
     char rotSp;
     char padc;
-    short int grav;
-    int startRGBA;
-    int endRGBA;
+    int16_t grav;
+    int32_t startRGBA;
+    int32_t endRGBA;
 };
 
 struct Part128 {
@@ -1234,8 +1236,8 @@ struct PartRotationMotion {
 };
 
 struct PartFollowFade {
-    short fadeStep; // alpha removed each frame
-    short mode;     // 1 = frozen, 2 = follows pMoby
+    int16_t fadeStep; // alpha removed each frame
+    int16_t mode;     // 1 = frozen, 2 = follows pMoby
     MobyInstance *pMoby;
     char unk_08[8];
     Vec4 offset; // offset from pMoby
@@ -1291,40 +1293,40 @@ struct PartInstance {
     char type;
     char tex;
     char gs_alpha;
-    int rgba;
+    int32_t rgba;
     char rot;
     char draw_dist;
-    short timer;
+    int16_t timer;
     float scale;
     Vec4 pos;
     // Original fixed-size storage; the particle class selects its effect struct.
-    int update[8];
+    int32_t update[8];
 };
 // Texture slot of each particle class, indexed by the iClass passed to CreatePart.
-extern unsigned char *PartClassTexs[];
+extern uint8_t *PartClassTexs[];
 
 // Per-class texture-selection records and the packed palette/texture descriptors (DL names).
 struct PartTex {
-    int pal;
-    int tex;
+    int32_t pal;
+    int32_t tex;
 };
 
-extern unsigned char PartClassData[];
-extern int PartTexCnt;
+extern uint8_t PartClassData[];
+extern int32_t PartTexCnt;
 extern PartTex PartTexs[];
 
-void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int lifetime, unsigned char kind, unsigned char textureClass, unsigned char blendOverride, float velocityX, float velocityY, float velocityZ, float scale, float rotation, float red, float green, float blue, float alpha);
+void SpawnPart_006(Part006Deltas *deltas, Vec4 *position, int32_t lifetime, uint8_t kind, uint8_t textureClass, uint8_t blendOverride, float velocityX, float velocityY, float velocityZ, float scale, float rotation, float red, float green, float blue, float alpha);
 PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, float waterHeight);
-PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVelocity, int initialColor, int finalColor, int shootFrames, int slowFrames, int fadeFrames, int textureFlags);
-PartInstance *SpawnPart_060(Vec4 *position, Vec4 *velocity, int color, unsigned char lifetime, unsigned char rotation, int mode, float scale);
-PartInstance *SpawnPart_023(Vec4 *position, int spinRate, Vec4 *velocity, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale, int color);
-PartInstance *SpawnPart_053(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, float initialScale, float finalScale, float gravity);
-PartInstance *SpawnPart_072(Vec4 *position, Vec4 *velocity, int type, float velocityW);
-PartInstance *SpawnPart_078(Vec4 *position, int lifetime, int color, int mode, int rotationSpeed, Vec3 *velocity, MobyInstance *target, float initialScale, float finalScale);
-PartInstance *SpawnPart_044(Vec4 *position, Vec4 *velocity, int lifetime, int alpha, int color, int rotationSpeed, float scale, float scaleSpeed, float damping, float gravity, float positionW);
-PartInstance *CreatePart(int iClass);
-PartInstance *CreatePartEx(int iClass, int flags);
-PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, unsigned char flags, float travelDistance);
+PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVelocity, int32_t initialColor, int32_t finalColor, int32_t shootFrames, int32_t slowFrames, int32_t fadeFrames, int32_t textureFlags);
+PartInstance *SpawnPart_060(Vec4 *position, Vec4 *velocity, int32_t color, uint8_t lifetime, uint8_t rotation, int32_t mode, float scale);
+PartInstance *SpawnPart_023(Vec4 *position, int32_t spinRate, Vec4 *velocity, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, float scale, int32_t color);
+PartInstance *SpawnPart_053(Vec4 *position, int32_t lifetime, int32_t color, int32_t mode, int32_t rotationSpeed, Vec3 *velocity, float initialScale, float finalScale, float gravity);
+PartInstance *SpawnPart_072(Vec4 *position, Vec4 *velocity, int32_t type, float velocityW);
+PartInstance *SpawnPart_078(Vec4 *position, int32_t lifetime, int32_t color, int32_t mode, int32_t rotationSpeed, Vec3 *velocity, MobyInstance *target, float initialScale, float finalScale);
+PartInstance *SpawnPart_044(Vec4 *position, Vec4 *velocity, int32_t lifetime, int32_t alpha, int32_t color, int32_t rotationSpeed, float scale, float scaleSpeed, float damping, float gravity, float positionW);
+PartInstance *CreatePart(int32_t iClass);
+PartInstance *CreatePartEx(int32_t iClass, int32_t flags);
+PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, uint8_t flags, float travelDistance);
 void SpawnPart_028(Vec4 *position, Mtx4 *basis, float velocityScale);
 void DeletePart(PartInstance *part);
 
@@ -1337,28 +1339,28 @@ void UpdatePart_041(PartInstance *part);
 void UpdatePart_063(PartInstance *part);
 void UpdatePart_064(PartInstance *particle);
 
-extern unsigned int PartFloorBurstRandomLimit;
+extern uint32_t PartFloorBurstRandomLimit;
 // Original unreferenced small-data constants retained for the overlay layout.
-extern const unsigned int PartLiteralSignedMask;
-extern const unsigned int PartLiteralByteMask;
+extern const uint32_t PartLiteralSignedMask;
+extern const uint32_t PartLiteralByteMask;
 extern const float PartLiteralHalf;
 extern const float PartLiteralZero;
-extern const unsigned int PartLiteralNine;
+extern const uint32_t PartLiteralNine;
 
-PartInstance *SpawnPart_015(Vec4 *pos, Vec4 *vel, int beginRGBA, int endRGBA, float maxScale, int numFrames, int master, int useTex, int useGsAlpha);
-PartInstance *SpawnPart_045(Vec4 *position, int flags, int color, float scale, float scaleStep);
-PartInstance *SpawnPart_046(Vec4 *position, Vec4 *velocity, int surfaceHeight, float scale, float speed);
-void SpawnPart_035(Vec4 *position, Vec4 *velocity, int type, int timer);
+PartInstance *SpawnPart_015(Vec4 *pos, Vec4 *vel, int32_t beginRGBA, int32_t endRGBA, float maxScale, int32_t numFrames, int32_t master, int32_t useTex, int32_t useGsAlpha);
+PartInstance *SpawnPart_045(Vec4 *position, int32_t flags, int32_t color, float scale, float scaleStep);
+PartInstance *SpawnPart_046(Vec4 *position, Vec4 *velocity, int32_t surfaceHeight, float scale, float speed);
+void SpawnPart_035(Vec4 *position, Vec4 *velocity, int32_t type, int32_t timer);
 
-void SpawnPart_004(Vec4 *position, Vec4 *velocity, int beginColor, int endColor, int lifetime, int startScale, int maxScale, int additive);
-PartInstance *SpawnPart_013(Vec4 *position, int rotationSpeed, int color, float spread, float minScale, float maxScale, float zSpeed, float initialScale);
-PartInstance *SpawnPart_055(float width, float length, MobyInstance *parent, int joint, int color, int endColor);
+void SpawnPart_004(Vec4 *position, Vec4 *velocity, int32_t beginColor, int32_t endColor, int32_t lifetime, int32_t startScale, int32_t maxScale, int32_t additive);
+PartInstance *SpawnPart_013(Vec4 *position, int32_t rotationSpeed, int32_t color, float spread, float minScale, float maxScale, float zSpeed, float initialScale);
+PartInstance *SpawnPart_055(float width, float length, MobyInstance *parent, int32_t joint, int32_t color, int32_t endColor);
 void SpawnPart_019(Vec4 *position, Vec4 *velocity);
-PartInstance *SpawnPart_041(Vec4 *position, MobyInstance *parent, float scale, int texture, int color, unsigned char drawFlags, short lifetime, unsigned char blend);
+PartInstance *SpawnPart_041(Vec4 *position, MobyInstance *parent, float scale, int32_t texture, int32_t color, uint8_t drawFlags, int16_t lifetime, uint8_t blend);
 void SpawnPart_018(Vec4 *position, Mtx3 *rotation);
-PartInstance *SpawnPart_064(Vec4 *position, Vec4 *velocity, float scale, int lifetime, float height, int beginColor, float gravity, int endColor, int additive);
-PartInstance *SpawnPart_074(MobyInstance *parent, Vec4 *position, Vec3 *velocity, Part074_fixed *fixed, int additive);
-void SpawnPart_008(Vec4 *position, Vec4 *velocity, int startColor, int endColor, int lifetime, float scale);
+PartInstance *SpawnPart_064(Vec4 *position, Vec4 *velocity, float scale, int32_t lifetime, float height, int32_t beginColor, float gravity, int32_t endColor, int32_t additive);
+PartInstance *SpawnPart_074(MobyInstance *parent, Vec4 *position, Vec3 *velocity, Part074_fixed *fixed, int32_t additive);
+void SpawnPart_008(Vec4 *position, Vec4 *velocity, int32_t startColor, int32_t endColor, int32_t lifetime, float scale);
 
 void UpdatePart_019(PartInstance *part);
 
@@ -1371,20 +1373,20 @@ void UpdatePart_071(PartInstance *particle);
 
 void UpdatePart_072(PartInstance *part);
 
-PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner);
+PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, uint8_t flags, MobyInstance *owner);
 void UpdatePart_040(PartInstance *particle);
-PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, unsigned char flags, MobyInstance *owner);
+PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, uint8_t flags, MobyInstance *owner);
 void UpdatePart_042(PartInstance *particle);
 
 // RaC1 places randomVelSpeed last; DL places it before generationCount.
-void SpawnPart_011(Vec4 *pos, Vec4 *vel, int beginRGBA, int endRGBA, float maxScale, int numFrames, int totalTime, int generationCount, int state, float randomVelSpeed);
+void SpawnPart_011(Vec4 *pos, Vec4 *vel, int32_t beginRGBA, int32_t endRGBA, float maxScale, int32_t numFrames, int32_t totalTime, int32_t generationCount, int32_t state, float randomVelSpeed);
 void UpdatePart_011(PartInstance *particle);
 
 void UpdatePart_003(PartInstance *particle);
 
 void UpdatePart_025(PartInstance *particle);
 
-PartInstance *SpawnPart_016(Vec4 *position, Vec4 *velocity, int startColor, int endColor, float scale, int lifetime, int kind);
+PartInstance *SpawnPart_016(Vec4 *position, Vec4 *velocity, int32_t startColor, int32_t endColor, float scale, int32_t lifetime, int32_t kind);
 void UpdatePart_016(PartInstance *particle);
 
 void UpdatePart_030(PartInstance *particle);
@@ -1392,16 +1394,16 @@ void UpdatePart_030(PartInstance *particle);
 void UpdatePart_020(PartInstance *particle);
 
 extern PartInstance *PartInstances;
-PartInstance *SpawnPart_058(Vec4 *position, unsigned char phase, unsigned char tweenFrames, unsigned char emitFrames, unsigned char emitCount, unsigned char lifetime, MobyInstance *parent, float damageScale, float speedScale);
+PartInstance *SpawnPart_058(Vec4 *position, uint8_t phase, uint8_t tweenFrames, uint8_t emitFrames, uint8_t emitCount, uint8_t lifetime, MobyInstance *parent, float damageScale, float speedScale);
 void UpdatePart_058(PartInstance *particle);
 
-PartInstance *SpawnPart_067(MobyInstance *parent, Vec4 *position, int lifetime, float orbit, float wobble, int type, int color, Vec4 *offset);
+PartInstance *SpawnPart_067(MobyInstance *parent, Vec4 *position, int32_t lifetime, float orbit, float wobble, int32_t type, int32_t color, Vec4 *offset);
 void UpdatePart_067(PartInstance *particle);
 
 extern Vec4 ParticleProximityAxis __attribute__((section(".data")));
 extern float PartProximityCorrectionLength;
-extern const unsigned int PartLiteralReservedZero;
-extern const unsigned int PartLiteralSeventySix;
+extern const uint32_t PartLiteralReservedZero;
+extern const uint32_t PartLiteralSeventySix;
 void UpdatePart_078(PartInstance *particle);
 
 enum { PART_WATER_FADE_FRAMES = 14 };
@@ -1418,39 +1420,39 @@ void UpdatePart_061(PartInstance *particle);
 enum PartPulsePhase { PART_PULSE_FADE_IN = 0, PART_PULSE_FADE_OUT = 1, PART_PULSE_CUSTOM_FADE_OUT = 2, PART_PULSE_CUSTOM_FADE_IN = 3 };
 void UpdatePart_023(PartInstance *particle);
 
-extern int PartSpinInitialColorSource;
-extern int PartSpinInitialColorTarget;
-extern int PartSpinFinalColorSource;
-extern int PartSpinFinalColorTarget;
+extern int32_t PartSpinInitialColorSource;
+extern int32_t PartSpinInitialColorTarget;
+extern int32_t PartSpinFinalColorSource;
+extern int32_t PartSpinFinalColorTarget;
 extern float PartSpinInitialScale;
 extern float PartSpinFinalScale;
-extern int PartSpinMinLifetime;
-extern int PartSpinMaxLifetime;
-extern int PartSpinAlternateInitialColorSource;
-extern int PartSpinAlternateInitialColorTarget;
-extern int PartSpinAlternateFinalColorSource;
-extern int PartSpinAlternateFinalColorTarget;
+extern int32_t PartSpinMinLifetime;
+extern int32_t PartSpinMaxLifetime;
+extern int32_t PartSpinAlternateInitialColorSource;
+extern int32_t PartSpinAlternateInitialColorTarget;
+extern int32_t PartSpinAlternateFinalColorSource;
+extern int32_t PartSpinAlternateFinalColorTarget;
 extern float PartSpinAlternateInitialScale;
 extern float PartSpinAlternateFinalScale;
-extern int PartSpinAlternateMinLifetime;
-extern int PartSpinAlternateMaxLifetime;
+extern int32_t PartSpinAlternateMinLifetime;
+extern int32_t PartSpinAlternateMaxLifetime;
 extern float PartSpinDeceleration;
 extern float PartSpinVerticalSpeed;
-extern const unsigned int PartSpinLiteral00;
+extern const uint32_t PartSpinLiteral00;
 extern float PartBeamFirstOffsetScale;
 extern float PartBeamSecondOffsetScale;
-extern const unsigned int PartSpinLiteral03;
+extern const uint32_t PartSpinLiteral03;
 extern float PartAnimatedOffsetScale;
-extern int PartAnimatedOffsetColor;
+extern int32_t PartAnimatedOffsetColor;
 extern float PartAnimatedOffsetDistance;
-extern unsigned char PartAnimatedOffsetRotationStep;
+extern uint8_t PartAnimatedOffsetRotationStep;
 extern float PartHeightCullScaleRate;
-extern const unsigned int PartSpinLiteral09;
-extern const unsigned int PartSpinLiteral10;
-extern const unsigned int PartSpinLiteral11;
-extern const unsigned int PartSpinLiteral12;
-extern const unsigned int PartSpinLiteral13;
-extern unsigned char PartSpinSizeBoost[];
+extern const uint32_t PartSpinLiteral09;
+extern const uint32_t PartSpinLiteral10;
+extern const uint32_t PartSpinLiteral11;
+extern const uint32_t PartSpinLiteral12;
+extern const uint32_t PartSpinLiteral13;
+extern uint8_t PartSpinSizeBoost[];
 enum PartSpinFlags { PART_SPIN_ALTERNATE_SCALE = 1, PART_SPIN_SIZE_BOOST = 4 };
 void UpdatePart_012(PartInstance *particle);
 
@@ -1461,12 +1463,12 @@ void UpdatePart_028(PartInstance *particle);
 void UpdatePart_053(PartInstance *particle);
 
 enum PartBallisticMode { PART_BALLISTIC_NO_CONTACT = 0, PART_BALLISTIC_LINE_CONTACT = 1, PART_BALLISTIC_WATER_CONTACT = 3 };
-PartInstance *SpawnPart_066(Vec4 *position, int color, float scale, float height);
+PartInstance *SpawnPart_066(Vec4 *position, int32_t color, float scale, float height);
 void UpdatePart_035(PartInstance *particle);
 
 void UpdatePart_015(PartInstance *particle);
 
-PartInstance *SpawnPart_021(Vec4 *position, Vec4 *velocity, int beginRGBA, int endRGBA, float maxScale, int lifetime, int master);
+PartInstance *SpawnPart_021(Vec4 *position, Vec4 *velocity, int32_t beginRGBA, int32_t endRGBA, float maxScale, int32_t lifetime, int32_t master);
 void UpdatePart_021(PartInstance *particle);
 
 void UpdatePart_043(PartInstance *particle);
@@ -1488,7 +1490,7 @@ void UpdatePart_044(PartInstance *particle);
 
 void UpdatePart_018(PartInstance *particle);
 
-extern int PartGrayscaleFadeFrames;
+extern int32_t PartGrayscaleFadeFrames;
 void UpdatePart_009(PartInstance *particle);
 
 void UpdatePart_045(PartInstance *particle);
@@ -1544,12 +1546,12 @@ void UpdatePart_069(PartInstance *particle);
 
 void UpdatePart_000(PartInstance *particle);
 
-extern int PartUpdateStash[2];
-extern const unsigned int PartRetainedSmallDataWords[2];
+extern int32_t PartUpdateStash[2];
+extern const uint32_t PartRetainedSmallDataWords[2];
 extern float PartLiteralFifteen;
 
 void UpdatePart_054(PartInstance *particle);
 
-void SpawnPart_001(Vec4 *position, int alpha);
+void SpawnPart_001(Vec4 *position, int32_t alpha);
 
 #endif

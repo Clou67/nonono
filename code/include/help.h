@@ -1,12 +1,14 @@
 #ifndef HELP_H
 #define HELP_H
 
+#include "stdint.h"
+
 // An entry of the help message table loaded with the level.
 struct HelpMsg {
     char *text;
-    int id;
-    int vag;
-    int unk;
+    int32_t id;
+    int32_t vag;
+    int32_t unk;
 };
 
 #define HELP_NO_VAG -1
@@ -15,9 +17,9 @@ struct HelpMsg {
 // How often a message has been shown, when it was last shown (in time buckets) and
 // the levels it was shown in (one bit per level).
 struct HelpDatum {
-    unsigned short timesUsed;
-    unsigned short lastTime;
-    unsigned int level_die;
+    uint16_t timesUsed;
+    uint16_t lastTime;
+    uint32_t level_die;
 };
 
 #define HELP_DATUM_COUNT 0x94
@@ -36,28 +38,28 @@ enum help_state {
 };
 
 struct HelpDef {
-    int state;
-    int counter;
-    int half_width;
-    int half_height;
-    int center_x;
-    int center_y;
-    int frame_half_width;
-    int frame_half_height;
-    int message_index;
-    int message_id;
-    int message_flg;
-    int num_message;
-    int ready;
-    int ready_timer;
-    short suspend;
-    short text_shown;
-    int suspend_timer;
+    int32_t state;
+    int32_t counter;
+    int32_t half_width;
+    int32_t half_height;
+    int32_t center_x;
+    int32_t center_y;
+    int32_t frame_half_width;
+    int32_t frame_half_height;
+    int32_t message_index;
+    int32_t message_id;
+    int32_t message_flg;
+    int32_t num_message;
+    int32_t ready;
+    int32_t ready_timer;
+    int16_t suspend;
+    int16_t text_shown;
+    int32_t suspend_timer;
 };
 
 // A row of the table tying help ids to their messages; either column can be searched.
 struct HelpPair {
-    short column[2];
+    int16_t column[2];
 };
 
 #define HELP_PAIR_COUNT 150
@@ -68,26 +70,26 @@ extern HelpDatum HelpDataMessages[];
 extern HelpPair HelpPairs[];
 
 // Set while the scene allows the help box to be drawn and heard.
-extern unsigned char sceneHelpMsgFlag0;
-extern unsigned char sceneHelpMsgFlag1;
+extern uint8_t sceneHelpMsgFlag0;
+extern uint8_t sceneHelpMsgFlag1;
 
 // Log of the help messages shown, most recent last.
-extern unsigned char activeMessageRecords[];
-extern int activeMessageRecordCount;
+extern uint8_t activeMessageRecords[];
+extern int32_t activeMessageRecordCount;
 
 void Help_Skip(void);
-int Help_QueueMessage(int id, int flag);
+int32_t Help_QueueMessage(int32_t id, int32_t flag);
 void Help_Kill(void);
 void Help_ClearUsedSinceDeath(void);
-int Help_FindIndex(int id);
-char *msg_string(int id);
+int32_t Help_FindIndex(int32_t id);
+char *msg_string(int32_t id);
 void Help_Suspend(void);
 void Help_Resume(void);
 void Help_StartMessageBox(void);
 void Help_Update(void);
 void Help_DrawIconBox(void);
 void Help_Draw(void);
-int Help_FindPairIndex(short id, int reverse, unsigned short *other);
-void Help_AddToLog(int id);
+int32_t Help_FindPairIndex(int16_t id, int32_t reverse, uint16_t *other);
+void Help_AddToLog(int32_t id);
 
 #endif

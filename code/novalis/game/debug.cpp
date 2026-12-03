@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "draw.h"
 #include "debug.h"
@@ -79,17 +80,17 @@ void ScreenPosFromWorldSpace(ScreenPoint *screen, Vec4 *world)
 
 struct LevelDrawCounterState {
     char unk_00[0x1B0];
-    int unk_1B0;
+    int32_t unk_1B0;
     char unk_1B4[0x1B0];
-    int frameCount;
-    int previousFrameCount;
+    int32_t frameCount;
+    int32_t previousFrameCount;
 };
 
 extern LevelDrawCounterState LevelDrawCounters;
 
 void ResetLevelCounters(void)
 {
-    int frameCount = LevelDrawCounters.frameCount;
+    int32_t frameCount = LevelDrawCounters.frameCount;
     LevelDrawCounters.unk_1B0 = 0;
     LevelDrawCounters.previousFrameCount = frameCount;
     LevelDrawCounters.frameCount = 0;

@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "vtbl.h"
 #include "water.h"
@@ -8,7 +9,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update/moby751", FUN_002f
 
 enum { M751_WATER_TILE_COUNT = 21 };
 extern WaterTile M751_WaterTiles[];
-void WaterTile_DrawAll(WaterTile *tiles, int count);
+void WaterTile_DrawAll(WaterTile *tiles, int32_t count);
 
 void M751_DrawWaterTiles(MobyInstance *moby)
 {

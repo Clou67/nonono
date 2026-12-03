@@ -1,8 +1,9 @@
+#include "stdint.h"
 #include "common.h"
 #include "movie.h"
 
 // MPEG sequence end code (as stream bytes) that videoDecFlush feeds the decoder.
-unsigned char VideoSequenceEndCode[4] = { 0x00, 0x00, 0x01, 0xB7 };
+uint8_t VideoSequenceEndCode[4] = { 0x00, 0x00, 0x01, 0xB7 };
 
 enum {
     MPEG_CALLBACK_ERROR = 0,
@@ -12,7 +13,7 @@ enum {
     MPEG_CALLBACK_TIMESTAMP = 5
 };
 
-int videoDecCreate(VideoDec *decoder, unsigned char *work, int workSize, unsigned long *input, unsigned long *tags, int sectors, TimeStamp *timestamps, int timestampCount)
+int32_t videoDecCreate(VideoDec *decoder, uint8_t *work, int32_t workSize, uint64_t *input, uint64_t *tags, int32_t sectors, TimeStamp *timestamps, int32_t timestampCount)
 {
     sceMpegCreate(&decoder->mpeg, work, workSize);
     sceMpegAddCallback(&decoder->mpeg, MPEG_CALLBACK_ERROR, (MpegStreamCallback)mpegError, 0);
@@ -27,18 +28,18 @@ int videoDecCreate(VideoDec *decoder, unsigned char *work, int workSize, unsigne
 
 TEXT_PADDING(0x27BD0010, 0x00000000);
 
-int videoDecSetStream(VideoDec *decoder, int type, int channel, MpegStreamCallback callback, void *argument)
+int32_t videoDecSetStream(VideoDec *decoder, int32_t type, int32_t channel, MpegStreamCallback callback, void *argument)
 {
     sceMpegAddStrCallback(&decoder->mpeg, type, channel, callback, argument);
     return 1;
 }
 
-int videoDecBeginPut(VideoDec *decoder, unsigned char **first, int *firstSize, unsigned char **second, int *secondSize)
+int32_t videoDecBeginPut(VideoDec *decoder, uint8_t **first, int32_t *firstSize, uint8_t **second, int32_t *secondSize)
 {
     return viBufBeginPut(&decoder->vibuf, first, firstSize, second, secondSize);
 }
 
-void videoDecEndPut(VideoDec *vd, int size)
+void videoDecEndPut(VideoDec *vd, int32_t size)
 {
     viBufEndPut(&vd->vibuf, size);
 }
@@ -48,7 +49,7 @@ void videoDecReset(VideoDec *vd)
     vd->state = 0;
 }
 
-int videoDecDelete(VideoDec *vd)
+int32_t videoDecDelete(VideoDec *vd)
 {
     viBufDelete(&vd->vibuf);
     videoDecRelease(&vd->mpeg);
@@ -60,29 +61,29 @@ void videoDecAbort(VideoDec *vd)
     vd->state = 1;
 }
 
-unsigned int videoDecGetState(VideoDec *vd)
+uint32_t videoDecGetState(VideoDec *vd)
 {
     return vd->state;
 }
 
-unsigned int videoDecSetState(VideoDec *decoder, unsigned int state)
+uint32_t videoDecSetState(VideoDec *decoder, uint32_t state)
 {
-    unsigned int oldState = decoder->state;
+    uint32_t oldState = decoder->state;
     decoder->state = state;
     return oldState;
 }
 
-int videoDecPutTs(VideoDec *decoder, long pts, long dts, unsigned char *position, int size)
+int32_t videoDecPutTs(VideoDec *decoder, int64_t pts, int64_t dts, uint8_t *position, int32_t size)
 {
     TimeStamp timestamp;
     timestamp.pts = pts;
     timestamp.dts = dts;
-    timestamp.pos = position - (unsigned char *)decoder->vibuf.data;
+    timestamp.pos = position - (uint8_t *)decoder->vibuf.data;
     timestamp.len = size;
     return viBufPutTs(&moviePlayer->video_dec.vibuf, &timestamp);
 }
 
-int videoDecInputCount(VideoDec *vd)
+int32_t videoDecInputCount(VideoDec *vd)
 {
     return viBufCount(&vd->vibuf);
 }
@@ -96,20 +97,20 @@ enum {
     VIDEO_DECODER_FLUSHING = 2
 };
 
-int videoDecFlush(VideoDec *vd)
+int32_t videoDecFlush(VideoDec *vd)
 {
-    unsigned char sequenceEnd[4] = { 0x00, 0x00, 0x01, 0xB7 };
-    unsigned char *first;
-    int firstSize;
-    unsigned char *second;
-    int secondSize;
+    uint8_t sequenceEnd[4] = { 0x00, 0x00, 0x01, 0xB7 };
+    uint8_t *first;
+    int32_t firstSize;
+    uint8_t *second;
+    int32_t secondSize;
 
     videoDecBeginPut(vd, &first, &firstSize, &second, &secondSize);
 
-    if (firstSize + secondSize < (int)sizeof(sequenceEnd))
+    if (firstSize + secondSize < (int32_t)sizeof(sequenceEnd))
         return 0;
 
-    int copied = cpy2area((unsigned char *)(((unsigned int)first & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE), firstSize, (unsigned char *)(((unsigned int)second & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE), secondSize, sequenceEnd, sizeof(sequenceEnd), 0, 0);
+    int32_t copied = cpy2area((uint8_t *)(((uint32_t)first & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE), firstSize, (uint8_t *)(((uint32_t)second & MPEG_PHYSICAL_ADDRESS_MASK) | MPEG_UNCACHED_ACCELERATED_BASE), secondSize, sequenceEnd, sizeof(sequenceEnd), 0, 0);
     videoDecEndPut(&moviePlayer->video_dec, copied);
     viBufFlush(&vd->vibuf);
 
@@ -121,9 +122,9 @@ int videoDecFlush(VideoDec *vd)
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/movie/videodec", videoDecFlush__FP8VideoDec);
 #endif
 
-int videoDecIsFlushed(VideoDec *vd)
+int32_t videoDecIsFlushed(VideoDec *vd)
 {
-    int flushed = 0;
+    int32_t flushed = 0;
     if (videoDecInputCount(vd) == 0)
         flushed = videoDecIsDecoderEmpty(&vd->mpeg) > 0;
     return flushed;
@@ -147,12 +148,12 @@ void videoDecMain(void *pvd)
     videoDecSetState(decoder, VIDEO_DECODER_FINISHED);
 }
 
-void setImageTag(unsigned int (*packets)[2], VoData *frame, int width, int height);
+void setImageTag(uint32_t (*packets)[2], VoData *frame, int32_t width, int32_t height);
 void printf_stub(const char *format, ...);
 
-int decBs0(VideoDec *vd)
+int32_t decBs0(VideoDec *vd)
 {
-    int result = 1;
+    int32_t result = 1;
     while (!sceMpegIsEnd(&vd->mpeg)) {
         if (videoDecGetState(vd) == VIDEO_DECODER_ABORTED) {
             result = -1;
@@ -168,9 +169,9 @@ int decBs0(VideoDec *vd)
             ErrMessage("sceMpegGetPicture() decode error");
 
         if (vd->mpeg.frameCount == 0) {
-            int width = vd->mpeg.width;
-            int height = vd->mpeg.height;
-            for (int index = 0; index < moviePlayer->vo_buf.size; index++) {
+            int32_t width = vd->mpeg.width;
+            int32_t height = vd->mpeg.height;
+            for (int32_t index = 0; index < moviePlayer->vo_buf.size; index++) {
                 setImageTag(moviePlayer->vo_buf.tag[index].v, &moviePlayer->vo_buf.data[index], width, height);
             }
         }
@@ -184,32 +185,32 @@ int decBs0(VideoDec *vd)
 
 void printf_stub(const char *format, ...);
 
-int mpegError(sceMpeg *mp, sceMpegCbDataError *cberror, void *anyData)
+int32_t mpegError(sceMpeg *mp, sceMpegCbDataError *cberror, void *anyData)
 {
     printf_stub("%s\n", cberror->message);
     return 1;
 }
 
-int mpegNodata(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData)
+int32_t mpegNodata(sceMpeg *mp, sceMpegCbData *cbdata, void *anyData)
 {
     switchThread();
     viBufAddDMA(&moviePlayer->video_dec.vibuf);
     return 1;
 }
 
-int mpegStopVideoDMA(void)
+int32_t mpegStopVideoDMA(void)
 {
     viBufStopDMA(&moviePlayer->video_dec.vibuf);
     return 1;
 }
 
-int mpegRestartVideoDMA(void)
+int32_t mpegRestartVideoDMA(void)
 {
     viBufRestartDMA(&moviePlayer->video_dec.vibuf);
     return 1;
 }
 
-int mpegTimeStamp(sceMpeg *mpeg, sceMpegCbDataTimeStamp *data, void *argument)
+int32_t mpegTimeStamp(sceMpeg *mpeg, sceMpegCbDataTimeStamp *data, void *argument)
 {
     TimeStamp timestamp;
     viBufGetTs(&moviePlayer->video_dec.vibuf, &timestamp);

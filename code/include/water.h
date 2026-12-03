@@ -1,21 +1,23 @@
 #ifndef WATER_H
 #define WATER_H
 
+#include "stdint.h"
+
 struct Vec4;
 struct WaterTile;
 
-extern int WaterTileCnt;
+extern int32_t WaterTileCnt;
 // A flat disc of water outside the water tiles: active flag, centre (w is the radius).
-extern int CollWaterDiscActive;
+extern int32_t CollWaterDiscActive;
 extern Vec4 CollWaterDisc;
 
-int WaterTile_GetHeight(float *height, float x, float y, float z);
+int32_t WaterTile_GetHeight(float *height, float x, float y, float z);
 
-void WaterTile_PutDrop(WaterTile *tile, int tiles, float x, float y, float radius, float height, int mode);
+void WaterTile_PutDrop(WaterTile *tile, int32_t tiles, float x, float y, float radius, float height, int32_t mode);
 
 void WaterSheet_Prepare(void);
 
-void WaterTile_PutDropThunk(WaterTile *tile, int tiles, float x, float y, float radius, float height);
+void WaterTile_PutDropThunk(WaterTile *tile, int32_t tiles, float x, float y, float radius, float height);
 
 void WaterWave_ScaleTable(float height);
 
@@ -32,8 +34,8 @@ struct WaterGridState {
     float simStep;
 };
 struct WaterGridBounds {
-    int x, y, z;
-    short radiusX, radiusY;
+    int32_t x, y, z;
+    int16_t radiusX, radiusY;
 };
 extern WaterGridState WaterGrid;
 
@@ -44,7 +46,7 @@ void WaterTile_BuildVertexGrid(Vec4 *position);
 struct WaterTileBuffer { float samples[368]; };
 struct WaterTile {
     char unk00[0x1E];
-    unsigned short active;
+    uint16_t active;
     float scrollU; // 0x20
     float scrollV;
     float scrollSpeedU;
@@ -58,20 +60,20 @@ struct WaterTile {
     WaterTileBuffer buffers[3];
 };
 
-extern int WaterBufCurrent, WaterBufPrev, WaterBufShown;
+extern int32_t WaterBufCurrent, WaterBufPrev, WaterBufShown;
 extern float WaterLerpT;
 void StageTileBuf(WaterTileBuffer *out, WaterTileBuffer *source);
-void WaterTile_StepWave(WaterTileBuffer *scratch, int index, int buffer, WaterTile *tiles);
-void WaterTile_StepSim(WaterTile *tiles, int count);
+void WaterTile_StepWave(WaterTileBuffer *scratch, int32_t index, int32_t buffer, WaterTile *tiles);
+void WaterTile_StepSim(WaterTile *tiles, int32_t count);
 void WaterTileBufLerp(WaterTileBuffer *out, WaterTileBuffer *previous, WaterTileBuffer *current, float fraction);
 
 
-void WaterTile_UpdateWaves(WaterTile *tiles, int count);
+void WaterTile_UpdateWaves(WaterTile *tiles, int32_t count);
 
 enum { WATER_WAVE_REFERENCE_SAMPLE = 16, WATER_WAVE_SAMPLE_COUNT = 92 };
 extern float WaterWaveTable[WATER_WAVE_SAMPLE_COUNT];
 extern float WaterBaseUVs[];
-extern int WaterUVSelectors[];
+extern int32_t WaterUVSelectors[];
 void WaterTile_UpdateUVs(WaterTile *tile);
 
 #endif

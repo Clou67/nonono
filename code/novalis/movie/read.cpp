@@ -1,29 +1,30 @@
+#include "stdint.h"
 #include "common.h"
 #include "movie.h"
 #include "read.h"
 
 struct MoviePutSpans {
-    unsigned char *first;
-    int firstSize;
-    unsigned char *second;
-    int secondSize;
+    uint8_t *first;
+    int32_t firstSize;
+    uint8_t *second;
+    int32_t secondSize;
 };
 
 void ErrMessage(char *message);
 
-int videoCallback(sceMpeg *mpeg, sceMpegCbData *data, void *argument)
+int32_t videoCallback(sceMpeg *mpeg, sceMpegCbData *data, void *argument)
 {
     sceMpegCbDataStr *stream = (sceMpegCbDataStr *)data;
     ReadBuf *buffer = (ReadBuf *)argument;
     MoviePutSpans spans;
-    unsigned char *source = stream->data;
-    int total = stream->length;
-    int firstSize = buffer->data + buffer->size - source;
+    uint8_t *source = stream->data;
+    int32_t total = stream->length;
+    int32_t firstSize = buffer->data + buffer->size - source;
     if (total < firstSize)
         firstSize = total;
-    int remaining = total - firstSize;
+    int32_t remaining = total - firstSize;
     videoDecBeginPut(&moviePlayer->video_dec, &spans.first, &spans.firstSize, &spans.second, &spans.secondSize);
-    int copied = cpy2area((unsigned char *)(((unsigned int)spans.first & 0xFFFFFFF) | 0x20000000), spans.firstSize, (unsigned char *)(((unsigned int)spans.second & 0xFFFFFFF) | 0x20000000), spans.secondSize, source, firstSize, buffer->data, remaining);
+    int32_t copied = cpy2area((uint8_t *)(((uint32_t)spans.first & 0xFFFFFFF) | 0x20000000), spans.firstSize, (uint8_t *)(((uint32_t)spans.second & 0xFFFFFFF) | 0x20000000), spans.secondSize, source, firstSize, buffer->data, remaining);
     if (copied > 0) {
         if (!videoDecPutTs(&moviePlayer->video_dec, stream->pts, stream->dts, spans.first, copied))
             ErrMessage("pts buffer overflow\n");
@@ -32,32 +33,32 @@ int videoCallback(sceMpeg *mpeg, sceMpegCbData *data, void *argument)
     return copied > 0;
 }
 
-int pcmCallback(sceMpeg *mp, sceMpegCbDataStr *str, void *argument)
+int32_t pcmCallback(sceMpeg *mp, sceMpegCbDataStr *str, void *argument)
 {
-    const int prefixSize = 4;
+    const int32_t prefixSize = 4;
     ReadBuf *buffer = (ReadBuf *)argument;
-    unsigned char *first;
-    int firstLength;
-    unsigned char *second;
-    int secondLength;
-    int total = str->length - prefixSize;
-    unsigned char *source = str->data + prefixSize;
-    unsigned char *end = buffer->data + buffer->size;
+    uint8_t *first;
+    int32_t firstLength;
+    uint8_t *second;
+    int32_t secondLength;
+    int32_t total = str->length - prefixSize;
+    uint8_t *source = str->data + prefixSize;
+    uint8_t *end = buffer->data + buffer->size;
     if (source >= end)
         source -= buffer->size;
-    int firstSize = end - source;
+    int32_t firstSize = end - source;
     if (total < firstSize)
         firstSize = total;
-    int remaining = total - firstSize;
+    int32_t remaining = total - firstSize;
     audioDecBeginPut(&moviePlayer->audio_dec, &first, &firstLength, &second, &secondLength);
-    int copied = cpy2area(first, firstLength, second, secondLength, source, firstSize, buffer->data, remaining);
+    int32_t copied = cpy2area(first, firstLength, second, secondLength, source, firstSize, buffer->data, remaining);
     audioDecEndPut(&moviePlayer->audio_dec, copied);
     return copied > 0;
 }
 
-void *LibcMemcpy(void *destination, const void *source, unsigned int size);
+void *LibcMemcpy(void *destination, const void *source, uint32_t size);
 
-int cpy2area(unsigned char *first, int firstSize, unsigned char *second, int secondSize, unsigned char *source, int sourceSize, unsigned char *wrapped, int wrappedSize)
+int32_t cpy2area(uint8_t *first, int32_t firstSize, uint8_t *second, int32_t secondSize, uint8_t *source, int32_t sourceSize, uint8_t *wrapped, int32_t wrappedSize)
 {
     if (firstSize + secondSize < sourceSize + wrappedSize)
         return 0;
@@ -66,7 +67,7 @@ int cpy2area(unsigned char *first, int firstSize, unsigned char *second, int sec
         LibcMemcpy(second, source + firstSize, sourceSize - firstSize);
         LibcMemcpy(second + sourceSize - firstSize, wrapped, wrappedSize);
     } else {
-        int remaining = firstSize - sourceSize;
+        int32_t remaining = firstSize - sourceSize;
         if (wrappedSize >= remaining) {
             LibcMemcpy(first, source, sourceSize);
             LibcMemcpy(first + sourceSize, wrapped, remaining);

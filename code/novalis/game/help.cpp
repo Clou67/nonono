@@ -1,3 +1,4 @@
+#include "stdint.h"
 #include "common.h"
 #include "help.h"
 #include "helpstrings.h"
@@ -132,7 +133,7 @@ void Help_Skip(void)
     }
 }
 
-int Help_QueueMessage(int id, int flag)
+int32_t Help_QueueMessage(int32_t id, int32_t flag)
 {
     if (Help.state == HELP_STATE_IDLE && Help.message_id == HELP_NO_MESSAGE) {
         if (musicGlobals.speech.handle == 0 && musicGlobals.queuedSpeech == HELP_NO_MESSAGE) {
@@ -151,11 +152,11 @@ int Help_QueueMessage(int id, int flag)
 void Help_Kill(void)
 {
     if (Help.state != HELP_STATE_IDLE) {
-        int vag = HelpMsgs[Help.message_index].vag;
+        int32_t vag = HelpMsgs[Help.message_index].vag;
 
         if (vag != HELP_NO_VAG) {
             if (vag == musicGlobals.speech.track - MUSIC_SPEECH_ID_BASE) {
-                if ((unsigned short)(musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2) {
+                if ((uint16_t)(musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2) {
                     musicGlobals.speech.status = MUSIC_STATE_STOPPING;
                 }
             }
@@ -170,17 +171,17 @@ void Help_Kill(void)
 
 void Help_ClearUsedSinceDeath(void)
 {
-    int datumIndex;
+    int32_t datumIndex;
 
     for (datumIndex = 0; datumIndex < HELP_DATUM_COUNT; datumIndex++) {
         HelpDataMessages[datumIndex].level_die &= ~HELP_LEVEL_DIE_USED;
     }
 }
 
-int Help_FindIndex(int id)
+int32_t Help_FindIndex(int32_t id)
 {
-    int found = -1;
-    int index = 0;
+    int32_t found = -1;
+    int32_t index = 0;
 
     if (Help.num_message > 0) {
         if (HelpMsgs[0].id == id) {
@@ -201,11 +202,11 @@ int Help_FindIndex(int id)
     return found;
 }
 
-char *msg_string(int id)
+char *msg_string(int32_t id)
 {
     static char not_found[] = "Paradox: This message does not exist";
 
-    int index = Help_FindIndex(id);
+    int32_t index = Help_FindIndex(id);
 
     if (index >= 0) {
         return HelpMsgs[index].text;
@@ -237,11 +238,11 @@ void Help_StartMessageBox(void)
 {
     FontWindow window;
     char *text;
-    int screenHeight;
-    int top;
-    int halfHeight;
-    short textWidth;
-    short textHeight;
+    int32_t screenHeight;
+    int32_t top;
+    int32_t halfHeight;
+    int16_t textWidth;
+    int16_t textHeight;
 
     Help.state = HELP_STATE_BOX_OPENING;
     Help.counter = 0;
@@ -355,7 +356,7 @@ void Help_Update(void)
         break;
 
     case HELP_STATE_BOX_OPENING: {
-        int vag;
+        int32_t vag;
 
         MB_RequestHelpMessage(HELP_MESSAGE_SELECTOR, 0);
 
@@ -378,7 +379,7 @@ void Help_Update(void)
     }
 
     case HELP_STATE_PROMPT: {
-        int vag;
+        int32_t vag;
 
         MB_RequestHelpMessage(HELP_MESSAGE_SELECTOR, 0);
 
@@ -413,7 +414,7 @@ void Help_Update(void)
         break;
 
     case HELP_STATE_TEXT_FADE_IN: {
-        int vag;
+        int32_t vag;
 
         MB_RequestHelpMessage(HELP_MESSAGE_SELECTOR, 0);
 
@@ -435,7 +436,7 @@ void Help_Update(void)
     }
 
     case HELP_STATE_TEXT_SHOWN: {
-        int vag;
+        int32_t vag;
 
         MB_RequestHelpMessage(HELP_MESSAGE_SELECTOR, 0);
 
@@ -457,12 +458,12 @@ void Help_Update(void)
         break;
 
     case HELP_STATE_BOX_CLOSING: {
-        int vag;
+        int32_t vag;
 
         MB_RequestHelpMessage(HELP_MESSAGE_SELECTOR, 0);
 
         vag = HelpMsgs[Help.message_index].vag;
-        if (vag != -1 && vag == musicGlobals.speech.track - MUSIC_SPEECH_ID_BASE && (unsigned short)(musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2) {
+        if (vag != -1 && vag == musicGlobals.speech.track - MUSIC_SPEECH_ID_BASE && (uint16_t)(musicGlobals.speech.status - MUSIC_STATE_FINISHING) >= 2) {
             musicGlobals.speech.status = MUSIC_STATE_STOPPING;
         }
 
@@ -482,7 +483,7 @@ void Help_Update(void)
 
 void Help_DrawIconBox(void)
 {
-    int alpha;
+    int32_t alpha;
 
     Help.frame_half_width = HELP_ICON_HALF_SIZE;
     Help.frame_half_height = HELP_ICON_HALF_SIZE;
@@ -519,7 +520,7 @@ void Help_Draw(void)
     switch (Help.state) {
     case HELP_STATE_BOX_OPENING:
         if (sceneHelpMsgFlag1) {
-            int extent = Help.counter * 4 + HELP_BOX_START_HALF_SIZE;
+            int32_t extent = Help.counter * 4 + HELP_BOX_START_HALF_SIZE;
 
             Help.frame_half_width = extent;
             Help.frame_half_height = extent;
@@ -533,9 +534,9 @@ void Help_Draw(void)
         break;
     case HELP_STATE_PROMPT_TO_BOX:
         if (sceneHelpMsgFlag1) {
-            int halfWidth = (Help.half_width - HELP_ICON_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES + HELP_ICON_HALF_SIZE;
-            int halfHeight = (Help.half_height - HELP_ICON_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES + HELP_ICON_HALF_SIZE;
-            int alpha;
+            int32_t halfWidth = (Help.half_width - HELP_ICON_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES + HELP_ICON_HALF_SIZE;
+            int32_t halfHeight = (Help.half_height - HELP_ICON_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES + HELP_ICON_HALF_SIZE;
+            int32_t alpha;
 
             Help.frame_half_width = halfWidth;
             Help.frame_half_height = halfHeight;
@@ -554,7 +555,7 @@ void Help_Draw(void)
     case HELP_STATE_TEXT_FADE_OUT:
         if (sceneHelpMsgFlag1) {
             FontWindow window;
-            int color = HELP_TEXT_COLOR;
+            int32_t color = HELP_TEXT_COLOR;
             char *text;
 
             Help.frame_half_width = Help.half_width;
@@ -574,8 +575,8 @@ void Help_Draw(void)
         break;
     case HELP_STATE_BOX_CLOSING:
         if (sceneHelpMsgFlag1) {
-            int halfWidth = Help.frame_half_width - (Help.frame_half_width - HELP_BOX_START_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES;
-            int halfHeight = Help.frame_half_height - (Help.frame_half_height - HELP_BOX_START_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES;
+            int32_t halfWidth = Help.frame_half_width - (Help.frame_half_width - HELP_BOX_START_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES;
+            int32_t halfHeight = Help.frame_half_height - (Help.frame_half_height - HELP_BOX_START_HALF_SIZE) * Help.counter / HELP_TRANSITION_FRAMES;
 
             DrawTextShadow(Help.center_y - halfHeight, Help.center_y + halfHeight, Help.center_x - halfWidth, Help.center_x + halfWidth, (HELP_TRANSITION_FRAMES - Help.counter) * 12);
         }
@@ -583,9 +584,9 @@ void Help_Draw(void)
     }
 }
 
-int Help_FindPairIndex(short id, int reverse, unsigned short *other)
+int32_t Help_FindPairIndex(int16_t id, int32_t reverse, uint16_t *other)
 {
-    int pairIndex;
+    int32_t pairIndex;
 
     for (pairIndex = 0; pairIndex < HELP_PAIR_COUNT; pairIndex++) {
         if (HelpPairs[pairIndex].column[reverse] == id) {
@@ -600,10 +601,10 @@ int Help_FindPairIndex(short id, int reverse, unsigned short *other)
     return -1;
 }
 
-void Help_AddToLog(int id)
+void Help_AddToLog(int32_t id)
 {
-    int slot = Help_FindPairIndex(id, 0, 0);
-    int recordIndex;
+    int32_t slot = Help_FindPairIndex(id, 0, 0);
+    int32_t recordIndex;
 
     if (slot == -1) {
         return;
