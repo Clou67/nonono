@@ -138,7 +138,40 @@ int Map_GetGalacticMapIndex(int id)
     return -1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_ChooseCacheSlotToEvict);
+int Map_ChooseCacheSlotToEvict(void)
+{
+    int farthest = 0;
+    int best = -1;
+    if (MapPage.level == 0) {
+        for (int slot = MAP_CACHE_SLOT_COUNT - 1; slot >= 0; slot--) {
+            if (MapPage.cacheBuffers[slot] != 0 && slot != MapPage.loadingSlot && MapPage.cacheIds[slot] == -1)
+                return slot;
+        }
+    }
+
+    int currentIndex = Map_GetGalacticMapIndex(MapPage.level);
+    if (currentIndex == -1)
+        return 1;
+
+    for (int slot = 0; slot < MAP_CACHE_SLOT_COUNT; slot++) {
+        if (MapPage.cacheBuffers[slot] != 0 && slot != MapPage.loadingSlot) {
+            int id = MapPage.cacheIds[slot];
+            if (id == -1)
+                return slot;
+
+            int distance = FastAbsI(Map_GetGalacticMapIndex(id & 0xFF) - currentIndex);
+            if (farthest < distance) {
+                farthest = distance;
+                best = slot;
+            }
+        }
+    }
+
+    if (best == -1)
+        best = 0;
+    MapPage.cacheIds[best] = -1;
+    return best;
+}
 
 void Map_MergeByMask(unsigned char *destination, unsigned char *setSource, unsigned char *clearSource, unsigned char *mask)
 {
