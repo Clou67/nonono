@@ -1082,7 +1082,7 @@ MB_PathEvalSpline = 0x00277D40; // type:func size:0x278
 MB_HeroStandingOnMoby__FP12MobyInstance = 0x00277FB8; // type:func size:0x58
 MB_SampleByteGrid__FP4Vec4 = 0x00278020; // type:func size:0x8C
 MB_SpawnGridParticles__FP4Vec4 = 0x002780B0; // type:func size:0x120
-MB_DrawGlowFX = 0x002781D0; // type:func size:0x1D0
+MB_DrawGlowFX__FP4Vec4Uiff = 0x002781D0; // type:func size:0x1D0
 MB_SetPointAheadOfMoby__FfP12MobyInstance = 0x002783A8; // type:func size:0xA4
 MB_SpawnBonePartFx = 0x00278450; // type:func size:0x2D0
 MB_ToggleManipulator__FP12MobyInstanceiP11Manipulatorf = 0x00278720; // type:func size:0x70
@@ -2853,3 +2853,5 @@ MissionDescriptionScreen = 0x001B3DC0; // size:0x58
 MissionPictureScreen = 0x001B3C80; // size:0x68
 
 ShipSparkPositions = 0x001BE0E0; // size:0x120
+
+GlowQuadPositions = 0x001B08F0; // size:0x40

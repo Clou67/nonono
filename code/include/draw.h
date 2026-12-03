@@ -249,4 +249,6 @@ void DrawWorldEffectsPass(void);
 extern uint64_t DrawOverlayStateTag[];
 extern uint64_t DrawOverlayVertexTag[];
 
+extern Vec4 GlowQuadPositions[4];
+
 #endif

@@ -17,6 +17,7 @@
 #include "libc.h"
 #include "gameglobals.h"
 #include "draw.h"
+#include "font.h"
 #include "memcard.h"
 #include "movie.h"
 #include "loaders.h"
@@ -3278,7 +3279,51 @@ void MB_SpawnGridParticles(Vec4 *position)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DrawGlowFX);
+void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScale)
+{
+    GeometryQuad quad;
+    Vec4 up;
+    Mtx4 matrix;
+    Vec4 offset;
+    int32_t corner;
+
+    ClearVec4(&up);
+    up.z = 1.0f;
+    up.w = 1.0f;
+    quad.state[1] = FontSet(11);
+    quad.state[3] = 0x8000000048UL;
+    quad.state[2] = 0x0000FF9000000260UL;
+    quad.state[0] = 5;
+    quad.textureCoordinates[0][0] = 0.0f;
+    quad.textureCoordinates[0][1] = 0.0f;
+    quad.textureCoordinates[1][0] = 0.0f;
+    quad.textureCoordinates[1][1] = 1.0f;
+    quad.textureCoordinates[2][0] = 1.0f;
+    quad.textureCoordinates[2][1] = 0.0f;
+    quad.textureCoordinates[3][0] = 1.0f;
+    quad.textureCoordinates[3][1] = 1.0f;
+
+    CopyVec4Inline(&matrix.v3, position);
+    FastSubVec3(&matrix.v0, &GameCamera.position, &matrix.v3);
+    FastVec3Normalize(&matrix.v0, &matrix.v0, 1.0f);
+    FastVec3Cross(&matrix.v1, &matrix.v0, &up);
+    FastVec3Normalize(&matrix.v1, &matrix.v1, 1.0f);
+    FastVec3Cross(&matrix.v2, &matrix.v1, &matrix.v0);
+    FastVec3Scale(&offset, &matrix.v0, offsetScale);
+    FastVec3Add(&matrix.v3, &matrix.v3, &offset);
+
+    quad.colors[3] = color;
+    quad.colors[2] = color;
+    quad.colors[1] = color;
+    quad.colors[0] = color;
+    for (corner = 0; corner < 4; corner++) {
+        FastVec3Scale(&quad.positions[corner], &GlowQuadPositions[corner], scale);
+        FastTransformVec4(&quad.positions[corner], &quad.positions[corner], &matrix);
+    }
+
+    FastDrawQuadReal(&quad, 0, 0);
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002783A0);
 

@@ -510,4 +510,6 @@ void SetColorOfMoby_Part(MobyInstance *pMoby, int32_t red, int32_t green, int32_
 
 void MB_ColorDyingMoby(MobyInstance *pMoby, MobyColorTransition *transition);
 
+void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScale);
+
 #endif
