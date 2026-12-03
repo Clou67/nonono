@@ -76,7 +76,10 @@ struct SoundAudioState {
     unsigned char reverb_delay;
     unsigned char reverb_feedback;
     unsigned char reverb_commands;
-    int pending_commands;
+    union {
+        int pending_commands;
+        MobyInstance *occlusionIgnoreMoby; // ignored by camera-offset collision traces
+    };
     SoundVoice voices[30]; // 0x70
     int soundInstanceCnt; // 0xD90
     SoundInstance *soundInstances;
@@ -143,5 +146,7 @@ int sound_AmbientPlay(int entry, int flags, SoundInstance *sound, int volume);
 extern unsigned char FootstepLevelOffsets[];
 int sound_FootstepPlay(int surface, int foot, int variant, int flags, MobyInstance *moby);
 int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass);
+
+void sound_CamOfs(Vec4 *position);
 
 #endif

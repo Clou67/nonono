@@ -5,8 +5,21 @@
 #include "vuchain.h"
 #include "initlevel.h"
 #include "collision.h"
+#include "mobyutil.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_CamOfs);
+void sound_CamOfs(Vec4 *position)
+{
+    enum { SOUND_CAMERA_TRACE_FLAGS = 0x82 };
+    MB_randVector(position, 0.5f, 6.0f);
+    Vec4 *cameraPosition = &GameCamera.position;
+    FastVec3Add(position, position, cameraPosition);
+
+    if (CollLine(cameraPosition, position, SOUND_CAMERA_TRACE_FLAGS, audioState.occlusionIgnoreMoby, 0)) {
+        FastSubVec3(position, &MemSlots.collisionPoint, cameraPosition);
+        FastVec3Scale(position, position, 0.75f);
+        FastVec3Add(position, position, cameraPosition);
+    }
+}
 
 int sound_Occl(SoundVoice *voice, Vec4 *listenerPosition)
 {
