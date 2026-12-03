@@ -32,7 +32,13 @@ struct DebugSettings {
     int tvMode;
     char unk_34[0x4];
     int scene;
-    char unk_3C[0xB8];
+    char unk_3C[0x48];
+    // Where the debug camera puts the hero: yaw and placement relative to the camera.
+    float heroYawOffset;
+    float heroAngleOffset;
+    float heroDistance;
+    float heroHeight;
+    char unk_94[0x60];
     int actuator;
 };
 

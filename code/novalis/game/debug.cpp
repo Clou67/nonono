@@ -2,6 +2,11 @@
 #include "draw.h"
 #include "debug.h"
 #include "libc.h"
+#include "hero.h"
+#include "camera.h"
+#include "fastfunc.h"
+#include "mobyutil.h"
+#include "mathfunc_inline.h"
 
 char *DebugFontTextCursor = DebugFontText;
 int DebugFontEntryCount = 0;
@@ -61,7 +66,23 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", func_00215670);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", DebugCamera);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", UpdateDebugCamera);
+void UpdateDebugCamera(void)
+{
+    float angle = FastAddRots(GameCamera.rot.z, Debug.heroAngleOffset);
+    float sine = FastAngleSinF(angle);
+
+    Hero.position.x = GameCamera.position.x + sine * Debug.heroDistance;
+    Hero.position.y = GameCamera.position.y + FastAngleCosF(angle) * Debug.heroDistance;
+    Hero.position.z = GameCamera.position.z + Debug.heroHeight;
+    Hero.rotation.z = FastAddRots(GameCamera.rot.z, Debug.heroYawOffset);
+    FastEulerToMtx1(&Hero.mtx, &Hero.rotation);
+
+    MobyInstance *heroMoby = Hero.moby;
+    CopyVec4Inline(&heroMoby->pos, &Hero.position);
+    CopyVec4Inline(&heroMoby->rotation, &Hero.rotation);
+    FastMemCopy32(&heroMoby->transform, &Hero.mtx, 0x30);
+    PostUpdateMoby(Hero.moby);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/debug", UpdateDebugSelections);
 
