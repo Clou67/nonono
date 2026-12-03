@@ -211,7 +211,8 @@ struct PauseMenuState {
     Vec4 savedCameraAngles;         // 0x050
     char unk_060[0x40];
     void *streamBuffers[2];         // 0x0A0
-    char unk_0A8[8];
+    int firstAnimationResource; // 0xA8
+    int animationResourceCount; // 0xAC
     void *previewBuffers[3];        // 0x0B0
     int readOffset;                 // 0x0BC: where the archive sits inside the stream buffer
     char unk_0C0[8];
@@ -628,5 +629,12 @@ int MenuCycle12_Update(MenuCycle12Widget *widget);
 void SaveGame_Write(char *buffer, int slot);
 
 void *Menu_FreeStreamBuffer(void *buffer);
+
+struct MenuAnimationResource {
+    int oClass;
+    int animation;
+};
+
+extern MenuAnimationResource MenuAnimationResources[];
 
 #endif

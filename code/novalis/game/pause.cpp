@@ -2566,7 +2566,17 @@ void Menu_InitSpriteRect(FontWindow *window, MenuClipWidget *widget)
     window->flags = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_SetupMobyList);
+void MenuHero_SetupMobyList(void)
+{
+    for (int resource = PauseMenu.firstAnimationResource; resource < PauseMenu.firstAnimationResource + PauseMenu.animationResourceCount; resource++) {
+        MenuAnimationResource *entry = &MenuAnimationResources[resource];
+        int classIndex = (unsigned char)MobyClassLookup[entry->oClass];
+        MobyClass *mobyClass = MobyClasses[classIndex];
+        mobyClass->animations[entry->animation] = 0;
+    }
+
+    PauseMenu.animationResourceCount = 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_StashImage);
 

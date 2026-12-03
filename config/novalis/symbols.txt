@@ -1405,7 +1405,7 @@ MenuHero_FreeResources__Fiiiiiiiiiiiii = 0x0029A1E0; // type:func size:0x94
 MenuHero_LoadAnimSet__Fv = 0x0029A278; // type:func size:0xA4
 Menu_StopStreamLoad__Fv = 0x0029A320; // type:func size:0x5C
 Menu_InitSpriteRect__FP10FontWindowP14MenuClipWidget = 0x0029A380; // type:func size:0x40
-MenuHero_SetupMobyList = 0x0029A3C0; // type:func size:0x90
+MenuHero_SetupMobyList__Fv = 0x0029A3C0; // type:func size:0x90
 Menu_StashImage = 0x0029A450; // type:func size:0x178
 SaveGame_SaveMapState__FPci = 0x0029A5C8; // type:func size:0xB0
 SaveGame_Write__FPci = 0x0029A678; // type:func size:0x98
@@ -2803,3 +2803,5 @@ CameraBlender = 0x00167370;
 HudSlideInCurve = 0x0017E820;
 
 HudSlideOutCurve = 0x0017E880;
+
+MenuAnimationResources = 0x001B9F58;
