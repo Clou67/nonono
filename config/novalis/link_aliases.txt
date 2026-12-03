@@ -621,7 +621,6 @@ HeroUpdate__Fv = 0x00228870;
 Hero_AddPulsingMobyGlow__FP12MobyInstance = 0x00228BC0;
 Hero_MakeVisible__Fv = 0x002487A8;
 Hero_SnapMobyToBonePose__FP12MobyInstanceT0 = 0x0024A310;
-Hero_UpdateInScene__FP12MobyInstance = 0x0024A1D0;
 MB_PathEvalSpline__FP8MobyPathiP4Vec4T2if = 0x00277D40;
 MB_SetZBoundsFromFloorCeil__FP12MobyInstance = 0x0026F0E0;
 OrganicDelt__FPfT0ffff = 0x00270830;

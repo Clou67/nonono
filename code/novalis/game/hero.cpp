@@ -9653,7 +9653,38 @@ void Hero_UpdateGadgetsInScene(MobyInstance *moby)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateInScene);
+extern unsigned char SceneScratchA[];
+
+// Applies the hero's head scale to the moby in a scene or in space, and in a few levels to the
+// scene mobys that follow their class scale.
+void Hero_UpdateInScene(MobyInstance *moby)
+{
+    float scale = HeroHeadScale;
+    if (gameMode == GAME_MODE_SPACE && scale > 1.33f)
+        scale = 1.33f;
+
+    Manipulator *manipulator = (Manipulator *)SceneScratchA;
+    if (manipulator->state == 0) {
+        AttachManipulator(moby, 0x18, manipulator);
+        manipulator->scale.x = scale;
+        manipulator->scale.y = scale;
+        manipulator->scale.z = scale;
+    }
+
+    int level = Level;
+    if (level == 2 || level == 9 || level == 11 || level == 13) {
+        for (int index = 0; index < SceneLoad.mobyCount; index++) {
+            MobyInstance *sceneMoby = SceneLoad.mobys[index];
+            if (sceneMoby != 0) {
+                short oClass = sceneMoby->oClass;
+                if (oClass == 0x1B1 || oClass == 0x50A || oClass == 0x509)
+                    sceneMoby->scale = sceneMoby->pClass->scale * scale;
+            }
+        }
+    }
+
+    Hero_UpdateGadgetsInScene(moby);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SnapMobyToBonePose);
 
