@@ -2211,7 +2211,15 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpda
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_CreateMoby);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_DeleteMoby);
+MobyInstance *Menu_DeleteMoby(MobyInstance *moby)
+{
+    if (moby == 0)
+        return 0;
+
+    DeleteMoby(moby);
+    moby->lights = worldUpdateTime;
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_UnlockLevelWidget);
 
