@@ -1422,7 +1422,7 @@ LoadData__Fv = 0x0029B080; // type:func size:0x20
 RegisterSaveData__FPviP12MobyInstanceiP11MobyVarList = 0x0029B0A0; // type:func size:0x120
 ShadowCalcBasis__FP4Vec4f = 0x0029B1C0; // type:func size:0x130
 ShadowClipTest__FP16ShadowClipRecord = 0x0029B2F0; // type:func size:0x54
-ShadowVisibleTest = 0x0029B348; // type:func size:0x90
+ShadowVisibleTest__Fiii = 0x0029B348; // type:func size:0x90
 ShadowSetupGsState = 0x0029B3D8; // type:func size:0x1A8
 ShadowDrawPolyList = 0x0029B580; // type:func size:0x1CC
 DrawShadow = 0x0029B750; // type:func size:0x1F4
@@ -2837,3 +2837,5 @@ ShadowDirectionScaled = 0x00160450;
 SceneSpeechSectors = 0x0013A664;
 
 SpacePlateGifTag = 0x00160910;
+
+ShadowDepthTestPackets = 0x001BC310;

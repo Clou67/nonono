@@ -19,4 +19,12 @@ void ShadowCalcBasis(Vec4 *direction, float scale);
 
 ShadowClipRecord *ShadowClipTest(ShadowClipRecord *record);
 
+struct ShadowDepthTestPacket {
+    unsigned long words[6];
+};
+extern ShadowDepthTestPacket ShadowDepthTestPackets[];
+void ShadowRasterizeTri(int selector, int color);
+extern int ShadowVolumeColors[2];
+void ShadowVisibleTest(int selector, int colorSlot, int depthTest);
+
 #endif

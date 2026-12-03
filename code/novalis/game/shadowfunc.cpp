@@ -1,6 +1,8 @@
 #include "common.h"
 #include "shadowfunc.h"
 #include "fastfunc.h"
+#include "vuchain.h"
+#include "framebuf.h"
 #include "mathfunc_inline.h"
 
 void ShadowCalcBasis(Vec4 *direction, float scale)
@@ -59,7 +61,17 @@ ShadowClipRecord *ShadowClipTest(ShadowClipRecord *record)
     return record;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/shadowfunc", ShadowVisibleTest);
+int ShadowVolumeColors[2] = {0x7F8080FF, (int)0x8280FF80};
+void ShadowVisibleTest(int selector, int colorSlot, int depthTest)
+{
+    vu1_bufPtr.tag->tag = DMA_TAG_REF | 3;
+    vu1_bufPtr.tag->addr = (unsigned int)&ShadowDepthTestPackets[depthTest];
+    vu1_bufPtr.tag->vif0 = VIF_FLUSHA;
+    vu1_bufPtr.tag->vif1 = VIF_DIRECT | 3;
+    vu1_bufPtr.tag++;
+    ShadowRasterizeTri(selector, ShadowVolumeColors[colorSlot]);
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/shadowfunc", ShadowSetupGsState);
 

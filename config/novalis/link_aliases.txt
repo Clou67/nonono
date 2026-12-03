@@ -896,3 +896,5 @@ SetColorOfMoby_Part__FP12MobyInstanceiii = 0x002650D0;
 GetBlenderAtPnt_Test__FP4Vec4PfPi = 0x0026BBC0;
 
 FUN_00317070__Fi = 0x00317070;
+
+ShadowRasterizeTri__Fii = 0x0029C7A0;
