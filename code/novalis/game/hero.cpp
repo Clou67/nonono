@@ -1527,7 +1527,25 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleGadgetS
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgetSlots);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateGadgets);
+void Hero_UpdateGadgets(void)
+{
+    if (Hero.onMagnerail == 1 || (unsigned int)(Hero.stateType - 0x15) < 2 || Hero_IsInSpecialMovementState()) {
+        Hero.itemSelectBlocked = 1;
+        Hero.itemUseLocked = 1;
+    }
+
+    if (Hero_IsInSpecialMovementState() || Hero.stateType == 0x15 || Hero.stateType == 0x16 || Hero.stateType == 3 || Hero.state == 0x12)
+        Hero.inSpecialMoveState = 1;
+
+    else
+        Hero.inSpecialMoveState = 0;
+
+    EquipItem();
+    Hero_UpdateGadgetMobys();
+    Hero_UpdateManipulatorSpin();
+    Hero_UpdateGadgetGlows();
+    Hero_UpdateGadgetSlots();
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", SetHeroType);
 

@@ -455,7 +455,7 @@ struct HeroState {
     unsigned char heldItemAnimations; // 0x20AB: animations of the held item
     unsigned char itemUseLocked;
     unsigned char tiltDisabled;
-    char unk20AE[0x1];
+    unsigned char inSpecialMoveState; // 0x20AE: set while a special movement state is active
     unsigned char handItemHidden;
     char unk20B0[0x1];
     unsigned char outOfBounds;
@@ -1028,6 +1028,11 @@ void TakeDamage(int damage);
 
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
+void EquipItem(void);
+void Hero_UpdateGadgetGlows(void);
+void Hero_UpdateGadgetMobys(void);
+void Hero_UpdateGadgetSlots(void);
+void Hero_UpdateManipulatorSpin(void);
 
 extern Vec4 HeroPosition __attribute__((section(".data")));
 
