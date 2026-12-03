@@ -1057,7 +1057,26 @@ void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int flags, 
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_GetFrame);
+int HudTex_GetFrame(int texture, int frame)
+{
+    int icon = Hero_FindHudEntry(texture);
+
+    if (HudState.icons[icon].id == 0xFFFF)
+        return 0;
+
+    if (frame >= HudState.icons[icon].frameCount)
+        return 0;
+
+    int frameIndex = HudState.icons[icon].variantCount + frame;
+
+    if (HudState.palettePages[HudState.frameRefs[frameIndex].paletteIndex].sourceAddress & 0x80000000)
+        return 0;
+
+    if (HudState.imagePages[HudState.frameRefs[frameIndex].imageIndex].sourceAddress & 0x80000000)
+        return 0;
+
+    return frameIndex;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_Bind);
 

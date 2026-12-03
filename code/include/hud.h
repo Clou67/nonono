@@ -3,7 +3,8 @@
 
 struct HudIconTableEntry {
     unsigned short id;
-    unsigned short unk_02;
+    unsigned short frameCount;
+    // Also the index of the first frame in HudState.frameRefs.
     unsigned short variantCount;
     unsigned char baseIndex;
     unsigned char unk_07;
