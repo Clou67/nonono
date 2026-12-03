@@ -252,7 +252,46 @@ int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_GetSlideOffset);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_CalcNumberSize);
+void HudEntry_CalcNumberSize(HudEntry *entry)
+{
+    int *source = (int *)entry->value;
+
+    if (source && !((int)source & 3)) {
+        entry->selectorState = *source;
+        if (entry->maximum < entry->selectorState)
+            entry->selectorState = entry->maximum;
+
+        entry->amount = entry->selectorState;
+    }
+
+    else {
+        entry->selectorState = 99999;
+        entry->amount = 99999;
+    }
+
+    int quotient = entry->maximum;
+    int digits = 0;
+    int alignFlags = entry->alignFlags;
+    int height = entry->height;
+
+    while (quotient >= 10) {
+        quotient /= 10;
+        digits++;
+    }
+
+    if (!(alignFlags & 3) && (alignFlags & 12)) {
+        entry->height = height + (digits + 1) * 12;
+        if (entry->width < 14)
+            entry->width = 14;
+    }
+
+    else {
+        if (height < 12)
+            entry->height = 12;
+
+        entry->width += (digits + 1) * 14;
+    }
+}
 
 void HudEntry_CalcNumberSize(HudEntry *entry);
 
