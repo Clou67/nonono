@@ -551,7 +551,23 @@ void Hero_GetJoint9Mtx(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_BuildPoseFromJoints);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SpawnWaterRings);
+void Hero_SpawnWaterRings(int resetRange, int interval)
+{
+    HeroState *hero = &Hero;
+
+    if (interval < ++hero->waterRingTimer) {
+        Vec4 ringPosition;
+        float low = -0.05f;
+        float high = 0.05f;
+
+        ringPosition.x = hero->position.x + MB_randRangeFloat(low, high);
+        ringPosition.y = hero->position.y + MB_randRangeFloat(low, high);
+        ringPosition.z = hero->waterHeight;
+        float scale = MB_randRangeFloat(0.4f, 0.6f);
+        SpawnPart_045(&ringPosition, (int)&hero->waterHeight, -1, scale, 5250.0f);
+        hero->waterRingTimer = MB_randInt(resetRange);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SpawnWaterWake);
 

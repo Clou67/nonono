@@ -315,7 +315,8 @@ struct HeroState {
     float drownSinkSpeed;
     short cwTurnFrames;
     short swimSquareHoldFrames;
-    char unk904[0x6];
+    short waterRingTimer; // 0x904: frames since the last water ring burst
+    char unk906[0x4];
     short splashEffectTimer;
     short swimHardPressFrames;
     short jumpButtonFrames;
