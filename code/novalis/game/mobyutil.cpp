@@ -662,9 +662,41 @@ void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int damageFlags,
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", DamageSphereAtPos);
 
+extern COLL_DAM_OUT CollDamageList[];
+
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollDamageMobyDirect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollDamageMobyDirect_2);
+void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int damageFlags, Vec4 *position, Vec4 *momentum, float damageHp)
+{
+    int slot = CollOutput.damageNext;
+
+    if (target->hitSlot != 0xFF) {
+        COLL_DAM_OUT *existing = &CollDamageList[target->hitSlot];
+
+        if (existing->pMoby == target && damageHp < existing->damageHp)
+            return;
+    }
+
+    COLL_DAM_OUT *damage = &CollDamageList[slot];
+
+    damage->pDamager = damager;
+    damage->damageFlags = damageFlags;
+    damage->damageHp = damageHp;
+    damage->pMoby = target;
+    damage->shotUID = 0;
+
+    if (FastVec3Length2(momentum) > 0.0001f)
+        damage->flags = 1;
+
+    else
+        damage->flags = 0;
+
+    CopyVec4Inline(&CollDamageList[slot].ip, position);
+    CopyVec4Inline(&CollDamageList[slot].momentum, momentum);
+
+    target->hitSlot = slot;
+    CollOutput.damageNext = (slot + 1) & 0x3F;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EBE0);
 

@@ -575,7 +575,6 @@ Hero_SetTiltWobbleParams__FffsUcUcUc = 0x00248920;
 Hero_SwimSurfTransition__Fv = 0x002408E8;
 Hero_UpdateWalkAnim__Fv = 0x00241A08;
 QuickSelectHud_Init__FP8HudEntry = 0x0024D180;
-CollDamageMobyDirect_2__FP12MobyInstanceT0iP4Vec4T3f = 0x0026EAA8;
 CollMobySphere__FfP4Vec4iP12MobyInstanceP11COLL_DAM_IN = 0x00214468;
 FastVecNormalizeScaled__FfP4Vec4T1 = 0x00221510;
 Hero_ApplyFriction__Ff = 0x00236678;

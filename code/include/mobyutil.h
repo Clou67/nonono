@@ -148,9 +148,9 @@ struct COLL_DAM_OUT {
     unsigned short damageIndex;
     float damageHp;
     int flags;
-    float damageHeroHp;
+    MobyInstance *pMoby; // 0x34: the moby that was hit
     int shotUID;
-    MobyInstance *pMoby;
+    int pad;
 };
 
 // Invalidates cached collision counters when changing levels.
