@@ -8,6 +8,7 @@
 #include "pause.h"
 #include "map.h"
 #include "npc.h"
+#include "help.h"
 #include "gameglobals.h"
 #include "hero.h"
 #include "mathfunc_inline.h"
@@ -44,7 +45,9 @@ float MapVehicleIconHeight __attribute__((section(".sdata"))) = 300.0f;
 float MapWideIconWidth __attribute__((section(".sdata"))) = 300.0f;
 float MapWideIconHeight __attribute__((section(".sdata"))) = 300.0f;
 int MapSdata15FE30[2] __attribute__((section(".sdata"))) = {0, 0};
-char MapIconLabelFormat[] __attribute__((section(".sdata"))) = "%d";
+// "%d" and "error", still carved as raw data.
+extern char MapIconLabelFormat[];
+extern char MapIconLabelError[];
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", map_LoadPlanetMap);
 
@@ -927,7 +930,35 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025E3D8);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_RevealAroundPos);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_GetIconLabel);
+void Map_GetIconLabel(int index, char *text)
+{
+    char buffer[16];
+    unsigned char *message = (unsigned char *)msg_string(MapPage.icons[index].labelTextId);
+    unsigned char *cursor = (unsigned char *)buffer;
+    if (message != 0) {
+        while (*message != 0 && *message != '%')
+            *text++ = *message++;
+
+        if (*message == 0) {
+            *text = *message;
+        } else {
+            message++;
+            if (*message == 'b')
+                sprintf(buffer, MapIconLabelFormat, VendorPrices[MapPage.icons[index].labelItem].bolts);
+            else
+                sprintf(buffer, MapIconLabelError);
+
+            message++;
+            for (; *cursor != 0; cursor++)
+                *text++ = *cursor;
+
+            while (*message != 0)
+                *text++ = *message++;
+
+            *text = 0;
+        }
+    }
+}
 
 void Map_RegisterLevelObject(MobyInstance *moby, int index)
 {
