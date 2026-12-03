@@ -110,6 +110,18 @@ struct MenuGridData {
     MenuGridCell *cells;
 };
 
+struct MenuChoice {
+    int32_t label;
+    uint8_t *value;
+    int32_t options[4];
+};
+
+struct MenuChoiceListData {
+    char unk_00[4];
+    MenuChoice *list;
+    int32_t selected;
+};
+
 struct MenuSaveSlotData {
     char unk00[0x10];
     int32_t slot;
@@ -179,6 +191,7 @@ struct MenuScreen {
         WeaponMenuListData weapons;
         MenuGridData grid;
         MenuSaveSlotData save;
+        MenuChoiceListData choices;
         MenuStreamData stream;
         MenuIconListData icons;
         struct {
@@ -705,5 +718,9 @@ struct MissionsWidget {
 extern MenuScreen MissionDescriptionScreen;
 extern MenuScreen MissionPictureScreen;
 int32_t Missions_OnEnter(MissionsWidget *widget);
+
+enum { MENU_UI_SOUND_FLAGS = 0x11 };
+
+int32_t CameraSettings_Update(MenuScreen *menu);
 
 #endif

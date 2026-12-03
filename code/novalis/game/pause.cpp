@@ -2078,7 +2078,65 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ConfirmDialog_Upd
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ConfirmDialog_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", CameraSettings_Update);
+int32_t CameraSettings_Update(MenuScreen *menu)
+{
+    MenuChoice *selectedChoice;
+    int32_t *selectedOptions;
+    int32_t *option;
+    int32_t previousChoice;
+    int32_t selectedIndex;
+    int32_t optionCount;
+
+    if (PauseMenu.current->focus != menu)
+        return 0;
+
+    if ((padState.hudBitsOn & (PAD_SELECT | PAD_R3 | PAD_START)) && PauseMenu.closeLocked == 0)
+        return 1;
+
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        if (PauseMenu.current->back != 0)
+            PauseMenu.next = PauseMenu.current->back;
+
+        else if (PauseMenu.closeLocked == 0)
+            return -1;
+    }
+
+    previousChoice = menu->data.choices.selected;
+    if ((padState.hudBitsOn & PAD_UP) && previousChoice != 0)
+        menu->data.choices.selected = previousChoice - 1;
+
+    if (padState.hudBitsOn & PAD_DOWN) {
+        selectedIndex = menu->data.choices.selected;
+        if (menu->data.choices.list[selectedIndex + 1].label != 0)
+            menu->data.choices.selected = selectedIndex + 1;
+    }
+
+    if (previousChoice != menu->data.choices.selected)
+        sound_PlayMobySound(1, MENU_UI_SOUND_FLAGS, menu->moby);
+
+    selectedChoice = &menu->data.choices.list[menu->data.choices.selected];
+    selectedOptions = selectedChoice->options;
+    optionCount = 0;
+    if (selectedOptions[0] != 0) {
+        option = &selectedChoice->options[0];
+        do {
+            optionCount++;
+            option++;
+            if (*option == 0)
+                break;
+        } while (optionCount < 4);
+    }
+
+    if (padState.hudBitsOn & PAD_CROSS) {
+        if (selectedChoice->value != 0) {
+            *selectedChoice->value = (*selectedChoice->value + 1) % optionCount;
+            sound_PlayMobySound(0, MENU_UI_SOUND_FLAGS, menu->moby);
+        }
+    }
+
+    return 0;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawCameraSettingsFrame);
 
