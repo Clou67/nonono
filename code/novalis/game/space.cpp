@@ -27,6 +27,8 @@
 #include "framebuf.h"
 #include "viewcontext.h"
 #include "vuchain.h"
+#include "movie.h"
+#include "sce.h"
 
 extern unsigned char FinishedLoading[]; // incomplete type: retail stores to it
                                         // with lui/sb, not $gp
@@ -1091,7 +1093,30 @@ void SpaceTransition_LoadWad(void)
     snd_ResolveBankXREFS();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", DisplayLoadingScreen);
+void DisplayLoadingScreen(int screen)
+{
+    int sector;
+    int length;
+
+    if (videoModePal) {
+        sector = bootAssets.palSpecialMovies[screen].offset;
+        length = bootAssets.palSpecialMovies[screen].length;
+    }
+
+    else {
+        sector = bootAssets.specialMovies[screen].offset;
+        length = bootAssets.specialMovies[screen].length;
+    }
+
+    unsigned char *movieMemory = MemSlots.levelBase;
+    audioState.reverb_commands |= 8;
+    playMpegMovie(sector, length, (unsigned char *)(((int)movieMemory + 0x3F) & ~0x3F), (MoviePlayer *)(((int)movieMemory + 0x30003F) & ~0x3F), gameLanguage);
+    sceGsSyncV(0);
+    sceGsSyncPath(0, 0);
+    sceGsSyncVCallback(vsync_callback);
+    FadeToBlack(4);
+    audioState.reverb_commands |= 0x10;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SpacePlate_DrawQuad);
 

@@ -55,6 +55,7 @@ enum RenderFlag {
 
 extern int RenderFlags;
 void FadeToBlack(int frames);
+int vsync_callback(int count);
 
 // Which scene layers are drawn, and whether their textures are paged into GS memory this frame.
 enum { DRAW_CONFIG_ENABLE_COUNT = 20 };
