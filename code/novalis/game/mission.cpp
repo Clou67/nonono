@@ -7,11 +7,69 @@
 #include "npc.h"
 #include "font.h"
 #include "gameglobals.h"
+#include "galaxymap.h"
+#include "mobyutil.h"
 
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", RefreshLevelMissionStatus);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", MissionCond);
+enum MissionCondKind {
+    MISSION_COND_ALWAYS,
+    MISSION_COND_PLANET_SEEN,
+    MISSION_COND_ITEM_UNLOCKED,
+    MISSION_COND_ITEM_OBTAINED,
+    MISSION_COND_OBJECT_ACTIVE,
+    MISSION_COND_OBJECT_DONE,
+    MISSION_COND_ITEM_FLAG,
+    MISSION_COND_CALLBACK,
+    MISSION_COND_GOLD_BOLT,
+    MISSION_COND_NEVER
+};
+
+enum { MISSION_OBJECT_STATE_COUNT = 121 };
+
+int MissionCond(short kind, int operand)
+{
+    switch (kind) {
+    case MISSION_COND_ALWAYS:
+        return 1;
+
+    case MISSION_COND_PLANET_SEEN:
+        return g_SeenPlanets[operand] != 0;
+
+    case MISSION_COND_ITEM_UNLOCKED:
+        return UnlockableItems[operand] != 0;
+
+    case MISSION_COND_ITEM_OBTAINED:
+        return ObtainedItems[operand] != 0;
+
+    case MISSION_COND_OBJECT_ACTIVE:
+        if (operand < MISSION_OBJECT_STATE_COUNT)
+            return LevelObjectStates[operand].state != 0;
+
+        break;
+
+    case MISSION_COND_OBJECT_DONE:
+        if (operand < MISSION_OBJECT_STATE_COUNT)
+            return LevelObjectStates[operand].state >= 2;
+
+        break;
+
+    case MISSION_COND_ITEM_FLAG:
+        return ItemFlags[operand] != 0;
+
+    case MISSION_COND_CALLBACK:
+        return ((int (*)(void))operand)() != 0;
+
+    case MISSION_COND_GOLD_BOLT:
+        return GoldBoltFlags[operand >> 16][operand & 0xFFFF] != 0;
+
+    case MISSION_COND_NEVER:
+        return 0;
+    }
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", CheckMission);
 

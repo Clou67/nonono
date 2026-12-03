@@ -149,7 +149,7 @@ segments:
     - [0xabc30, .rodata, game/main]  # mode switch jump table
     - [0xabc60, data]
     - [0xabde0, .rodata, game/memcard]
-    - [0xabfa0, data]
+    - [0xabfa0, .rodata, game/mission]  # MissionCond jump table
     - [0xabfd0, .rodata, game/mobyfunc]  # create failure, chain overflow, env sample messages
     - [0xac060, data]
     - [0xac1c0, .rodata, game/mobyutil]  # MB_ToastMessageByIndex message ids
