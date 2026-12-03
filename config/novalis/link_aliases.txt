@@ -836,7 +836,6 @@ MenuHero_MobyUpdateF__FP12MobyInstance = 0x00298B88;
 LoadMenuRatchetModel__FP12MobyInstanceN20PP12MobyInstanceN23 = 0x00299A78;
 Vendor_HudUpdate = 0x002B3130;
 Vendor_DrawDudeMoby__Fv = 0x002B1B58;
-Vendor_UpdateScrollText__FP12MobyInstance = 0x002B1A48;
 DrawWeaponStrings__FP12MobyInstance = 0x002B1F08;
 DrawBuyButton__FP12MobyInstanceii = 0x002B2430;
 DrawExitButton__FP12MobyInstance = 0x002B2688;
@@ -918,3 +917,4 @@ HudIcon_GetAnimFrame__FP12HudIconState = 0x0024F6B0;
 FastVectorToPackedChars__FP4Vec4 = 0x00221650;
 
 FUN_00309bf8__FP12MobyInstance = 0x00309BF8;
+Vendor_DrawScrollText__FPciif = 0x002B1838;

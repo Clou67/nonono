@@ -34,13 +34,13 @@ struct VendorMenuState {
     MobyInstance *menuMobys;      // 0x20
     MobyInstance *auxiliaryMoby;  // 0x24: the vendor dude
     MobyInstance *exitAnchorMoby; // 0x28
-    int scratchBuffer;            // 0x2C
+    char *scratchBuffer;          // 0x2C: the scrolling text
     int auxiliaryReactionTime;    // 0x30
     char unk_34[4];
     int language;                 // 0x38
     int auxiliaryReactionVariant; // 0x3C
     int ammoDiscount;             // 0x40: nonzero: rows and prices are for ammo
-    int unk_44;
+    int scrollOffset;             // 0x44: pixels the scroll text has moved
     int purchasedItem;            // 0x48
     int scroll;                   // 0x4C
     int itemText;                 // 0x50: HUD entry of the item counter, -1 = none
@@ -77,6 +77,8 @@ extern VendorRenderState VendorRender;
 void Vendor_ResetHUDPass(void);
 
 void Vendor_CopyScrollString(char *text);
+void Vendor_DrawScrollText(char *text, int x, int y, float scale);
+extern int VendorScrollMessages[];
 
 void Vendor_DrawDudeMoby(MobyInstance *vendorMoby);
 void Vendor_UpdateScrollText(MobyInstance *vendorMoby);

@@ -933,7 +933,21 @@ void vendor_PreUpdate(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_DrawScrollText);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/vendor", Vendor_UpdateScrollText);
+void Vendor_UpdateScrollText(MobyInstance *vendorMoby)
+{
+    DrawFilledRectGS(0, 0, 512, 128, 512, 128, 0);
+
+    if ((int)strlen(VendorMenu.scratchBuffer) - VendorMenu.scrollOffset / 20 > 0)
+        VendorMenu.scrollOffset += 2;
+
+    else
+        Vendor_CopyScrollString(msg_string(VendorScrollMessages[MB_randInt(24)]));
+
+    Vendor_DrawScrollText(VendorMenu.scratchBuffer, -VendorMenu.scrollOffset, 8, 2.0f);
+
+    DrawFilledRectGS(0, 0, 4, 64, 512, 128, 0);
+    DrawFilledRectGS(226, 0, 230, 64, 512, 128, 0);
+}
 
 void DrawMobyListProc(MobyInstance *moby, int count);
 extern int VendorDudeVisible;

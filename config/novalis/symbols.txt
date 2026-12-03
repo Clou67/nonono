@@ -1554,7 +1554,7 @@ Vendor_SpawnPreviewMoby = 0x002AF3F0; // type:func size:0x3F4
 PurchaseHandler__Fv = 0x002AF7E8; // type:func size:0xBD0
 vendor_PreUpdate__Fv = 0x002B03B8; // type:func size:0x147C
 Vendor_DrawScrollText = 0x002B1838; // type:func size:0x210
-Vendor_UpdateScrollText = 0x002B1A48; // type:func size:0x10C
+Vendor_UpdateScrollText__FP12MobyInstance = 0x002B1A48; // type:func size:0x10C
 Vendor_DrawDudeMoby__FP12MobyInstance = 0x002B1B58; // type:func size:0x58
 Vendor_FormatBolts__FPci = 0x002B1BB0; // type:func size:0x60
 DrawVendorHintFrame = 0x002B1C10; // type:func size:0x2F4
@@ -2808,3 +2808,4 @@ MenuAnimationResources = 0x001B9F58;
 
 LameShadows = 0x0016E500;
 HudSelectorSuppressed = 0x0017E984; // size:0x4
+VendorScrollMessages = 0x001CA538;
