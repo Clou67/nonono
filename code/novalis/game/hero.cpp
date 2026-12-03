@@ -2438,7 +2438,6 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ThrowWrench);
 
 
 extern WaterTile *WaterTiles;
-extern int WaterTileCnt;
 void WaterTile_PutDrop(WaterTile *tile, int tiles, int mode, float x, float y, float radius, float height);
 
 int Hero_GetAnim(int animation);

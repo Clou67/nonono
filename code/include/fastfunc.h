@@ -36,6 +36,7 @@ int FastDecTimer(int &timer);
 int FastDecTimer(short &timer);
 int FastDecTimer(unsigned char &timer);
 float FastAbsF(float value);
+void FastVecUnitW(Vec4 *vector);
 float FastFSqrt(float value);
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
 void FastVecLerp(Vec4 *out, Vec4 *first, Vec4 *second, float amount);

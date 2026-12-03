@@ -1,7 +1,15 @@
 #ifndef WATER_H
 #define WATER_H
 
+struct Vec4;
 struct WaterTile;
+
+extern int WaterTileCnt;
+// A flat disc of water outside the water tiles: active flag, centre (w is the radius).
+extern int CollWaterDiscActive;
+extern Vec4 CollWaterDisc;
+
+int WaterTile_GetHeight(float *height, float x, float y, float z);
 
 void WaterTile_PutDrop(WaterTile *tile, int tiles, float x, float y, float radius, float height, int mode);
 

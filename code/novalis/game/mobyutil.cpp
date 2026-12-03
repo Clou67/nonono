@@ -18,6 +18,7 @@
 #include "memcard.h"
 #include "movie.h"
 #include "loaders.h"
+#include "water.h"
 #include "camera.h"
 #include "part.h"
 #include "sound.h"
@@ -612,7 +613,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EBE0)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollLineMulti);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollWaterHeight);
+float CollWaterHeight(Vec4 *point, Vec4 *normal)
+{
+    if (WaterTileCnt != 0) {
+        float height = point->z;
+        if (WaterTile_GetHeight(&height, point->x, point->y, height))
+            return height;
+    }
+
+    if (CollWaterDiscActive != 0 && FastAbsF(point->z - CollWaterDisc.z) < 0.5f && FastVec3DistLen(point, &CollWaterDisc) < CollWaterDisc.w) {
+        if (normal)
+            FastVecUnitW(normal);
+
+        return CollWaterDisc.z;
+    }
+
+    if (normal)
+        FastVecUnitW(normal);
+
+    return point->z;
+}
 
 void FastQuatToEuler(Vec4 *out, float angle, int axis);
 void FastQuaternionMult(Vec4 *out, Vec4 *left, Vec4 *right);
