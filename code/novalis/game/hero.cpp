@@ -154,7 +154,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_CheckCheatSeq
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", HeroUpdate);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SyncGadgetColors);
+void Hero_SyncGadgetColors(void)
+{
+    HeroState *hero = &Hero;
+    int slot;
+    int mobyIndex;
+
+    for (slot = 0; slot < 7; slot++) {
+        for (mobyIndex = 0; mobyIndex < 2; mobyIndex++) {
+            // Steps the whole Hero by one item slot so items[0] lands on items[slot].
+            HeroState *slotView = (HeroState *)((char *)hero + slot * sizeof(HeroItemSlot));
+            MobyInstance *gadgetMoby = slotView->items[0].moby;
+
+            if (mobyIndex == 1)
+                gadgetMoby = slotView->items[0].moby2;
+
+            if (gadgetMoby != 0)
+                gadgetMoby->lights = hero->moby->lights;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetLightsFromMoby);
 
