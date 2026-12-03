@@ -485,7 +485,7 @@ struct HeroState {
     MobyInstance *trackedTargetMoby;
     MobyInstance *animLinkMoby;
     int animLinkTable;
-    char unk2280[4];
+    MobyInstance *lastDamager; // 0x2280: the moby that last hurt the hero
     int requestedCamType;
     char unk2288[0x8];
     float skidDecel;
@@ -911,6 +911,13 @@ enum item_id {
 
 // Items the hero has, and items picked up at least once (picking one up again shows a different message).
 extern unsigned char UnlockableItems[ITEM_COUNT];
+
+// Death statistics: per level, per level and damager's levelFlagIdx, per damager's levelFlagIdx.
+extern int LevelDeathCounts[];
+extern int TotalDeathCount;
+extern int DeathsByLevelAndDamager[][16];
+extern int LevelUnkVars[16];
+extern int KilledByLevel15BossFlag;
 extern unsigned char ObtainedItems[ITEM_COUNT];
 
 // The equipped item first, then the items equipped before it.

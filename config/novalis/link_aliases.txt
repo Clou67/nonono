@@ -560,7 +560,6 @@ WaterTile_PutDrop__FP9WaterTileiiffff = 0x002B82A8;
 Draw_QuickSelectHud = 0x0024D938;
 FastScaleBySpeed__Ff = 0x00220E20;
 FastVec3Length__FP4Vec4 = 0x00221318;
-HandleHeroDeath__Fv = 0x002319B0;
 Hero_UnderwaterTransitions__Fv = 0x002406B0;
 Hero_CheckLedgeAhead__FP4Vec4Pf = 0x0022D838;
 Hero_CleanupAttachedMobys__Fv = 0x00241D98;

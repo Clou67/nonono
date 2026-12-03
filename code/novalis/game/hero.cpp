@@ -1701,7 +1701,28 @@ void Hero_NormalizeThrust(Vec4 *direction, float horizontal, float vertical, int
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandleDamage);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", HandleHeroDeath);
+void HandleHeroDeath(void)
+{
+    int level = Level;
+
+    LevelDeathCounts[level]++;
+    TotalDeathCount++;
+
+    if (Hero.lastDamager != 0 && (short)Hero.lastDamager->oClass == 0x4D && level == 15)
+        KilledByLevel15BossFlag = 1;
+
+    Help_ClearUsedSinceDeath();
+
+    MobyInstance *damager = Hero.lastDamager;
+
+    if (damager != 0 && damager->levelFlagIdx != 0xFF) {
+        DeathsByLevelAndDamager[Level][damager->levelFlagIdx]++;
+        LevelUnkVars[damager->levelFlagIdx]++;
+    }
+
+    FadeToBlack(FastScaleRoundInt(16));
+    Hero.outOfBounds = 1;
+}
 
 enum { WRENCH_CLASS = 0x47 };
 
