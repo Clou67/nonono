@@ -166,7 +166,6 @@ MB_RequestHelpMessage__Fii = 0x00279000;
 sound_LevelPlay__Fiii = 0x002A1770;
 
 snd_PauseAllSoundsInGroup__Fi = 0x0012E3E8;
-FadeToBlack__Fi = 0x0021B438;
 Hud_SetEntryValueById__Fii = 0x0024B090;
 HudStub__Fv = 0x0024FB38;
 Hero_RevertToRatchet__Fv = 0x00231450;

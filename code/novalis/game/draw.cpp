@@ -911,7 +911,42 @@ void ExecutePreDraws(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawLameShadows);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", FadeToBlack);
+void FadeToBlack(int frames)
+{
+    int i;
+
+    VU1_syncChain(1);
+    sceGsSyncV(0);
+    gsFrame++;
+    VU1_initChain();
+
+    for (i = frames - 1; i >= 0; i--) {
+        PutDrawBufferLarge();
+        ((void (*)(void))ClearDrawBufferLarge)(); // retail passes no argument
+        SetScreenClearColorPacket(0, 0, 0, 0x80);
+        PutDrawBufferSmall();
+        VU1_addGSregister(GS_REG_RGBAQ, (unsigned long long)(0x80 - i * 0x80 / (i + 1)) << 24);
+
+        vu1_bufPtr.tag->tag = DMA_TAG_REF | GIF_CLEAR_FRAME_BUF_QWC;
+        vu1_bufPtr.tag->addr = (unsigned int)gif_clear_frame_buf;
+        vu1_bufPtr.tag->vif0 = 0;
+        vu1_bufPtr.tag->vif1 = VIF_DIRECT | GIF_CLEAR_FRAME_BUF_QWC;
+        vu1_bufPtr.tag++;
+
+        VU1_syncChain(1);
+        sceGsSyncV(0);
+        gsFrame++;
+        VU1_sendChain();
+        VU1_swapChain();
+    }
+
+    VU1_syncChain(1);
+    sceGsSyncV(0);
+    gsFrame++;
+    VU1_initChain();
+    PutDrawBufferLarge();
+    ((void (*)(void))ClearDrawBufferLarge)(); // retail passes no argument
+}
 
 void Draw_FlushAndPresent(void *destination)
 {
