@@ -12,7 +12,44 @@
 #include "mobyutil.h"
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mission", RefreshLevelMissionStatus);
+int32_t RefreshLevelMissionStatus(void)
+{
+    MapIconLink *mission;
+    MapIconLink *items;
+
+    items = MissionListsByLevel[Map.level];
+    MapLinks.links = items;
+    if (items == 0)
+        return 0;
+
+    for (mission = items; mission->id != 0; mission++) {
+        if ((mission->flags & MISSION_NEEDS_VISIT) && LevelVisited[Map.level] == 0)
+            mission->active = MISSION_STATE_UNAVAILABLE;
+
+        else if (!MissionCond(mission->kind1, mission->value1))
+            mission->active = MISSION_STATE_UNAVAILABLE;
+
+        else if (!MissionCond(mission->kind2, mission->value2))
+            mission->active = MISSION_STATE_AVAILABLE;
+
+        else
+            mission->active = MISSION_STATE_COMPLETE;
+    }
+
+    for (mission = MapLinks.links; mission->id != 0; mission++) {
+        if (mission->callback != 0)
+            mission->result = mission->callback(mission->argument);
+    }
+
+    MapLinks.available = 0;
+    for (mission = MapLinks.links; mission->id != 0; mission++) {
+        if (mission->active == MISSION_STATE_AVAILABLE && !(mission->flags & MISSION_UNCOUNTED))
+            MapLinks.available++;
+    }
+
+    return MapLinks.available == 0;
+}
+
 
 enum MissionCondKind {
     MISSION_COND_ALWAYS,

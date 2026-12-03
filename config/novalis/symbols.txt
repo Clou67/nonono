@@ -863,7 +863,7 @@ ShadeVerts = 0x00261DF8; // type:func size:0x240
 WaterTile_StepWave = 0x00262038; // type:func size:0x350
 BuildVerts = 0x00262388; // type:func size:0x290
 NormalsToEnvUV = 0x00262618; // type:func size:0x138
-RefreshLevelMissionStatus = 0x00262760; // type:func size:0x1A0
+RefreshLevelMissionStatus__Fv = 0x00262760; // type:func size:0x1A0
 MissionCond__Fsi = 0x00262900; // type:func size:0x110
 CheckMission__FPiN20i = 0x00262A10; // type:func size:0x12C
 UpdateMissionDisplay__Fii = 0x00262DA0; // type:func size:0x560
@@ -2846,3 +2846,5 @@ WaterUVSelectors = 0x001CB1B0;
 DrawOverlayStateTag = 0x001608E0;
 DrawOverlayVertexTag = 0x001608F0;
 Credits = 0x0015F620; // size:0x10
+
+MissionListsByLevel = 0x001870F0; // size:0x50
