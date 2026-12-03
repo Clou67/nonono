@@ -332,7 +332,51 @@ int Hud_SetEntryMinValueById(int id, int frames)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_UpdateCounter);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_UpdateCounterSlide);
+void HudEntry_UpdateCounterSlide(HudEntry *entry)
+{
+    enum { HUD_COUNTER_KEEP_FRAMES = 180, HUD_COUNTER_SNAP_SLIDE = 24, HUD_COUNTER_HIDE_FRAMES = 5, HUD_COUNTER_FADE_FRAMES = 8 };
+    HudEntryFade *fade = &entry->fade;
+
+    if (entry->value) {
+        int amount = *(int *)entry->value;
+
+        if (amount < 0)
+            amount = 0;
+
+        entry->selectorState = amount;
+
+        if (entry->maximum < amount)
+            entry->selectorState = entry->maximum;
+    }
+
+    if (entry->amount != entry->selectorState) {
+        entry->timer = FastScaleRoundInt(HUD_COUNTER_KEEP_FRAMES);
+
+        if (entry->slide >= HUD_COUNTER_SNAP_SLIDE)
+            entry->amount = entry->selectorState;
+    }
+
+    if (entry->timer >= FastScaleRoundInt(HUD_COUNTER_HIDE_FRAMES)) {
+        if (fade->inFrames < FastScaleRoundInt(HUD_COUNTER_FADE_FRAMES))
+            fade->inFrames++;
+
+        else if (fade->outFrames < FastScaleRoundInt(HUD_COUNTER_FADE_FRAMES))
+            fade->outFrames++;
+    }
+
+    else {
+        if (fade->outFrames || fade->inFrames)
+            entry->slide = 1;
+
+        if (fade->outFrames)
+            fade->outFrames--;
+
+        else if (fade->inFrames)
+            fade->inFrames--;
+    }
+
+    HudIcon_GetAnimFrame(&entry->icon);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024B8F8);
 

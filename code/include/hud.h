@@ -15,6 +15,21 @@ extern HudIconTableEntry *HudIconTable;
 struct HudEntry;
 typedef void (*HudFunction)(HudEntry *entry);
 
+struct HudIconState {
+    short tableIndex;
+    unsigned char baseIndex;
+    unsigned char flags;
+    int frame;
+    short offsetX;
+    short offsetY;
+    int timer;
+};
+
+struct HudEntryFade {
+    unsigned char inFrames;
+    unsigned char outFrames;
+};
+
 struct HudEntry {
     int iconId;
     unsigned int flags;
@@ -32,13 +47,18 @@ struct HudEntry {
     HudFunction registeredUpdate;
     HudFunction registeredDraw;
     int unk3C;
-    short iconTableIndex;
-    unsigned char iconBaseIndex;
-    unsigned char unk43;
-    int iconVariantCount;
-    short offsetX;
-    short offsetY;
-    char unk4C[4];
+    union {
+        HudIconState icon;
+        struct {
+            short iconTableIndex;
+            unsigned char iconBaseIndex;
+            unsigned char unk43;
+            int iconVariantCount;
+            short offsetX;
+            short offsetY;
+            char unk4C[4];
+        };
+    };
     int baseX;
     int baseY;
     int width;
@@ -48,8 +68,13 @@ struct HudEntry {
     int locked;
     int slide; // 0x6C: entry slide offset
     // Quick-select wheel: frames the wheel has faded in and out, the highlighted slot and the wheel's phase.
-    unsigned char fadeInFrames;
-    unsigned char fadeOutFrames;
+    union {
+        HudEntryFade fade;
+        struct {
+            unsigned char fadeInFrames;
+            unsigned char fadeOutFrames;
+        };
+    };
     char unk72[2];
     union {
         int selectedSlot;
@@ -271,5 +296,8 @@ void Hud_DrawTexQuadOffset(HudEntry *entry, int frame, int x, int y, int flags, 
 
 int Hud_ResetAllEntries(int runUpdates);
 void Hud_RegisterGameplayEntries(void);
+
+int HudIcon_GetAnimFrame(HudIconState *icon);
+void HudEntry_UpdateCounterSlide(HudEntry *entry);
 
 #endif
