@@ -5,7 +5,49 @@
 #include "vuchain.h"
 #include "gameglobals.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/walk", walk_GetLegRangeMask__FP10w_2legAnimf);
+unsigned int walk_GetLegRangeMask(w_2legAnim *anim, float frame)
+{
+    unsigned int bit = 1;
+    unsigned int contacts = 0;
+
+    for (int leg = 0; leg < 2; leg++) {
+        float down = anim->footDown[leg];
+        float up = anim->footUp[leg];
+        if (down <= up) {
+            if (down <= frame && frame <= up)
+                contacts |= bit;
+        }
+
+        else {
+            if (down <= frame || frame <= up)
+                contacts |= bit;
+        }
+        bit <<= 1;
+
+        down = anim->heelDown[leg];
+        up = anim->heelUp[leg];
+        if (down <= up) {
+            if (down <= frame && frame <= up)
+                contacts |= bit;
+        }
+
+        else {
+            if (down <= frame || frame <= up)
+                contacts |= bit;
+        }
+        bit <<= 1;
+    }
+
+    if (contacts == 0) {
+        if (frame < anim->move1Reset || anim->move1Reset + 1.0f < frame)
+            contacts |= bit;
+
+        if (frame < anim->move2Reset || anim->move2Reset + 1.0f < frame)
+            contacts |= bit << 1;
+    }
+    return contacts;
+}
+
 
 void walk_ResetLegTwist(w_2legData *walker)
 {
