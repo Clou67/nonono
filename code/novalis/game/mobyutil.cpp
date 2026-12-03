@@ -1458,7 +1458,37 @@ ReactVars *MB_GetReactVars(MobyInstance *moby)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MistDeathEffect);
+void MB_MistDeathEffect(MobyInstance *source_object, Vec4 *base_vector,  int32_t point_source_mask) {
+    Vec4    generated_points[20];
+    Vec4 randomized_vector;
+    int32_t   point_count, pointIndex;
+
+    point_count = MB_randPrimPoints( source_object, 14.0f, 20, generated_points, point_source_mask);
+    if (point_count == 0)
+        return;
+    for (pointIndex = 0; pointIndex < point_count; pointIndex++) {
+        float          azimuth = MB_randRot();
+        float          elevation = MB_randRot();
+        uint8_t *flag = GoldWeaponFlags;
+        int32_t            randomized_frame_count, randomized_record_value;
+
+        MB_SphericalToVector(&randomized_vector, frameTime * 1.8f, azimuth, elevation);
+        FastVec3Add(&randomized_vector, &randomized_vector, base_vector);
+        randomized_vector.z += frameTime * 0.9f;
+        if (flag[GADGET_PYROCITOR]) {
+            randomized_frame_count = FastScaleRoundInt(MB_randRange(20, 35));
+            randomized_record_value = MB_randRange(40, 60);
+            SpawnPart_004(&generated_points[pointIndex], &randomized_vector, 0x7000FFA0, 0xFF00, randomized_frame_count, 30, randomized_record_value, 1);
+        }
+
+        else {
+            randomized_frame_count = FastScaleRoundInt(MB_randRange(20, 35));
+            randomized_record_value = MB_randRange(40, 60);
+            SpawnPart_004(&generated_points[pointIndex], &randomized_vector, 0x7000A0FF, 0xFF, randomized_frame_count, 30, randomized_record_value, 1);
+        }
+    }
+}
+
 
 void MB_StartKick(MobyInstance *moby, KickVars *kick, int32_t animation, int32_t flags, int32_t frame, float direction)
 {
