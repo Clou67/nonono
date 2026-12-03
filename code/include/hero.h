@@ -1207,4 +1207,7 @@ int Hero_ResolveCollision(int attempt);
 
 void Hero_MakeVisible(void);
 
+extern int HeroGadgetLayerSlots[2];
+void Hero_PlayFiringAnim(void);
+
 #endif

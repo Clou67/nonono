@@ -1442,7 +1442,52 @@ void Hero_UpdateWeaponReadyAnim(int previous, int current)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_PlayFiringAnim);
+void Hero_PlayFiringAnim()
+{
+    enum { FIRING_ITEM_INVALID = -1, FIRING_ITEM_NONE = 0 };
+    int item = Hero_GetGadgetMoby(0);
+    if (item == FIRING_ITEM_INVALID || item == FIRING_ITEM_NONE)
+        return;
+
+    HeroState *hero = &Hero;
+    hero->itemAnimItemId = item;
+    int bodyAnimation = Gadgets[item].animation;
+    int layerAnimation = Gadgets[item].readyAnimation;
+    if (hero->stateType == HERO_STATE_TYPE_CROUCH)
+        layerAnimation = Gadgets[item].crouchReadyAnimation;
+
+    hero->itemAnimActive = 1;
+    {
+        int weaponUp = Gadgets[item].weaponUp;
+        hero->weaponUp = weaponUp;
+    }
+    int blendFrames = FastScaleRoundInt(10);
+    if (Gadgets[item].animationCount == 0)
+        blendFrames = FastScaleRoundInt(11);
+
+    if (hero->stateType == HERO_STATE_TYPE_IDLE && hero->weaponLowered == 0) {
+        hero->itemHoldAnim = bodyAnimation;
+        Hero_TransAnim(bodyAnimation, 0, (float)blendFrames);
+        return;
+    }
+    if (layerAnimation == -1)
+        return;
+
+    for (int layerIndex = 0; layerIndex < 2 && (layerIndex != 1 || Hero.heldItemAnimations == 2); layerIndex++) {
+        if (Hero.heldItemAnimLayer[layerIndex] != 0)
+            MB_FreeAnimLayer(Hero.moby, &Hero.heldItemAnimLayer[layerIndex]);
+
+        AnimLayer *layer = MB_AllocAnimLayer(Hero.moby, HeroGadgetLayerSlots[layerIndex]);
+        Hero.heldItemAnimLayer[layerIndex] = layer;
+        if (layer != 0) {
+            Hero.itemHoldAnim = layerAnimation;
+            Hero.armLayerFade = 0;
+            layer->weight = 1.0f;
+            MB_StartAnimLayer(Hero.moby, layer, Hero.itemHoldAnim, 0, blendFrames, 1);
+        }
+    }
+}
+
 
 void Hero_PlayBackpackIdle(void)
 {
@@ -7054,7 +7099,6 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SwimSurfTran
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SurfBob);
 
 void Hero_ThrowWrench(void);
-void Hero_PlayFiringAnim(void);
 void Spawn_Moby11_Vendor(int arg);
 
 struct HeldGadgetVars {

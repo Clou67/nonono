@@ -493,4 +493,8 @@ int MB_LineCrossesSpline(int pathIndex, Vec4 *start, Vec4 *end);
 
 void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocity, float firstScale, float secondScale);
 
+AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int joint);
+void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
+void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int sequence, int frame, int blendFrames, int update);
+
 #endif
