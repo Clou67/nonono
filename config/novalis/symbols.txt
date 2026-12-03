@@ -669,7 +669,7 @@ Hud_SetEntryIconById__Fi = 0x0024AFA0; // type:func size:0x80
 HudEntry_SetIcon__FP8HudEntryUi = 0x0024B020; // type:func size:0x68
 Hud_SetEntryValueById__Fii = 0x0024B090; // type:func size:0x74
 HudEntry_ApplyAlignment__FP8HudEntryPiT1 = 0x0024B108; // type:func size:0x68
-HudEntry_GetSlideOffset = 0x0024B170; // type:func size:0x1A4
+HudEntry_GetSlideOffset__FP8HudEntryPiT1ii = 0x0024B170; // type:func size:0x1A4
 HudEntry_CalcNumberSize__FP8HudEntry = 0x0024B318; // type:func size:0xFC
 HudEntry_InitCounter__FP8HudEntry = 0x0024B418; // type:func size:0x40
 HudEntry_InitCounter32__FP8HudEntry = 0x0024B458; // type:func size:0x4C
@@ -2799,3 +2799,7 @@ CameraCollFlagsNoHotspots = 0x0015EF60;
 CameraHeroCollFlags = 0x0015EF58;
 
 CameraBlender = 0x00167370;
+
+HudSlideInCurve = 0x0017E820;
+
+HudSlideOutCurve = 0x0017E880;

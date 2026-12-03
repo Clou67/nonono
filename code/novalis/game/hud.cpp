@@ -250,7 +250,47 @@ int HudEntry_ApplyAlignment(HudEntry *entry, int *x, int *y)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_GetSlideOffset);
+void HudEntry_GetSlideOffset(HudEntry *entry, int *x, int *y, int slide, int step)
+{
+    enum { HUD_SLIDE_STEPS = 24 };
+    int yOffset = 0;
+    int xOffset = 0;
+
+    if (entry->timer)
+        slide -= step;
+
+    else
+        slide += step;
+
+    if (slide < 0)
+        slide = 0;
+
+    if (slide >= HUD_SLIDE_STEPS)
+        slide = HUD_SLIDE_STEPS - 1;
+
+    float fraction;
+
+    if (entry->timer)
+        fraction = HudSlideInCurve[slide];
+
+    else
+        fraction = HudSlideOutCurve[slide];
+
+    if (entry->alignFlags & HUD_ALIGN_TOP)
+        yOffset = -FastFloatToInt(fraction * (FastIntToFloat(entry->height) + 52.0f) + 0.5f);
+
+    else if (entry->alignFlags & HUD_ALIGN_BOTTOM)
+        yOffset = FastFloatToInt(fraction * (FastIntToFloat(entry->height) + 52.0f) + 0.5f);
+
+    else if (entry->alignFlags & HUD_ALIGN_LEFT)
+        xOffset = -FastFloatToInt(fraction * (FastIntToFloat(entry->width) + 20.0f) + 0.5f);
+
+    else if (entry->alignFlags & HUD_ALIGN_RIGHT)
+        xOffset = FastFloatToInt(fraction * (FastIntToFloat(entry->width) + 20.0f) + 0.5f);
+
+    *x += xOffset;
+    *y += yOffset;
+}
 
 void HudEntry_CalcNumberSize(HudEntry *entry)
 {

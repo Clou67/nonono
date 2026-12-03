@@ -147,7 +147,7 @@ extern char *HudBankedMobyVars;
 extern int HudMobyBank;
 
 void Hud_SwapMobyBank(int bank);
-void HudEntry_GetSlideOffset(HudEntry *entry, int *x, int *y, int slide, int vertical);
+void HudEntry_GetSlideOffset(HudEntry *entry, int *x, int *y, int slide, int step);
 void Hud_DrawEffectTexQuad(int frame, int x, int y, int width, int height, int alpha);
 void Hud_DrawTexQuadUV(int frame, int x, int y, int width, int height, int alpha);
 
@@ -299,5 +299,8 @@ void Hud_RegisterGameplayEntries(void);
 
 int HudIcon_GetAnimFrame(HudIconState *icon);
 void HudEntry_UpdateCounterSlide(HudEntry *entry);
+
+extern float HudSlideInCurve[24];
+extern float HudSlideOutCurve[24];
 
 #endif
