@@ -1589,10 +1589,21 @@ void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle)
     MB_GetOrientationMtx(&orientation, &Hero.rotation);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_Turn3D);
-
-void Hero_Turn3D(float gain, float damping, float limit, int direction);
 float AccelDeltAng(float &angle, float target, float &speed, float gain, float damping, float limit, int direction);
+
+void Hero_Turn3D(float gain, float damping, float limit, int direction)
+{
+    Vec4 localDirection;
+    float zero = 0.0f;
+
+    FastTransformVec4(&localDirection, &Hero.moveDirection, &Hero.gravityMtx);
+
+    float targetAngle = FastArcTan(localDirection.x, localDirection.y);
+    float turnAngle = zero;
+
+    Hero.turnDelta = AccelDeltAng(turnAngle, targetAngle, Hero.turnSpeed, gain, damping, limit, direction);
+    Hero_RotateByEuler(zero, zero, turnAngle);
+}
 
 void Hero_Turn(float gain, float damping, float limit, int direction)
 {
