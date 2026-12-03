@@ -862,7 +862,6 @@ FastQuaternionToMtx4__FP4Vec4P4Mtx4 = 0x00221F70;
 
 DrawCrosshairSprite__FP15TargetCrosshairff = 0x0020F838;
 
-Camera_UpdateFog__FP4Vec4 = 0x002102B8;
 Map_RevealAroundPos__FPc = 0x0025E3E0;
 FastCharScan__FPciiPUc = 0x00222328;
 MenuHero_SetupMobyList__Fv = 0x0029A3C0;
@@ -894,3 +893,4 @@ Hud_DrawFlatOverlay__Fiiiiii = 0x002502C8;
 PrepareChallengeModeSave__Fi = 0x0029A710;
 Hero_AlignToGravityInAir__Fv = 0x00236358;
 SetColorOfMoby_Part__FP12MobyInstanceiii = 0x002650D0;
+GetBlenderAtPnt_Test__FP4Vec4PfPi = 0x0026BBC0;

@@ -1127,6 +1127,54 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_CollPrimT
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", IsPntInCollPrim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", Camera_UpdateFog);
+int GetBlenderAtPnt_Test(Vec4 *position, float *blend, int *index);
+
+void Camera_UpdateFog(Vec4 *position)
+{
+    float blend;
+    int index;
+    Blender *region;
+    unsigned int weight2;
+    unsigned int weight1;
+    int color1;
+    int color2;
+    float invBlend;
+    unsigned int red;
+    unsigned int green;
+    unsigned int red2;
+    unsigned int red1;
+    unsigned int green2;
+    unsigned int green1;
+    unsigned int blue2;
+    unsigned int blue1;
+
+    if (GetBlenderAtPnt_Test(position, &blend, &index) == 0)
+        return;
+
+    region = &Blenders[index];
+    if (!(region->flags & 2))
+        return;
+
+    weight2 = FastFloatToInt(blend * 255.0f);
+    weight1 = 255 - weight2;
+    invBlend = 1.0f - blend;
+    color2 = region->fogColor2;
+    color1 = region->fogColor1;
+    red2 = (color2 & 0xFF) * weight2;
+    green2 = ((color2 >> 8) & 0xFF) * weight2;
+    blue2 = (color2 >> 16) & 0xFF;
+    red1 = (color1 & 0xFF) * weight1;
+    green1 = ((color1 >> 8) & 0xFF) * weight1;
+    blue1 = (color1 >> 16) & 0xFF;
+    red = (int)(red2 + red1) >> 8;
+    green = (int)(green2 + green1) >> 8;
+    level_FogB = (int)(blue2 * weight2 + blue1 * weight1) >> 8;
+    level_FogR = red;
+    level_FogG = green;
+    level_FogNearDist = (region->fogNearDist2 * blend + region->fogNearDist1 * invBlend) * 1024.0f;
+    level_FogFarDist = (region->fogFarDist2 * blend + region->fogFarDist1 * invBlend) * 1024.0f;
+    level_FogNearIntensity = 255.0f - (region->fogNearIntensity2 * blend + region->fogNearIntensity1 * invBlend) * 255.0f;
+    level_FogFarIntensity = 255.0f - (region->fogFarIntensity2 * blend + region->fogFarIntensity1 * invBlend) * 255.0f;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/camera", func_00210448);
