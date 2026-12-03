@@ -1062,11 +1062,10 @@ void space_DefaultDraw(void)
     }
 }
 
-#ifdef ALLOW_NON_MATCHING
 void SpaceTransition_LoadWad(void)
 {
     enum { LEVEL_SCENE_MODE_EARLY_PROGRESSION = 4 };
-    unsigned long long texturePacket[4];
+    unsigned long texturePacket[4];
     SpaceWadHeader *header;
     int dataBase;
     int mobyTexData;
@@ -1118,7 +1117,7 @@ void SpaceTransition_LoadWad(void)
 
     dataBase = (int)header + header->dataOffset;
     mobyTexData = dataBase + header->mobyTexData;
-    VisGifSpecialTemplate[0] = (int)((GSmemBase + header->specialTextureBase) >> 8) | 0x1D308000 | ((unsigned long long)0xB800 << 19) | ((unsigned long long)((GSmemBase + header->specialClutBase) >> 8) << 37) | 0x8000000000000000LL;
+    VisGifSpecialTemplate[0] = (int)((GSmemBase + header->specialTextureBase) >> 8) | 0x1D308000 | ((unsigned long)0xB800 << 19) | ((unsigned long)((GSmemBase + header->specialClutBase) >> 8) << 37) | 0x8000000000000000LL;
     VisGifSpecialTemplate[1] = 0x0000FFA0000000E0LL;
     VisGifSpecialTemplate[2] = 0x0040000400004000LL;
 
@@ -1207,7 +1206,7 @@ void SpaceTransition_LoadWad(void)
     SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + workspaceOffset;
     SceneLoad.buffer = MemSlots.vu1_chain[1] + workspaceOffset;
     vu1_bufSize = workspaceOffset;
-    sceneChunk = (SceneChunkEntry *)(dataBase + sceneOffsets[bootSpaceTransitionState.loadingScreen]);
+    sceneChunk = (SceneChunkEntry *)(dataBase + header->scenes[bootSpaceTransitionState.loadingScreen]);
     /* The archive list is terminated by a zero size and the resident table holds 70 entries. */
     for (chunkIndex = 0; chunkIndex < 70 && sceneChunk->length != 0; chunkIndex++) {
         {
@@ -1228,9 +1227,6 @@ void SpaceTransition_LoadWad(void)
 
     snd_ResolveBankXREFS();
 }
-#else
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", SpaceTransition_LoadWad);
-#endif
 
 void DisplayLoadingScreen(int screen)
 {
