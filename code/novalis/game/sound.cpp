@@ -5,6 +5,7 @@
 #include "vuchain.h"
 #include "initlevel.h"
 #include "collision.h"
+#include "mathfunc_inline.h"
 #include "mobyutil.h"
 
 void sound_CamOfs(Vec4 *position)
@@ -269,7 +270,24 @@ void sound_SetReverb(int owner, int type, int depth, int delay, int feedback)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_StopAllSounds);
+void sound_StopAllSounds(void)
+{
+    snd_UnkFunction_0012eb00();
+    snd_FlushSoundCommands();
+    snd_StopAllSounds();
+
+    while (snd_FlushSoundCommands()) {}
+
+    for (int history = 0; history < 4; history++)
+        ClearVec4Inline(&audioState.cam_history[history]);
+
+    audioState.cam_history_pos = 0;
+
+    for (int voice = 0; voice < 30; voice++) {
+        audioState.voices[voice].handle = 0;
+        audioState.voices[voice].status = 0;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", func_002A1BB0);
 

@@ -149,4 +149,6 @@ int sound_MobyPlayByClass(int sound, int flags, MobyInstance *moby, int oClass);
 
 void sound_CamOfs(Vec4 *position);
 
+void sound_StopAllSounds(void);
+
 #endif
