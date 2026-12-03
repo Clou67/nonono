@@ -2312,7 +2312,34 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_UnlockLevelW
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00299188);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Spawn_Moby1957_HelpdeskLady);
+int Spawn_Moby1957_HelpdeskLady(HelpdeskLadyWidget *widget)
+{
+    MobyInstance *moby = Menu_CreateMoby(OCLASS_HELPDESK_LADY_CREDITS);
+    widget->state = 0;
+
+    if (moby) {
+        widget->moby = moby;
+        moby->modeBits = 0;
+        moby->pos.x = GameCamera.posX + 2.2f;
+        moby->pos.y = GameCamera.posY + 0.0f;
+        moby->pos.z = GameCamera.posZ + -1.6f;
+        moby->rotation.z = 3.1415927f;
+        moby->pUpdate = HelpdeskLady_MobyUpdate;
+        HelpdeskLadyPreviewVars *vars = (HelpdeskLadyPreviewVars *)moby->pVar;
+        vars->widget = widget;
+        vars->unk_04 = 0;
+        vars->unk_08 = 0;
+    }
+
+    else
+        widget->state = HELPDESK_LADY_SETUP_FAILED;
+
+    widget->streamBuffer = Menu_AllocStreamBuffer(MENU_STREAM_LARGE);
+    if (!widget->streamBuffer)
+        widget->state = HELPDESK_LADY_SETUP_FAILED;
+
+    return 0;
+}
 
 int GameComplete_OnExit(GameCompleteWidget *widget)
 {
@@ -2342,7 +2369,9 @@ int GameComplete_Draw(GameCompleteWidget *widget)
     return MENU_WIDGET_DRAW_COMPLETE;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002996C0);
+void HelpdeskLady_MobyUpdate(MobyInstance *moby)
+{
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_InitStreamBuffers);
 

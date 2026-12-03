@@ -354,6 +354,24 @@ struct GoldBoltWidget {
     MobyInstance *moby;
 };
 
+// Screen that previews the help desk lady moby while a stream buffer loads.
+struct HelpdeskLadyWidget {
+    char unk_00[0x34];
+    int state;
+    char unk_38[4];
+    void *streamBuffer;
+    char unk_40[4];
+    MobyInstance *moby;
+};
+
+struct HelpdeskLadyPreviewVars {
+    HelpdeskLadyWidget *widget;
+    int unk_04;
+    int unk_08;
+};
+
+enum { HELPDESK_LADY_SETUP_FAILED = 3 };
+
 enum { MENU_IMAGE_FORCE_LARGE_STREAM = 0x200 };
 
 struct ImageWidget {
@@ -563,6 +581,8 @@ int HudTableHandleExit(MenuScreen *screen);
 MobyInstance *Menu_CreateMoby(int oClass);
 struct GoldBoltPreviewVars { GoldBoltWidget *widget; };
 int GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget);
+int Spawn_Moby1957_HelpdeskLady(HelpdeskLadyWidget *widget);
+void HelpdeskLady_MobyUpdate(MobyInstance *moby);
 
 extern int MenuMapMarkerColor, MenuFadeFrames;
 void DrawFlatOverlay(int x, int y, int selected);
