@@ -1174,10 +1174,13 @@ int32_t Draw_QuickSelectHud(HudEntry *entry)
 }
 
 // The rest of .sdata, after the wheel's ammo format string.
-int32_t HudSdata15F7D0[21] __attribute__((section(".sdata"))) = {
-    0x42A00000, 0x00E0C0A0, 0x80E0C0A0, 0xFFFFFFF8, 0x0000521C, 0x0000521D, 0x0000521F, 0x0000521E,
-    0x00000008, 0x00000000, 0x0000FFB0, 0x0000FFD0, 0x0000FFF0, 0x00000010, 0x0000000E, 0x00000010,
-    0xFFFFFFF0, 0x00000008, 0x00000008, 0x00000020, 0x00000014
+int32_t HudSdata15F7D0[8] __attribute__((section(".sdata"))) = {
+    0x42A00000, 0x00E0C0A0, 0x80E0C0A0, 0xFFFFFFF8, 0x0000521C, 0x0000521D, 0x0000521F, 0x0000521E
+};
+int32_t HudNanotechFadeLimit = 8;
+int32_t HudSdata15F7F4 = 0;
+int32_t HudSdata15F7F8[11] __attribute__((section(".sdata"))) = {
+    0x0000FFB0, 0x0000FFD0, 0x0000FFF0, 0x00000010, 0x0000000E, 0x00000010, 0xFFFFFFF0, 0x00000008, 0x00000008, 0x00000020, 0x00000014
 };
 // How many frames each stage of the bolt counter takes to open.
 int32_t BoltHudFadeInLimit = 8;
@@ -1215,7 +1218,73 @@ void HudEntry_InitNanotech(HudEntry *entry)
     NanotechHudTimer = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_DrawIcon);
+void HudEntry_DrawIcon(HudEntry *entry)
+{
+    uint8_t *fadeFrames = &entry->fadeInFrames;
+    HudCounterAnimation *animation;
+    int32_t target;
+
+    if (entry->value != 0) {
+        target = *(int32_t *)entry->value;
+        entry->targetValue = target > -1 ? target : 0;
+        animation = entry->animation;
+        animation->frame = (animation->frame + 1) % 60;
+        animation->phase += animation->velocity;
+        animation->velocity += animation->acceleration;
+        if (animation->velocity > 60)
+            animation->velocity = 60;
+
+        else if (animation->velocity < -60)
+            animation->velocity = -60;
+
+        if (animation->phase >= 0x800) {
+            if (animation->velocity > 0)
+                animation->acceleration = -1;
+        }
+
+        if (animation->phase >= 0x1000)
+            animation->phase = 0xFFF;
+
+        if (animation->phase < 0x7FF) {
+            if (animation->velocity < 0)
+                animation->acceleration = 1;
+        }
+
+        if (animation->phase < 0)
+            animation->phase = 0;
+
+        if (entry->targetValue > entry->maximum)
+            entry->targetValue = entry->maximum;
+    }
+
+    if (entry->shownValue != entry->targetValue || entry->shownValue == 1) {
+        entry->timer = FastScaleRoundInt(120);
+        entry->shownValue = entry->targetValue;
+    }
+
+    if (entry->timer >= FastScaleRoundInt(5)) {
+        if (HudNanotechFadeLimit > fadeFrames[0])
+            fadeFrames[0]++;
+
+        else if (fadeFrames[1] < HudNanotechFadeLimit)
+            fadeFrames[1]++;
+    }
+
+    else {
+        entry->slide = 1;
+        if (fadeFrames[1] != 0)
+            fadeFrames[1]--;
+
+        else if (fadeFrames[0] != 0)
+            fadeFrames[0]--;
+
+        else
+            entry->slide = -6;
+    }
+
+    HudIcon_GetAnimFrame(&entry->icon);
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_NanotechUI);
 

@@ -32,6 +32,13 @@ struct HudEntryFade {
     uint8_t outFrames;
 };
 
+struct HudCounterAnimation {
+    int16_t frame;
+    int16_t phase;
+    int16_t velocity;
+    int16_t acceleration;
+};
+
 struct HudEntry {
     int32_t iconId;
     uint32_t flags;
@@ -80,11 +87,18 @@ struct HudEntry {
     };
     union {
         int32_t selectedSlot;
+        int32_t shownValue;
         int32_t amount; // oxygen meter: air left, out of OXYGEN_FULL
     };
-    int32_t selectorState;
+    union {
+        int32_t selectorState;
+        int32_t targetValue;
+    };
     int32_t timer;
-    int16_t *counter;
+    union {
+        int16_t *counter;
+        HudCounterAnimation *animation;
+    };
     char unk84[0xC];
 };
 

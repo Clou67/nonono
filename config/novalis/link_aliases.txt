@@ -718,7 +718,6 @@ Hero_SnapToGround__Fv = 0x00233588;
 
 
 
-HudEntry_DrawIcon__FP8HudEntry = 0x0024E238;
 
 Draw_NanotechUI__FP8HudEntry = 0x0024E418;
 
