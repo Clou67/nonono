@@ -760,7 +760,16 @@ int Hero_CheckLedgeAhead(Vec4 *ledgeProbeOrigin, float *facingYaw)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_HandGadgetID);
+MobyInstance *Hero_HandGadgetID(int slot)
+{
+    // Steps the whole Hero by one item slot so items[0] lands on items[slot].
+    HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
+
+    if (slotView->items[0].state == 2)
+        return slotView->items[0].moby;
+
+    return 0;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetGadgetMoby);
 
