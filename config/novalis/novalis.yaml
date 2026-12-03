@@ -215,7 +215,7 @@ segments:
     - [0xb38d0, asm, game/collproc]
     - [0xb7338, cpp, game/db_core]
     - [0xb8298, cpp, game/debug]
-    - [0xba938, cpp, game/draw]
+    - [0xbaaa8, cpp, game/draw]
     - [0xc0c90, asm, game/drawquad]
     - [0xc2f20, asm, game/fastfunc]
     - [0xc45f8, cpp, game/framebuf]

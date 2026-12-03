@@ -24,62 +24,6 @@
 #include "mathfunc_inline.h"
 #include "tfrag.h"
 
-void ScreenPosFromWorldSpace(ScreenPoint *screen, Vec4 *world)
-{
-    Mtx4 translation;
-    Mtx4 view;
-    Vec4 scaled;
-    Vec4 projected;
-
-    FastMtx4Identity(&translation.v0.x);
-
-    translation.v3.x = -GameCamera.position.x * 1024.0f;
-    translation.v3.y = -GameCamera.position.y * 1024.0f;
-    translation.v3.z = -GameCamera.position.z * 1024.0f;
-
-    FastMtxTransform(&view, &GameCamera.matrix, &translation);
-    FastVec3Scale(&scaled, world, 1024.0f);
-    scaled.w = 1.0f;
-    FastTransformVec4(&projected, &scaled, &view);
-
-    float scale = VC.fog0 / projected.w;
-    screen->depth = projected.z * 0.0009765625f;
-
-    float x = projected.x * scale + 2048.0f;
-    float y = projected.y * scale + 2048.0f;
-    projected.x = x;
-    projected.y = y;
-
-    screen->x = x * 16.0f;
-    screen->y = y * 16.0f;
-}
-
-struct LevelDrawCounterState {
-    char unk_00[0x1B0];
-    int unk_1B0;
-    char unk_1B4[0x1B0];
-    int frameCount;
-    int previousFrameCount;
-};
-
-extern LevelDrawCounterState LevelDrawCounters;
-
-void ResetLevelCounters(void)
-{
-    int frameCount = LevelDrawCounters.frameCount;
-    LevelDrawCounters.unk_1B0 = 0;
-    LevelDrawCounters.previousFrameCount = frameCount;
-    LevelDrawCounters.frameCount = 0;
-}
-
-void STUB_00218990(void)
-{
-}
-
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub2);
-
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", printf_stub3);
-
 void ResetFrameBufferForCutscene(void)
 {
     CutscenePlaying = 1;
