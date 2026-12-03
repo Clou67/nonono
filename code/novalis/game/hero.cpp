@@ -117,7 +117,22 @@ void Hero_UpdateTweakers(void)
     } while ((int)tweaker < (int)(HeroTweaks + 31));
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResetTweakers);
+void Hero_ResetTweakers(void)
+{
+    for (int slot = 0; slot < 31; slot++) {
+        if (HeroTweaks[slot].manip.state != 0) {
+            MobyInstance *tweakerMoby = Hero_GetTweakerMoby(HeroTweaks[slot].whichMoby);
+
+            if (tweakerMoby != 0)
+                DetachManipulator(tweakerMoby, &HeroTweaks[slot].manip);
+        }
+
+        FastVecZero(&HeroTweaks[slot].rot);
+        FastVecZero(&HeroTweaks[slot].target);
+        FastVecZero(&HeroTweaks[slot].transTarget);
+        HeroTweaks[slot].scale = 1.0f;
+    }
+}
 
 void Hero_UpdateBlinkTimer(void)
 {
