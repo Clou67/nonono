@@ -1850,7 +1850,55 @@ int UpdateOptionsMenus(MenuScreen *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ImageWidget_DrawWithText);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", HelpControls_Update);
+// Streams the two controls help images in one after the other; the state counts up to 4 when both are loaded.
+int HelpControls_Update(ImageWidget *widget)
+{
+    switch (widget->image) {
+        case 0:
+            if (widget->streamBuffers[0] == 0 || CdReadActive[0] != 0)
+                break;
+
+            if (bootAssets.controlsHelpLeft[gameLanguage].length == 0)
+                break;
+
+            if (music_LoadFile(widget->streamBuffers[0], bootAssets.controlsHelpLeft[gameLanguage].offset, bootAssets.controlsHelpLeft[gameLanguage].length) != 0)
+                widget->image = widget->image + 1;
+
+            else
+                widget->image = -1;
+
+            break;
+
+        case 1:
+            if (CdReadActive[0] == 0)
+                widget->image = 2;
+
+            break;
+
+        case 2:
+            if (widget->streamBuffers[1] == 0 || CdReadActive[0] != 0)
+                break;
+
+            if (bootAssets.controlsHelpRight[gameLanguage].length == 0)
+                break;
+
+            if (music_LoadFile(widget->streamBuffers[1], bootAssets.controlsHelpRight[gameLanguage].offset, bootAssets.controlsHelpRight[gameLanguage].length) != 0)
+                widget->image = widget->image + 1;
+
+            else
+                widget->image = -1;
+
+            break;
+
+        case 3:
+            if (CdReadActive[0] == 0)
+                widget->image = 4;
+
+            break;
+    }
+
+    return 0;
+}
 
 unsigned long QueuePifLoad(PifHeader *pif);
 int HelpControls_Draw(ImageWidget *widget)

@@ -23,7 +23,9 @@ struct BootAssets {
     WadEntry savegame;              // 0x0010
     char unk_18[0x1A0 - 0x18];
     WadEntry vendorSpeech[37]; // 0x01A0
-    char unk_2C8[0x4F8 - 0x2C8];
+    WadEntry controlsHelpLeft[6];   // 0x02C8: per language
+    WadEntry controlsHelpRight[6];  // 0x02F8
+    char unk_328[0x4F8 - 0x328];
     WadEntry frontbin;              // 0x04F8
     char unk_500[0xF00 - 0x500];
     int qwarkSpeech[40][6]; // 0x0F00
