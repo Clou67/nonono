@@ -141,11 +141,25 @@ struct ScreenInsertEffect {
     unsigned long alpha;
 };
 
+// A full-screen colour wash with two alternating stripes of horizontal lines drawn over it.
+struct ScreenColorEffectStripe {
+    int height;
+    unsigned int color;
+    unsigned long alpha;
+};
+
+struct ScreenColorEffect {
+    int enabled;
+    unsigned int color;
+    unsigned long alpha;
+    ScreenColorEffectStripe stripes[2];
+};
+
 // The colour washes the level starts with (space levels get their own).
-extern ScreenInsertEffect ScreenColorEffectDefault __attribute__((section(".data")));
-extern ScreenInsertEffect ScreenColorEffectSpace __attribute__((section(".data")));
-extern ScreenInsertEffect *ScreenColorEffectNow;
-extern ScreenInsertEffect *volatile ScreenColorEffectLevel;
+extern ScreenColorEffect ScreenColorEffectDefault __attribute__((section(".data")));
+extern ScreenColorEffect ScreenColorEffectSpace __attribute__((section(".data")));
+extern ScreenColorEffect *ScreenColorEffectNow;
+extern ScreenColorEffect *volatile ScreenColorEffectLevel;
 
 void ResetDrawGlobals(void);
 void UpdateFog(void);

@@ -536,9 +536,9 @@ int DrawSdata15F300 = 0;
 int DrawSdata15F304 = 0;
 float WorldEffectDepthBias = 0.0f;
 int ScreenColorEffectEnabled = 0;
-ScreenInsertEffect *ScreenColorEffectNow = &ScreenColorEffectDefault;
+ScreenColorEffect *ScreenColorEffectNow = &ScreenColorEffectDefault;
 int DrawSdata15F314 = 0;
-ScreenInsertEffect *volatile ScreenColorEffectLevel = 0;
+ScreenColorEffect *volatile ScreenColorEffectLevel = 0;
 int DrawSdata15F31C = 0;
 int DrawSdata15F320 = 0;
 int DrawSdata15F324 = 0;
@@ -926,7 +926,50 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSubtitles);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateLetterBox);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawScreenEffect);
+void DrawScreenEffect(void)
+{
+    int line = 0;
+    short height = aaBuff.drawH;
+    unsigned long alpha = ScreenColorEffectNow->alpha;
+    if (alpha != 0)
+        VU1_addGSregister(0x42, alpha & 0xFF000000FFUL);
+
+    unsigned int color = ScreenColorEffectNow->color;
+    if (color & 0xFF000000)
+        DrawRectOverlay(0, height, 0, aaBuff.drawW, color);
+
+    if (height > 0) {
+        unsigned long mask = 0xFF000000FFUL;
+        do {
+            unsigned long firstAlpha = ScreenColorEffectNow->stripes[0].alpha;
+            if (firstAlpha != 0)
+                VU1_addGSregister(0x42, firstAlpha & mask);
+
+            unsigned int firstColor = ScreenColorEffectNow->stripes[0].color;
+            if (firstColor & 0xFF000000)
+                DrawRectOverlay(line,
+                                line + ScreenColorEffectNow->stripes[0].height < height - 1 ? line + ScreenColorEffectNow->stripes[0].height : height - 1,
+                                0,
+                                aaBuff.drawW,
+                                firstColor);
+
+            line += ScreenColorEffectNow->stripes[0].height;
+            unsigned long secondAlpha = ScreenColorEffectNow->stripes[1].alpha;
+            if (secondAlpha != 0)
+                VU1_addGSregister(0x42, secondAlpha & mask);
+
+            unsigned int secondColor = ScreenColorEffectNow->stripes[1].color;
+            if (secondColor & 0xFF000000)
+                DrawRectOverlay(line,
+                                line + ScreenColorEffectNow->stripes[1].height < height - 1 ? line + ScreenColorEffectNow->stripes[1].height : height - 1,
+                                0,
+                                aaBuff.drawW,
+                                secondColor);
+
+            line += ScreenColorEffectNow->stripes[1].height;
+        } while (line < height);
+    }
+}
 
 void DrawScreenInsertEffect(ScreenInsertEffect *effect)
 {
