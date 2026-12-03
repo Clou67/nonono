@@ -1435,7 +1435,39 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawRotatedSpri
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawEffectTexQuadUV);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudTex_BuildUploadPacket);
+void HudTex_BuildUploadPacket(unsigned int source, int destination, int format, int widthLog2, int heightLog2, int immediate)
+{
+    sceGsLoadImage local;
+    sceGsLoadImage *image;
+    int quadWords = 1 << (widthLog2 + heightLog2 - 4);
+    int bufferWidth = (1 << widthLog2) >> 6;
+    if (bufferWidth <= 0)
+        bufferWidth = 1;
+
+    if (immediate == 0) {
+        vu1_bufPtr.tag->tag = DMA_TAG_CNT | 6;
+        vu1_bufPtr.tag->addr = 0;
+        vu1_bufPtr.tag->vif0 = 0;
+        vu1_bufPtr.tag->vif1 = VIF_DIRECT | 6;
+        DmaTag *tag = vu1_bufPtr.tag;
+        image = (sceGsLoadImage *)(tag + 1);
+        vu1_bufPtr.tag = tag + 7;
+    } else {
+        image = &local;
+    }
+
+    sceGsSetDefLoadImage(image, destination, bufferWidth, format, 0, 0, 1 << widthLog2, 1 << heightLog2);
+    if (immediate == 0) {
+        vu1_bufPtr.tag->tag = quadWords | DMA_TAG_REF;
+        vu1_bufPtr.tag->addr = source;
+        vu1_bufPtr.tag->vif0 = 0;
+        vu1_bufPtr.tag->vif1 = quadWords | VIF_DIRECT;
+        vu1_bufPtr.tag++;
+    } else {
+        FlushCache(0);
+        sceGsExecLoadImage(image, (u_long128 *)source);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawFlatRect);
 
