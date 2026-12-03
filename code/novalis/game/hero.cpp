@@ -2316,7 +2316,35 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpThrustGra
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_JumpTurnTrans);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateAutoTargetAim);
+MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle, float elevationLimit);
+void Hero_GetIdealThrustFromPad(float scale, int mode);
+
+void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit)
+{
+    HeroState *hero = &Hero;
+
+    if (hero->headingLocked != 0)
+        return;
+
+    float heading = hero->rotation.z;
+
+    if (0.5f < hero->padMagnitude) {
+        Hero_GetIdealThrustFromPad(1.0f, 0);
+        heading = hero->idealRotZ;
+        hero->headingLocked = 1;
+        hero->meleeTarget = 0;
+    }
+
+    MobyInstance *target = Hero_GetAutoTargetMoby(range, heading, coneAngle, elevationLimit);
+
+    if (target != 0 && (hero->meleeTarget == 0 || hero->headingLocked != 0)) {
+        hero->attackTargetYaw = FastArcTan(target->pos.x - hero->position.x, target->pos.y - hero->position.y);
+        hero->meleeTarget = target;
+    }
+
+    else
+        Hero.attackTargetYaw = heading;
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_SetMagnebootsTweaks);
 
@@ -2607,7 +2635,7 @@ void Hero_ClearBlock(void);
 void Hero_ResetIfTypeThree(void);
 void Hero_UpdateWeaponReadyAnim(int previous, int current);
 void Hero_ScaleMotion(float scale);
-void Hero_UpdateAutoTargetAim(float range, float coneAngle, float turnRate);
+void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit);
 void Hero_SetNextAnimFrame(int animation, int frame);
 void AddMotionBlurElem(MotionBlur *blur, int alpha, int delay);
 void Hero_ToHeroRelative(Vec4 *out, Vec4 *in, float z);

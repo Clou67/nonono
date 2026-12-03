@@ -552,7 +552,6 @@ Hero_ScaleMotion__Ff = 0x002342D8;
 Hero_SpawnWaterSplash__Fiii = 0x0022B3A8;
 Hero_ToHeroRelative__FP4Vec4T0f = 0x002491B8;
 Hero_TransAnim__Fiif = 0x00247A90;
-Hero_UpdateAutoTargetAim__Ffff = 0x002351D0;
 Hero_UpdateWeaponReadyAnim__Fii = 0x0022ECA0;
 MB_FindSlotByMask__FP12MobyInstanceii = 0x0026F320;
 MB_SetAnimation__FP12MobyInstanceiii = 0x0026C660;
@@ -917,3 +916,4 @@ FastVectorToPackedChars__FP4Vec4 = 0x00221650;
 
 FUN_00309bf8__FP12MobyInstance = 0x00309BF8;
 Vendor_DrawScrollText__FPciif = 0x002B1838;
+Hero_GetAutoTargetMoby__Fffff = 0x0022E238;
