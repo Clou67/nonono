@@ -32,6 +32,7 @@
 #include "libc.h"
 #include "update.h"
 #include "freeze.h"
+#include "galaxymap.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
 
@@ -2244,7 +2245,22 @@ int DrawUnusedCompletedGameFrame(MenuScreen *menu)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Draw_GameCompletedFrame);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SaveSlotInfo_Draw);
+int SaveSlotInfo_Draw(MenuScreen *screen)
+{
+    int level = g_memcard.memcards[0].info[PauseMenu.current->focus->data.save.slot].level;
+    FlipAndExploreTimersVU1(0);
+    if (g_memcard.stage < MC_STAGE_FORMAT && g_memcard.nextstage < 0 && g_memcard.memcards[0].type == 2) {
+        if (level == -1) {
+            FontPrintCenter(screen->width / 2, screen->height / 2 - 8, 0x80FFA888UL, msg_string(0x5217), -1);
+        } else {
+            FontPrintCenter(screen->width / 2, 4, 0x80FFA888UL, msg_string(LevelSelectTexts[level].descriptionText), -1);
+            FontPrintCenter(screen->width / 2, 20, 0x80FFA888UL, msg_string(LevelSelectTexts[level].labelText), -1);
+        }
+    }
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
 
 void *Menu_AllocStreamBuffer(int flags);
 
