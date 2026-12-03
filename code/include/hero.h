@@ -44,6 +44,13 @@ struct HeroEase {
     char unkA2[0xE];
 };
 
+// Cleared by Hero_ClearBlock; only the first two words are touched.
+struct HeroBlockEntry {
+    int first;
+    int second;
+    char unk8[0x8];
+};
+
 struct HeroItemSlot {
     MobyInstance *moby;         // 0x00: item moby
     MobyInstance *moby2;        // 0x04: second item moby
@@ -376,7 +383,9 @@ struct HeroState {
     int headLookTimer;
     float idleLookEaseRate;
     float idleLookDamping;
-    char unk101C[0x74];
+    char unk101C[0x8];
+    HeroBlockEntry blockEntries[4];
+    char unk1064[0x2C];
     // Item slots; slot 0 is the equipped gadget.
     HeroItemSlot items[7];
     char unk12C0[0x20];

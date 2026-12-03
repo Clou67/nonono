@@ -568,7 +568,22 @@ int Hero_ProbeLineHit(float *distance, float height, float length)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateCrateTargeting);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ClearBlock);
+void Hero_ClearBlock(void)
+{
+    HeroState *hero = &Hero;
+    int i;
+
+    hero->idlePitchTarget = 0.0f;
+    hero->idleYawTarget = 0.0f;
+
+    for (i = 0; i < 4; i++) {
+        // Steps the whole Hero by one entry so blockEntries[0] lands on blockEntries[i].
+        HeroState *entryView = (HeroState *)((char *)hero + i * sizeof(HeroBlockEntry));
+
+        entryView->blockEntries[0].first = 0;
+        entryView->blockEntries[0].second = 0;
+    }
+}
 
 void Hero_UpdateCheatTweaks(void)
 {
