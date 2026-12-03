@@ -335,6 +335,7 @@ void MB_ReadDamagePush(Vec4 impact, float *angle, float *speed, float *height);
 MobyInstance *CreateMoby(int oClass);
 void InitMobyInstance(MobyInstance *moby, int oClass);
 void PostUpdateMoby(MobyInstance *moby);
+void MB_SetCollPrimFromWorld(MobyInstance *moby, int index, Vec4 *position, float radius, float length);
 void SetMobyLights(MobyInstance *moby, int color, int a, int b, int c);
 void MB_SetAnimationNoBlend(MobyInstance *moby, int animation, int frame);
 

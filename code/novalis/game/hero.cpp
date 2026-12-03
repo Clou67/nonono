@@ -548,7 +548,38 @@ void Hero_UpdateGadgetGlows(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MapToMoby);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MapToMobyNonRatchet);
+// Moves the hero moby to the hero's position and orientation when the hero is not Ratchet, and
+// refreshes its two collision capsules.
+void Hero_MapToMobyNonRatchet(void)
+{
+    Vec4 position;
+
+    if (Hero.invisible)
+        Hero_HideHeroMoby();
+
+    else
+        Hero_ShowHeroMoby();
+
+    Hero_MakeInvisible();
+    Hero.moby->hitSlot = 0xFF;
+
+    MobyInstance *moby = Hero.moby;
+    CopyVec4Inline(&moby->pos, &Hero.position);
+    CopyVec4Inline(&moby->rotation, &Hero.rotation);
+    FastMemCopy32(&moby->transform, &Hero, 0x30);
+    PostUpdateMoby(Hero.moby);
+
+    if (Hero.ghostFrames == 0 && Hero.moby->pCollPrims != 0) {
+        CopyVec4Inline(&position, &Hero.position);
+        Hero_SubGravity(Hero.collBottom, (float *)&position, (float *)&position);
+        MB_SetCollPrimFromWorld(Hero.moby, 0, &position, Hero.collRadius, Hero.collTop - Hero.collBottom);
+
+        float offset = Hero.collRadius + 0.05f;
+        CopyVec4Inline(&position, &Hero.position);
+        Hero_SubGravity(offset, (float *)&position, (float *)&position);
+        MB_SetCollPrimFromWorld(Hero.moby, 1, &position, Hero.collRadius, Hero.collTop - offset);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateShadow);
 
