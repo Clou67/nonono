@@ -283,7 +283,8 @@ struct HeroState {
     float swimWaterLevel;
     float swimWaterLevelVelocity;
     MobyInstance *sinkEffectMoby;
-    char unk6A8[8];
+    float bobPhase;
+    float bobOffset;
     float swingPhase;
     float swingSpeed;
     char unk6B8[0x1B4];
@@ -300,7 +301,9 @@ struct HeroState {
     char unk8AC[0x2];
     // Counts up while going the wrong way.
     unsigned char wrongWayFrames;
-    char unk8AF[0x11];
+    char unk8AF[0xD];
+    short boardAirborne; // 0x8BC
+    char unk8BE[2];
     // Finishing place, 1 is first.
     int racePlace;
     char unk8C4[0x1C];

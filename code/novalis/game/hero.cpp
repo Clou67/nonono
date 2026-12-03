@@ -260,7 +260,31 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_AddPulsingMob
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateColorEffects);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetHeroRelativeVector);
+// Bobs the hero while frozen in ice water and while riding a grounded hoverboard, keeping the
+// board moby under the hero.
+void Hero_GetHeroRelativeVector(void)
+{
+    if (Hero.state == HERO_STATE_ICEWATER_FREEZE)
+        MB_BobMotion(Hero.moby, &Hero.bobPhase, &Hero.bobOffset, 0.3f, frameTime * 6.981317f);
+
+    if (Hero.state == HERO_STATE_HOVERBOARD_RIDING && Hero.boardAirborne == 0) {
+        MB_BobMotion(Hero.moby, &Hero.bobPhase, &Hero.bobOffset, 1.1f, frameTime * 5.2359877f);
+
+        if (Hero.boardMoby) {
+            Vec4 offset;
+            Mtx4 rotation;
+            MobyInstance *heroMoby = Hero.moby;
+
+            CopyVec4Inline(&Hero.boardMoby->pos, &heroMoby->pos);
+            ClearVec4(&offset);
+            offset.z = 0.21f;
+            FastVecMtx3Mult(&offset, &offset, &heroMoby->transform);
+            FastEulerToMtx1(&rotation, &HeroTweaks[0].rot);
+            FastTransformVec4(&offset, &offset, &rotation);
+            FastVec3Add(&Hero.boardMoby->pos, &Hero.boardMoby->pos, &offset);
+        }
+    }
+}
 
 void Hero_RotEffects(void)
 {
