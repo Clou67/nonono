@@ -10,6 +10,7 @@
 #include "movie.h"
 #include "sound.h"
 #include "sce.h"
+#include "fastfunc.h"
 
 void update_stub(void)
 {
@@ -127,7 +128,35 @@ void UpdateCinematic(void)
     mode_cinematicInit();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", mode_creditsInit);
+void mode_creditsInit(void)
+{
+    music_Sync(0);
+    FadeToBlack(8);
+
+    CutscenePlaying = 1;
+    screenFade = 1.0f;
+    gameMode = GAME_MODE_CREDITS;
+    FastMemSet(&Credits, 0, sizeof(Credits));
+
+    vu1_bufSize -= 0xE0000;
+    Credits.firstBuffer = MemSlots.vu1_chain[0] + vu1_bufSize;
+    Credits.secondBuffer = MemSlots.vu1_chain[1] + vu1_bufSize;
+
+    if (videoModePal)
+        music_LoadFile(Credits.firstBuffer, bootAssets.palCreditsSlides[Credits.slide].offset, bootAssets.palCreditsSlides[Credits.slide].length);
+
+    else
+        music_LoadFile(Credits.firstBuffer, bootAssets.creditsSlides[Credits.slide].offset, bootAssets.creditsSlides[Credits.slide].length);
+
+    music_Sync(1);
+    Credits.slide++;
+
+    if (videoModePal)
+        music_LoadFile(Credits.secondBuffer, bootAssets.palCreditsSlides[Credits.slide].offset, bootAssets.palCreditsSlides[Credits.slide].length);
+
+    else
+        music_LoadFile(Credits.secondBuffer, bootAssets.creditsSlides[Credits.slide].offset, bootAssets.creditsSlides[Credits.slide].length);
+}
 
 void mode_creditsUnInit(void)
 {

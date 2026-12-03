@@ -43,7 +43,14 @@ struct BootAssets {
     WadEntry weaponScenes[14];      // 0x1530 (Wrench things[28]: NTSC then PAL)
     WadEntry palWeaponScenes[14];   // 0x15A0
     WadEntry animationTable; // 0x1610
-    WadEntry helpgirlSpeech[62]; // 0x1618
+    union {
+        WadEntry helpgirlSpeech[62]; // 0x1618
+        struct {
+            char unk_1618[0x90];
+            WadEntry creditsSlides[20];    // 0x16A8: NTSC
+            WadEntry palCreditsSlides[20]; // 0x1748
+        };
+    };
     WadEntry infobotMovies[19]; // 0x1808
     WadEntry palInfobotMovies[19]; // 0x18A0
     WadEntry specialMovies[12]; // 0x1938

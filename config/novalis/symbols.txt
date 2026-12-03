@@ -1535,7 +1535,7 @@ PlaySpecialMovie__Fi = 0x002AD050; // type:func size:0x6C
 StartMovie = 0x002AD0C0; // type:func size:0x1F8
 mode_cinematicInit = 0x002AD2B8; // type:func size:0x1E0
 UpdateCinematic__Fv = 0x002AD498; // type:func size:0xBC
-mode_creditsInit = 0x002AD558; // type:func size:0x194
+mode_creditsInit__Fv = 0x002AD558; // type:func size:0x194
 mode_creditsUnInit__Fv = 0x002AD6F0; // type:func size:0x48
 UpdateCredits = 0x002AD738; // type:func size:0x2F4
 ProjectBoxToScreen = 0x002ADA30; // type:func size:0x204
@@ -2845,3 +2845,4 @@ WaterUVSelectors = 0x001CB1B0;
 
 DrawOverlayStateTag = 0x001608E0;
 DrawOverlayVertexTag = 0x001608F0;
+Credits = 0x0015F620; // size:0x10
