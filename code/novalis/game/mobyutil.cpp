@@ -1707,11 +1707,61 @@ int32_t MB_UpdateKick(MobyInstance *moby, KickVars *motion)
     return resultFlags;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MtxToQuat);
+void MB_MtxToQuat(Vec4 *quaternion, Mtx4 *matrix)
+{
+    int32_t nextAxes[3];
+    float *components = (float *)quaternion;
+    float (*matrixRows)[4] = (float (*)[4])matrix;
+    float rotation3x3[3][3];
+    float trace;
+    float quaternionScale;
+    int32_t firstAxis, secondAxis, thirdAxis;
+
+    __builtin_memcpy(nextAxes, QuaternionNextAxes, sizeof(nextAxes));
+    trace = matrixRows[0][0] + matrixRows[1][1] + matrixRows[2][2];
+    if (trace > 0.0f) {
+        quaternionScale = FastFSqrt(trace + 1.0f);
+        components[3] = quaternionScale * 0.5f;
+        quaternionScale = 0.5f / quaternionScale;
+        components[0] = (matrixRows[2][1] - matrixRows[1][2]) * quaternionScale;
+        components[1] = (matrixRows[0][2] - matrixRows[2][0]) * quaternionScale;
+        components[2] = (matrixRows[1][0] - matrixRows[0][1]) * quaternionScale;
+    }
+
+    else {
+        rotation3x3[0][0] = matrixRows[0][0];
+        rotation3x3[0][1] = matrixRows[0][1];
+        rotation3x3[0][2] = matrixRows[0][2];
+        rotation3x3[1][0] = matrixRows[1][0];
+        rotation3x3[1][1] = matrixRows[1][1];
+        rotation3x3[1][2] = matrixRows[1][2];
+        rotation3x3[2][0] = matrixRows[2][0];
+        rotation3x3[2][1] = matrixRows[2][1];
+        rotation3x3[2][2] = matrixRows[2][2];
+
+        firstAxis = 0;
+        if (rotation3x3[1][1] > rotation3x3[0][0])
+            firstAxis = 1;
+
+        if (rotation3x3[2][2] > rotation3x3[firstAxis][firstAxis])
+            firstAxis = 2;
+
+        secondAxis = nextAxes[firstAxis];
+        thirdAxis = nextAxes[secondAxis];
+        quaternionScale = FastFSqrt(rotation3x3[firstAxis][firstAxis] - (rotation3x3[secondAxis][secondAxis] + rotation3x3[thirdAxis][thirdAxis]) + 1.0f);
+        components[firstAxis] = quaternionScale * 0.5f;
+        if (quaternionScale != 0.0f)
+            quaternionScale = 0.5f / quaternionScale;
+
+        components[3] = (rotation3x3[thirdAxis][secondAxis] - rotation3x3[secondAxis][thirdAxis]) * quaternionScale;
+        components[secondAxis] = (rotation3x3[secondAxis][firstAxis] + rotation3x3[firstAxis][secondAxis]) * quaternionScale;
+        components[thirdAxis] = (rotation3x3[thirdAxis][firstAxis] + rotation3x3[firstAxis][thirdAxis]) * quaternionScale;
+    }
+}
+
 
 void FastMtx3x4Copy(Mtx4 *destination, Mtx4 *source);
 void FastMtx4Copy(Mtx4 *destination, Mtx4 *source);
-void MB_MtxToQuat(Vec4 *quaternion, Mtx4 *matrix);
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *transform)
 {

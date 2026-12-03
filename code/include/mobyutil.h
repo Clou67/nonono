@@ -512,4 +512,7 @@ void MB_ColorDyingMoby(MobyInstance *pMoby, MobyColorTransition *transition);
 
 void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScale);
 
+extern int32_t QuaternionNextAxes[];
+void MB_MtxToQuat(Vec4 *quaternion, Mtx4 *matrix);
+
 #endif

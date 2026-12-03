@@ -1013,7 +1013,7 @@ MB_GetReactVars__FP12MobyInstance = 0x00271228; // type:func size:0x30
 MB_MistDeathEffect__FP12MobyInstanceP4Vec4i = 0x00271258; // type:func size:0x1C0
 MB_StartKick__FP12MobyInstanceP8KickVarsiiif = 0x00271418; // type:func size:0x13C
 MB_UpdateKick__FP12MobyInstanceP8KickVars = 0x00271558; // type:func size:0x858
-MB_MtxToQuat = 0x00271DB0; // type:func size:0x274
+MB_MtxToQuat__FP4Vec4P4Mtx4 = 0x00271DB0; // type:func size:0x274
 MB_TransformToQuat__FP4Vec4P4Mtx4 = 0x00272028; // type:func size:0x4C
 MB_CopyHeroLights__FP12MobyInstance = 0x00272078; // type:func size:0x14
 MB_AxisAngleToQuat__FP4Vec4T0f = 0x00272090; // type:func size:0x64
@@ -2855,3 +2855,5 @@ MissionPictureScreen = 0x001B3C80; // size:0x68
 ShipSparkPositions = 0x001BE0E0; // size:0x120
 
 GlowQuadPositions = 0x001B08F0; // size:0x40
+
+QuaternionNextAxes = 0x00160090; // size:0xC
