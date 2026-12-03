@@ -6,8 +6,8 @@ gsFrame = 0x0015F3F8; // size:0x4
 screenFade = 0x0015F3FC; // size:0x4
 GifLoadCnt = 0x0015F418; // size:0x4
 MobyFnListCnt = 0x0015F424; // size:0x4
-PreDrawCnt = 0x0015F428; // size:0x4
-PostDrawCnt = 0x0015F42C; // size:0x4
+PostDrawCnt = 0x0015F428; // size:0x4
+PreDrawCnt = 0x0015F42C; // size:0x4
 PostPreDrawCnt = 0x0015F430; // size:0x4
 gameMode = 0x0015F5C4; // size:0x4
 worldUpdateTime = 0x0015F5CC; // size:0x4
@@ -254,10 +254,10 @@ FinalizeVU1FramePacketChain__Fv = 0x0021AD78; // type:func size:0x11C
 FontSet = 0x0021AE98; // type:func size:0x148
 RegisterMobyDraw__FPFP12MobyInstance_vP12MobyInstance = 0x0021AFE0; // type:func size:0x50
 ExecuteRegisteredMobyFuncs__Fv = 0x0021B030; // type:func size:0x78
-ExecutePostDraws__Fv = 0x0021B0A8; // type:func size:0x78
+ExecutePreDraws__Fv = 0x0021B0A8; // type:func size:0x78
 ExecutePostPreDraws__Fv = 0x0021B120; // type:func size:0x78
 RegisterPostDraw__FPFP12MobyInstance_vP12MobyInstance = 0x0021B198; // type:func size:0x50
-ExecutePreDraws__Fv = 0x0021B1E8; // type:func size:0x78
+ExecutePostDraws__Fv = 0x0021B1E8; // type:func size:0x78
 DrawLameShadows = 0x0021B260; // type:func size:0x1D8
 FadeToBlack__Fi = 0x0021B438; // type:func size:0x188
 Draw_FlushAndPresent__FPv = 0x0021B5C0; // type:func size:0x60
@@ -2248,9 +2248,9 @@ MobyGroupCurEntry = 0x0016010C; // size:0x4
 
 MenuStreamBuffers = 0x001BA638; // size:0x28
 
-PreDrawCallbacks = 0x0016DF00; // size:0x100
+PostDrawCallbacks = 0x0016DF00; // size:0x100
 
-PreDrawArgs = 0x0016E000; // size:0x100
+PostDrawArgs = 0x0016E000; // size:0x100
 
 M751_WaterTiles = 0x001E34C0; // size:0x0
 
@@ -2626,9 +2626,9 @@ MenuStreamLoadState = 0x001BA60C;
 
 MenuStreamLoadTimer = 0x00160410;
 
-PostDrawCallbacks = 0x0016E100;
+PreDrawCallbacks = 0x0016E100;
 
-PostDrawArgs = 0x0016E200;
+PreDrawArgs = 0x0016E200;
 
 PostPreDrawCallbacks = 0x0016E300;
 

@@ -432,10 +432,10 @@ void ResetGsRegistersPr(void)
 
 extern float g_SceneFlash;
 extern int OcclMode;
-extern int PostDrawCnt;
+extern int PreDrawCnt;
 extern int PostPreDrawCnt;
 extern int MobyFnListCnt;
-extern int PreDrawCnt;
+extern int PostDrawCnt;
 extern int mobyVu1State;
 extern unsigned char g_UnderwaterTintR;
 extern unsigned char g_UnderwaterTintG;
@@ -448,10 +448,10 @@ void ComposeCameraMatrix(void);
 void CleanAnimationCache(void);
 void UpdateOcclusion(void);
 void SetupFogColorGsReg(void);
-void ExecutePostDraws(void);
+void ExecutePreDraws(void);
 void ExecutePostPreDraws(void);
 void ExecuteRegisteredMobyFuncs(void);
-void ExecutePreDraws(void);
+void ExecutePostDraws(void);
 void DrawLameShadows(void);
 void DrawWorldEffectsPass(void);
 void DrawMobys(void);
@@ -529,10 +529,10 @@ void DefaultDraw(void)
     }
     Vif1ChainCmd(VIF_CHAIN_STAGE_2);
 
-    if (drawConfig.post_draws && PostDrawCnt) {
+    if (drawConfig.pre_draws && PreDrawCnt) {
         VU1_gsRegsEffects();
         FlipAndExploreTimersVU1(1);
-        ExecutePostDraws();
+        ExecutePreDraws();
         FinalizeVU1FramePacketChain();
         VU1_gsRegsNormal();
     }
@@ -552,7 +552,7 @@ void DefaultDraw(void)
         DrawWorldEffectsPass();
         FinalizeVU1FramePacketChain();
     }
-    if (drawConfig.post_draws && PostPreDrawCnt) {
+    if (drawConfig.pre_draws && PostPreDrawCnt) {
         VU1_gsRegsEffects();
         FlipAndExploreTimersVU1(1);
         ExecutePostPreDraws();
@@ -575,7 +575,7 @@ void DefaultDraw(void)
 
     if (RenderFlags & RENDER_EFFECTS) {
         VU1_gsRegsEffects();
-        if (drawConfig.post_draws) {
+        if (drawConfig.pre_draws) {
             if (MobyFnListCnt) {
                 ExecuteRegisteredMobyFuncs();
             }
@@ -597,10 +597,10 @@ void DefaultDraw(void)
         printf_stub2("part draw", 8);
         printf_stub3("part draw", 8);
 
-        if (drawConfig.pre_draws) {
-            if (PreDrawCnt) {
+        if (drawConfig.post_draws) {
+            if (PostDrawCnt) {
                 VU1_gsRegsEffects();
-                ExecutePreDraws();
+                ExecutePostDraws();
             }
             if (gameMode == 0) {
                 ImpactSprite_Draw();
@@ -820,10 +820,10 @@ void ExecuteRegisteredMobyFuncs(void)
         MobyFnList[callback](MobyFnListArgs[callback]);
 }
 
-void ExecutePostDraws(void)
+void ExecutePreDraws(void)
 {
-    for (int callback = 0; callback < PostDrawCnt; callback++)
-        PostDrawCallbacks[callback](PostDrawArgs[callback]);
+    for (int callback = 0; callback < PreDrawCnt; callback++)
+        PreDrawCallbacks[callback](PreDrawArgs[callback]);
 }
 
 void ExecutePostPreDraws(void)
@@ -832,25 +832,25 @@ void ExecutePostPreDraws(void)
         PostPreDrawCallbacks[callback](PostPreDrawArgs[callback]);
 }
 
-extern int PreDrawCnt;
-extern DrawMobyCallback PreDrawCallbacks[];
-extern MobyInstance *PreDrawArgs[];
+extern int PostDrawCnt;
+extern DrawMobyCallback PostDrawCallbacks[];
+extern MobyInstance *PostDrawArgs[];
 
 void RegisterPostDraw(DrawMobyCallback draw, MobyInstance *moby)
 {
-    int slot = PreDrawCnt;
+    int slot = PostDrawCnt;
 
     if (slot < DRAW_CALLBACK_LIMIT) {
-        PreDrawCallbacks[slot] = draw;
-        PreDrawArgs[slot] = moby;
-        PreDrawCnt = slot + 1;
+        PostDrawCallbacks[slot] = draw;
+        PostDrawArgs[slot] = moby;
+        PostDrawCnt = slot + 1;
     }
 }
 
-void ExecutePreDraws(void)
+void ExecutePostDraws(void)
 {
-    for (int callback = 0; callback < PreDrawCnt; callback++)
-        PreDrawCallbacks[callback](PreDrawArgs[callback]);
+    for (int callback = 0; callback < PostDrawCnt; callback++)
+        PostDrawCallbacks[callback](PostDrawArgs[callback]);
 }
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawLameShadows);
@@ -1373,8 +1373,8 @@ int GifLoadCnt = 0;
 int EffectTexCnt = 0;
 int EffectTextureData = 0;
 int MobyFnListCnt = 0;
-int PreDrawCnt = 0;
 int PostDrawCnt = 0;
+int PreDrawCnt = 0;
 int PostPreDrawCnt = 0;
 int LameShadowCount = 0;
 int EffectTableCnt = 0;

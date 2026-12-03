@@ -86,9 +86,9 @@ struct DrawConfig {
             int mobys;
             int gif_texture_paging;
             int moby_vu1_data;
-            int post_draws;
-            int particles;
             int pre_draws;
+            int particles;
+            int post_draws;
             int hud;
             int screen_overlays;
             int aa_blur;
@@ -189,20 +189,20 @@ extern DrawMobyCallback MobyFnList[];
 extern MobyInstance *MobyFnListArgs[];
 void ExecuteRegisteredMobyFuncs(void);
 
-extern int PostDrawCnt;
-extern void (*PostDrawCallbacks[])(void *);
-extern void *PostDrawArgs[];
-void ExecutePostDraws(void);
+extern int PreDrawCnt;
+extern void (*PreDrawCallbacks[])(void *);
+extern void *PreDrawArgs[];
+void ExecutePreDraws(void);
 
 extern int PostPreDrawCnt;
 extern void (*PostPreDrawCallbacks[])(void *);
 extern void *PostPreDrawArgs[];
 void ExecutePostPreDraws(void);
 
-extern int PreDrawCnt;
-extern DrawMobyCallback PreDrawCallbacks[];
-extern MobyInstance *PreDrawArgs[];
-void ExecutePreDraws(void);
+extern int PostDrawCnt;
+extern DrawMobyCallback PostDrawCallbacks[];
+extern MobyInstance *PostDrawArgs[];
+void ExecutePostDraws(void);
 
 extern unsigned int AlphaPalette[];
 void InitAlphaPal(void);

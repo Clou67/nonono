@@ -24,9 +24,9 @@ void ResetGameCounters(void)
 {
     MobyFnListCnt = 0;
     HudSelectorSuppressed[0] = 0;
-    PostDrawCnt = 0;
-    PostPreDrawCnt = 0;
     PreDrawCnt = 0;
+    PostPreDrawCnt = 0;
+    PostDrawCnt = 0;
     LameShadowCount = 0;
     DrawSdata15F2F0 = 0;
     DrawSdata15F2F4 = 0;
