@@ -266,7 +266,7 @@ UpdateLetterBox = 0x0021B7D8; // type:func size:0x220
 DrawScreenEffect__Fv = 0x0021B9F8; // type:func size:0x180
 DrawScreenInsertEffect__FP18ScreenInsertEffect = 0x0021BB78; // type:func size:0xD8
 SetScreenClearColorPacket__Fiiii = 0x0021BC50; // type:func size:0x90
-DrawRectOverlay = 0x0021BCE0; // type:func size:0x1A8
+DrawRectOverlay__FiiiiUl = 0x0021BCE0; // type:func size:0x1A8
 DrawSprite = 0x0021BE90; // type:func size:0x184
 DrawSpriteF = 0x0021C018; // type:func size:0x230
 DrawSpriteFont = 0x0021C248; // type:func size:0x2A8
@@ -2842,3 +2842,6 @@ ShadowDepthTestPackets = 0x001BC310;
 
 WaterBaseUVs = 0x001CAFE0;
 WaterUVSelectors = 0x001CB1B0;
+
+DrawOverlayStateTag = 0x001608E0;
+DrawOverlayVertexTag = 0x001608F0;

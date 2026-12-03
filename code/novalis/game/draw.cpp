@@ -975,7 +975,45 @@ void SetScreenClearColorPacket(int red, int green, int blue, int alpha)
     vu1_bufPtr.words += 4;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawRectOverlay);
+void DrawRectOverlay(int top, int bottom, int left, int right, unsigned long color)
+{
+    vu1_bufPtr.words[0] = DMA_TAG_CNT | 5;
+    vu1_bufPtr.words[1] = 0;
+    vu1_bufPtr.words[2] = 0;
+    vu1_bufPtr.words[3] = VIF_DIRECT | 5;
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        vu1_bufPtr.words = packet + 4;
+        CopyVec4Inline((Vec4 *)vu1_bufPtr.words, (Vec4 *)DrawOverlayStateTag);
+        *(short *)(packet + 4) = 0x8001;
+    }
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        long *payload;
+        vu1_bufPtr.words = packet + 4;
+        payload = (long *)vu1_bufPtr.words;
+        payload[0] = 0x144;
+        payload[1] = color;
+    }
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        vu1_bufPtr.words = packet + 4;
+        CopyVec4Inline((Vec4 *)vu1_bufPtr.words, (Vec4 *)DrawOverlayVertexTag);
+        *(short *)(packet + 4) = 0x8004;
+    }
+    {
+        unsigned int *packet = vu1_bufPtr.words;
+        long *payload;
+        vu1_bufPtr.words = packet + 4;
+        payload = (long *)vu1_bufPtr.words;
+        payload[0] = (left * 16 + Scrn.minX - 8) | ((long)(top * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+        payload[1] = (right * 16 + Scrn.minX - 8) | ((long)(top * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+        payload[2] = (left * 16 + Scrn.minX - 8) | ((long)(bottom * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+        payload[3] = (right * 16 + Scrn.minX - 8) | ((long)(bottom * 16 + Scrn.minY - 8) << 16) | ((long)0xFFFFF0 << 32);
+    }
+    vu1_bufPtr.words = (unsigned int *)((char *)vu1_bufPtr.words + 0x20);
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", func_0021BE88);
 

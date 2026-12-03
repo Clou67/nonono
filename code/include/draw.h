@@ -244,4 +244,7 @@ void SetupVU1WorldDraw(void);
 void FastDrawMesh_VU(void);
 void DrawWorldEffectsPass(void);
 
+extern unsigned long DrawOverlayStateTag[];
+extern unsigned long DrawOverlayVertexTag[];
+
 #endif
