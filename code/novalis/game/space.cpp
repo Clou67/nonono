@@ -1083,7 +1083,6 @@ void SpaceTransition_LoadWad(void)
     int chunkIndex;
     int textureCursor;
     int sceneVariant;
-    int workspaceOffset;
 
     bootSpaceTransitionState.cutscene = SPACE_CUTSCENE_LOADING;
     bootSpaceTransitionState.timer = -1;
@@ -1201,12 +1200,11 @@ void SpaceTransition_LoadWad(void)
     FastMemSet(SceneScratchB, 0, 0x40);
 
     sceneOffsets = header->scenes;
-    workspaceOffset = vu1_bufSize - 0x60000;
+    vu1_bufSize -= 0x60000;
+    SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + vu1_bufSize;
+    SceneLoad.buffer = MemSlots.vu1_chain[1] + vu1_bufSize;
     sceneOffset = &sceneOffsets[bootSpaceTransitionState.loadingScreen];
-    SceneLoad.decodedChunk = MemSlots.vu1_chain[0] + workspaceOffset;
-    SceneLoad.buffer = MemSlots.vu1_chain[1] + workspaceOffset;
-    vu1_bufSize = workspaceOffset;
-    sceneChunk = (SceneChunkEntry *)(dataBase + sceneOffsets[bootSpaceTransitionState.loadingScreen]);
+    sceneChunk = (SceneChunkEntry *)(dataBase + *sceneOffset);
     /* The archive list is terminated by a zero size and the resident table holds 70 entries. */
     for (chunkIndex = 0; chunkIndex < 70 && sceneChunk->length != 0; chunkIndex++) {
         {
