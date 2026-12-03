@@ -936,10 +936,16 @@ int Draw_QuickSelectHud(HudEntry *entry)
 }
 
 // The rest of .sdata, after the wheel's ammo format string.
-int HudSdata15F7D0[102] __attribute__((section(".sdata"))) = {
+int HudSdata15F7D0[21] __attribute__((section(".sdata"))) = {
     0x42A00000, 0x00E0C0A0, 0x80E0C0A0, 0xFFFFFFF8, 0x0000521C, 0x0000521D, 0x0000521F, 0x0000521E,
     0x00000008, 0x00000000, 0x0000FFB0, 0x0000FFD0, 0x0000FFF0, 0x00000010, 0x0000000E, 0x00000010,
-    0xFFFFFFF0, 0x00000008, 0x00000008, 0x00000020, 0x00000014, 0x00000008, 0x00000008, 0x00E08060,
+    0xFFFFFFF0, 0x00000008, 0x00000008, 0x00000020, 0x00000014
+};
+// How many frames each stage of the bolt counter takes to open.
+int BoltHudFadeInLimit = 8;
+int BoltHudSlideInLimit = 8;
+int HudSdata15F82C = 0x00E08060;
+int HudSdata15F830[78] __attribute__((section(".sdata"))) = {
     0x80E08060, 0xFFFFFFE0, 0x00000008, 0xFFFFFFE2, 0x00000015, 0xFFFFFFE3, 0x0000000A, 0x0000000D,
     0x00006425, 0x00000000, 0x00000027, 0x00000000, 0x0000002E, 0x00000004, 0x00000002, 0x00000014,
     0x0000007F, 0x0000012C, 0x00000013, 0x00000064, 0x00000020, 0x00E08060, 0x00FFB080, 0x0020FF20,
@@ -984,7 +990,39 @@ void Hud_DrawTexQuadUV_Fixed(HudEntry *entry)
     BoltHudCounter = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", BoltHud_Update);
+void BoltHud_Update(HudEntry *entry)
+{
+    unsigned char *fadeFrames = &entry->fadeInFrames;
+    int bolts = HeroBolts;
+
+    *entry->counter = (*entry->counter + 1) % 60;
+
+    if (entry->amount != bolts) {
+        entry->amount = bolts;
+        entry->timer = FastScaleRoundInt(90);
+    }
+
+    if (FastScaleRoundInt(5) <= entry->timer) {
+        if (fadeFrames[0] < BoltHudFadeInLimit)
+            fadeFrames[0]++;
+
+        else if (fadeFrames[1] < BoltHudSlideInLimit)
+            fadeFrames[1]++;
+    }
+
+    else {
+        entry->slide = 1;
+
+        if (fadeFrames[1] != 0)
+            fadeFrames[1]--;
+
+        else if (fadeFrames[0] != 0)
+            fadeFrames[0]--;
+
+        else
+            entry->slide = -6;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_BoltCountUI);
 

@@ -207,7 +207,6 @@ FastAddRots__Fff = 0x00221FF8;
 FastVec3Dist__FP4Vec4T0 = 0x00221360;
 FastVec3AddSubLen__FP4Vec4P7BSphere = 0x002213C8;
 FastScaleVec4__FP4Vec4T0f = 0x00221240;
-BoltHud_Update__FP8HudEntry = 0x0024E908;
 Draw_BoltCountUI__FP8HudEntry = 0x0024EA00;
 Draw_PromptMsg__FP8HudEntry = 0x0024C898;
 FastArcTan__Fff = 0x002217C0;
