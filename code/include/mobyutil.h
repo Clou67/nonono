@@ -460,4 +460,6 @@ void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float a
 
 void MB_compressVector(Vec4 *vector, unsigned int *packed);
 
+void MB_StartKick(MobyInstance *moby, KickVars *kick, int animation, int flags, int frame, float direction);
+
 #endif

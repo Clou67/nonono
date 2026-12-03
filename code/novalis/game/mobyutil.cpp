@@ -1203,7 +1203,32 @@ ReactVars *MB_GetReactVars(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_MistDeathEffect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_StartKick);
+void MB_StartKick(MobyInstance *moby, KickVars *kick, int animation, int flags, int frame, float direction)
+{
+    enum { KICK_NO_COLLISION = 0x20, KICK_ANIMATION_AT_FRAME = 2, KICK_TIMEOUT = 300 };
+    kick->kickVel.x = FastAngleSinF(direction) * kick->xySpeed;
+    kick->kickVel.y = FastAngleCosF(direction) * kick->xySpeed;
+    kick->kickVel.z = kick->zSpeed;
+    kick->kickVel.w = 1.0f;
+    kick->faceAng = FastAddRots(direction, 3.1415927f);
+    kick->faceSpeed = 0.0f;
+    kick->timeout = FastScaleRoundInt(KICK_TIMEOUT);
+    kick->stage = 0;
+    kick->kickActive = 1;
+
+    TargetVars *target = MB_GetTargetVars(moby);
+
+    if (target && target->hitPoints == 0.0f) {
+        kick->flag |= KICK_NO_COLLISION;
+        moby->pCollPrims = 0;
+    }
+
+    if (kick->flag & KICK_ANIMATION_AT_FRAME)
+        MB_SetAnimationFrame(moby, animation, frame, flags, 1);
+
+    else
+        MB_SetAnimation(moby, animation, frame, flags);
+}
 
 int MB_UpdateKick(MobyInstance *moby, KickVars *motion)
 {
