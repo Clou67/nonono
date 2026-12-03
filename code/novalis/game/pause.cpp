@@ -2215,7 +2215,24 @@ int MenuCycle12_Update(MenuCycle12Widget *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuIconText_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LevelFilter_Draw);
+int LevelFilter_Draw(MenuScreen *screen)
+{
+    MenuScreen *list = PauseMenu.current->focus;
+    int level = list->data.list.items[list->data.list.selected].param.value;
+
+    FlipAndExploreTimersVU1(0);
+
+    if (level == -1)
+        FontPrintCenter(screen->width / 2, screen->height / 2 - 8, 0x80FFA888UL, msg_string(0x5019), -1);
+
+    else {
+        FontPrintCenter(screen->width / 2, screen->height / 3 - 8, 0x80FFA888UL, msg_string(LevelSelectTexts[level].descriptionText), -1);
+        FontPrintCenter(screen->width / 2, screen->height * 2 / 3 - 8, 0x80FFA888UL, msg_string(LevelSelectTexts[level].labelText), -1);
+    }
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
 
 extern char DrekDefeatSavePage[];
 extern int GoodiesMenuUnlocked;
