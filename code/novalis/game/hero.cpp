@@ -9113,7 +9113,45 @@ void Hero_MakeInvisible(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_MakeVisible);
+void Hero_MakeVisible(void)
+{
+    enum { HERO_ITEM_HIDDEN_MODE = DISABLED | UNK_40 };
+    Hero.ratchetMoby->modeBits &= ~DISABLED;
+
+    for (int slot = 0; slot < 7; slot++) {
+        HeroState *slotView = (HeroState *)((char *)&Hero + slot * sizeof(HeroItemSlot));
+
+        if (slotView->items[0].moby)
+            slotView->items[0].moby->modeBits &= ~DISABLED;
+
+        if (slotView->items[0].moby2)
+            slotView->items[0].moby2->modeBits &= ~DISABLED;
+    }
+
+    if (Hero.items[3].moby3)
+        Hero.items[3].moby3->modeBits &= ~DISABLED;
+
+    if (Hero.type == HERO_TYPE_CLANK) {
+        if (Hero.clankGlowMoby)
+            Hero.clankGlowMoby->modeBits &= ~DISABLED;
+    }
+
+    if (Hero.hasClank) {
+        if (Hero.items[3].moby)
+            Hero.items[3].moby->modeBits |= HERO_ITEM_HIDDEN_MODE;
+
+        if (Hero.items[3].moby2)
+            Hero.items[3].moby2->modeBits |= HERO_ITEM_HIDDEN_MODE;
+
+        if (Hero.items[3].moby3)
+            Hero.items[3].moby3->modeBits |= HERO_ITEM_HIDDEN_MODE;
+    }
+
+    if ((Hero.inSpecialMoveState && Hero.items[0].itemId == ITEM_WRENCH) || Hero.handItemHidden) {
+        if (Hero.items[0].moby)
+            Hero.items[0].moby->modeBits |= HERO_ITEM_HIDDEN_MODE;
+    }
+}
 
 enum { HERO_MOBY_HIDDEN = 1 };
 

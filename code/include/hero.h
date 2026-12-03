@@ -1181,4 +1181,6 @@ void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int relative, float below, float 
 
 int Hero_ResolveCollision(int attempt);
 
+void Hero_MakeVisible(void);
+
 #endif
