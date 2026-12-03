@@ -830,7 +830,53 @@ void Hero_SpawnWaterDrops(int resetRange, int interval)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterBubbles);
+void Hero_SpawnWaterBubbles(int count, int mode)
+{
+    Vec4 position;
+    Vec4 velocity;
+    int index;
+    HeroState *hero;
+
+    for (index = 0; index < count; index++) {
+        hero = &Hero;
+
+        if (mode == 0) {
+            position.x = hero->position.x + MB_randRangeFloat(-0.1f, 0.1f);
+            position.y = hero->position.y + MB_randRangeFloat(-0.1f, 0.1f);
+            position.z = hero->position.z + MB_randRangeFloat(-0.5f, 0.1f);
+        }
+
+        else if (mode == 1) {
+            if ((index & 1) == 0)
+                MB_GetBonePos(hero->moby, 0, &position);
+
+            else
+                MB_GetBonePos(hero->moby, 0xE, &position);
+        }
+
+        else if (mode == 2) {
+            if ((index & 1) == 0)
+                MB_GetBonePos(hero->moby, 0x17, &position);
+
+            else
+                MB_GetBonePos(hero->moby, 0x16, &position);
+        }
+
+        CopyVec4Inline(&velocity, &hero->displacement);
+
+        if (hero->state == 0x34)
+            FastVec3Scale(&velocity, &velocity, 1.15f);
+
+        else
+            FastVec3Scale(&velocity, &velocity, 0.7f);
+
+        velocity.x += MB_randRangeFloat(frameTime * -0.4f, frameTime * 0.4f);
+        velocity.y += MB_randRangeFloat(frameTime * -0.4f, frameTime * 0.4f);
+        velocity.z += MB_randRangeFloat(-frameTime, frameTime * 0.0f);
+
+        SpawnPart_034(&position, (Vec3 *)&velocity, MB_randRangeFloat(4200.0f, 7350.0f), -1.0f);
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterSplash);
 
