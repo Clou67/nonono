@@ -632,7 +632,55 @@ int DrawOxygenMeter(HudEntry *entry)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudBubbles_Init);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Moby185Hud_Update);
+// Moves every other oxygen bubble each frame, bouncing it off the edges of the meter; the meter is
+// narrower for the bubbles that are drawn smaller.
+void Moby185Hud_Update(HudEntry *entry)
+{
+    HudEntry_UpdateCounterSlide(entry);
+
+    OxygenBubble *bubble = &OxygenBubbles[gsFrame % 2];
+    int index = gsFrame % 2;
+
+    for (; index < OXYGEN_BUBBLE_COUNT; index += 2, bubble += 2) {
+        float size;
+        if (index < 10)
+            size = OxygenBubbleSizeLarge;
+
+        else if (index < 30)
+            size = OxygenBubbleSizeMedium;
+
+        else
+            size = OxygenBubbleSizeSmall;
+
+        float limitX = size - 17.0f;
+        float limitY = size - 116.0f;
+        float negativeLimitX = -limitX;
+        float negativeLimitY = -limitY;
+
+        bubble->x += bubble->velocityX;
+        bubble->y += bubble->velocityY;
+
+        if (bubble->x < limitX) {
+            bubble->x = limitX;
+            bubble->velocityX = -bubble->velocityX;
+        }
+
+        if (negativeLimitX < bubble->x) {
+            bubble->x = negativeLimitX;
+            bubble->velocityX = -bubble->velocityX;
+        }
+
+        if (bubble->y < limitY) {
+            bubble->y = limitY;
+            bubble->velocityY = -bubble->velocityY;
+        }
+
+        if (negativeLimitY < bubble->y) {
+            bubble->y = negativeLimitY;
+            bubble->velocityY = -bubble->velocityY;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_Moby185Meter);
 
