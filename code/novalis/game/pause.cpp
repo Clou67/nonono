@@ -2218,7 +2218,27 @@ void MenuHero_MobyUpdateE(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateF);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Menu_CreateMoby);
+MobyInstance *Menu_CreateMoby(int oClass)
+{
+    if ((unsigned char)MobyClassLookup[oClass] == 0xFF)
+        return 0;
+
+    MobyInstance *moby = CreateMoby(oClass);
+
+    if (moby != 0) {
+        moby->updateDistance = 0xFF;
+        moby->drawDistance = 0xFF;
+        moby->state = 0;
+        moby->drawn = 1;
+        PostUpdateMoby(moby);
+        SetMobyLights(moby, 0x202020, 14, 14, 0);
+
+        if (moby->pClass->metalCount != 0)
+            moby->metal = 0x18;
+    }
+
+    return moby;
+}
 
 MobyInstance *Menu_DeleteMoby(MobyInstance *moby)
 {
