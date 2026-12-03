@@ -2,6 +2,7 @@
 #define MOBYUPDATE_H
 
 struct MobyInstance;
+struct Vec4;
 
 // The per-class callbacks a moby class can override. RC1 has six where DL's
 // mobyfuncs has eight; the signatures are read off the asm and unconfirmed.
@@ -36,5 +37,7 @@ void FUN_00309bf8(MobyInstance *moby);
 void UpdateMoby_1225(MobyInstance *moby);
 
 void UpdateMoby_607(MobyInstance *moby);
+
+MobyInstance *SpawnMoby_1007(Vec4 *position);
 
 #endif
