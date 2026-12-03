@@ -89,4 +89,6 @@ void RefreshLevelMissionStatus(void);
 void BuildGifTextureDma(void);
 unsigned long QueuePifLoad(int width, int height, char *palette, char *pixels, int clutVram, int vram);
 
+void Map_DecompressMapImage_Raw(unsigned char *out, unsigned char *data);
+
 #endif

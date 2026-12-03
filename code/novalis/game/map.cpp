@@ -909,7 +909,6 @@ void map_SaveRevealMask(char *mask)
 
 enum { MAP_IMAGE_RLE = 1 };
 void Map_DecompressMapImage_Rle(unsigned char *out, unsigned char *data, int layer);
-void Map_DecompressMapImage_Raw(unsigned char *out, unsigned char *data);
 
 void Map_DecompressMapImage(unsigned char *out, unsigned char *data, int layer)
 {
@@ -924,7 +923,60 @@ void Map_DecompressMapImage(unsigned char *out, unsigned char *data, int layer)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DecompressMapImage_Rle);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DecompressMapImage_Raw);
+void Map_DecompressMapImage_Raw(unsigned char *out, unsigned char *data)
+{
+    unsigned int masks[256];
+    unsigned int rowWords[16];
+    int value = 0;
+    unsigned int *word;
+    int column;
+    int row;
+
+    for (; value < 256; value++) {
+        masks[value] = 0;
+        if (value & 0x1)
+            masks[value] = 0xF;
+
+        if (value & 0x2)
+            masks[value] |= 0xF0;
+
+        if (value & 0x4)
+            masks[value] |= 0xF00;
+
+        if (value & 0x8)
+            masks[value] |= 0xF000;
+
+        if (value & 0x10)
+            masks[value] |= 0xF0000;
+
+        if (value & 0x20)
+            masks[value] |= 0xF00000;
+
+        if (value & 0x40)
+            masks[value] |= 0xF000000;
+
+        if (value & 0x80)
+            masks[value] |= 0xF0000000;
+
+    }
+    for (row = 0; row < 128; row++) {
+        word = rowWords;
+        for (column = 0; column < 16; column++) {
+            *word = masks[*data];
+            word++;
+            data++;
+        }
+        FastMemCopy16(out, rowWords, 64);
+        out += 64;
+        FastMemCopy16(out, rowWords, 64);
+        out += 64;
+        FastMemCopy16(out, rowWords, 64);
+        out += 64;
+        FastMemCopy16(out, rowWords, 64);
+        out += 64;
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", func_0025E3D8);
 
