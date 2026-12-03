@@ -1095,6 +1095,7 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateOverlay
 
 AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int slot);
 void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
+void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int seq, int frame, int frames, int update);
 
 // Joint frame buffers of the gadget arm layers: two frames of 0x400 bytes per layer.
 extern unsigned char HeroGadgetLayerFrames[0x1000];
@@ -1179,7 +1180,7 @@ void Hero_UpdateGadgetAnimLayers(void)
             heroMoby = owner->moby;
             sequenceChanged = heroMoby->updateId != heroMoby->animationId;
 
-            if (owner->heldItemAnimMoby[0] != 0 && owner->armLayerFade == 0)
+            if (owner->heldItemAnimLayer[0] != 0 && owner->armLayerFade == 0)
                 Delt(layer->weight, 0.0f, transStepScale * 0.1f);
 
             else if (layer->fadingOut == 0)
@@ -1334,7 +1335,45 @@ void Hero_UpdateGadgetAnimLayers(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_UpdateWeaponReadyAnim);
+void Hero_UpdateWeaponReadyAnim(int previous, int current)
+{
+    if (Hero.type != 0)
+        return;
+
+    if (!Hero.itemAnimActive)
+        return;
+
+    if (!Hero.weaponUp)
+        return;
+
+    if (previous != 0)
+        return;
+
+    if (current == 0)
+        return;
+
+    int item = Hero_GetGadgetMoby(0);
+    int animation = Gadgets[item].readyAnimation;
+    if (animation == -1)
+        return;
+
+    for (int i = 0; i < 2; i++) {
+        if (Hero.heldItemAnimLayer[i] != 0)
+            continue;
+
+        if (i == 1 && Hero.heldItemAnimations != 2)
+            break;
+
+        AnimLayer *layer = MB_AllocAnimLayer(Hero.moby, HeroGadgetLayerSlots[i]);
+        Hero.heldItemAnimLayer[i] = layer;
+        if (layer) {
+            Hero.armLayerFade = 0;
+            layer->weight = 0.0f;
+            MB_StartAnimLayer(Hero.moby, layer, animation, 0, FastScaleRoundInt(15), 1);
+            layer->speed = 1.0f;
+        }
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlayFiringAnim);
 
@@ -1342,7 +1381,7 @@ void Hero_PlayBackpackIdle(void)
 {
     HeroState *hero = &Hero;
     if (hero->itemAnimActive) {
-        if (hero->heldItemAnimMoby[0])
+        if (hero->heldItemAnimLayer[0])
             hero->armLayerFade = 1;
 
         else if (hero->state == HERO_STATE_IDLE) {
@@ -7122,7 +7161,7 @@ int Hero_CheckGadgetReady(void)
 
     Hero_TransAnim(animation, 0, (float)FastScaleRoundInt(11));
 
-    if (hero->heldItemAnimMoby[0])
+    if (hero->heldItemAnimLayer[0])
         hero->armLayerFade = 1;
 
     hero->itemHoldAnim = animation;
@@ -7336,7 +7375,7 @@ void Hero_Transitions(void)
                             int keepHoldAnimation = 0;
 
                             if (Hero.itemAnimActive != 0 && Hero.weaponUp != 0) {
-                                if (Hero.moby->animationId == Hero.itemHoldAnim || Hero.heldItemAnimMoby[0] != 0)
+                                if (Hero.moby->animationId == Hero.itemHoldAnim || Hero.heldItemAnimLayer[0] != 0)
                                     keepHoldAnimation = 1;
                             }
 
@@ -7373,7 +7412,7 @@ void Hero_Transitions(void)
                             int gadgetAnimation = Gadgets[gadgetItem].animation;
 
                             if (Hero.moby->animationId != gadgetAnimation) {
-                                if (Hero.heldItemAnimMoby[0] != 0)
+                                if (Hero.heldItemAnimLayer[0] != 0)
                                     Hero.armLayerFade = 1;
 
                                 Hero.itemHoldAnim = gadgetAnimation;

@@ -490,7 +490,7 @@ void MB_UpdateAnimLayer(MobyInstance *moby, AnimLayer *layer)
     MB_BlendJointFrames(layer);
 }
 
-void MB_StartAnimLayer(MobyInstance* pMoby, AnimLayer* layer, signed char seq, signed char frame, int frames, int update)
+void MB_StartAnimLayer(MobyInstance* pMoby, AnimLayer* layer, int seq, int frame, int frames, int update)
 {
     layer->prevSeq = pMoby->animationId;
     layer->prevFrame = pMoby->animationFrame;

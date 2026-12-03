@@ -595,7 +595,8 @@ struct GadgetModelEntry {
     int animationCount;         // 0x18
     char unk_1C[8];
     int animation;              // 0x24
-    char unk_28[0x10];
+    int readyAnimation;         // 0x28: the animation the arms play while the item is ready
+    char unk_2C[0xC];
     unsigned short icon;        // 0x38
     char unk_3A[6];
     short weaponNameText;       // 0x40
