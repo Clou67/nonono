@@ -154,7 +154,9 @@ struct HeroState {
     short edgeStop;
     short splineWallHitTimer;
     short magnetWalkTimer;
-    char unk1FA[0x26];
+    char unk1FA[0x6];
+    Vec4 wallContactNormal;
+    char unk210[0x10];
     float collTop;
     float collBottom;
     float collTopTarget;

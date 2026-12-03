@@ -1992,7 +1992,38 @@ void Hero_ThrustToMotionFwd(float angle)
     CopyVec4Inline(&Hero.velocity, &velocity);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_WallSloopMotion);
+void Hero_WallSloopMotion(void)
+{
+    if (Hero.framesNotGrounded == 0)
+        return;
+
+    if (!(Hero.groundDist < 0.15f))
+        return;
+
+    if (!(0.0f < Hero.displacement.z))
+        return;
+
+    if (Hero.wallHit == 0)
+        return;
+
+    if (!(0.0f < Hero.wallContactNormal.z))
+        return;
+
+    if (!(0.87266463f <= FastArcTan(Hero.wallContactNormal.z, FastVec3Length((float *)&Hero.wallContactNormal))))
+        return;
+
+    Vec4 inward;
+    CopyVec4Inline(&inward, &Hero.wallContactNormal);
+    inward.z = 0.0f;
+    sceVu0Normalize((float *)&inward, (float *)&inward);
+    float pushIn = -Hero.velocity.x * inward.x - Hero.velocity.y * inward.y;
+    if (0.0f < pushIn) {
+        FastVec3Scale(&inward, &inward, pushIn);
+        FastVec3Add(&Hero.velocity, &Hero.velocity, &inward);
+        float drag = frameTimeSq * 54.0f;
+        Hero.velocity.z -= drag + drag;
+    }
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_KneeBumpMotion);
 
