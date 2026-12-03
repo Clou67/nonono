@@ -2098,7 +2098,25 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollis
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", func_00233D04);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ResolveCollisionWithHistory);
+void Hero_ResolveCollisionWithHistory(void)
+{
+    enum { HERO_COLLISION_ATTEMPTS = 16, HERO_POSITION_HISTORY_COUNT = 32, HERO_COLLISION_RESOLVED = 1 };
+
+    int attempt = 0;
+
+    do {
+        if (Hero_ResolveCollision(attempt) == HERO_COLLISION_RESOLVED)
+            return;
+
+        if (Hero.posHistoryCount >= 2) {
+            Hero.posHistoryCount--;
+            Hero.posHistoryIdx = (Hero.posHistoryIdx + HERO_POSITION_HISTORY_COUNT - 1) % HERO_POSITION_HISTORY_COUNT;
+        }
+
+        CopyVec4Inline(&Hero.position, &Hero.posHistory[Hero.posHistoryIdx]);
+        attempt++;
+    } while (attempt < HERO_COLLISION_ATTEMPTS);
+}
 
 void Hero_ApplyMotion(void)
 {

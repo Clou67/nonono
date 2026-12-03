@@ -1179,4 +1179,6 @@ void Hero_ApplyRootMotionDelta(Vec4 *source, float pitch, float yaw, float roll)
 
 void Hero_GetGroundRay(Vec4 *end, Vec4 *start, int relative, float below, float above);
 
+int Hero_ResolveCollision(int attempt);
+
 #endif
