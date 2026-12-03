@@ -393,7 +393,39 @@ void UpdateViewContext(void)
     CopyVec4Inline(&shrub_near_setup_consts.hvdf, &VC.hvdf);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetUserViewContext);
+void SetUserViewContext(int32_t width, int32_t height, float fov, float fogNearDist, float fogFarDist, float fogNearIntensity, float fogFarIntensity)
+{
+    int32_t halfWidth = width >> 1;
+    int32_t halfHeight = height >> 1;
+
+    Scrn.paramX = width;
+    Scrn.paramY = height;
+    Scrn.halfX = halfWidth;
+    Scrn.halfY = halfHeight;
+    Scrn.minX = (0x800 - halfWidth) << 4;
+    Scrn.minY = (0x800 - halfHeight) << 4;
+    Scrn.maxX = (halfWidth + 0x800) << 4;
+    Scrn.maxY = (halfHeight + 0x800) << 4;
+
+    VC.xratio = fov;
+    VC.nearClip = 32.0f;
+    VC.farClip = 524288.0f;
+
+    VC.xpix = FastIntToFloat(width) * 0.5f;
+    float ypix = FastIntToFloat(height) * 0.5f;
+    VC.ypix = ypix;
+
+    VC.xclip = VC.xpix * 4.0f;
+    VC.yclip = ypix * 4.0f;
+
+    VC.fogNearDist = fogNearDist;
+    VC.fogFarDist = fogFarDist;
+    VC.fogNearIntensity = fogNearIntensity;
+    VC.fogFarIntensity = fogFarIntensity;
+
+    UpdateViewContext();
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetPalMode);
 

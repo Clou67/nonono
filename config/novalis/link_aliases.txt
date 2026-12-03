@@ -857,7 +857,6 @@ DrawCrosshairSprite__FP15TargetCrosshairff = 0x0020F838;
 Map_RevealAroundPos__FPc = 0x0025E3E0;
 FastCharScan__FPciiPUc = 0x00222328;
 MenuHero_SetupMobyList__Fv = 0x0029A3C0;
-SetUserViewContext__Fiifffff = 0x00219BA0;
 mode_cinematicInit__Fv = 0x002AD2B8;
 Hero_UpdateGadgetMobys__Fv = 0x0022FEC0;
 Hero_UpdateGadgetSlots__Fv = 0x00231088;
