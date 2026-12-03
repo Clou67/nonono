@@ -1175,4 +1175,6 @@ void Hero_ThrustToMotionFwd(float angle);
 
 float Hero_GetLoopedAnimFrame(float *frames, int count);
 
+void Hero_ApplyRootMotionDelta(Vec4 *source, float pitch, float yaw, float roll);
+
 #endif

@@ -541,7 +541,25 @@ float Hero_GetLoopedAnimFrame(float *frames, int count)
  return fraction * frames[frame] + (Hero.animFrameWindow - fraction) * frames[previous];
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_ApplyRootMotionDelta);
+void Hero_ApplyRootMotionDelta(Vec4 *source, float pitch, float yaw, float roll)
+{
+    Vec4 point;
+    Vec4 before, after, delta;
+    Mtx4 rotation, turn;
+    Vec4 angles;
+    CopyVec4(&point, source);
+    FastEulerToMtx1(&rotation, &Hero.rotation);
+    FastTransformVec4(&before, &point, &rotation);
+    angles.x = pitch;
+    angles.y = yaw;
+    angles.z = roll;
+    FastEulerToMtx1(&turn, &angles);
+    FastMtxTransform(&rotation, &rotation, &turn);
+    FastTransformVec4(&after, &point, &rotation);
+    FastSubVec3(&delta, &before, &after);
+    FastVec3Add(&Hero.position, &Hero.position, &delta);
+    MB_GetOrientationMtx(&rotation, &Hero.rotation);
+}
 
 void FastVecZero(Vec4 *vector);
 void Hero_ApplyRootMotionDelta(Vec4 *out, float x, float y, float z);
