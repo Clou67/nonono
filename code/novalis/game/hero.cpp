@@ -2165,7 +2165,23 @@ void Hero_ApplyFriction(float friction)
         FastVecZero(momentum);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_PlaySound);
+int Hero_PlaySound(int soundId, int flags)
+{
+    if (Hero.type == HERO_TYPE_HOLOGUISE) {
+        MobyInstance *soundMoby = Hero.ratchetMoby;
+
+        if (soundMoby != 0) {
+            CopyVec4Inline(&soundMoby->pos, &Hero.position);
+
+            return sound_PlayMobySound(soundId, flags, soundMoby);
+        }
+    }
+
+    else
+        return sound_PlayMobySound(soundId, flags, Hero.moby);
+
+    return -1;
+}
 
 enum { HERO_LOOP_SOUND_FLAGS = 4 };
 int sound_PlayMobySound(int soundId, int flags, MobyInstance *moby);
