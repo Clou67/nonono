@@ -2,6 +2,7 @@
 #include "camera.h"
 #include "fastfunc.h"
 #include "sound.h"
+#include "music.h"
 #include "vuchain.h"
 #include "initlevel.h"
 #include "collision.h"
@@ -79,7 +80,44 @@ int sound_GetPan(int channel, Vec4 *position, Mtx4 *listenerMatrix)
     return FastFloatToInt(-FastArcTan(relativePosition.x, relativePosition.y) * 180.0f * panScale * 0.31830987f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Init);
+void sound_Init(void)
+{
+    for (int index = 0; index < 4; index++)
+        ZeroVec4Inline(&audioState.cam_history[index]);
+
+    audioState.cam_history_pos = 0;
+    audioState.load_busy = 0;
+    int voice = (int)&audioState;
+    int end = voice + sizeof(SoundVoice) * 30;
+    do {
+        SoundVoiceWindow *window = (SoundVoiceWindow *)voice;
+        window->voice.handle = 0;
+        window->voice.status = 0;
+        voice += sizeof(SoundVoice);
+    } while (voice < end);
+
+    snd_StartSoundSystem();
+    snd_SetPlaybackMode(SoundPlaybackMode == 0);
+    snd_SetMixerMode(0, 1);
+    snd_PreAllocReverbWorkArea(2, 4);
+    snd_SetGroupVoiceRange(1, 0x18, 0x2F);
+    snd_SetGroupVoiceRange(2, 0x18, 0x2F);
+    snd_SetGroupVoiceRange(4, 0x18, 0x2F);
+    int volume = SoundVolumeSetting;
+    audioState.group_volume[0] = volume * 8 / 10;
+    audioState.group_volume[1] = MusicVolumeSetting;
+    audioState.group_volume[2] = volume * 8 / 10;
+    audioState.group_volume[3] = volume * 7 / 10;
+    audioState.group_volume[4] = volume * 7 / 10;
+    audioState.group_volume[5] = volume;
+    music_Init();
+    snd_SetMasterVolume(0, audioState.group_volume[0]);
+    snd_SetMasterVolume(1, audioState.group_volume[1]);
+    snd_SetMasterVolume(2, audioState.group_volume[2]);
+    snd_SetMasterVolume(3, audioState.group_volume[3]);
+    snd_SetMasterVolume(4, audioState.group_volume[4]);
+    snd_SetMasterVolume(5, audioState.group_volume[5]);
+}
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/sound", sound_Update);
 

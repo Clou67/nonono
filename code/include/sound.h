@@ -98,6 +98,15 @@ struct SoundVoiceWindow {
 };
 
 extern SoundAudioState audioState;
+// The sound options: the stereo/mono choice and the music and sound effect sliders.
+extern int SoundPlaybackMode;
+extern int MusicVolumeSetting;
+extern int SoundVolumeSetting;
+extern "C" void snd_StartSoundSystem(void);
+extern "C" void snd_SetPlaybackMode(int mode);
+extern "C" void snd_SetMixerMode(int mode, int enable);
+extern "C" void snd_PreAllocReverbWorkArea(int cores, int size);
+extern "C" void snd_SetGroupVoiceRange(int group, int first, int last);
 char sound_Update(void);
 void sound_SetupAmbientFunctions(SoundInstance *sound);
 int sound_LevelPlay(int entry, int flags, int owner);
