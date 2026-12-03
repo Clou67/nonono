@@ -9270,7 +9270,46 @@ notFound:
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransBackpackAnim);
+void Hero_TransBackpackAnim(int animation, int frame, float blendFrames)
+{
+    if (Hero.items[3].state != 2)
+        return;
+
+    MobyInstance *backpack = Hero.items[3].moby;
+    MobyInstance *backpackExtra = Hero.items[3].moby2;
+    if (backpack == 0 || backpackExtra == 0)
+        return;
+
+    int first;
+    int second;
+    if (Hero_GetBackpackAnim(animation, &first, &second) != 0 && animation != 0) {
+        if (backpack->animationId == first)
+            return;
+
+        MB_SetAnimation(backpack, first, frame, (int)blendFrames);
+        MB_SetAnimation(backpackExtra, second, frame, (int)blendFrames);
+        return;
+    }
+
+    int allowed = 1;
+    if (Hero.stateType == 0 && Hero_GetBackpackAnimTable(backpack->animationId, &animation) != 0) {
+        if (animation == 0)
+            allowed = 0;
+    }
+
+    if (!allowed)
+        return;
+
+    int blend = FastScaleRoundInt(7);
+    if (Hero.prevState == 8 && Hero_GetGadgetMoby(3) == ITEM_HELI_PACK)
+        blend = FastScaleRoundInt(19);
+
+    if (backpack->animationId != 1)
+        MB_SetAnimation(backpack, 1, 0, blend);
+
+    if (backpackExtra->animationId != 1)
+        MB_SetAnimation(backpackExtra, 1, 0, blend);
+}
 
 int Hero_GetBackpackAnim(int animation, int *first, int *second)
 {
