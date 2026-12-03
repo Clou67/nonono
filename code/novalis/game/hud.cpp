@@ -34,7 +34,7 @@ int32_t HudSdata15F730[8] __attribute__((section(".sdata"))) = {
 float OxygenBubbleSizeLarge = 6.0f;
 float OxygenBubbleSizeMedium = 4.5f;
 float OxygenBubbleSizeSmall = 3.0f;
-int32_t HudSdata15F75C = 6;
+int32_t OxygenBubbleBands = 6;
 int32_t OxygenMeterWidth = 42;
 int32_t OxygenMeterHeight = 192;
 float OxygenMeterScaleX = 0.5f;
@@ -670,7 +670,39 @@ int32_t DrawOxygenMeter(HudEntry *entry)
     return entry->width;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudBubbles_Init);
+void HudBubbles_Init(HudEntry *entry)
+{
+    int32_t index;
+    float margin;
+    float low;
+    float band;
+    float high;
+    int32_t bands;
+
+    HudEntry_InitCounter(entry);
+    for (index = 0; index < OXYGEN_BUBBLE_COUNT; index++) {
+        margin = OxygenBubbleSizeLarge;
+        if (index >= 10) {
+            margin = OxygenBubbleSizeMedium;
+            if (index >= 20)
+                margin = OxygenBubbleSizeSmall;
+        }
+
+        bands = OxygenBubbleBands;
+        band = (232.0f - (margin + margin)) / (float)bands;
+        low = (margin - 116.0f) + (float)(index % bands) * band;
+        high = low + band;
+        OxygenBubbles[index].x = MB_randRangeFloat(margin - 17.0f, 17.0f - margin);
+        OxygenBubbles[index].y = MB_randRangeFloat(low, high);
+        OxygenBubbles[index].velocityX = MB_randRangeFloat(-0.4f, 0.4f);
+        OxygenBubbles[index].velocityY = MB_randRangeFloat(-0.6f, 0.6f);
+        OxygenBubbles[index].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
+        OxygenBubbles[index].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
+        OxygenBubbles[index].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
+        OxygenBubbles[index].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
+    }
+}
+
 
 // Moves every other oxygen bubble each frame, bouncing it off the edges of the meter; the meter is
 // narrower for the bubbles that are drawn smaller.

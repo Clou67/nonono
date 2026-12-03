@@ -341,3 +341,5 @@ extern OxygenBubble OxygenBubbles[OXYGEN_BUBBLE_COUNT];
 
 
 void OxygenHud_Update(HudEntry *entry);
+
+void HudBubbles_Init(HudEntry *entry);
