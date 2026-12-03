@@ -32,7 +32,7 @@ int HeroGadgetLayerSlots[2] = {12, 13};
 int HeroSdata15F6A8[2] __attribute__((section(".sdata"))) = {7, 8};
 int HeroSdata15F6B0 __attribute__((section(".sdata"))) = 10;
 int HeroSdata15F6B4 __attribute__((section(".sdata"))) = -1;
-HeroBackpackAnim HeroSdata15F6B8[6] __attribute__((section(".sdata"))) = {
+HeroBackpackAnim HeroBackpackAnimsHydro[6] __attribute__((section(".sdata"))) = {
     {101, 3, 16}, {101, 4, 17}, {-1, 0, 0}, {0, 0, 0}, {0, 0, 0}, {1, 0, 0}
 };
 int HeroSdata15F6D0[2] __attribute__((section(".sdata"))) = {5, 0};
@@ -8883,7 +8883,7 @@ int Hero_GetBackpackAnimTable(int key, int *outAnimation)
     else {
         int hydro = Hero_GetGadgetMoby(3) ^ ITEM_HYDRO_PACK;
 
-        anim = HeroSdata15F6B8;
+        anim = HeroBackpackAnimsHydro;
         if (hydro != 0)
             anim = 0;
     }
@@ -8909,7 +8909,44 @@ notFound:
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_TransBackpackAnim);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero", Hero_GetBackpackAnim);
+int Hero_GetBackpackAnim(int animation, int *first, int *second)
+{
+    int choices[20];
+    int count = 0;
+    int heroAnimation = Hero_GetAnim(animation);
+    HeroBackpackAnim *table;
+
+    if (Hero_GetGadgetMoby(3) == ITEM_HELI_PACK)
+        table = HeroBackpackAnimsHeli;
+
+    else if (Hero_GetGadgetMoby(3) == ITEM_THRUSTER_PACK)
+        table = HeroBackpackAnimsThruster;
+
+    else {
+        table = HeroBackpackAnimsHydro;
+
+        if (Hero_GetGadgetMoby(3) != ITEM_HYDRO_PACK)
+            table = 0;
+    }
+
+    if (table) {
+        for (int index = 0; table[index].animation != -1; index++) {
+            if (heroAnimation == table[index].animation)
+                choices[count++] = index;
+        }
+    }
+
+    if (count) {
+        int choice = MB_randRange(0, count - 1);
+        int index = choices[choice];
+        *first = table[index].key;
+        *second = table[index].unk3;
+        return 1;
+    }
+
+    *first = 1;
+    return 0;
+}
 
 void Hero_SyncBackpackAnimSpeed(void)
 {
