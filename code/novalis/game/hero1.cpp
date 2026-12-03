@@ -756,7 +756,47 @@ void Hero_SpawnWaterRings(int resetRange, int interval)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterWake);
+void Hero_SpawnWaterWake(int resetRange, int interval)
+{
+    Vec4 velocity;
+    Vec4 position;
+    float angle;
+    int side;
+    HeroState *hero;
+
+    if (interval < ++Hero.waterWakeTimer) {
+        for (side = 0; side < 2; side++) {
+            if (side == 0)
+                angle = FastAddRots(Hero.rotation.z, 0.785398f);
+
+            else
+                angle = FastSubRots(Hero.rotation.z, 0.785398f);
+
+            hero = &Hero;
+            velocity.x = FastAngleSinF(angle) * (frameTime * 0.6f);
+            velocity.y = FastAngleCosF(angle) * (frameTime * 0.6f);
+            velocity.z = 0.0f;
+            position.x = hero->position.x + velocity.x * 18.0f;
+            position.y = hero->position.y + velocity.y * 18.0f;
+            position.z = hero->waterHeight;
+            velocity.x -= FastAngleSinF(hero->rotation.z) * (frameTime * 1.5f);
+            velocity.y -= FastAngleCosF(hero->rotation.z) * (frameTime * 1.5f);
+
+            float scale = MB_randRangeFloat(0.4f, 0.5f);
+            float speed = -2.0f;
+            if (side == 0)
+                speed = 2.0f;
+
+            SpawnPart_046(&position, &velocity, (int)&hero->waterHeight, scale, speed);
+
+            if (resetRange)
+                hero->waterWakeTimer = MB_randInt(resetRange);
+
+            else
+                hero->waterWakeTimer = 0;
+        }
+    }
+}
 
 void Hero_SpawnWaterDrops(int resetRange, int interval)
 {
