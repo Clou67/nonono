@@ -1180,7 +1180,27 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024EE00);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_MetalDetectorHud);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Hud_DrawTextBox);
+void Hud_DrawFlatOverlay(int frame, int x, int y, int width, int height, int alpha);
+
+int Hud_DrawTextBox(HudEntry *entry)
+{
+    int x = entry->baseX;
+    int y = entry->baseY;
+
+    entry->width = 0x100;
+    entry->height = 0x40;
+
+    HudEntry_ApplyAlignment(entry, &x, &y);
+    HudEntry_GetSlideOffset(entry, &x, &y, entry->slide, 0);
+
+    int fillWidth = entry->amount * 0xDD / entry->maximum + 0x1B;
+
+    Hud_DrawFlatOverlay(HudTex_GetFrame(0x7558, 1), x, y, fillWidth, 0x40, 0x80);
+    Hud_DrawTexQuad(HudTex_GetFrame(0x7558, 0), x, y, 0x100, 0x40, 0x80);
+    Hud_DrawTexQuad(HudTex_GetFrame(0x7558, 2), x, y, 0x20, 0x20, Hero.unk1636 ? 0x80 : 0);
+
+    return entry->width;
+}
 
 void HudEntry_RoundFixed(HudEntry *entry)
 {

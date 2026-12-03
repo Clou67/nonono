@@ -412,7 +412,9 @@ struct HeroState {
     float bodyGlowPhase;         // 0x1628: phase of the hero moby's colour pulse
     char unk162C[4];
     int giantClankHealth;
-    char unk1634[0xC];
+    char unk1634[2];
+    short unk1636; // nonzero shows the icon of the hud text box
+    char unk1638[8];
     Vec4 targetPose;
     int stateEntryOption;
     char unk1654[0x1C];
