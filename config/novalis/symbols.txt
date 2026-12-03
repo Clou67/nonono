@@ -2476,7 +2476,6 @@ ShipRatchetOffsets = 0x001BE200; // size:0x30
 ShipClankOffsets = 0x001BE230; // size:0x30
 
 WindState = 0x001CBC40; // size:0x20
-SpaceUnloadBankFormat = 0x0020A488; // size:0x1C
 
 SpaceQuadBase = 0x001605A0; // size:0x10
 SpaceQuadOffset = 0x001605B0; // size:0x10

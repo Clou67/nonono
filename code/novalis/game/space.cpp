@@ -902,7 +902,28 @@ void UpdateSpace(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", space_DefaultDraw);
+void space_DefaultDraw(void)
+{
+    if (CutscenePlaying)
+        return;
+
+    switch (bootSpaceTransitionState.cutscene) {
+    case SPACE_CUTSCENE_TAKEOFF:
+    case SPACE_CUTSCENE_ARRIVAL:
+        ((void (*)(void))SetupDefaultDrawMovie)(); // retail passes no argument
+        break;
+
+    case SPACE_CUTSCENE_FLIGHT:
+    case 7:
+        RenderFlags = RENDER_SKY | RENDER_TFRAGS | RENDER_TIES | RENDER_SHRUBS | RENDER_MOBYS | RENDER_EFFECTS | RENDER_SCREEN_OVERLAYS;
+        DefaultDraw();
+        break;
+
+    case SPACE_CUTSCENE_LOADING:
+        TransitionDraw_Space();
+        break;
+    }
+}
 
 void SpaceTransition_LoadWad(void)
 {
@@ -1290,7 +1311,7 @@ void DoSpaceTransition(void)
     if (LevelSounds != 0) {
         snd_UnloadBank(LevelSounds->bank_index);
         snd_ResolveBankXREFS();
-        printf_stub(SpaceUnloadBankFormat, LevelSounds->bank_index);
+        printf_stub("unloaded sound bank %#010x\n", LevelSounds->bank_index);
     }
 
     levelSoundBank = 0;

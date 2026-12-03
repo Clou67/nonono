@@ -117,6 +117,8 @@ void ResetDebugEnables(void);
 
 void SetupDefaultDrawMovie(int black);
 
+void DefaultDraw(void);
+
 void ResetLevelCounters(void);
 
 

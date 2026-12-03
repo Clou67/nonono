@@ -107,8 +107,6 @@ extern DirectionalLight SpaceDefaultDirectionalLight;
 extern unsigned char SceneScratchA[];
 extern unsigned char SceneScratchB[];
 
-extern const char SpaceUnloadBankFormat[];
-
 void space_PlayCutscene(int cutscene);
 void TransitionDraw_Space(void);
 void Space_DrawQuadStrip(void);
