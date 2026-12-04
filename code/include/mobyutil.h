@@ -556,4 +556,27 @@ int32_t MB_getTarget(MobyInstance *sourceMoby, MobyTargetInfo *target, float max
 
 int32_t MB_getTargetInArea(MobyInstance *sourceMoby, MobyTargetInfo *target, float maxDistance, int32_t *exclusions, int32_t exclusionCount, Vec4 *vertices, int32_t vertexCount);
 
+struct MobyJumpMotion {
+    char unk00[8];
+    float landingHeight; // 0x08
+    char unk0C[4];
+    float verticalSpeed; // 0x10
+    float horizontalSpeed;
+    float heading;
+    float gravity;
+    char unk20[4];
+    float startFrame; // 0x24
+    float landingFrames;
+    uint8_t startAnimation;
+    uint8_t jumpAnimation;
+    uint8_t landAnimation;
+    uint8_t state;
+    float turnSpeed;
+    float turnGain;
+    float turnDamping;
+    float turnLimit;
+};
+
+int32_t MB_updateJump(MobyInstance *moby, MobyJumpMotion *motion);
+
 #endif

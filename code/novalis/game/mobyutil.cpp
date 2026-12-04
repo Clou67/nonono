@@ -1248,7 +1248,67 @@ int32_t MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int32_t maxPo
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00270330);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_updateJump);
+int32_t MB_updateJump(MobyInstance *moby, MobyJumpMotion *motion)
+{
+    enum {
+        CHECK_ARC_ENTRY_GATES = 0, INTEGRATE_ARC_MOTION = 1, DESCEND_TO_GROUND = 2, WAIT_AFTER_GROUND_CLAMP = 3
+    };
+    enum {
+        ARC_MOTION_FINISHED = 4
+    };
+    Vec4 displacement;
+    float predictionTime;
+    float groundHeight;
+
+    switch (motion->state) {
+    case CHECK_ARC_ENTRY_GATES:
+        if (moby->updateId != motion->startAnimation)
+            break;
+
+        if (MB_BlendAnimFrame(moby) <= motion->startFrame)
+            break;
+        if (moby->animationFlags & MOBY_ANIMATION_ENDED) {
+            MB_SetAnimation(moby, motion->jumpAnimation, 0, 10);
+            motion->state = INTEGRATE_ARC_MOTION;
+        }
+    case INTEGRATE_ARC_MOTION:
+        OrganicDeltAngSpeed(moby, &motion->turnSpeed, motion->heading, motion->turnGain, motion->turnDamping, motion->turnLimit);
+        displacement.x = FastAngleSinF(motion->heading) * motion->horizontalSpeed;
+        displacement.y = FastAngleCosF(motion->heading) * motion->horizontalSpeed;
+        displacement.z = motion->verticalSpeed;
+        FastVec3Add(&moby->pos, &moby->pos, &displacement);
+        motion->verticalSpeed -= motion->gravity;
+        if (motion->verticalSpeed < 0.0f) {
+            predictionTime = FastScaleBySpeed(motion->landingFrames + motion->landingFrames + 10.0f);
+            if (moby->pos.z <= motion->landingHeight - (motion->verticalSpeed * predictionTime - motion->gravity * 0.5f * predictionTime * predictionTime)) {
+                MB_SetAnimation(moby, motion->landAnimation, 0, 10);
+                motion->state = DESCEND_TO_GROUND;
+            }
+        }
+        break;
+    case DESCEND_TO_GROUND:
+        moby->pos.z += motion->verticalSpeed;
+        motion->verticalSpeed -= motion->gravity;
+        groundHeight = MB_CollLineDown(&moby->pos, 0.5f, 0);
+        if (moby->pos.z <= groundHeight) {
+            moby->pos.z = groundHeight;
+            motion->state = WAIT_AFTER_GROUND_CLAMP;
+        }
+
+        else {
+            displacement.x = FastAngleSinF(motion->heading) * motion->horizontalSpeed;
+            displacement.y = FastAngleCosF(motion->heading) * motion->horizontalSpeed;
+            displacement.z = 0.0f;
+            FastVec3Add(&moby->pos, &moby->pos, &displacement);
+        }
+    case WAIT_AFTER_GROUND_CLAMP:
+        if (moby->animationFlags & MOBY_ANIMATION_ENDED)
+            motion->state = ARC_MOTION_FINISHED;
+        break;
+    }
+    return motion->state;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002705A0);
 
