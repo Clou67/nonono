@@ -4523,7 +4523,78 @@ void MB_ToastMessageFmt(int32_t message, int32_t value, int32_t frames)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278AD0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnDebrisMoby);
+enum { MOBY_DEBRIS_ACTIVE = 1 };
+
+MobyInstance *MB_SpawnDebrisMoby(MobyInstance *source, int32_t oClass, Vec4 *position, Vec4 *rotation, int32_t lifetime, int32_t mode, Vec4 *velocity, Vec4 *rotationVelocity, float gravity, Vec4 *sphere)
+{
+    MobyInstance *fragment = CreateMoby(oClass);
+    MobyDebrisVars *motion;
+    Vec4 scratch;
+    float scaleRatio, angle, speed, sphereScale;
+
+    if (fragment != 0) {
+        scaleRatio = source->scale / source->pClass->scale;
+        fragment->scale = fragment->pClass->scale * scaleRatio;
+        fragment->drawn = 1;
+        fragment->modeBits |= LOCK_ROTATION;
+        motion = (MobyDebrisVars *)fragment->pVar;
+        fragment->lights = source->lights;
+        fragment->state = MOBY_DEBRIS_ACTIVE;
+        CopyVec4Inline(&fragment->pos, position);
+        FastEulerToMtx(&fragment->transform, rotation);
+        fragment->updateDistance = 0xFF;
+        fragment->drawDistance = 0x80;
+        fragment->collision = 0;
+        if (lifetime == 0)
+            motion->lifetime = FastFloatToInt(FastScaleBySpeed(MB_randRangeFloat(60.0f, 120.0f)));
+
+        else
+            motion->lifetime = lifetime;
+        motion->mode = mode;
+        if (motion->gravity == 0.0f)
+            motion->gravity = MB_randRangeFloat(10.0f, 15.0f) * frameTimeSq;
+
+        else
+            motion->gravity = gravity;
+        if (FastVec3Length2(velocity) == 0.0f) {
+            angle = MB_randRot();
+            speed = MB_randRangeFloat(2.0f, 4.0f) * frameTime;
+            scratch.x = FastAngleSinF(angle) * speed;
+            scratch.y = FastAngleCosF(angle) * speed;
+            scratch.z = 0.0f;
+            scratch.z = MB_randRangeFloat(5.0f, 8.0f) * frameTime;
+            CopyVec4Inline(&motion->velocity, &scratch);
+        }
+
+        else {
+            CopyVec4Inline(&motion->velocity, velocity);
+        }
+        if (FastVec3Length2(rotationVelocity) == 0.0f) {
+            float rotationScale = frameTime;
+            MB_randSphere(&scratch, rotationScale * 3.1415927f, rotationScale * 6.2831855f);
+            CopyVec4Inline(&motion->rotationVelocity, &scratch);
+        }
+
+        else {
+            CopyVec4Inline(&motion->rotationVelocity, rotationVelocity);
+        }
+        if (FastVec3Length2(sphere) == 0.0f && sphere->w == 0.0f) {
+            CopyVec4Inline(&scratch, (Vec4 *)&fragment->pClass->bSphere);
+            sphereScale = fragment->scale;
+            sphereScale = sphereScale * 0.0009765625f;
+            FastVec3Scale(&scratch, &scratch, sphereScale);
+            scratch.w = scratch.w * sphereScale;
+            CopyVec4Inline(&motion->sphere, &scratch);
+        }
+
+        else {
+            CopyVec4Inline(&motion->sphere, sphere);
+        }
+        PostUpdateMoby(fragment);
+    }
+    return fragment;
+}
+
 
 void MB_SpawnReplacementMoby(MobyInstance *moby, int32_t oClass)
 {

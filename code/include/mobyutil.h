@@ -590,4 +590,14 @@ void MB_SpawnBonePartFx(MobyInstance *moby);
 
 int32_t MB_PushOutOfWalls(MobyInstance *moby, Vec4 *velocity, int32_t flags, float stepHeight, float radius, float height);
 
+struct MobyDebrisVars {
+    Vec4 velocity;
+    Vec4 rotationVelocity;
+    Vec4 sphere;
+    int32_t lifetime;
+    int32_t mode;
+    float gravity;
+};
+MobyInstance *MB_SpawnDebrisMoby(MobyInstance *source, int32_t oClass, Vec4 *position, Vec4 *rotation, int32_t lifetime, int32_t mode, Vec4 *velocity, Vec4 *rotationVelocity, float gravity, Vec4 *sphere);
+
 #endif
