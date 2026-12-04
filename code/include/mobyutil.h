@@ -540,4 +540,6 @@ void MB_PathEvalSpline(MobyPath *path, int32_t loop, Vec4 *position, Vec4 *rotat
 
 extern int32_t ItemUnlockMessages[];
 
+int32_t MB_DropAmmo(MobyInstance *sourceMoby, int32_t *itemType);
+
 #endif

@@ -29,8 +29,55 @@
 #include "npc.h"
 #include "vendor.h"
 #include "initlevel.h"
+#include "respawn.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DropAmmo);
+int32_t MB_DropAmmo(MobyInstance *sourceMoby, int32_t *itemType)
+{
+    int32_t remaining, candidateIndex, itemId;
+    int32_t notFull = 0, ownedCount = 0, ammoWeaponCount = 0;
+    int32_t drops = 1;
+
+    if (*itemType <= 0 || (sourceMoby != 0 && (LevelCheckpointBits[Level][(int16_t)sourceMoby->uid >> 5] >> (sourceMoby->uid & 0x1F)) & 1)) {
+        for (remaining = 0; remaining < 12 && PurchasableVendorItems[remaining] != VENDOR_ITEM_NONE; remaining++) {
+            itemId = PurchasableVendorItems[remaining] & VENDOR_ITEM_ID_MASK;
+            if (UnlockableItems[itemId]) {
+                if (VendorPrices[itemId].maxAmmo)
+                    ammoWeaponCount++;
+                ownedCount++;
+                notFull += WeaponAmmo[itemId] < VendorPrices[itemId].maxAmmo;
+            }
+        }
+        candidateIndex = -1;
+        if (notFull) {
+            remaining = MB_randInt(notFull);
+            while (remaining >= 0) {
+                candidateIndex++;
+                itemId = PurchasableVendorItems[candidateIndex] & VENDOR_ITEM_ID_MASK;
+                if (UnlockableItems[itemId])
+                    remaining -= VendorPrices[itemId].maxAmmo > WeaponAmmo[itemId];
+            }
+            *itemType = PurchasableVendorItems[candidateIndex] & VENDOR_ITEM_ID_MASK;
+        }
+
+        else if (ownedCount) {
+            remaining = MB_randInt(ammoWeaponCount);
+            while (remaining >= 0) {
+                candidateIndex++;
+                itemId = PurchasableVendorItems[candidateIndex] & VENDOR_ITEM_ID_MASK;
+                if (UnlockableItems[itemId] && VendorPrices[itemId].maxAmmo)
+                    remaining--;
+            }
+            *itemType = PurchasableVendorItems[candidateIndex] & VENDOR_ITEM_ID_MASK;
+        }
+
+        else
+            *itemType = GADGET_BOMB_GLOVE;
+    }
+    if (MB_randInt(5) == 0)
+        drops = 2;
+    return drops;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBoltsFromCrate);
 
