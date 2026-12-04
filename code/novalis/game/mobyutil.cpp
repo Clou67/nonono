@@ -231,21 +231,19 @@ void MB_SetAnimationFrame(MobyInstance *moby, int32_t animation, int32_t frame, 
 
 TEXT_PADDING(0x460C0001, 0x00000000, 0x00000000, 0x00000000, 0x46010001, 0x00000000, 0x460D0002, 0x00000000, 0x460D0002, 0x00000000, 0x460D0802, 0x00000000);
 
-int32_t RandomNext(void);
-
 int32_t MB_rand(int32_t limit)
 {
-    return ((RandomNext() >> 16) & 0x7FFF) % limit;
+    return ((rand() >> 16) & 0x7FFF) % limit;
 }
 
 int32_t MB_randRangeInt(int32_t low, int32_t high)
 {
-    return ((RandomNext() >> 16) & 0x7FFF) % (high - low + 1) + low;
+    return ((rand() >> 16) & 0x7FFF) % (high - low + 1) + low;
 }
 
 float MB_randRange(float low, float high)
 {
-    int32_t sample = (RandomNext() >> 16) & 0x7FFF;
+    int32_t sample = (rand() >> 16) & 0x7FFF;
     float range = high - low;
 
     return low + (float)sample * range * (1.0f / 32768.0f);
@@ -253,7 +251,7 @@ float MB_randRange(float low, float high)
 
 float MB_randRange2(float low, float high)
 {
-    int32_t sample = RandomNext() >> 16;
+    int32_t sample = rand() >> 16;
     float range = high - low;
     float value = low + (float)(sample & 0xFFF) * range * (1.0f / 4096.0f);
 
@@ -265,7 +263,7 @@ float MB_randRange2(float low, float high)
 
 float MB_randRot(void)
 {
-    int32_t sample = (RandomNext() >> 16) & 0xFFF;
+    int32_t sample = (rand() >> 16) & 0xFFF;
 
     return (float)(sample - 2048) * 3.14159265358979323846f * (1.0f / 2048.0f);
 }
