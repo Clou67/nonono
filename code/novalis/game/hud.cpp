@@ -398,7 +398,77 @@ int32_t Hud_SetEntryMinValueById(int32_t id, int32_t frames)
     return 1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", HudEntry_UpdateCounter);
+void HudEntry_UpdateCounter(HudEntry *entry)
+{
+    HudEntryFade *counterState = &entry->fade;
+    int32_t counterValue;
+    int32_t cap;
+    int32_t valueDistance;
+    int32_t easingStep;
+    int32_t difference;
+    uint8_t easingAccumulator;
+
+    if (entry->value != 0) {
+        counterValue = *(int32_t *)entry->value;
+        cap = entry->maximum;
+        if (counterValue < 0)
+            counterValue = 0;
+
+        entry->targetValue = counterValue;
+        if (cap < counterValue)
+            entry->targetValue = cap;
+    }
+
+    if (entry->shownValue != entry->targetValue) {
+        entry->timer = FastScaleRoundInt(0xB4);
+        if (entry->slide >= 0x18) {
+            difference = entry->shownValue - entry->targetValue;
+            valueDistance = difference;
+            valueDistance = valueDistance < 0 ? -valueDistance : valueDistance;
+            if (valueDistance != 0) {
+                easingStep = FastFloatToInt(FastFSqrt(FastIntToFloat(valueDistance) / 25.0f) * 5.0f);
+                easingStep = easingStep < valueDistance * FastScaleRoundInt(2) / FastScaleRoundInt(10) ? valueDistance * FastScaleRoundInt(2) / FastScaleRoundInt(10) : easingStep;
+                if (easingStep >= 0x7A)
+                    easingStep = 0x79;
+
+                else if (easingStep <= 0)
+                    easingStep = 1;
+                counterState->counterRemainder += easingStep;
+                easingAccumulator = counterState->counterRemainder;
+                if (FastScaleRoundInt(2) < easingAccumulator) {
+                    easingStep = counterState->counterRemainder / FastScaleRoundInt(2);
+                    if (entry->targetValue < entry->shownValue)
+                        entry->shownValue = entry->shownValue - easingStep;
+
+                    else
+                        entry->shownValue = entry->shownValue + easingStep;
+                    counterState->counterRemainder -= easingStep * FastScaleRoundInt(2);
+                }
+            }
+        }
+    }
+
+    if (entry->timer >= FastScaleRoundInt(5)) {
+        if (counterState->inFrames < FastScaleRoundInt(8))
+            counterState->inFrames++;
+
+        else if (counterState->outFrames < FastScaleRoundInt(8))
+            counterState->outFrames++;
+    }
+
+    else {
+        if (counterState->outFrames != 0 || counterState->inFrames != 0)
+            entry->slide = 1;
+
+        if (counterState->outFrames != 0)
+            counterState->outFrames--;
+
+        else if (counterState->inFrames != 0)
+            counterState->inFrames--;
+    }
+
+    HudIcon_GetAnimFrame(&entry->icon);
+}
 
 void HudEntry_UpdateCounterSlide(HudEntry *entry)
 {

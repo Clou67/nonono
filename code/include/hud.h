@@ -30,6 +30,8 @@ struct HudIconState {
 struct HudEntryFade {
     uint8_t inFrames;
     uint8_t outFrames;
+    uint8_t unk_02;
+    uint8_t counterRemainder;
 };
 
 struct HudCounterAnimation {
