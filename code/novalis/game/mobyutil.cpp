@@ -1061,22 +1061,22 @@ int32_t DamageSphereAtPos(MobyInstance *pMoby, Vec4 *pos, int32_t damageType, fl
 }
 
 
-extern COLL_DAM_OUT CollDamageList[];
+extern COLL_DAM_OUT CollDamage[];
 
 void CollDamageMobyDirect(MobyInstance *pMoby, COLL_DAM_IN damIn)
 {
-    int32_t slot = CollOutput.damageNext;
+    int32_t elem = CollOutput.damage_next;
     COLL_DAM_OUT *hit;
 
     if (pMoby->collDamage != MOBY_LIST_END) {
-        COLL_DAM_OUT *existing = &CollDamageList[pMoby->collDamage];
+        COLL_DAM_OUT *existing = &CollDamage[pMoby->collDamage];
         if (existing->pMoby == pMoby && damIn.damageHp < existing->damageHp)
             return;
     }
 
-    hit = &CollDamageList[slot];
+    hit = &CollDamage[elem];
     FastVecZero(&hit->ip);
-    CopyVec4Inline(&CollDamageList[slot].momentum, &damIn.momentum);
+    CopyVec4Inline(&CollDamage[elem].momentum, &damIn.momentum);
     hit->pDamager = damIn.pMoby;
     hit->damageFlags = damIn.damageFlags;
     hit->damageClass = damIn.damageClass;
@@ -1087,23 +1087,23 @@ void CollDamageMobyDirect(MobyInstance *pMoby, COLL_DAM_IN damIn)
     hit->pMoby = pMoby;
     hit->shotUID = 0;
 
-    pMoby->collDamage = slot;
-    CollOutput.damageNext = (slot + 1) & 0x3F;
+    pMoby->collDamage = elem;
+    CollOutput.damage_next = (elem + 1) & 0x3F;
 }
 
 
 void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp)
 {
-    int32_t slot = CollOutput.damageNext;
+    int32_t slot = CollOutput.damage_next;
 
     if (target->collDamage != 0xFF) {
-        COLL_DAM_OUT *existing = &CollDamageList[target->collDamage];
+        COLL_DAM_OUT *existing = &CollDamage[target->collDamage];
 
         if (existing->pMoby == target && damageHp < existing->damageHp)
             return;
     }
 
-    COLL_DAM_OUT *damage = &CollDamageList[slot];
+    COLL_DAM_OUT *damage = &CollDamage[slot];
 
     damage->pDamager = damager;
     damage->damageFlags = damageFlags;
@@ -1117,11 +1117,11 @@ void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t
     else
         damage->flags = 0;
 
-    CopyVec4Inline(&CollDamageList[slot].ip, position);
-    CopyVec4Inline(&CollDamageList[slot].momentum, momentum);
+    CopyVec4Inline(&CollDamage[slot].ip, position);
+    CopyVec4Inline(&CollDamage[slot].momentum, momentum);
 
     target->collDamage = slot;
-    CollOutput.damageNext = (slot + 1) & 0x3F;
+    CollOutput.damage_next = (slot + 1) & 0x3F;
 }
 
 TEXT_PADDING(0x27BD0010, 0x00000000);
@@ -1306,7 +1306,7 @@ static inline uint8_t ReadMobyCollDamage(uint8_t *slot)
     return *slot;
 }
 
-extern COLL_DAM_OUT CollDamageList[];
+extern COLL_DAM_OUT CollDamage[];
 
 COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage)
 {
@@ -1314,7 +1314,7 @@ COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClea
     if (ReadMobyCollDamage(&pMoby->collDamage) == MOBY_LIST_END)
         return NULL;
 
-    COLL_DAM_OUT *damage = &CollDamageList[damIndex];
+    COLL_DAM_OUT *damage = &CollDamage[damIndex];
     if (damage->pMoby != pMoby)
         return NULL;
 
@@ -1840,9 +1840,9 @@ int32_t MB_updateJump(MobyInstance *pMoby, jumpVars *pJD)
     enum {
         ARC_MOTION_FINISHED = 4
     };
-    Vec4 displacement;
-    float predictionTime;
-    float groundHeight;
+    Vec4 vel;
+    float timer;
+    float z;
 
     switch (pJD->state) {
     case CHECK_ARC_ENTRY_GATES:
@@ -1857,14 +1857,14 @@ int32_t MB_updateJump(MobyInstance *pMoby, jumpVars *pJD)
         }
     case INTEGRATE_ARC_MOTION:
         OrganicDeltAngSpeed(pMoby, &pJD->turnSpeed, pJD->ang, pJD->turnGain, pJD->turnDamp, pJD->turnLimit);
-        displacement.x = FastAngleSinF(pJD->ang) * pJD->xyVel;
-        displacement.y = FastAngleCosF(pJD->ang) * pJD->xyVel;
-        displacement.z = pJD->zVel;
-        FastVec3Add(&pMoby->pos, &pMoby->pos, &displacement);
+        vel.x = FastAngleSinF(pJD->ang) * pJD->xyVel;
+        vel.y = FastAngleCosF(pJD->ang) * pJD->xyVel;
+        vel.z = pJD->zVel;
+        FastVec3Add(&pMoby->pos, &pMoby->pos, &vel);
         pJD->zVel -= pJD->grav;
         if (pJD->zVel < 0.0f) {
-            predictionTime = FastScaleBySpeed(pJD->landFrame + pJD->landFrame + 10.0f);
-            if (pMoby->pos.z <= pJD->target.z - (pJD->zVel * predictionTime - pJD->grav * 0.5f * predictionTime * predictionTime)) {
+            timer = FastScaleBySpeed(pJD->landFrame + pJD->landFrame + 10.0f);
+            if (pMoby->pos.z <= pJD->target.z - (pJD->zVel * timer - pJD->grav * 0.5f * timer * timer)) {
                 MB_SetAnimation(pMoby, pJD->eAnim, 0, 10);
                 pJD->state = DESCEND_TO_GROUND;
             }
@@ -1873,17 +1873,17 @@ int32_t MB_updateJump(MobyInstance *pMoby, jumpVars *pJD)
     case DESCEND_TO_GROUND:
         pMoby->pos.z += pJD->zVel;
         pJD->zVel -= pJD->grav;
-        groundHeight = MB_CollLineDown(&pMoby->pos, 0.5f, 0);
-        if (pMoby->pos.z <= groundHeight) {
-            pMoby->pos.z = groundHeight;
+        z = MB_CollLineDown(&pMoby->pos, 0.5f, 0);
+        if (pMoby->pos.z <= z) {
+            pMoby->pos.z = z;
             pJD->state = WAIT_AFTER_GROUND_CLAMP;
         }
 
         else {
-            displacement.x = FastAngleSinF(pJD->ang) * pJD->xyVel;
-            displacement.y = FastAngleCosF(pJD->ang) * pJD->xyVel;
-            displacement.z = 0.0f;
-            FastVec3Add(&pMoby->pos, &pMoby->pos, &displacement);
+            vel.x = FastAngleSinF(pJD->ang) * pJD->xyVel;
+            vel.y = FastAngleCosF(pJD->ang) * pJD->xyVel;
+            vel.z = 0.0f;
+            FastVec3Add(&pMoby->pos, &pMoby->pos, &vel);
         }
     case WAIT_AFTER_GROUND_CLAMP:
         if (pMoby->animationFlags & MOBY_ANIMATION_ENDED)
@@ -2210,15 +2210,15 @@ ReactVars *MB_getReactVars(MobyInstance *pMoby)
 
 void MB_MistDeathEffect(MobyInstance *pMoby, Vec4 *kickVel, int32_t primMask)
 {
-    Vec4 points[20];
+    Vec4 PartPoints[20];
     Vec4 vel;
-    int32_t pointCount, pointIndex;
+    int32_t pointCnt, i;
 
-    pointCount = MB_randPrimPoints(pMoby, 14.0f, 20, points, primMask);
-    if (pointCount == 0)
+    pointCnt = MB_randPrimPoints(pMoby, 14.0f, 20, PartPoints, primMask);
+    if (pointCnt == 0)
         return;
 
-    for (pointIndex = 0; pointIndex < pointCount; pointIndex++) {
+    for (i = 0; i < pointCnt; i++) {
         float azimuth = MB_randRot();
         float elevation = MB_randRot();
         uint8_t *goldWeaponFlags = GoldWeaponFlags;
@@ -2231,13 +2231,13 @@ void MB_MistDeathEffect(MobyInstance *pMoby, Vec4 *kickVel, int32_t primMask)
         if (goldWeaponFlags[GADGET_PYROCITOR]) {
             lifeFrames = FastScaleRoundInt(MB_randRangeInt(20, 35));
             maxScale = MB_randRangeInt(40, 60);
-            SpawnPart_004(&points[pointIndex], &vel, 0x7000FFA0, 0xFF00, lifeFrames, 30, maxScale, 1);
+            SpawnPart_004(&PartPoints[i], &vel, 0x7000FFA0, 0xFF00, lifeFrames, 30, maxScale, 1);
         }
 
         else {
             lifeFrames = FastScaleRoundInt(MB_randRangeInt(20, 35));
             maxScale = MB_randRangeInt(40, 60);
-            SpawnPart_004(&points[pointIndex], &vel, 0x7000A0FF, 0xFF, lifeFrames, 30, maxScale, 1);
+            SpawnPart_004(&PartPoints[i], &vel, 0x7000A0FF, 0xFF, lifeFrames, 30, maxScale, 1);
         }
     }
 }
@@ -3084,21 +3084,21 @@ bool MB_isAmmo(MobyInstance *pMoby)
 
 void MB_Explode(MobyInstance *pMoby, void *vel, Vec4 *pos, float coll_radius, float coll_hp, int32_t num_sparks, int32_t max_fireball_particles1, int32_t max_fireball_particles2, float shockwave_outer_scale, float shockwave_inner_scale, float camera_dist_threshold, float scale, int32_t sound_number, float pointlight_radius, int32_t do_camera_shake, int32_t num_fragments, int32_t reduce, uint8_t reorderRGB)
 {
-    Vec4 baseVelocity;
+    Vec4 expVel;
     Vec4 cameraDelta;
-    float cameraDistance;
-    float frameLoad;
-    float speedReduction;
-    int32_t nearbyPairCount;
-    int32_t particleIndex;
+    float cam_dist;
+    float usage;
+    float cam_speed_mod;
+    int32_t num_spawn;
+    int32_t i;
 
     ClearVec4(&cameraDelta);
     cameraDelta.z = frameTime * 8.0f * scale;
-    frameLoad = PerfLoad + FrameLoad;
-    CopyVec4(&baseVelocity, &cameraDelta);
+    usage = PerfLoad + FrameLoad;
+    CopyVec4(&expVel, &cameraDelta);
     if (reduce == -1) {
         reduce = 0;
-        if (1.7f < frameLoad)
+        if (1.7f < usage)
             reduce = 1;
     }
 
@@ -3109,104 +3109,104 @@ void MB_Explode(MobyInstance *pMoby, void *vel, Vec4 *pos, float coll_radius, fl
     }
     {
         if (coll_radius > 0.0f) {
-            COLL_DAM_IN damage;
-            SetCollDamIn(damage, pMoby, EXPLOSION_DAMAGE_FLAGS, coll_hp);
-            damage.damageClass = EXPLOSION_DAMAGE_CLASS;
-            damage.damageStrength = EXPLOSION_DAMAGE_STRENGTH;
-            damage.damageIndex = ((uint16_t)pMoby->oClass);
-            CollMobySphere(coll_radius, pos, 0x10, pMoby, &damage);
+            COLL_DAM_IN damIn;
+            SetCollDamIn(damIn, pMoby, EXPLOSION_DAMAGE_FLAGS, coll_hp);
+            damIn.damageClass = EXPLOSION_DAMAGE_CLASS;
+            damIn.damageStrength = EXPLOSION_DAMAGE_STRENGTH;
+            damIn.damageIndex = ((uint16_t)pMoby->oClass);
+            CollMobySphere(coll_radius, pos, 0x10, pMoby, &damIn);
         }
     }
 
-    for (particleIndex = 0; particleIndex < num_sparks; particleIndex++) {
+    for (i = 0; i < num_sparks; i++) {
         {
             Vec4 burstVelocity;
-            float elevation;
-            float azimuth;
-            elevation = MB_randRange(0.2617994f, 1.3962634f);
-            azimuth = MB_randRot();
-            MB_SphericalToVector(&burstVelocity, scale * (MB_randRange(7.0f, 10.5f) * frameTime), azimuth, elevation);
+            float elv;
+            float ang;
+            elv = MB_randRange(0.2617994f, 1.3962634f);
+            ang = MB_randRot();
+            MB_SphericalToVector(&burstVelocity, scale * (MB_randRange(7.0f, 10.5f) * frameTime), ang, elv);
             burstVelocity.z += frameTime * 3.0f;
-            cameraDistance = scale * 40000.0f;
-            SpawnPart_015(pos, &burstVelocity, ReorderRGB(0x4F007FFF, reorderRGB), ReorderRGB(0x1F00007F, reorderRGB), cameraDistance, MB_randRangeInt(FastScaleRoundInt(0x3C), FastScaleRoundInt(0x78)) - reduce * 10, 1, -1, -1);
+            cam_dist = scale * 40000.0f;
+            SpawnPart_015(pos, &burstVelocity, ReorderRGB(0x4F007FFF, reorderRGB), ReorderRGB(0x1F00007F, reorderRGB), cam_dist, MB_randRangeInt(FastScaleRoundInt(0x3C), FastScaleRoundInt(0x78)) - reduce * 10, 1, -1, -1);
         }
     }
 
     FastSubVec3(&cameraDelta, &GameCamera.position, pos);
-    cameraDistance = FastVec3Length2(&cameraDelta);
+    cam_dist = FastVec3Length2(&cameraDelta);
     {
         if (num_fragments != 0) {
             Vec4 nearbyVelocity;
-            Vec4 randomVelocity;
-            int32_t particleIndex;
-            ClearVec4(&randomVelocity);
-            randomVelocity.x = MB_randRange(-1.0f, 1.0f);
-            randomVelocity.y = MB_randRange(-1.0f, 1.0f);
-            randomVelocity.z = MB_randRange(-1.0f, 1.0f);
-            CopyVec4(&nearbyVelocity, &randomVelocity);
-            if (cameraDistance < 14.0f) {
-                cameraDelta.z += cameraDistance * 0.5f;
-                FastVec3Normalize(&nearbyVelocity, &nearbyVelocity, cameraDistance / 5.0f * frameTime);
-                FastVec3Normalize(&cameraDelta, &cameraDelta, (cameraDistance + cameraDistance) * frameTime);
+            Vec4 rndVel;
+            int32_t i;
+            ClearVec4(&rndVel);
+            rndVel.x = MB_randRange(-1.0f, 1.0f);
+            rndVel.y = MB_randRange(-1.0f, 1.0f);
+            rndVel.z = MB_randRange(-1.0f, 1.0f);
+            CopyVec4(&nearbyVelocity, &rndVel);
+            if (cam_dist < 14.0f) {
+                cameraDelta.z += cam_dist * 0.5f;
+                FastVec3Normalize(&nearbyVelocity, &nearbyVelocity, cam_dist / 5.0f * frameTime);
+                FastVec3Normalize(&cameraDelta, &cameraDelta, (cam_dist + cam_dist) * frameTime);
                 FastVec3Add(&nearbyVelocity, &nearbyVelocity, &cameraDelta);
                 FastVec4ScaleLength(&nearbyVelocity, &nearbyVelocity, frameTime * 10.0f);
                 Spawn_Moby122(pos, &nearbyVelocity, MB_randRangeInt(FastScaleRoundInt(0x3C), FastScaleRoundInt(0x5A)), 0, 0);
             }
             num_fragments = num_fragments - 1;
-            for (particleIndex = 0; particleIndex < num_fragments; particleIndex++) {
-                float elevation;
-                float azimuth;
+            for (i = 0; i < num_fragments; i++) {
+                float elv;
+                float ang;
                 int32_t variant;
-                elevation = MB_randRange(0.2617994f, 1.3089969f);
-                azimuth = MB_randRot();
-                MB_SphericalToVector(&randomVelocity, scale * (MB_randRange(7.0f, 10.5f) * frameTime), azimuth, elevation);
-                randomVelocity.z += frameTime + frameTime;
+                elv = MB_randRange(0.2617994f, 1.3089969f);
+                ang = MB_randRot();
+                MB_SphericalToVector(&rndVel, scale * (MB_randRange(7.0f, 10.5f) * frameTime), ang, elv);
+                rndVel.z += frameTime + frameTime;
                 variant = 0;
-                if (particleIndex % 3 == 0)
+                if (i % 3 == 0)
                     variant = 1;
-                Spawn_Moby122(pos, &randomVelocity, MB_randRangeInt(FastScaleRoundInt(0x3C), FastScaleRoundInt(0x5A)), variant, 0);
+                Spawn_Moby122(pos, &rndVel, MB_randRangeInt(FastScaleRoundInt(0x3C), FastScaleRoundInt(0x5A)), variant, 0);
             }
         }
     }
 
-    if (cameraDistance < FastIntToFloat(max_fireball_particles1) * 2.0f)
-        nearbyPairCount = FastFloatToInt(cameraDistance) / 2;
+    if (cam_dist < FastIntToFloat(max_fireball_particles1) * 2.0f)
+        num_spawn = FastFloatToInt(cam_dist) / 2;
 
     else
-        nearbyPairCount = max_fireball_particles1;
+        num_spawn = max_fireball_particles1;
 
-    speedReduction = 0.0f;
-    if (cameraDistance < 7.0f)
-        speedReduction = 7.0f - cameraDistance;
+    cam_speed_mod = 0.0f;
+    if (cam_dist < 7.0f)
+        cam_speed_mod = 7.0f - cam_dist;
     {
-        int32_t particleIndex;
-        for (particleIndex = 0; particleIndex < nearbyPairCount; particleIndex++) {
+        int32_t i;
+        for (i = 0; i < num_spawn; i++) {
             ExplosionColorPalette beginColor;
             ExplosionColorPalette endColor;
             float speed;
             speed = MB_randRange(8.0f, 10.0f) * frameTime;
             beginColor = ExplosionStartColors;
             endColor = ExplosionEndColors;
-            speed = speed - speedReduction * frameTime;
+            speed = speed - cam_speed_mod * frameTime;
             speed = speed * scale;
-            SpawnPart_011(pos, &baseVelocity, ReorderRGB(beginColor.colors[MB_rand(6)], reorderRGB), ReorderRGB(endColor.colors[MB_rand(6)], reorderRGB), scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, MB_randRangeInt(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x2D)) - reduce * 5, 0, 0, speed);
-            SpawnPart_011(pos, &baseVelocity, 0x7FFFFFFF, 0xFFFFFF, scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(5), FastScaleRoundInt(0xA)) - reduce * 2, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, 0, 0, speed * 0.5f);
+            SpawnPart_011(pos, &expVel, ReorderRGB(beginColor.colors[MB_rand(6)], reorderRGB), ReorderRGB(endColor.colors[MB_rand(6)], reorderRGB), scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, MB_randRangeInt(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x2D)) - reduce * 5, 0, 0, speed);
+            SpawnPart_011(pos, &expVel, 0x7FFFFFFF, 0xFFFFFF, scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(5), FastScaleRoundInt(0xA)) - reduce * 2, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, 0, 0, speed * 0.5f);
         }
     }
     {
-        int32_t particleIndex;
-        for (particleIndex = 0; particleIndex < max_fireball_particles2; particleIndex++) {
+        int32_t i;
+        for (i = 0; i < max_fireball_particles2; i++) {
             ExplosionColorPalette beginColor = ExplosionStartColors;
             ExplosionColorPalette endColor = ExplosionEndColors;
             Vec4 smokeVelocity;
-            Vec4 randomVelocity;
+            Vec4 rndVel;
             int32_t beginRGBA;
             int32_t endRGBA;
-            ClearVec4(&randomVelocity);
-            randomVelocity.x = MB_randRange(-1.0f, 1.0f);
-            randomVelocity.y = MB_randRange(-1.0f, 1.0f);
-            randomVelocity.z = MB_randRange(-1.0f, 1.0f);
-            CopyVec4(&smokeVelocity, &randomVelocity);
+            ClearVec4(&rndVel);
+            rndVel.x = MB_randRange(-1.0f, 1.0f);
+            rndVel.y = MB_randRange(-1.0f, 1.0f);
+            rndVel.z = MB_randRange(-1.0f, 1.0f);
+            CopyVec4(&smokeVelocity, &rndVel);
             FastVec3Normalize(&smokeVelocity, &smokeVelocity, scale * (MB_randRange(0.0f, 3.0f) * frameTime));
             beginRGBA = ReorderRGB(beginColor.colors[MB_rand(6)], reorderRGB);
             endRGBA = ReorderRGB(endColor.colors[MB_rand(6)], reorderRGB);
@@ -3225,22 +3225,22 @@ void MB_Explode(MobyInstance *pMoby, void *vel, Vec4 *pos, float coll_radius, fl
             laterGlowRed = 60;
         }
         laterGlowByte = laterGlowRed & 0xFF;
-        if (FrameLoad < 0.95f && camera_dist_threshold < cameraDistance) {
-            Spawn_Moby112(pMoby, pos, &baseVelocity, shockwave_outer_scale, FastScaleRoundInt(0x10), firstGlowRed, 0x96, firstGlowBlue, 0x20);
-            Spawn_Moby112(pMoby, pos, &baseVelocity, shockwave_outer_scale, FastScaleRoundInt(0x16), laterGlowByte, 0x7F, 0x50, 0x20);
+        if (FrameLoad < 0.95f && camera_dist_threshold < cam_dist) {
+            Spawn_Moby112(pMoby, pos, &expVel, shockwave_outer_scale, FastScaleRoundInt(0x10), firstGlowRed, 0x96, firstGlowBlue, 0x20);
+            Spawn_Moby112(pMoby, pos, &expVel, shockwave_outer_scale, FastScaleRoundInt(0x16), laterGlowByte, 0x7F, 0x50, 0x20);
         }
-        Spawn_Moby112(pMoby, pos, &baseVelocity, shockwave_outer_scale, FastScaleRoundInt(0x1E), laterGlowByte, 0x7F, 0, 0x30);
+        Spawn_Moby112(pMoby, pos, &expVel, shockwave_outer_scale, FastScaleRoundInt(0x1E), laterGlowByte, 0x7F, 0, 0x30);
     }
 
     if (pMoby != 0 && shockwave_inner_scale > 0.0f)
-        Spawn_Moby112(pMoby, pos, &baseVelocity, shockwave_inner_scale, FastScaleRoundInt(0x1B), 0xFF, 0xFF, 0xFF, 0x20);
+        Spawn_Moby112(pMoby, pos, &expVel, shockwave_inner_scale, FastScaleRoundInt(0x1B), 0xFF, 0xFF, 0xFF, 0x20);
     {
         if (do_camera_shake) {
             Vec4 sphere;
             CopyVec4(&sphere, pos);
             sphere.w = 2.0f;
             if (FastBsphereCheck(&sphere, 10.0f) != -1) {
-                GameCamera.shake.strength = (cameraDistance < 20.0f) ? 0.4f - cameraDistance * 0.0175f : 0.050000012f;
+                GameCamera.shake.strength = (cam_dist < 20.0f) ? 0.4f - cam_dist * 0.0175f : 0.050000012f;
                 GameCamera.shake.time = FastScaleRoundInt(0x19);
             }
         }
@@ -4238,13 +4238,13 @@ void MB_compressVector(Vec4 *v, uint32_t *c)
     if (scale <= 0)
         scale = 1;
 
-    Vec4 result;
+    Vec4 s;
     float invFactor = 1.0f / (scale * 0.0001f);
-    result.w = scale;
-    result.x = v->x * invFactor + 127.0f;
-    result.y = v->y * invFactor + 127.0f;
-    result.z = v->z * invFactor + 127.0f;
-    *c = FastVectorToPackedChars(&result);
+    s.w = scale;
+    s.x = v->x * invFactor + 127.0f;
+    s.y = v->y * invFactor + 127.0f;
+    s.z = v->z * invFactor + 127.0f;
+    *c = FastVectorToPackedChars(&s);
 }
 
 void MB_decompressVector(Vec4 *vector, uint32_t *packed)
@@ -4704,7 +4704,7 @@ void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout)
 {
     MobyInstance *pMoby;
     MobyInstance *pCopy;
-    int32_t writeIndex, copyIndex, historyIndex, allFaded;
+    int32_t writeIndex, copyIndex, historyIndex, done;
 
     if (!blur->active)
         return;
@@ -4740,7 +4740,7 @@ void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout)
     }
 
     if (fadeout) {
-        allFaded = 1;
+        done = 1;
         for (copyIndex = 0; copyIndex < blur->count; copyIndex++) {
             MobyInstance *pBlurMoby = blur->copies[copyIndex];
             if (pBlurMoby) {
@@ -4752,11 +4752,11 @@ void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout)
                 alpha -= decrement;
                 pBlurMoby->alpha = alpha;
                 if ((uint8_t)alpha)
-                    allFaded = 0;
+                    done = 0;
             }
         }
 
-        if (allFaded)
+        if (done)
             DeleteMotionBlur(blur);
     }
 }
@@ -4989,7 +4989,7 @@ void MB_DrawGlowFX(Vec4 *pos, uint32_t rgba, float scale, float pushForward)
     Vec4 upAxis;
     Mtx4 mat;
     Vec4 offset;
-    int32_t corner;
+    int32_t iVert;
 
     ClearVec4(&upAxis);
     upAxis.z = 1.0f;
@@ -5020,9 +5020,9 @@ void MB_DrawGlowFX(Vec4 *pos, uint32_t rgba, float scale, float pushForward)
     quad.colors[2] = rgba;
     quad.colors[1] = rgba;
     quad.colors[0] = rgba;
-    for (corner = 0; corner < 4; corner++) {
-        FastVec3Scale(&quad.positions[corner], &GlowQuadPositions[corner], scale);
-        FastTransformVec4(&quad.positions[corner], &quad.positions[corner], &mat);
+    for (iVert = 0; iVert < 4; iVert++) {
+        FastVec3Scale(&quad.positions[iVert], &GlowQuadPositions[iVert], scale);
+        FastTransformVec4(&quad.positions[iVert], &quad.positions[iVert], &mat);
     }
 
     FastDrawQuadReal(&quad, 0, 0);
