@@ -864,3 +864,4 @@ FastMtx3Mult__FP4Mtx4P4Mtx3T0 = 0x00221C98;
 Hero_SubGravity__FP4Vec4T0f = 0x00248D80;
 Hero_UpdateGroundCollision__Fv = 0x0023C458;
 Hero_UpdateMovementState__Fv = 0x0023C710;
+CollMobySphere__FP4Vec4fiP12MobyInstanceP11COLL_DAM_IN = 0x00214468;

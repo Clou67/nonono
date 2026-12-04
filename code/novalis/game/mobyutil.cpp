@@ -775,7 +775,30 @@ void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFl
     CopyVec4Inline(&damage.momentum, momentum);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", DamageSphereAtPos);
+int32_t DamageSphereAtPos(MobyInstance *moby, Vec4 *position, int32_t damageFlags, float radius, float damageHp, float momentumScale, int32_t damageClass, int32_t damageStrength, int32_t collisionFlags)
+{
+    Vec4 momentum;
+    COLL_DAM_IN damage;
+
+    if (moby->modeBits & LOCK_ROTATION)
+        CopyVec4Inline(&momentum, &moby->transform.v0);
+
+    else {
+        momentum.x = FastAngleSinF(moby->rotation.z);
+        momentum.y = FastAngleCosF(moby->rotation.z);
+        momentum.z = 0.0f;
+    }
+
+    FastVec3Scale(&momentum, &momentum, momentumScale);
+    momentum.z = 1.0f;
+    momentum.w = 5627.9248046875f;
+    SetCollDamIn_2(damage, moby, damageFlags, damageHp, &momentum);
+    damage.damageClass = damageClass;
+    damage.damageStrength = damageStrength;
+    damage.damageIndex = moby->oClass;
+    return CollMobySphere(position, radius, collisionFlags, moby, &damage);
+}
+
 
 extern COLL_DAM_OUT CollDamageList[];
 
