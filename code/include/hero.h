@@ -149,7 +149,8 @@ struct HeroState {
     char unk1E4[0x2];
     int16_t swingshotReleasedTimer;
     int16_t fidgetCooldown;
-    char unk1EA[0x4];
+    int16_t wallPushOutTimer; // 0x1EA
+    char unk1EC[2];
     int16_t screenFlashRed;
     char unk1F0[0x2];
     int16_t noJumps;
@@ -158,7 +159,7 @@ struct HeroState {
     int16_t magnetWalkTimer;
     char unk1FA[0x6];
     Vec4 wallContactNormal;
-    char unk210[0x10];
+    Vec4 wallContactPoint; // 0x210
     float collTop;
     float collBottom;
     float collTopTarget;
@@ -168,7 +169,7 @@ struct HeroState {
     float collRadiusSpeed;
     MobyInstance *collHitMoby;
     MobyInstance *wallMoby; // 0x240: wall object used by movement
-    char unk244[4];
+    float wallPushOutSpeed; // 0x244
     float wallProbeDistance;
     char unk24C[0xB];
     uint8_t wallHit;
@@ -1253,5 +1254,7 @@ void Hero_DoBehavior(void);
 void Hero_UpdateGroundCollision(void);
 void Hero_UpdateMovementState(void);
 void Hero_UpdateMovement(void);
+
+void Hero_UpdateIdleDetect(void);
 
 #endif

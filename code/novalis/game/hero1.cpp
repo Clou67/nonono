@@ -5499,7 +5499,47 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGround
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMovementState);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateIdleDetect);
+void Hero_UpdateIdleDetect(void)
+{
+    HeroState *checkHero = &Hero;
+    HeroState *hero;
+    HeroState *timerHero;
+    float distanceError;
+    float distanceXY;
+    float thresholdXY;
+    float projectionYaw;
+    int32_t stateType;
+
+    if (checkHero->wallHit != 0 && checkHero->groundDist > 0.0f && checkHero->speedXY < frameTime * 3.0f && FastVec3Length2(&checkHero->velocity) < frameTime * 3.0f && checkHero->padMagnitude < 0.2f) {
+        stateType = checkHero->stateType;
+        if (stateType == HERO_STATE_TYPE_IDLE || stateType == HERO_STATE_TYPE_FALL || stateType == HERO_STATE_TYPE_JUMP || stateType == HERO_STATE_TYPE_BOUNCE || stateType == HERO_STATE_TYPE_RUN) {
+            int32_t pushOutFrames = FastScaleRoundInt(5);
+            timerHero = &Hero;
+            timerHero->wallPushOutTimer = pushOutFrames;
+        }
+    }
+
+    hero = &Hero;
+    if (hero->wallPushOutTimer != 0) {
+        distanceXY = FastVec3DistLen(&hero->position, &hero->wallContactPoint);
+        thresholdXY = hero->collRadius * 0.9f;
+        if (distanceXY < thresholdXY) {
+            projectionYaw = FastArcTan(hero->position.x - hero->wallContactPoint.x, hero->position.y - hero->wallContactPoint.y);
+            if (distanceXY < hero->collRadius * 0.05f)
+                projectionYaw = hero->rotation.z;
+
+            distanceError = distanceXY - thresholdXY;
+            AccelDelt(distanceError, 0.0f, hero->wallPushOutSpeed, transStepScaleSq * 0.03f, transStepScaleSq * 0.3f, frameTime * 2.8f);
+            hero->platformDelta.x = FastAngleSinF(projectionYaw) * hero->wallPushOutSpeed;
+            hero->platformDelta.y = FastAngleCosF(projectionYaw) * hero->wallPushOutSpeed;
+            hero->platformDelta.z = 0.0f;
+        }
+    }
+
+    else
+        hero->wallPushOutSpeed = 0.0f;
+}
+
 
 int32_t Hero_GetSnapJumpDir(void);
 enum { SNAP_JUMP_SIDE_POS = 0, SNAP_JUMP_SIDE_NEG = 1, SNAP_JUMP_NO_HOLD = 2, SNAP_JUMP_STANDARD_HOLD = 3 };
