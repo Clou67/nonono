@@ -141,7 +141,7 @@ void FrontEnd_UpdateMenu(void)
     int32_t slotIndex;
     int32_t itemIndex;
 
-    CollOutput.collCount |= 0x80000000;
+    CollOutput.call_cnt |= 0x80000000;
     state = menu->state;
     menu->closeLocked = 0;
     menu->previousPage = 0;

@@ -328,7 +328,7 @@ struct MobyInstance {
     int32_t collisionDisable; // 0x98: one disable bit per collision primitive
     int32_t collQueryStamp;
     union {
-        uint32_t collCount;
+        uint32_t collCnt;
         struct {
             uint8_t gridMinX;
             uint8_t gridMinY;

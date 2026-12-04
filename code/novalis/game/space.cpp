@@ -1526,7 +1526,7 @@ void DoSpaceTransition(void)
     if (languageIndex < 0)
         languageIndex = 0;
 
-    CollOutput.collCount |= COLLISION_COUNTER_INVALIDATE;
+    CollOutput.call_cnt |= COLLISION_COUNTER_INVALIDATE;
     gameMode = GAME_MODE_SPACE;
     bootSpaceTransitionState.shipVariant = SPACE_SHIP_INITIAL;
     if (g_SeenPlanets[LEVEL_BATALIA] != 0 || g_newlevelnum >= LEVEL_BATALIA)

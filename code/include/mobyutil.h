@@ -176,8 +176,8 @@ struct COLLOUTPUT {
     char *jointCache;         // 0x04
     char *jointCacheKeys;     // 0x08
     int32_t jointCacheNext;       // 0x0C
-    int32_t collCount;            // 0x10
-    int32_t damageNext;           // 0x14
+    int32_t call_cnt;            // 0x10
+    int32_t damage_next;           // 0x14
     MobyInstance *pMoby;      // 0x18: the moby that was hit
     int32_t poly;                 // 0x1C
     Vec4 ip;                  // 0x20: impact point

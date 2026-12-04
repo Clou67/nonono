@@ -1365,8 +1365,8 @@ char *ResetLevelData(int32_t reload)
     CollOutput.jointCache = CollMobyJointCache;
     CollOutput.jointCacheKeys = CollJointCacheKeys;
     CollOutput.jointCacheNext = 0;
-    CollOutput.collCount = 0;
-    CollOutput.damageNext = 0;
+    CollOutput.call_cnt = 0;
+    CollOutput.damage_next = 0;
     FastMemSetZero(MobyGrids, 0x10000);
     FastMemSetZero(MobyGridAlloc, 0x60);
 
