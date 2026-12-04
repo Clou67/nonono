@@ -584,4 +584,6 @@ int32_t DamageSphereAtPos(MobyInstance *moby, Vec4 *position, int32_t damageFlag
 
 void MB_SpawnExplosionSparks(MobyInstance *moby, Vec4 *position, int32_t sound, float scale, float flash);
 
+void MB_SpawnExplosionSparks2(MobyInstance *moby, Vec4 *position, float scale, float flash);
+
 #endif

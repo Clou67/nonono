@@ -2714,7 +2714,57 @@ void MB_SpawnExplosionSparks(MobyInstance *moby, Vec4 *position, int32_t sound, 
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnExplosionSparks2);
+void MB_SpawnExplosionSparks2(MobyInstance *moby, Vec4 *position, float scale, float flash)
+{
+    Vec4 velocity;
+    ExplosionColorPalette    startColors;
+    ExplosionColorPalette    endColors;
+    int32_t rgb[3];
+    int32_t particleIndex;
+    float baseScale, speed, maxScale, firstGlowScale, secondGlowScale;
+
+    FastVecZero(&velocity);
+    baseScale = 500000.0f;
+
+    for (particleIndex = 2; particleIndex >= 0; particleIndex--) {
+        speed = MB_randRangeFloat(8.0f, 10.0f) * frameTime;
+        maxScale = scale * baseScale;
+        startColors = ExplosionStartColors;
+        endColors = ExplosionEndColors;
+        SpawnPart_011(position, &velocity, ReorderRGB(startColors.colors[MB_randInt(6)], 1), ReorderRGB(endColors.colors[MB_randInt(6)], 1), maxScale, MB_randRange(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)), MB_randRange(FastScaleRoundInt(0x19), FastScaleRoundInt(0x1E)), 0, 0, speed * scale);
+    }
+
+    if (moby != 0) {
+        rgb[0] = 0x7F;
+        rgb[1] = 0x40;
+        rgb[2] = 0;
+        ReorderRGB_Swap(&rgb[0], &rgb[1], &rgb[2], 1);
+        firstGlowScale = scale * 4.0f;
+        Spawn_Moby112(moby, position, &velocity, firstGlowScale, FastScaleRoundInt(0x14), *(uint8_t *)&rgb[0], *(uint8_t *)&rgb[1], *(uint8_t *)&rgb[2], 0x30);
+        rgb[0] = 0x60;
+        rgb[1] = 0x20;
+        rgb[2] = 0;
+        ReorderRGB_Swap(&rgb[0], &rgb[1], &rgb[2], 1);
+        secondGlowScale = scale * 3.0f;
+        Spawn_Moby112(moby, position, &velocity, secondGlowScale, FastScaleRoundInt(0x1D), *(uint8_t *)&rgb[0], *(uint8_t *)&rgb[1], *(uint8_t *)&rgb[2], 0x20);
+    }
+
+    if (flash != 0.0f) {
+        if (flash > 0.0f) {
+            SparkExplosionFlash.radius_peak = flash;
+            SparkExplosionFlash.radius_min = flash;
+            SparkExplosionFlash.radius_start = flash;
+        }
+
+        else {
+            SparkExplosionFlash.radius_peak = 13.0f;
+            SparkExplosionFlash.radius_min = 13.0f;
+            SparkExplosionFlash.radius_start = 13.0f;
+        }
+        SpawnMoby_639(&SparkExplosionFlash, position, 0, 0);
+    }
+}
+
 
 float FastVec3Length2(Vec4 *vector);
 void FastVec3Normalize(Vec4 *out, Vec4 *vector, float magnitude);
