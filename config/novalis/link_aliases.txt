@@ -846,7 +846,6 @@ FastVectorToPackedChars__FP4Vec4 = 0x00221650;
 
 FUN_00309bf8__FP12MobyInstance = 0x00309BF8;
 Vendor_DrawScrollText__FPciif = 0x002B1838;
-Hero_ComputeTargetScore__FP12MobyInstanceffffPi = 0x0022DFF0;
 PrepareChallengeModeSave__Fi = 0x0029A710;
 SetColorOfMoby_Part__FP12MobyInstanceiii = 0x002650D0;
 GetBlenderAtPnt_Test__FP4Vec4PfPi = 0x0026BBC0;

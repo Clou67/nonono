@@ -1451,7 +1451,52 @@ float Hero_GetRotationHistory(int32_t framesAgo)
     return Hero.rotZHistory[(Hero.rotZHistoryIdx - framesAgo + HERO_HISTORY_COUNT - 1) % HERO_HISTORY_COUNT];
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ComputeTargetScore);
+#include "stddef.h"
+
+float Hero_ComputeTargetScore(MobyInstance *targetMoby, float yaw, float range, float yawLimit, float pitchLimit, int32_t *rejected)
+{
+    Vec4 origin;
+    HeroState *hero;
+    float distance, yawError, angularPenalty, pitchError, angleError, score;
+
+    Vec4 *heroPosition = &HeroPosition;
+
+    *rejected = 0;
+    CopyVec4Inline(&origin, heroPosition);
+    hero = (HeroState *)((char *)heroPosition - offsetof(HeroState, position));
+    if (hero->state == HERO_STATE_JUMP_ATTACK)
+        origin.z = hero->groundHeight;
+
+    distance = FastVec3Dist(&origin, &targetMoby->pos);
+    if (range < distance)
+        *rejected = 1;
+
+    yawError = FastDiffRots(FastArcTan(targetMoby->pos.x - origin.x, targetMoby->pos.y - origin.y), yaw);
+    angularPenalty = yawError;
+    angleError = yawError;
+    pitchError = FastDiffRots(FastArcTan(FastVec3DistLen(&origin, &targetMoby->pos), targetMoby->pos.z - origin.z), 0.0f);
+    if (hero->state == HERO_STATE_LOOK || hero->state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
+        GAMECAMERA *camera = &GameCamera;
+        float cameraYawError = FastDiffRots(FastArcTan(targetMoby->pos.x - camera->position.x, targetMoby->pos.y - camera->position.y), camera->rot.z);
+        pitchError = FastDiffRots(FastArcTan(FastVec3DistLen(&camera->position, &targetMoby->pos), targetMoby->pos.z - camera->position.z), -camera->rot.y);
+        angleError = pitchError;
+        angularPenalty = cameraYawError + pitchError;
+        if (pitchError < cameraYawError)
+            angleError = cameraYawError;
+    }
+
+    if (0.0f < yawLimit && yawLimit < angleError)
+        *rejected = 1;
+    if (0.0f < pitchLimit && pitchLimit < pitchError)
+        *rejected = 1;
+
+    score = distance + angularPenalty * distance;
+    if (MB_isCrate(targetMoby))
+        score += 7.0f;
+
+    return score;
+}
+
 
 float Hero_ComputeTargetScore(MobyInstance *moby, float heading, float range, float coneAngle, float elevationLimit, int32_t *rejected);
 
