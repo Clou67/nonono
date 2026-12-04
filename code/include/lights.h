@@ -59,6 +59,7 @@ extern ExplosionColorPalette ExplosionStartColors;
 extern ExplosionColorPalette ExplosionEndColors;
 extern M639_paramInit DefaultExplosionFlash;
 extern M639_paramInit AlternateExplosionFlash;
+extern M639_paramInit SparkExplosionFlash;
 MobyInstance *SpawnMoby_639(M639_paramInit *params, Vec4 *pos, MobyInstance *parent, Vec4 *offset);
 
 // One point light: its colour (w is the backlight) and position (w is the radius).

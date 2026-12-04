@@ -2663,7 +2663,56 @@ void MB_genericExplosion(MobyInstance *pMoby, void *unused, Vec4 *pos, float dam
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnExplosionSparks);
+void MB_SpawnExplosionSparks(MobyInstance *moby, Vec4 *position, int32_t sound, float scale, float flash)
+{
+    Vec4 velocity;
+    int32_t particleIndex;
+    float speed, maxScale;
+
+    FastVecZero(&velocity);
+
+    for (particleIndex = 2; particleIndex >= 0; particleIndex--) {
+        ExplosionColorPalette startColors;
+        ExplosionColorPalette endColors;
+        speed = MB_randRangeFloat(8.0f, 10.0f) * frameTime;
+        maxScale = scale * 400000.0f;
+        startColors = ExplosionStartColors;
+        endColors = ExplosionEndColors;
+        SpawnPart_011(position, &velocity, startColors.colors[MB_randInt(6)], endColors.colors[MB_randInt(6)], maxScale, MB_randRange(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)), MB_randRange(FastScaleRoundInt(0x19), FastScaleRoundInt(0x1E)), 0, 0, speed * scale);
+    }
+
+    if (moby != 0) {
+        Spawn_Moby112(moby, position, &velocity, scale * 4.0f, FastScaleRoundInt(0x14), 0x7F, 0x40, 0, 0x30);
+        Spawn_Moby112(moby, position, &velocity, scale * 3.0f, FastScaleRoundInt(0x1D), 0x60, 0x20, 0, 0x20);
+    }
+    {
+        Vec4 at;
+        CopyVec4(&at, position);
+        at.w = 2.0f;
+        if (FastBsphereCheck(&at, 10.0f) != -1) {
+            GameCamera.shake.strength = scale * 0.1f;
+            GameCamera.shake.time = FastScaleRoundInt(0x14);
+        }
+    }
+    if (moby != 0 && moby->state != MOBY_STATE_DELETED_DYNAMIC && moby->state != MOBY_STATE_DELETED_PERMANENT && sound != -1)
+        sound_PlayMobySound(sound, 0, moby);
+
+    if (flash != 0.0f) {
+        if (flash > 0.0f) {
+            SparkExplosionFlash.radius_peak = flash;
+            SparkExplosionFlash.radius_min = flash;
+            SparkExplosionFlash.radius_start = flash;
+        }
+
+        else {
+            SparkExplosionFlash.radius_peak = 13.0f;
+            SparkExplosionFlash.radius_min = 13.0f;
+            SparkExplosionFlash.radius_start = 13.0f;
+        }
+        SpawnMoby_639(&SparkExplosionFlash, position, 0, 0);
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnExplosionSparks2);
 
