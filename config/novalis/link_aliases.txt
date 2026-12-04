@@ -853,7 +853,6 @@ FUN_00317070__Fi = 0x00317070;
 ShadowRasterizeTri__Fii = 0x0029C7A0;
 
 Lerp_vec4__FP4Vec4N20f = 0x002705B8;
-CollDamageMobyDirect__FP12MobyInstanceG11COLL_DAM_IN = 0x0026E968;
 
 FastMinF__Fff = 0x00221138;
 
