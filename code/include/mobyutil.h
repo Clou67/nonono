@@ -128,7 +128,7 @@ int32_t GetGroundZ(Vec4 *position, MobyInstance *ignore, int32_t flags, float do
 int32_t MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement, float speedScale);
 
 void MB_UnlockLevel(int32_t level);
-void MB_UnlockItem(int32_t item, char equip);
+void MB_UnlockItem(int32_t item, int32_t equip);
 
 float Lerp(float val0, float val1, float alpha);
 
@@ -537,5 +537,7 @@ void MB_SetZBoundsFromFloorCeil(MobyInstance *pMoby);
 
 enum { PATH_EVAL_SKIP_ROTATION = 1 };
 void MB_PathEvalSpline(MobyPath *path, int32_t loop, Vec4 *position, Vec4 *rotation, int32_t rotationFlags, float progress);
+
+extern int32_t ItemUnlockMessages[];
 
 #endif

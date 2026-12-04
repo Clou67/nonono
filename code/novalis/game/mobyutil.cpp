@@ -26,6 +26,9 @@
 #include "part.h"
 #include "sound.h"
 #include "lights.h"
+#include "npc.h"
+#include "vendor.h"
+#include "initlevel.h"
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DropAmmo);
 
@@ -2757,7 +2760,71 @@ void MB_UnlockLevel(int32_t level)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_UnlockItem);
+void MB_UnlockItem(int32_t itemId, int32_t equip)
+{
+    uint8_t *unlocked = &UnlockableItems[itemId];
+    uint8_t *obtained = &ObtainedItems[itemId];
+    int32_t messageIndex = itemId + TOTAL_GADGETS;
+    int32_t *messageId;
+    int32_t entryIndex;
+
+    if (*unlocked == 0)
+        messageIndex = itemId;
+
+    messageId = &ItemUnlockMessages[messageIndex];
+    *obtained = 1;
+    if (*messageId != -1)
+        MB_ToastMessage(*messageId, FastScaleRoundInt(0x12C));
+
+    if (*unlocked == 0) {
+        VendorPrice *price;
+        *unlocked = 1;
+        price = &VendorPrices[itemId];
+        *obtained = 1;
+        if (price->ammoPrice != 0) {
+            int32_t *ammo = &WeaponAmmo[itemId];
+            int32_t newAmmo = price->pickupAmmo;
+            if (newAmmo < *ammo)
+                newAmmo = *ammo;
+
+            *ammo = newAmmo;
+        }
+
+        for (entryIndex = 0; entryIndex < 20; entryIndex++) {
+            if (itemId != 0 && LevelVendorItems[entryIndex] == itemId) {
+                int32_t vendorIndex;
+                for (vendorIndex = 0;; vendorIndex++) {
+                    uint8_t vendorItem = PurchasableVendorItems[vendorIndex];
+                    if ((vendorItem & VENDOR_ITEM_ID_MASK) == itemId || vendorItem == VENDOR_ITEM_NONE) {
+                        PurchasableVendorItems[vendorIndex] = itemId | VENDOR_ITEM_AMMO;
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+
+        if (equip != 0) {
+            int32_t itemSlot = Gadgets[itemId].slot;
+            if (itemSlot == 0)
+                Hero.pendingItem[0] = itemId;
+
+            else if (itemSlot == 3)
+                Hero.pendingItem[3] = itemId;
+
+            else if (itemSlot == 2)
+                Hero.pendingItem[2] = itemId;
+        }
+
+        if (Gadgets[itemId].slot == 0) {
+            for (entryIndex = 0; entryIndex < 8 && QuickSelectItems[entryIndex] != 0; entryIndex++) {
+            }
+            if (entryIndex < QUICK_SELECT_SLOT_COUNT)
+                QuickSelectItems[entryIndex] = itemId;
+        }
+    }
+}
+
 
 void MB_DistributeBolts(MobyInstance *moby, int32_t minimum, int32_t maximum, uint32_t dropFlags, int32_t splineIndex)
 {
