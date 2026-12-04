@@ -3550,7 +3550,75 @@ void MB_ToastMessageByIndex(int32_t index)
     MB_ToastMessage(messageIds[index], FastScaleRoundInt(0x49C));
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathEvalSpline);
+void MB_PathEvalSpline(MobyPath *path, int32_t loop, Vec4 *position, Vec4 *rotation, int32_t rotationFlags, float progress)
+{
+    Vec4 currentPoint;
+    Vec4 nextPoint;
+    Vec4 followingPoint;
+    Vec4 segment;
+    int32_t pointIndex;
+    int32_t nextIndex;
+    int32_t followingIndex;
+    int32_t clamped;
+    float fraction;
+    float pitch;
+    float heading;
+    float nextHeading;
+    float bank;
+    float nextBank;
+    float nextPitch;
+
+    clamped = 0;
+    pointIndex = FastFloatToInt(progress);
+    if (loop == 0) {
+        int32_t lastSegment = path->pointCount - 2;
+        if (!(pointIndex < lastSegment)) {
+            pointIndex = lastSegment;
+            clamped = 1;
+        }
+    }
+    fraction = progress - (float)pointIndex;
+    if (clamped) {
+        if (1.0f < fraction)
+            fraction = 1.0f;
+    }
+    followingIndex = pointIndex + 2;
+    nextIndex = pointIndex + 1;
+    if (!(followingIndex < path->pointCount)) {
+        nextIndex = nextIndex % path->pointCount;
+        followingIndex = followingIndex % path->pointCount;
+    }
+
+    nextBank = 0.0f;
+    CopyVec4Inline(&currentPoint, &path->points[pointIndex]);
+    CopyVec4Inline(&nextPoint, &path->points[nextIndex]);
+    FastVecLerp(position, &currentPoint, &nextPoint, fraction);
+
+    if ((rotationFlags & PATH_EVAL_SKIP_ROTATION) == 0) {
+        FastSubVec3(&segment, &nextPoint, &currentPoint);
+        heading = FastArcTan(segment.x, segment.y);
+        pitch = FastArcTan(FastVec3Length(&segment.x), segment.z);
+        bank = currentPoint.w;
+        nextPitch = pitch;
+        if (clamped) {
+            nextHeading = heading;
+            bank = nextBank;
+        }
+
+        else {
+            CopyVec4Inline(&followingPoint, &path->points[followingIndex]);
+            FastSubVec3(&segment, &followingPoint, &nextPoint);
+            nextHeading = FastArcTan(segment.x, segment.y);
+            nextPitch = FastArcTan(FastVec3Length(&segment.x), segment.z);
+            nextBank = nextPoint.w;
+        }
+        rotation->x = 0.0f;
+        rotation->y = -FastAddRots(FastSubRots(nextPitch, pitch) * fraction, pitch);
+        rotation->z = FastAddRots(FastSubRots(nextHeading, heading) * fraction, heading);
+        rotation->w = -FastAddRots(FastSubRots(nextBank, bank) * fraction, bank);
+    }
+}
+
 
 int32_t MB_HeroStandingOnMoby(MobyInstance *moby)
 {

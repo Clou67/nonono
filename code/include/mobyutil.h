@@ -535,4 +535,7 @@ void MB_TurnHeadJoint(MobyInstance *pMoby, HeadJointManipulator *head, int32_t j
 enum { COLL_LINE_SHADOW = 0x22 };
 void MB_SetZBoundsFromFloorCeil(MobyInstance *pMoby);
 
+enum { PATH_EVAL_SKIP_ROTATION = 1 };
+void MB_PathEvalSpline(MobyPath *path, int32_t loop, Vec4 *position, Vec4 *rotation, int32_t rotationFlags, float progress);
+
 #endif
