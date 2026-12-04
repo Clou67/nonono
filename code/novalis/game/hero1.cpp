@@ -7213,7 +7213,40 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UnderwaterTr
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SwimSurfTransition);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SurfBob);
+void Hero_SurfBob(void)
+{
+    if (Hero.stateTimer > FastScaleRoundInt(10) || Hero.swimBobOffset < 0.0f || Hero.prevStateType == HERO_STATE_TYPE_SWIM || Hero.prev2StateType == HERO_STATE_TYPE_SWIM) {
+        if (Hero.state == HERO_STATE_SWIMSURF) {
+            AccelDelt(Hero.swimBobOffset, 0.0f, Hero.drownSinkSpeed, transStepScaleSq * 0.03f, transStepScaleSq * 0.3f, frameTime * 1.5f);
+            Hero.swimBobVelocity = 0.0f;
+        }
+
+        else {
+            Hero.swimBobVelocity -= transStepScaleSq * 0.005f * Hero.swimBobOffset + transStepScale * 0.045f * Hero.swimBobVelocity;
+            if (FastAbsF(Hero.swimBobOffset) < 0.001f && Hero.swimBobVelocity < 0.0001f)
+                Hero.swimBobVelocity = 0.0f;
+        }
+    }
+
+    Hero.swimBobOffset += Hero.swimBobVelocity;
+    if (Hero.state == HERO_STATE_SWIMSURF && 0.0f < Hero.swimBobOffset) {
+        if (0.0f < Hero.swimBobVelocity)
+            Hero.swimBobVelocity = 0.0f;
+
+        Delt(Hero.swimBobOffset, 0.0f, frameTime * 0.7f);
+    }
+
+    if (Hero.state != HERO_STATE_ICEWATER_FREEZE) {
+        float targetHeight = Hero.waterHeight;
+        if (Hero.stateType == HERO_STATE_TYPE_UNK_22)
+            targetHeight = Hero.alternateWaterHeight;
+
+        AccelDelt(Hero.swimWaterLevel, targetHeight, Hero.swimWaterLevelVelocity, transStepScaleSq * 0.027f, transStepScaleSq * 0.3f, 0.0f);
+    }
+
+    Hero.position.z = Hero.swimWaterLevel + -0.12f + Hero.swimBobOffset;
+}
+
 
 void Hero_ThrowWrench(void);
 void Spawn_Moby11_Vendor(int32_t arg);

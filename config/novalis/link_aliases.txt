@@ -571,7 +571,6 @@ Hero_KneeBumpMotion__Fi = 0x00232978;
 Hero_SetBankTwistSway__Fv = 0x00235638;
 Hero_SetRelativeZ__FP4Vec4T0f = 0x00249238;
 Hero_SinCosDot__FP4Vec4 = 0x002338E8;
-Hero_SurfBob__Fv = 0x00240C78;
 Hero_ThrowWrench__Fv = 0x00236DA0;
 Hero_ThrustToMotionFwd__Ff = 0x00232738;
 Hero_ThrustToMotion__Fff = 0x00233850;

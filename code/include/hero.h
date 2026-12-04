@@ -306,7 +306,9 @@ struct HeroState {
     int32_t raceTime;
     int16_t racePathNode;
     int16_t raceLap;
-    char unk89C[0xC];
+    char unk89C[4];
+    float alternateWaterHeight; // 0x8A0
+    char unk8A4[4];
     int32_t raceScore;
     char unk8AC[0x2];
     // Counts up while going the wrong way.
@@ -559,6 +561,7 @@ enum HeroStateType {
     HERO_STATE_TYPE_SWIM = 17,
     HERO_STATE_TYPE_WATER_SURFACE = 18,
     HERO_STATE_TYPE_DYING = 20,
+    HERO_STATE_TYPE_UNK_22 = 22,
     HERO_STATE_TYPE_NPC = 24,
     HERO_STATE_TYPE_RESPAWN_WAIT = 25,
     HERO_STATE_TYPE_FOLLOW_PATH = 26
@@ -1216,5 +1219,7 @@ void Hero_PlayFiringAnim(void);
 
 
 float Hero_GetThrustRelativeToGravity(void);
+
+void Hero_SurfBob(void);
 
 #endif
