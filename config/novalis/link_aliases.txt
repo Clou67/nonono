@@ -805,7 +805,6 @@ FrontEnd_UpdateMenu = 0x0028C128;
 Hud_ClearBank__Fi = 0x0024A9A8;
 Hud_LoadBankData__Fi = 0x0024A668;
 MapPage_Update = 0x0028F868;
-Map_UpdateZoomPan__Fv = 0x0025AFC0;
 UpdatePauseMenu = 0x0028E600;
 MenuHero_Draw = 0x00291800;
 EquipItem = 0x0022F3C0;

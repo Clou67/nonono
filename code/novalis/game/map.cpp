@@ -1,4 +1,5 @@
 #include "stdint.h"
+#include "pad.h"
 #include "common.h"
 #include "draw.h"
 #include "debug.h"
@@ -264,7 +265,54 @@ void Map_MergeByMask(uint8_t *destination, uint8_t *setSource, uint8_t *clearSou
     } while (maskIndex <= lastMaskIndex);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_UpdateZoomPan);
+int32_t Map_UpdateZoomPan(void)
+{
+    float *zoom;
+    int32_t *panX;
+    int32_t *panY;
+
+    map_stub();
+    if (padState.bitsOn & (PAD_SELECT | PAD_R3))
+        return 1;
+    if (Map.mapReady == 0)
+        return 0;
+    if (Map.shownLevel < 0)
+        return 0;
+
+    zoom = Map.zoom;
+    zoom[Map.shownLevel] *= 1.0f - padState.analog[1] * 0.02f;
+    if (zoom[Map.shownLevel] > 4.0f)
+        zoom[Map.shownLevel] = 4.0f;
+    if (zoom[Map.shownLevel] < 0.65f)
+        zoom[Map.shownLevel] = 0.65f;
+
+    panX = Map.panX;
+    panY = Map.panY;
+    {
+        float scale = 3000000.0f / zoom[Map.shownLevel];
+        panX[Map.shownLevel] += (int32_t)(padState.analog[2] * scale);
+        panY[Map.shownLevel] += (int32_t)(padState.analog[3] * scale);
+    }
+    {
+        float currentZoom = zoom[Map.shownLevel];
+        int32_t minX = (int32_t)(0.0f / currentZoom) << 15;
+        int32_t minY = (int32_t)(1280.0f / currentZoom) << 15;
+        int32_t maxX = 0x10000000 - minX;
+        int32_t maxY = 0x10000000 - minY;
+
+        if (panX[Map.shownLevel] < minX)
+            panX[Map.shownLevel] = minX;
+        if (panX[Map.shownLevel] > maxX)
+            panX[Map.shownLevel] = maxX;
+        if (panY[Map.shownLevel] < minY)
+            panY[Map.shownLevel] = minY;
+        if (panY[Map.shownLevel] > maxY)
+            panY[Map.shownLevel] = maxY;
+    }
+
+    return 0;
+}
+
 
 struct MapIconBounds {
     int32_t x0;
