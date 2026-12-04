@@ -336,7 +336,7 @@ struct MobyInstance {
             uint8_t gridMaxY;
         };
     };
-    uint8_t hitSlot; // 0xA4: collision hit-message slot, 0xFF for none
+    uint8_t collDamage; // 0xA4: index into the CollDamage list, 0xFF for none
     uint8_t previousAnimationId;
     uint16_t oClass;
     int32_t handle;

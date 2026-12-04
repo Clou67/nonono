@@ -82,7 +82,7 @@ void InitMobyInstance(MobyInstance *moby, int32_t oClass)
 
     moby->alpha = 0x80;
     moby->mClass = classIndex;
-    moby->hitSlot = 0xFF;
+    moby->collDamage = 0xFF;
     moby->group = 0xFF;
     moby->unk71 = 0xFF;
     moby->lodTransition = 0xFF;

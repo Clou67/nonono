@@ -684,7 +684,7 @@ void Hero_MapToMoby(void)
     float minimumGap, secondOffset, gap;
     MobyInstance *heroMoby;
 
-    Hero.moby->hitSlot = 0xFF;
+    Hero.moby->collDamage = 0xFF;
     if (Hero.invisible)
         Hero_MakeInvisible();
 
@@ -741,7 +741,7 @@ void Hero_MapToMobyNonRatchet(void)
         Hero_ShowHeroMoby();
 
     Hero_MakeInvisible();
-    Hero.moby->hitSlot = 0xFF;
+    Hero.moby->collDamage = 0xFF;
 
     MobyInstance *moby = Hero.moby;
     CopyVec4Inline(&moby->pos, &Hero.position);

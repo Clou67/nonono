@@ -1068,8 +1068,8 @@ void CollDamageMobyDirect(MobyInstance *pMoby, COLL_DAM_IN damIn)
     int32_t slot = CollOutput.damageNext;
     COLL_DAM_OUT *hit;
 
-    if (pMoby->hitSlot != MOBY_LIST_END) {
-        COLL_DAM_OUT *existing = &CollDamageList[pMoby->hitSlot];
+    if (pMoby->collDamage != MOBY_LIST_END) {
+        COLL_DAM_OUT *existing = &CollDamageList[pMoby->collDamage];
         if (existing->pMoby == pMoby && damIn.damageHp < existing->damageHp)
             return;
     }
@@ -1087,7 +1087,7 @@ void CollDamageMobyDirect(MobyInstance *pMoby, COLL_DAM_IN damIn)
     hit->pMoby = pMoby;
     hit->shotUID = 0;
 
-    pMoby->hitSlot = slot;
+    pMoby->collDamage = slot;
     CollOutput.damageNext = (slot + 1) & 0x3F;
 }
 
@@ -1096,8 +1096,8 @@ void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t
 {
     int32_t slot = CollOutput.damageNext;
 
-    if (target->hitSlot != 0xFF) {
-        COLL_DAM_OUT *existing = &CollDamageList[target->hitSlot];
+    if (target->collDamage != 0xFF) {
+        COLL_DAM_OUT *existing = &CollDamageList[target->collDamage];
 
         if (existing->pMoby == target && damageHp < existing->damageHp)
             return;
@@ -1120,7 +1120,7 @@ void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t
     CopyVec4Inline(&CollDamageList[slot].ip, position);
     CopyVec4Inline(&CollDamageList[slot].momentum, momentum);
 
-    target->hitSlot = slot;
+    target->collDamage = slot;
     CollOutput.damageNext = (slot + 1) & 0x3F;
 }
 
@@ -1301,7 +1301,7 @@ int32_t TweenColor(int32_t col0, int32_t col1, float step)
     return FastTweenColor(col0, col1, step);
 }
 
-static inline uint8_t ReadMobyHitSlot(uint8_t *slot)
+static inline uint8_t ReadMobyCollDamage(uint8_t *slot)
 {
     return *slot;
 }
@@ -1310,8 +1310,8 @@ extern COLL_DAM_OUT CollDamageList[];
 
 COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage)
 {
-    uint8_t damIndex = ReadMobyHitSlot(&pMoby->hitSlot);
-    if (ReadMobyHitSlot(&pMoby->hitSlot) == MOBY_LIST_END)
+    uint8_t damIndex = ReadMobyCollDamage(&pMoby->collDamage);
+    if (ReadMobyCollDamage(&pMoby->collDamage) == MOBY_LIST_END)
         return NULL;
 
     COLL_DAM_OUT *damage = &CollDamageList[damIndex];
@@ -1322,7 +1322,7 @@ COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClea
         return damage;
 
     if (noClearDamage == 0)
-        damage->pMoby->hitSlot = MOBY_LIST_END;
+        damage->pMoby->collDamage = MOBY_LIST_END;
 
     return NULL;
 }
