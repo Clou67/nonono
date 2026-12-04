@@ -3075,7 +3075,42 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00236090);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_Turn3D_XYZ);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_AlignToGravityInAir);
+void Hero_AlignToGravityInAir(void)
+{
+    Mtx4 workingMatrix;
+    Vec4 referenceVector;
+    Vec4 originalOffset;
+    Vec4 transformedOffset;
+    float smoothing;
+
+    ClearVec4(&referenceVector);
+    ClearVec4(&originalOffset);
+    ClearVec4(&transformedOffset);
+    referenceVector.z = 1.0f;
+    originalOffset.z = 0.8f;
+    transformedOffset.z = 0.8f;
+    smoothing = transStepScaleSq * 0.3f;
+    FastTransformVec4(&originalOffset, &originalOffset, &Hero.mtx);
+    CopyVec4(&referenceVector, &Hero.groundNormal);
+    if (Hero.gravityMode == HERO_GRAVITY_TO_POINT)
+        FastVec3Scale(&referenceVector, &Hero.gravityDir, -1.0f);
+
+    if (Hero.gravityMode == HERO_GRAVITY_GROUND_NORMAL) {
+        if (Hero.framesNotGrounded < FastScaleRoundInt(10) || Hero.groundDist < 1.0f)
+            CopyVec4(&referenceVector, &Hero.groundNormal);
+    }
+
+    if (Hero.framesNotGrounded != 0 && Hero.magnetWalkTimer != 0)
+        smoothing = transStepScaleSq * 0.001f;
+
+    Hero_Turn3D_XYZ(&referenceVector, &workingMatrix, smoothing, smoothing, 0.0f, 0);
+    if (Hero.gravityMode == HERO_GRAVITY_GROUND_NORMAL && Hero.framesNotGrounded != 0) {
+        FastTransformVec4(&transformedOffset, &transformedOffset, &workingMatrix);
+        FastSubVec3(&Hero.position, &Hero.position, &transformedOffset);
+        FastVec3Add(&Hero.position, &Hero.position, &originalOffset);
+    }
+}
+
 
 void Hero_AlignToGravityInAir(void);
 

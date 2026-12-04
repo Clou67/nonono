@@ -853,7 +853,6 @@ FUN_00309bf8__FP12MobyInstance = 0x00309BF8;
 Vendor_DrawScrollText__FPciif = 0x002B1838;
 Hero_ComputeTargetScore__FP12MobyInstanceffffPi = 0x0022DFF0;
 PrepareChallengeModeSave__Fi = 0x0029A710;
-Hero_AlignToGravityInAir__Fv = 0x00236358;
 SetColorOfMoby_Part__FP12MobyInstanceiii = 0x002650D0;
 GetBlenderAtPnt_Test__FP4Vec4PfPi = 0x0026BBC0;
 
@@ -871,3 +870,4 @@ FastVecMultAndPack__FP4Vec4f = 0x00221678;
 Moby_BuildJointMatrices__FP12MobyInstance = 0x00269938;
 FastEulerToMtx__FP4Mtx3P4Vec4 = 0x00221960;
 FastMtx3Mult__FP4Mtx4P4Mtx3T0 = 0x00221C98;
+Hero_Turn3D_XYZ__FP4Vec4P4Mtx4fffi = 0x00236098;
