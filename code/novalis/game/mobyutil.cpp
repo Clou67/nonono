@@ -1843,7 +1843,14 @@ float Lerp(float val0, float val1, float alpha)
     return val0 + (val1 - val0) * alpha;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", Lerp_vec4);
+void Lerp_vec4(Vec4 *out, Vec4 start, Vec4 end, float fraction)
+{
+    out->x = Lerp(start.x, end.x, fraction);
+    out->y = Lerp(start.y, end.y, fraction);
+    out->z = Lerp(start.z, end.z, fraction);
+    out->w = Lerp(start.w, end.w, fraction);
+}
+
 
 TEXT_PADDING(0x27BD0020, 0x00000000);
 
@@ -2703,10 +2710,6 @@ float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end)
 
 float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float tolerance)
 {
-    Vec4 workspace[2];
-    Vec4 direction;
-    Vec4 pointCopy;
-    Vec4 outCopy;
     float *projected;
     float *startAxis;
     float *endAxis;
@@ -2719,12 +2722,14 @@ float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float toler
         planarDistance = MB_SegmentPushDist2D(out, point, start, end);
         tolerance = FastVec3DistLen(start, out);
         startDot = FastVec3DistLen(start, end);
-        CopyVec4(&workspace[0], start);
-        CopyVec4(&workspace[1], end);
-        Lerp_vec4(out, &workspace[0], &workspace[1], tolerance / startDot);
+        Lerp_vec4(out, *start, *end, tolerance / startDot);
         return planarDistance;
     }
 
+    Vec4 workspace[2];
+    Vec4 direction;
+    Vec4 pointCopy;
+    Vec4 outCopy;
     FastSubVec3(&workspace[0], end, start);
     CopyVec4(&workspace[1], start);
     FastVec3Normalize(&workspace[0], &workspace[0], 1.0f);
