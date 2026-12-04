@@ -1228,4 +1228,9 @@ void Hero_SpawnWaterSplash(int32_t puffCount, int32_t debrisCount, int32_t flash
 
 void MetalDetectorUpdate_Unused(void);
 
+extern int32_t SummonerPoseJoints[];
+extern int32_t AttachmentPoseJoints[];
+extern MobySeqFrame AttachmentPoseBuffer[];
+void Hero_BuildPoseFromJoints(int32_t *joints, MobySeqFrame *frame, MobyClass *mobyClass, int32_t extraJoints, MobyInstance *sourceMoby);
+
 #endif

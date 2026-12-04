@@ -1382,7 +1382,7 @@ SpawnHeroInMenu = 0x00297AD0; // type:func size:0x1EC
 UpdateAfterEquipGadget__FP13MenuHeroState = 0x00297CC0; // type:func size:0xB0
 MenuHero_Update__FP13MenuHeroState = 0x00297D70; // type:func size:0x7F8
 MenuHero_MobyUpdateA = 0x00298578; // type:func size:0x1B4
-MenuHero_MobyUpdateB = 0x00298730; // type:func size:0xEC
+MenuHero_MobyUpdateB__FP12MobyInstance = 0x00298730; // type:func size:0xEC
 MenuHero_MobyUpdateC = 0x00298820; // type:func size:0x1A8
 MenuHero_MobyUpdateD__FP12MobyInstance = 0x002989C8; // type:func size:0x130
 MenuHero_MobyUpdateE__FP12MobyInstance = 0x00298AF8; // type:func size:0x90
@@ -2874,3 +2874,7 @@ MenuAmmoCapacityFormat = 0x00160360; // type:char size:0x3
 MenuAmmoCapacityThousandsFormat = 0x00160390; // type:char size:0x7
 
 Hud_UpdateMetalDetector__FP8HudEntry = 0x0024EE20; // type:func size:0xB4
+
+SummonerPoseJoints = 0x0017AA88;
+AttachmentPoseJoints = 0x0015F6A8;
+AttachmentPoseBuffer = 0x0017CB00;

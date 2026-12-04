@@ -263,10 +263,15 @@ struct MobyInstance {
         };
     };
     Vec4 rotation;
-    uint8_t previousAnimationFrame;
-    uint8_t animationFrame;
-    uint8_t updateId;
-    uint8_t animationId;
+    union {
+        struct {
+            uint8_t previousAnimationFrame;
+            uint8_t animationFrame;
+            uint8_t updateId;
+            uint8_t animationId;
+        };
+        uint32_t animationState; // 0x50: frame and animation selection together
+    };
     float animationBlend;
     float animIScale;
     float animSpeed;

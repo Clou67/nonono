@@ -3046,7 +3046,31 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00298570);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateA);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateB);
+void MenuHero_MobyUpdateB(MobyInstance *moby)
+{
+    Mtx4 bone;
+    MobyInstance *sourceMoby = ((MenuHeroVars *)moby->pVar)->hero->sourceMoby;
+
+    UpdateMobyAnimFrame(moby);
+    PostUpdateMoby(moby);
+    MB_GetBoneTransformation(sourceMoby, 4, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    FastMtx4Copy(&moby->transform, &bone);
+    MB_NormalizeMtx3Columns(&moby->transform);
+    PostUpdateMobyBsphere(moby);
+
+    if ((int16_t)moby->oClass == OCLASS_SONIC_SUMMONER)
+        Hero_BuildPoseFromJoints(SummonerPoseJoints, AttachmentPoseBuffer, moby->pClass, 6, sourceMoby);
+
+    else
+        Hero_BuildPoseFromJoints(AttachmentPoseJoints, AttachmentPoseBuffer, moby->pClass, 0, sourceMoby);
+
+    moby->animationState = 0;
+    moby->pPreviousAnimationData = AttachmentPoseBuffer;
+    moby->animationBlend = 0.0f;
+    moby->pCurrentAnimationData = AttachmentPoseBuffer;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateC);
 
