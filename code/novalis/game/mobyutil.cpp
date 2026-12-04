@@ -366,7 +366,98 @@ int32_t GetGroundZ(Vec4 *position, MobyInstance *ignore, int32_t flags, float up
     return result;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollMovingSphere);
+#include "stddef.h"
+#include "sce.h"
+
+int32_t CollMovingSphere(MobyInstance *ignore, Vec4 *position, Vec4 *proposed, int32_t flags, float height, float radius, float maxHeightDifference, float slopeLimit)
+{
+    enum { COLL_MOVE_ALLOW_DROP = 1, COLL_MOVE_SKIP_SPHERES = 2, COLL_MOVE_QUERY_MASK = 0x24 };
+    Vec4 displacement;
+    Vec4 probeDelta;
+    Vec4 probeStart;
+    Vec4 probeEnd;
+    Vec4 up;
+    Vec4 sphereCenter;
+    int32_t clear;
+    int32_t attempt;
+    int32_t lineFlags;
+    float groundHeight;
+    float sphereHeight;
+    float contactAngle;
+    COLLOUTPUT *hit;
+    Vec4 *normal;
+    Vec4 *spherePoint;
+    COLLOUTPUT *sphereHit;
+
+    clear = 1;
+    lineFlags = flags & COLL_MOVE_SKIP_SPHERES;
+    proposed->z += height;
+    groundHeight = MB_CollLineWrapper(proposed);
+    proposed->z -= height;
+    if (maxHeightDifference < FastAbsF(groundHeight - position->z)) {
+        if ((((flags ^ COLL_MOVE_ALLOW_DROP) & COLL_MOVE_ALLOW_DROP) && groundHeight < position->z) || position->z < groundHeight) {
+            CopyVec4Inline(proposed, position);
+            clear = 0;
+        }
+    }
+    FastSubVec3(&displacement, proposed, position);
+    FastVec3Normalize(&probeDelta, &displacement, radius * 1.2f);
+    ClearVec4(&up);
+    up.z = height;
+    FastVec3Add(&probeStart, position, &up);
+    FastVec3Add(&probeEnd, &probeStart, &probeDelta);
+    if (clear && CollLine(&probeStart, &probeEnd, lineFlags | COLL_MOVE_QUERY_MASK, ignore, 0)) {
+        hit = &CollOutput;
+        if (hit->poly > 0) {
+            normal = &hit->normal;
+            if (slopeLimit <= FastArcTan(hit->normal.z, FastVec3Length(&normal->x))) {
+                hit->normal.z = 0.0f;
+                sceVu0Normalize(&normal->x, &normal->x);
+                {
+                    float pushDistance = -displacement.x * hit->normal.x - displacement.y * hit->normal.y;
+                    if (0.0f < pushDistance) {
+                        FastVec3Scale(normal, normal, pushDistance);
+                        clear = 0;
+                        FastVec3Add(&displacement, &displacement, normal);
+                    }
+                }
+            }
+            FastVec3Add(proposed, position, &displacement);
+        }
+    }
+    if (!(flags & COLL_MOVE_SKIP_SPHERES)) {
+        sphereHeight = height + radius;
+        spherePoint = &CollOutput.ip;
+        sphereHit = (COLLOUTPUT *)((char *)spherePoint - offsetof(COLLOUTPUT, ip));
+        attempt = 0;
+        do {
+            CopyVec4Inline(&sphereCenter, proposed);
+            sphereCenter.z += sphereHeight;
+            if (!CollSphere(&sphereCenter, radius, COLL_MOVE_QUERY_MASK, ignore))
+                break;
+            contactAngle = FastArcTan(FastVec3DistLen(proposed, spherePoint), sphereHit->ip.z - proposed->z);
+            if (sphereHit->pMoby != 0 || slopeLimit < contactAngle) {
+                CopyVec4Inline(proposed, &CollOutput.push);
+                clear = 0;
+                proposed->z -= sphereHeight;
+            }
+            attempt++;
+        } while (attempt < 6);
+    }
+    proposed->z += height;
+    groundHeight = MB_CollLineWrapper(proposed);
+    proposed->z -= height;
+    if (maxHeightDifference < FastAbsF(groundHeight - position->z)) {
+        if ((((flags ^ COLL_MOVE_ALLOW_DROP) & COLL_MOVE_ALLOW_DROP) && groundHeight < position->z) || position->z < groundHeight) {
+            CopyVec4Inline(proposed, position);
+            clear = 0;
+        }
+    }
+    position->x = proposed->x;
+    position->y = proposed->y;
+    return clear;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D608);
 
