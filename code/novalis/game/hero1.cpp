@@ -8128,7 +8128,7 @@ void Hero_JumpLandTransitions(void)
     hero = &Hero;
     hero->requestedCamType = 0;
     Hero_GetIdealThrustFromPad(1.0f, 0);
-    if (padState.digitalBits & (PAD_R2 | PAD_R1)) {
+    if (padState.bits & (PAD_R2 | PAD_R1)) {
         Hero_InitBodyState(HERO_STATE_CROUCH, 0);
         Hero_TransAnim(HERO_ANIM_CROUCH, 2, -2.0f);
         Hero_SetNextAnimFrame(HERO_ANIM_WALK, 18);
