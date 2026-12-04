@@ -23,7 +23,9 @@ struct BootAssets {
     int32_t headerSize;                 // 0x0004
     WadEntry debugFont;             // 0x0008
     WadEntry savegame;              // 0x0010
-    char unk_18[0x1A0 - 0x18];
+    char unk_18[0xF8 - 0x18];
+    WadEntry miscAnimations[20]; // 0x00F8
+    char unk_198[8];
     WadEntry vendorSpeech[37]; // 0x01A0
     WadEntry controlsHelpLeft[6];   // 0x02C8: per language
     WadEntry controlsHelpRight[6];  // 0x02F8

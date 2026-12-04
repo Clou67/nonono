@@ -285,6 +285,7 @@ struct PauseMenuState {
     int32_t hideActivityIcon;           // 0x13C
     int32_t modelClass;                 // 0x140
     int32_t lastModelRefBuffer;         // 0x144
+    int32_t animationStash[20]; // 0x148
 };
 
 // The page backdrop mobys of the open pause menu.
@@ -746,5 +747,8 @@ struct MenuButtonGlyph {
 extern MenuButtonGlyph MenuCycleLeftGlyph[];
 extern MenuButtonGlyph MenuCycleRightGlyph[];
 int32_t MenuIconText_Draw(MenuScreen *menu);
+
+extern char MenuAnimationStashTag[];
+void LoadHudSeqs(void);
 
 #endif

@@ -35,7 +35,19 @@
 #include "freeze.h"
 #include "galaxymap.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
+void LoadHudSeqs(void)
+{
+    uint8_t *source = MemSlots.vu1_chain[1];
+
+    for (int32_t animationIndex = 0; animationIndex < 20; animationIndex++) {
+        int32_t qwords = bootAssets.miscAnimations[animationIndex].length << 7;
+        if (qwords != 0) {
+            music_LoadFileSync(source, bootAssets.miscAnimations[animationIndex].offset, bootAssets.miscAnimations[animationIndex].length);
+            PauseMenu.animationStash[animationIndex] = Stash_SendData(source, qwords, qwords, MenuAnimationStashTag);
+        }
+    }
+}
+
 
 void ResetMenuCamera(void)
 {

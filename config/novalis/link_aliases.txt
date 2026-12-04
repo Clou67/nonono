@@ -483,7 +483,6 @@ DebugFontFlush__Fv = 0x002152F8;
 DoSpaceTransition__Fv = 0x002A68F8;
 DrawDebugMenu__Fv = 0x002174E0;
 DrawFrameEnd__Fv = 0x0021AB78;
-LoadHudSeqs__Fv = 0x0028BE38;
 ResetGsRegistersPr__Fv = 0x0021A140;
 Respawn_IncCounter__Fv = 0x0029AA10;
 SetupDefaultDraw__Fv = 0x0021AA30;

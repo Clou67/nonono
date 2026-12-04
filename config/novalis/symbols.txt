@@ -1292,7 +1292,7 @@ PathFollower_Advance__FP12PathFollower = 0x0028B878; // type:func size:0x4C
 Spline_CalcTan__FP4Vec4P12PathFolloweriff = 0x0028B8C8; // type:func size:0x1B8
 Spline_Hermite__FfP4Vec4N41 = 0x0028BA80; // type:func size:0x10C
 Spline_CalcLen = 0x0028BB90; // type:func size:0x2A0
-LoadHudSeqs = 0x0028BE38; // type:func size:0xB0
+LoadHudSeqs__Fv = 0x0028BE38; // type:func size:0xB0
 ResetMenuCamera__Fv = 0x0028BEE8; // type:func size:0x68
 BeginMenu = 0x0028BF50; // type:func size:0x1D4
 FrontEnd_UpdateMenu__Fv = 0x0028C128; // type:func size:0x5A0
@@ -2865,3 +2865,5 @@ MenuCycleRightGlyph = 0x001603B8; // size:0x8
 
 QuickSelectSlots = 0x0017DF40; // size:0xE0
 QuickSelectAlternateSlots = 0x0017E020; // size:0xE0
+
+MenuAnimationStashTag = 0x001602D0; // type:char size:0xA
