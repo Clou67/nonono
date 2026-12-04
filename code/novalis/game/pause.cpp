@@ -1644,7 +1644,45 @@ void WeaponView_MobyUpdate(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002921D0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PlanetInfo_Draw);
+int32_t PlanetInfo_Draw(MenuScreen *menu)
+{
+    FontWindow window;
+    int32_t noWidth;
+    int32_t menuHeight;
+    int32_t textLeft;
+    int32_t halfWidth;
+    int32_t yesWidth;
+    int32_t menuWidth;
+
+    menuWidth = menu->width;
+    menuHeight = menu->height;
+    memset(&window, 0, sizeof(window));
+    halfWidth = (int32_t)(menuWidth + ((uint32_t)menuWidth >> 31));
+    halfWidth >>= 1;
+    window.win_bot = menuHeight;
+    window.win_left = 4;
+    window.win_right = menuWidth - 4;
+    window.text_x = halfWidth;
+    window.text_y = 6;
+    window.max_width = menuWidth;
+    window.line_spacing = 16;
+    window.flags = FONT_WINDOW_CENTER_X;
+    window.max_height = menuHeight;
+
+    FlipAndExploreTimersVU1(0);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(4) | GS_TEST_ZTST_ALWAYS);
+    FontPrintWindowMedium(&window, 0x80FFA888UL, msg_string(HELP_STR_ARE_YOU_SURE_YOU_0x4F6D), -1);
+    FontPrintCenter(halfWidth, menuHeight - 0x40, 0x80FFA888UL, msg_string(HELP_STR_QUIT_GAME_2), -1);
+
+    noWidth = FontLen(msg_string(HELP_STR_NO), -1);
+    yesWidth = FontLen(msg_string(HELP_STR_YES_3), -1);
+    textLeft = (menu->width - ((yesWidth >= noWidth) ? yesWidth : noWidth)) >> 1;
+    FontPrintMediumLeft(textLeft, menuHeight - 0x28, 0x80FFA888UL, msg_string(HELP_STR_NO), -1);
+    FontPrintMediumLeft(textLeft, menuHeight - 0x14, 0x80FFA888UL, msg_string(HELP_STR_YES_3), -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 int32_t GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget)
 {

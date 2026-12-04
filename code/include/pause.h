@@ -723,4 +723,6 @@ enum { MENU_UI_SOUND_FLAGS = 0x11 };
 
 int32_t CameraSettings_Update(MenuScreen *menu);
 
+int32_t PlanetInfo_Draw(MenuScreen *menu);
+
 #endif
