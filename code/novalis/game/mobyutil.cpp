@@ -1941,7 +1941,31 @@ void MB_AxisAngleToQuat(Vec4 *quaternion, Vec4 *axis, float angle)
     quaternion->w = FastAngleSinF(halfAngle);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_ClampVecToPlanes);
+void MB_ClampVecToPlanes(Vec4 &start, Vec4 *vector)
+{
+    Vec4 sourceCopy, scaledDelta;
+    float *outputComponent, *sourceComponent, *deltaComponent;
+    Vec4 *source = &sourceCopy, *delta = &scaledDelta;
+    int32_t remaining;
+
+    CopyVec4(&sourceCopy, &start);
+    sourceComponent = &sourceCopy.x;
+    outputComponent = &vector->x;
+    deltaComponent = &scaledDelta.x;
+
+    for (remaining = 2; remaining >= 0; remaining--) {
+        if (*outputComponent < 0.0f) {
+            FastSubVec3(delta, vector, source);
+            FastVec3Scale(delta, delta, FastAbsF((*sourceComponent - 0.1f) / *deltaComponent));
+            FastVec3Add(vector, source, delta);
+        }
+
+        outputComponent++;
+        deltaComponent++;
+        sourceComponent++;
+    }
+}
+
 
 void FastEulerToMtx2(Mtx4 *matrix, Vec4 *rotation);
 
