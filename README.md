@@ -4,5 +4,5 @@ Progress on the Novalis level overlay (handwritten assembly files are not counte
 
 | | Files | Functions | Code |
 |---|---|---|---|
-| Engine files | 28 / 54 | 1146 / 1380 | 421 KB / 609 KB |
+| Engine files | 28 / 54 | 1183 / 1381 | 442 KB / 609 KB |
 | Update files | 5 / 133 | 46 / 471 | 2 KB / 384 KB |
