@@ -633,7 +633,55 @@ void Hero_UpdateGadgetGlows(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_MapToMoby);
+void Hero_MapToMoby(void)
+{
+    Vec4 positionScratch;
+    float minimumGap, secondOffset, gap;
+    MobyInstance *heroMoby;
+
+    Hero.moby->hitSlot = 0xFF;
+    if (Hero.invisible)
+        Hero_MakeInvisible();
+
+    else
+        Hero_MakeVisible();
+
+    CopyVec4Inline(&Hero.moby->pos, &Hero.position);
+    Hero_GetHeroRelativeVector();
+    CopyVec4Inline(&Hero.moby->rotation, &Hero.rotation);
+    Hero_RotEffects();
+    FastMemCopy32(&Hero.moby->transform, &Hero.mtx, sizeof(Mtx3));
+    PostUpdateMoby(Hero.moby);
+    if (Hero.ghostFrames == 0 && Hero.moby->pCollPrims != 0) {
+        CopyVec4Inline(&positionScratch, &Hero.position);
+        minimumGap = 0.05f;
+        Hero_SubGravity(&positionScratch, &positionScratch, Hero.collBottom);
+        gap = Hero.collTop - Hero.collBottom;
+        if (gap < minimumGap)
+            gap = minimumGap;
+        MB_SetCollPrimFromWorld(Hero.moby, 0, &positionScratch, Hero.collRadius, gap);
+        secondOffset = Hero.collRadius + minimumGap;
+        if (Hero.stateType == HERO_STATE_TYPE_JUMP)
+            secondOffset += 0.15f;
+        if (Hero_IsInSpecialMovementState())
+            secondOffset = Hero.collBottom;
+        CopyVec4Inline(&positionScratch, &Hero.position);
+        Hero_SubGravity(&positionScratch, &positionScratch, secondOffset);
+        gap = Hero.collTop - secondOffset;
+        if (gap < minimumGap)
+            gap = minimumGap;
+        MB_SetCollPrimFromWorld(Hero.moby, 1, &positionScratch, Hero.collRadius, gap);
+    }
+    heroMoby = Hero.moby;
+    if ((int16_t)heroMoby->oClass == OCLASS_RATCHET) {
+        if (optMirrorAnim)
+            heroMoby->modeBits |= MIRROR;
+
+        else
+            heroMoby->modeBits &= ~MIRROR;
+    }
+}
+
 
 // Moves the hero moby to the hero's position and orientation when the hero is not Ratchet, and
 // refreshes its two collision capsules.

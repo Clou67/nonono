@@ -112,4 +112,6 @@ void ClearPadInput(PAD *pad);
 void ProcessPadInput(PAD *pad, uint8_t *data, int32_t length);
 void UpdatePad(void);
 
+extern uint8_t optMirrorAnim;
+
 #endif
