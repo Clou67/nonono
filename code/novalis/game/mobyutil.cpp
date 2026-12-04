@@ -1268,7 +1268,32 @@ int32_t TweenColor(int32_t col0, int32_t col1, float step)
     return FastTweenColor(col0, col1, step);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_FindSlotByMask);
+static inline uint8_t ReadMobyHitSlot(uint8_t *slot)
+{
+    return *slot;
+}
+
+extern COLL_DAM_OUT CollDamageList[];
+
+COLL_DAM_OUT *MB_FindSlotByMask(MobyInstance *moby, int32_t mask, int32_t flag)
+{
+    uint8_t slot = ReadMobyHitSlot(&moby->hitSlot);
+    if (ReadMobyHitSlot(&moby->hitSlot) == MOBY_LIST_END)
+        return NULL;
+
+    COLL_DAM_OUT *damage = &CollDamageList[slot];
+    if (damage->pMoby != moby)
+        return NULL;
+
+    if (damage->damageFlags & mask)
+        return damage;
+
+    if (flag == 0)
+        damage->pMoby->hitSlot = MOBY_LIST_END;
+
+    return NULL;
+}
+
 
 float HitDamageOverrides[4] = {1.0f, 0.667f, 0.5f, 0.5f};
 
