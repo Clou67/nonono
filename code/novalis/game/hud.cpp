@@ -1461,7 +1461,37 @@ void BoltHud_Update(HudEntry *entry)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_BoltCountUI);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", func_0024EE00);
+TEXT_PADDING(0x27BD0020, 0, 0x27BD0020, 0, 0x27BD0050, 0, 0x27BD00C0, 0);
+
+void Hud_UpdateMetalDetector(HudEntry *entry)
+{
+    uint8_t *fadeFrames = &entry->fadeInFrames;
+
+    if (Hero.metalDetectorSpotIsClose != 0) {
+        entry->timer = FastScaleRoundInt(10);
+
+        if (fadeFrames[0] < HudNanotechFadeLimit)
+            fadeFrames[0]++;
+
+        else if (fadeFrames[1] < HudNanotechFadeLimit)
+            fadeFrames[1]++;
+    }
+
+    else {
+        entry->timer = 0;
+        entry->slide = 1;
+
+        if (fadeFrames[1] != 0)
+            fadeFrames[1]--;
+
+        else if (fadeFrames[0] != 0)
+            fadeFrames[0]--;
+
+        else
+            entry->slide = -6;
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_MetalDetectorHud);
 

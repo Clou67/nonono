@@ -353,4 +353,7 @@ void HudBubbles_Init(HudEntry *entry);
 extern int32_t OxygenBubbleBands;
 extern int32_t HudNanotechFadeLimit;
 
+void Hud_UpdateMetalDetector(HudEntry *entry);
+void Draw_MetalDetectorHud(HudEntry *entry);
+
 #endif

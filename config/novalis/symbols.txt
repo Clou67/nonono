@@ -2872,3 +2872,5 @@ MenuAmmoCountFormat = 0x00160378; // type:char size:0x4
 MenuAmmoThousandsFormat = 0x00160380; // type:char size:0x8
 MenuAmmoCapacityFormat = 0x00160360; // type:char size:0x3
 MenuAmmoCapacityThousandsFormat = 0x00160390; // type:char size:0x7
+
+Hud_UpdateMetalDetector__FP8HudEntry = 0x0024EE20; // type:func size:0xB4

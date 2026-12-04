@@ -452,9 +452,11 @@ struct HeroState {
     char launchDrones;
     uint8_t dronesLaunched;
     uint8_t droneCount;
-    char unk1FF8[0x50];
-    uint8_t metalDetectorSpotIsClose;
-    char unk2049[0x37];
+    char unk1FF8[0x48];
+    MobyInstance *metalDetectorTarget; // 0x2040
+    float metalDetectorTargetDistance; // 0x2044
+    int32_t metalDetectorSpotIsClose; // 0x2048
+    char unk204C[0x34];
     MobyInstance *moby;
     // A HeroStateId value.
     int32_t state;
