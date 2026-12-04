@@ -562,7 +562,6 @@ Hero_GetLoopedAnimFrame__FPfi = 0x0022A718;
 Hero_GunTurnWalk__Fv = 0x002324F8;
 Hero_JumpOrSnapJumpCheck__Fii = 0x00236CB8;
 Hero_JumpThrustGrav__Fv = 0x002345F0;
-Hero_JumpTranslation__Ff = 0x00234358;
 Hero_JumpTurnTrans__Fv = 0x00234B40;
 Hero_KneeBumpMotion__Fi = 0x00232978;
 Hero_SetBankTwistSway__Fv = 0x00235638;

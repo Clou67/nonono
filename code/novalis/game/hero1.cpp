@@ -3111,7 +3111,95 @@ void Hero_ScaleMotion(float scale)
     Hero.storedNeutralSpeed *= scale;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpTranslation);
+void Hero_JumpTranslation(float step)
+{
+    HeroState *player = &Hero;
+    Vec4 delta;
+    Vec4 impulse;
+    float planarSpeed;
+    float yaw, speed, ratio, deltaLength, velocityLength;
+    Vec4 *velocity;
+
+    switch (player->gravityMode) {
+    case HERO_GRAVITY_WORLD_DOWN:
+        yaw = player->idealRotZ;
+        speed = player->idealSpeed;
+        if (player->stateType == HERO_STATE_TYPE_JUMP) {
+            if ((&Hero)->onFlaggedGroundMoby == 0 && (&Hero)->jumpBlockedAhead != 0 && (&Hero)->wallHit != 0)
+                speed = frameTime * 2.1f;
+        }
+        if ((&Hero)->onFlaggedGroundMoby != 0) {
+            HeroState *capOwner = &Hero;
+
+            if (capOwner->state == HERO_STATE_DOUBLE_JUMP && frameTime < speed)
+                speed = frameTime;
+        }
+        {
+            HeroState *ratioOwner = &Hero;
+
+            delta.x = FastAngleSinF(yaw) * speed;
+            delta.y = FastAngleCosF(yaw) * speed;
+            delta.z = ratioOwner->velocity.z;
+            ratio = -(ratioOwner->velocity.x * delta.x + ratioOwner->velocity.y * delta.y);
+            deltaLength = FastVec3Length(&delta.x);
+            velocityLength = FastVec3Length(&ratioOwner->velocity.x);
+            if (deltaLength == 0.0f)
+                ratio = 0.0f;
+
+            else if (velocityLength == 0.0f)
+                ratio = 0.0f;
+
+            else {
+                ratio /= deltaLength;
+                ratio /= velocityLength;
+            }
+        }
+        {
+            HeroState *clampOwner = &Hero;
+
+            ratio = ratio + 1.0f;
+            ratio *= 1.5f;
+            if (clampOwner->state == HERO_STATE_ROCKET_HOVER) {
+                if (1.7f < ratio)
+                    ratio = 1.7f;
+                if (ratio < 1.0f)
+                    ratio = 1.0f;
+            }
+
+            else {
+                if (3.0f < ratio)
+                    ratio = 3.0f;
+                if (ratio < 1.0f)
+                    ratio = 1.0f;
+            }
+        }
+        velocity = &Hero.velocity;
+        step *= ratio;
+        FastSubVec3(&delta, &delta, velocity);
+        if (step < FastVec3Length(&delta.x))
+            FastVec3RSqrtScale(&delta, &delta, step);
+        FastVec3Add(velocity, velocity, &delta);
+        CopyVec4(&impulse, &Hero.moveImpulse);
+        ratio = Hero_SinCosDot(&impulse);
+        {
+            HeroState *groundSpeedOwner = (&Hero);
+
+            groundSpeedOwner->storedNeutralSpeed = groundSpeedOwner->forwardSpeed - ratio;
+        }
+        break;
+    case HERO_GRAVITY_GROUND_NORMAL:
+    case HERO_GRAVITY_TO_POINT: {
+        Vec4 *currentVelocity = &Hero.velocity;
+
+        planarSpeed = Hero_RelativeXYLength(currentVelocity);
+        Delt(planarSpeed, (&Hero)->idealSpeed, step);
+        Hero_SetRelativeZ(currentVelocity, currentVelocity, 0.0f);
+        Hero_ToWorldVector(currentVelocity, currentVelocity, planarSpeed);
+        break;
+    }
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpThrustGrav);
 
