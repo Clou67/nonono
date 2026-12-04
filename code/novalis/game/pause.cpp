@@ -1744,7 +1744,62 @@ int32_t MapPage_Draw(void)
     return MAP_DRAW_RESULT;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapMenu_DrawOptions);
+int32_t MapMenu_DrawOptions(MenuScreen *menu)
+{
+    int32_t maxWidth;
+    int32_t textWidth;
+    int32_t textX;
+    int32_t textY;
+    int32_t step;
+
+    VU1_addGSregister(GS_REG_ALPHA_1, MAP_ALPHA_BLEND);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL);
+    FlipAndExploreTimersVU1(0);
+    maxWidth = FontLenSmall(msg_string(HELP_STR_VIEW_MISSIONS), -1);
+    textWidth = FontLenSmall(msg_string(HELP_STR_PREVIOUS_MAP), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+    if (Level != LEVEL_VELDIN) {
+        textWidth = FontLenSmall(msg_string(HELP_STR_PLAY_INFOBOT), -1);
+        if (textWidth >= maxWidth)
+            maxWidth = textWidth;
+    }
+    textWidth = FontLenSmall(msg_string(HELP_STR_NEXT_MAP), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+    textWidth = FontLenSmall(msg_string(HELP_STR_TRACK_ZOOM), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+    textWidth = FontLenSmall(msg_string(HELP_STR_EXIT), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+
+    textX = (menu->width - maxWidth) >> 1;
+    if (textX < 2)
+        textX = 2;
+    step = menu->height / (Level != LEVEL_VELDIN ? 7 : 6);
+
+    DisableFontColors();
+    textY = step - 6;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_VIEW_MISSIONS), -1);
+    if (Level != LEVEL_VELDIN) {
+        textY += step;
+        FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_PLAY_INFOBOT), -1);
+    }
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_PREVIOUS_MAP), -1);
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_NEXT_MAP), -1);
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_TRACK_ZOOM), -1);
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_EXIT), -1);
+    EnableFontColors();
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 int32_t ExitSelectPrompt_Draw(void)
 {

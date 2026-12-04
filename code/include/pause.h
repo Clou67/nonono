@@ -770,4 +770,6 @@ void LoadHudSeqs(void);
 
 int32_t ConfirmDialog_Update(MenuScreen *menu);
 
+int32_t MapMenu_DrawOptions(MenuScreen *menu);
+
 #endif
