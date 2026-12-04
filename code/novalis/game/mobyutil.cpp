@@ -4463,7 +4463,85 @@ uint32_t MB_SplineSegmentsReachable(int32_t spline, uint32_t targets, uint32_t f
 
 TEXT_PADDING(0x27BD0140, 0x00000000);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollideSplineWall);
+int32_t MB_CollideSplineWall(int32_t pathIndex, float radius, Vec4 *position, Vec4 *out)
+{
+    Vec4 offset;
+    Vec4 scaledOffset;
+    Vec4 working;
+    Vec4 segment;
+    Vec4 scaledSegment;
+    Vec4 cross;
+    Vec4 projected;
+    Vec4 *up;
+    Vec4 *current;
+    MobyPath *path;
+    Vec4 *saved;
+    int32_t next;
+    int32_t byteOffset;
+    int32_t index;
+    int32_t found = 0;
+    float originalHeight;
+    float length;
+    float along;
+
+    saved = out;
+    CopyVec4Inline(&working, position);
+    path = Splines[pathIndex];
+    byteOffset = (int32_t)&Hero.gravityDir;
+    originalHeight = FastVec3Dot(&working, (Vec4 *)byteOffset);
+    index = 0;
+    if (path->pointCount - 1 > found) {
+        up = (Vec4 *)byteOffset;
+        do {
+            byteOffset = index << 4;
+            next = index + 1;
+            if (path->points[index].w != 0.0f || path->points[next].w != 0.0f) {
+                current = (Vec4 *)((char *)path->points + byteOffset);
+                FastSubVec3(&offset, &working, current);
+                FastSubVec3(&segment, (Vec4 *)((char *)path->points + (byteOffset + 16)), current);
+                along = FastVec3Dot(&offset, up);
+                FastVec3Normalize(&projected, up, along);
+                FastSubVec3(&offset, &offset, &projected);
+                along = FastVec3Dot(&segment, up);
+                FastVec3Normalize(&projected, up, along);
+                FastSubVec3(&segment, &segment, &projected);
+                FastVec3Normalize(&scaledSegment, &segment, 1.0f);
+                FastVec3Cross(&cross, &offset, &scaledSegment);
+                length = FastAbsF(FastVec3Dot(&cross, up));
+                if (radius < length)
+                    goto nextSegment;
+                length = FastVec3Length2(&segment);
+                along = FastVec3Dot(&offset, &scaledSegment);
+                if (length < along || along < 0.0f) {
+                    length = FastVec3Length2(&offset);
+                    if (!(length < radius))
+                        goto nextSegment;
+                    FastVec3Normalize(&scaledOffset, &offset, radius);
+                    FastVec3Add(&working, &scaledOffset, current);
+                    found = 1;
+                }
+
+                else {
+                    FastVec3Normalize(&projected, &scaledSegment, along);
+                    FastSubVec3(&scaledOffset, &offset, &projected);
+                    FastVec3Normalize(&scaledOffset, &scaledOffset, radius);
+                    FastVec3Add(&scaledOffset, &scaledOffset, &projected);
+                    FastVec3Add(&working, &scaledOffset, current);
+                    found = 1;
+                }
+            }
+        nextSegment:
+            index = next;
+        } while (index < path->pointCount - 1);
+    }
+
+    if ((index = found)) {
+        along = FastVec3Dot(&working, &Hero.gravityDir);
+        FastVec3Normalize(&segment, &Hero.gravityDir, originalHeight - along);
+        FastVec3Add(saved, &working, &segment);
+    }
+    return found;
+}
 
 int32_t MB_SplineFindRouteNode(int32_t *splineIds, int32_t splineCount, int32_t pathIndex, float radius, Vec4 *start, Vec4 *target, Vec4 *goal)
 {
