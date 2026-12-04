@@ -3072,7 +3072,66 @@ void MenuHero_MobyUpdateB(MobyInstance *moby)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateC);
+void MenuHero_MobyUpdateC(MobyInstance *moby)
+{
+    MenuHeroVars *vars = (MenuHeroVars *)moby->pVar;
+    Mtx4 bone;
+    MobyInstance *sourceMoby = vars->hero->sourceMoby;
+    int32_t secondMoby;
+    int32_t firstManipulatorActive;
+    int32_t secondManipulatorActive;
+
+    UpdateMobyAnimFrame(moby);
+    PostUpdateMoby(moby);
+    secondMoby = moby == vars->hero->pairedItemMobys[1];
+    MB_GetBoneTransformation(sourceMoby, secondMoby ? 3 : 2, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    FastMtx4Copy(&moby->transform, &bone);
+    MB_NormalizeMtx3Columns(&moby->transform);
+    PostUpdateMobyBsphere(moby);
+
+    firstManipulatorActive = 0;
+    secondManipulatorActive = 0;
+    if (MenuPairManipulatorB.state != 0) {
+        firstManipulatorActive = 1;
+        DetachManipulator(sourceMoby, &MenuPairManipulatorB);
+    }
+
+    if (MenuPairManipulatorA.state != 0) {
+        secondManipulatorActive = 1;
+        DetachManipulator(sourceMoby, &MenuPairManipulatorA);
+    }
+
+    if (!secondMoby) {
+        Hero_BuildPoseFromJoints(FirstAttachmentPoseJoints, FirstAttachmentPoseBuffer, moby->pClass, 0, sourceMoby);
+        moby->pPreviousAnimationData = FirstAttachmentPoseBuffer;
+        moby->pCurrentAnimationData = FirstAttachmentPoseBuffer;
+    }
+
+    else {
+        Hero_BuildPoseFromJoints(SecondAttachmentPoseJoints, SecondAttachmentPoseBuffer, moby->pClass, 0, sourceMoby);
+        moby->pPreviousAnimationData = SecondAttachmentPoseBuffer;
+        moby->pCurrentAnimationData = SecondAttachmentPoseBuffer;
+    }
+
+    if (firstManipulatorActive) {
+        AttachManipulator(sourceMoby, 23, &MenuPairManipulatorB);
+        MenuPairManipulatorB.scale.x = 0.0f;
+        MenuPairManipulatorB.scale.y = 0.0f;
+        MenuPairManipulatorB.scale.z = 0.0f;
+    }
+
+    if (secondManipulatorActive) {
+        AttachManipulator(sourceMoby, 22, &MenuPairManipulatorA);
+        MenuPairManipulatorA.scale.x = 0.0f;
+        MenuPairManipulatorA.scale.y = 0.0f;
+        MenuPairManipulatorA.scale.z = 0.0f;
+    }
+
+    moby->animationBlend = 0.0f;
+    moby->animationState = 0;
+}
+
 
 void MenuHero_MobyUpdateD(MobyInstance *moby)
 {

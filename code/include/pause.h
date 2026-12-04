@@ -782,4 +782,9 @@ extern char MenuAmmoCapacityFormat[];
 extern char MenuAmmoCapacityThousandsFormat[];
 int32_t ItemInfo_DrawCost(MenuClipWidget *widget);
 
+extern int32_t FirstAttachmentPoseJoints[];
+extern int32_t SecondAttachmentPoseJoints[];
+extern MobySeqFrame FirstAttachmentPoseBuffer[];
+extern MobySeqFrame SecondAttachmentPoseBuffer[];
+
 #endif
