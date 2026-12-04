@@ -10347,7 +10347,27 @@ void Hero_UpdateInScene(MobyInstance *moby)
     Hero_UpdateGadgetsInScene(moby);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SnapMobyToBonePose);
+void Hero_SnapMobyToBonePose(MobyInstance *sourceMoby, MobyInstance *destinationMoby)
+{
+    Mtx4 bone;
+
+    MB_GetBoneTransformation(sourceMoby, 4, &bone);
+    CopyVec4Inline(&destinationMoby->pos, &bone.v3);
+    FastMtx4Copy(&destinationMoby->transform, &bone);
+    PostUpdateMobyBsphere(destinationMoby);
+
+    if ((int16_t)destinationMoby->oClass == OCLASS_SONIC_SUMMONER)
+        Hero_BuildPoseFromJoints(SummonerPoseJoints, AttachmentPoseBuffer, destinationMoby->pClass, 6, sourceMoby);
+
+    else
+        Hero_BuildPoseFromJoints(AttachmentPoseJoints, AttachmentPoseBuffer, destinationMoby->pClass, 0, sourceMoby);
+
+    destinationMoby->animationState = 0;
+    destinationMoby->pPreviousAnimationData = AttachmentPoseBuffer;
+    destinationMoby->animationBlend = 0.0f;
+    destinationMoby->pCurrentAnimationData = AttachmentPoseBuffer;
+}
+
 
 void SetPositionAfterMovie(void)
 {

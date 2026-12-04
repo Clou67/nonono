@@ -1233,4 +1233,6 @@ extern int32_t AttachmentPoseJoints[];
 extern MobySeqFrame AttachmentPoseBuffer[];
 void Hero_BuildPoseFromJoints(int32_t *joints, MobySeqFrame *frame, MobyClass *mobyClass, int32_t extraJoints, MobyInstance *sourceMoby);
 
+void Hero_SnapMobyToBonePose(MobyInstance *sourceMoby, MobyInstance *destinationMoby);
+
 #endif
