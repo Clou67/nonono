@@ -441,7 +441,9 @@ struct HeroState {
     Vec4 posHistory[32];
     float savedPosRot[8];
     float padStick[3];
-    char unk1D2C[0xA4];
+    char unk1D2C[0x64];
+    Manipulator item5Manipulator; // 0x1D90: rotation of the slot 5 gadget
+
     Vec4 glowPos[8];
     uint32_t glowRgba[8];
     float glowScale[8];
@@ -537,7 +539,11 @@ struct HeroState {
     int16_t scalePulseStep;
     int16_t vehicleToggleTimer;
     int16_t glowPulseLevel;
-    char unk22E2[0x2E];
+    char unk22E2[6];
+    float item4GlowPhase; // 0x22E8
+    float item4AltGlowPhase; // 0x22EC
+    float item5GlowPhase; // 0x22F0
+    char unk22F4[0x1C];
 };
 
 // Hero control modes (Hero.stateType): what kind of movement a state belongs to.

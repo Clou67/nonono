@@ -10357,7 +10357,56 @@ void Hero_CollideSplineWall(void)
         Hero.splineWallHitTimer = 4;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateManipulatorSpin);
+void Hero_UpdateManipulatorSpin(void)
+{
+    MobyInstance *slot4Moby, *slot4SecondaryMoby, *slot5Moby;
+    int32_t targetColor;
+    slot4Moby = Hero.items[4].moby;
+    if (slot4Moby) {
+        if (gameMode == GAME_MODE_SCENE)
+            Hero.item4GlowPhase = FastAddRots(Hero.item4GlowPhase, frameTime * 1.2217305f);
+
+        else
+            Hero.item4GlowPhase = FastAddRots(Hero.item4GlowPhase, frameTime * 2.0943952f);
+        slot4Moby->glowRgba = FastTweenColor(0xD2D2D2, 0x285050, FastAngleCosF(Hero.item4GlowPhase) * 0.5f + 0.5f);
+    }
+
+    slot4SecondaryMoby = Hero.items[4].moby2;
+    if (slot4SecondaryMoby) {
+        if (gameMode != GAME_MODE_SCENE) {
+            float phase;
+            Hero.item4AltGlowPhase = phase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 2.9670596f);
+            targetColor = 0x1EE628;
+            if (0.0f < phase && phase < 1.9198622f)
+                targetColor = 0x1E1ED2;
+            slot4SecondaryMoby->glowRgba = FastTweenColor(slot4SecondaryMoby->glowRgba, targetColor, 0.07f);
+        }
+
+        else {
+            float phase;
+            Hero.item4AltGlowPhase = phase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 1.5707964f);
+            slot4SecondaryMoby->glowRgba = FastTweenColor(0x1E1ED2, 0x1E1E50, FastAngleCosF(phase) * 0.5f + 0.5f);
+        }
+    }
+
+    slot5Moby = Hero.items[5].moby;
+    if (slot5Moby) {
+        if (gameMode == GAME_MODE_SCENE)
+            Hero.item5GlowPhase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 1.3962634f);
+
+        else
+            Hero.item5GlowPhase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 1.9198622f);
+        slot5Moby->glowRgba = FastTweenColor(0xAAC8AA, 0x965050, FastAngleCosF(Hero.item5GlowPhase) * 0.5f + 0.5f);
+        if (slot5Moby) {
+            if (!Hero.item5Manipulator.state)
+                AttachManipulator(slot5Moby, 0, &Hero.item5Manipulator);
+
+        else
+                FastQuatToEuler(&Hero.item5Manipulator.q, Hero.item5GlowPhase, 0);
+        }
+    }
+}
+
 
 void Hero_UpdateGadgetsInScene(MobyInstance *moby)
 {
