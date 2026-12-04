@@ -402,7 +402,7 @@ music_StartSpeech__Fiii = 0x00279CD8;
 
 snd_ContinueVAGStream__FUi = 0x0012ECA0;
 
-MB_BlendAnimFrame__FP12MobyInstance = 0x00263920;
+MobyMayaFrame__FP12MobyInstance = 0x00263920;
 
 Hero_RegisterHealthHud__Fv = 0x0024A498;
 

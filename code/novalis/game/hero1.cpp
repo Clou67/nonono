@@ -151,8 +151,8 @@ void Hero_UpdateBlinkTimer(void)
             hero->randTimer.fired = 1;
 
             int32_t baseDelay = FastScaleRoundInt(20);
-            int32_t firstDelay = MB_randInt(hero->randTimer.range);
-            int32_t secondDelay = MB_randInt(hero->randTimer.range);
+            int32_t firstDelay = MB_rand(hero->randTimer.range);
+            int32_t secondDelay = MB_rand(hero->randTimer.range);
             hero->randTimer.deadline = worldUpdateTime + baseDelay + firstDelay + secondDelay;
         }
     }
@@ -824,7 +824,7 @@ void Hero_ApplyRootMotionDelta(Vec4 *source, float pitch, float yaw, float roll)
     FastTransformVec4(&after, &point, &rotation);
     FastSubVec3(&delta, &before, &after);
     FastVec3Add(&Hero.position, &Hero.position, &delta);
-    MB_GetOrientationMtx(&rotation, &Hero.rotation);
+    DecomposeMtx4ToAng(&rotation, &Hero.rotation);
 }
 
 void FastVecZero(Vec4 *vector);
@@ -930,12 +930,12 @@ void Hero_SpawnWaterRings(int32_t resetRange, int32_t interval)
         float low = -0.05f;
         float high = 0.05f;
 
-        ringPosition.x = hero->position.x + MB_randRangeFloat(low, high);
-        ringPosition.y = hero->position.y + MB_randRangeFloat(low, high);
+        ringPosition.x = hero->position.x + MB_randRange(low, high);
+        ringPosition.y = hero->position.y + MB_randRange(low, high);
         ringPosition.z = hero->waterHeight;
-        float scale = MB_randRangeFloat(0.4f, 0.6f);
+        float scale = MB_randRange(0.4f, 0.6f);
         SpawnPart_045(&ringPosition, &hero->waterHeight, -1, scale, 5250.0f);
-        hero->waterRingTimer = MB_randInt(resetRange);
+        hero->waterRingTimer = MB_rand(resetRange);
     }
 }
 
@@ -965,7 +965,7 @@ void Hero_SpawnWaterWake(int32_t resetRange, int32_t interval)
             velocity.x -= FastAngleSinF(hero->rotation.z) * (frameTime * 1.5f);
             velocity.y -= FastAngleCosF(hero->rotation.z) * (frameTime * 1.5f);
 
-            float scale = MB_randRangeFloat(0.4f, 0.5f);
+            float scale = MB_randRange(0.4f, 0.5f);
             float speed = -2.0f;
             if (side == 0)
                 speed = 2.0f;
@@ -973,7 +973,7 @@ void Hero_SpawnWaterWake(int32_t resetRange, int32_t interval)
             SpawnPart_046(&position, &velocity, (int32_t)&hero->waterHeight, scale, speed);
 
             if (resetRange)
-                hero->waterWakeTimer = MB_randInt(resetRange);
+                hero->waterWakeTimer = MB_rand(resetRange);
 
             else
                 hero->waterWakeTimer = 0;
@@ -992,24 +992,24 @@ void Hero_SpawnWaterDrops(int32_t resetRange, int32_t interval)
         float speed;
         int32_t timer;
 
-        position.x = hero->position.x + MB_randRangeFloat(-0.15f, 0.15f) + hero->displacement.x * 8.0f;
-        position.y = hero->position.y + MB_randRangeFloat(-0.15f, 0.15f) + hero->displacement.y * 8.0f;
+        position.x = hero->position.x + MB_randRange(-0.15f, 0.15f) + hero->displacement.x * 8.0f;
+        position.y = hero->position.y + MB_randRange(-0.15f, 0.15f) + hero->displacement.y * 8.0f;
         position.z = hero->waterHeight + 0.1f;
 
         angle = MB_randRot();
-        speed = MB_randRangeFloat(frameTime * 0.0f, frameTime * 3.0f);
+        speed = MB_randRange(frameTime * 0.0f, frameTime * 3.0f);
         velocity.x = FastAngleSinF(angle) * speed + hero->displacement.x * 0.75f;
         velocity.y = FastAngleCosF(angle) * speed + hero->displacement.y * 0.75f;
-        velocity.z = MB_randRangeFloat(frameTime * 3.0f, frameTime * 6.5f);
+        velocity.z = MB_randRange(frameTime * 3.0f, frameTime * 6.5f);
 
-        timer = MB_randRange(0x5A, 0x78);
+        timer = MB_randRangeInt(0x5A, 0x78);
         if (hero->waterDepth < 0.25f)
             SpawnPart_035(&position, &velocity, 3, timer);
 
         else
             SpawnPart_035(&position, &velocity, 1, timer);
 
-        Hero.waterDropTimer = MB_randInt(resetRange);
+        Hero.waterDropTimer = MB_rand(resetRange);
     }
 }
 
@@ -1024,9 +1024,9 @@ void Hero_SpawnWaterBubbles(int32_t count, int32_t mode)
         hero = &Hero;
 
         if (mode == 0) {
-            position.x = hero->position.x + MB_randRangeFloat(-0.1f, 0.1f);
-            position.y = hero->position.y + MB_randRangeFloat(-0.1f, 0.1f);
-            position.z = hero->position.z + MB_randRangeFloat(-0.5f, 0.1f);
+            position.x = hero->position.x + MB_randRange(-0.1f, 0.1f);
+            position.y = hero->position.y + MB_randRange(-0.1f, 0.1f);
+            position.z = hero->position.z + MB_randRange(-0.5f, 0.1f);
         }
 
         else if (mode == 1) {
@@ -1053,11 +1053,11 @@ void Hero_SpawnWaterBubbles(int32_t count, int32_t mode)
         else
             FastVec3Scale(&velocity, &velocity, 0.7f);
 
-        velocity.x += MB_randRangeFloat(frameTime * -0.4f, frameTime * 0.4f);
-        velocity.y += MB_randRangeFloat(frameTime * -0.4f, frameTime * 0.4f);
-        velocity.z += MB_randRangeFloat(-frameTime, frameTime * 0.0f);
+        velocity.x += MB_randRange(frameTime * -0.4f, frameTime * 0.4f);
+        velocity.y += MB_randRange(frameTime * -0.4f, frameTime * 0.4f);
+        velocity.z += MB_randRange(-frameTime, frameTime * 0.0f);
 
-        SpawnPart_034(&position, (Vec3 *)&velocity, MB_randRangeFloat(4200.0f, 7350.0f), -1.0f);
+        SpawnPart_034(&position, (Vec3 *)&velocity, MB_randRange(4200.0f, 7350.0f), -1.0f);
     }
 }
 
@@ -1079,23 +1079,23 @@ void Hero_SpawnWaterSplash(int32_t puffCount, int32_t debrisCount, int32_t flash
     }
 
     for (puffIndex = 0; puffIndex < puffCount; puffIndex++) {
-        velocity.x = Hero.position.x + MB_randRangeFloat(-0.3f, 0.3f);
-        velocity.y = Hero.position.y + MB_randRangeFloat(-0.3f, 0.3f);
+        velocity.x = Hero.position.x + MB_randRange(-0.3f, 0.3f);
+        velocity.y = Hero.position.y + MB_randRange(-0.3f, 0.3f);
         velocity.z = Hero.waterHeight;
-        SpawnPart_045(&velocity, &Hero.waterHeight, -1, MB_randRangeFloat(0.3f, 0.6f), 5250.0f);
+        SpawnPart_045(&velocity, &Hero.waterHeight, -1, MB_randRange(0.3f, 0.6f), 5250.0f);
     }
 
     for (debrisIndex = 0; debrisIndex < debrisCount; debrisIndex++) {
         angle = MB_randRot();
-        speed = MB_randRangeFloat(frameTime * 0.0f, frameTime * 3.0f);
+        speed = MB_randRange(frameTime * 0.0f, frameTime * 3.0f);
         velocity.x = FastAngleSinF(angle) * speed;
         velocity.y = FastAngleCosF(angle) * speed;
-        velocity.z = MB_randRangeFloat(frameTime * 3.0f, frameTime * 8.0f);
+        velocity.z = MB_randRange(frameTime * 3.0f, frameTime * 8.0f);
         position.x = Hero.position.x + velocity.x * 8.0f;
         position.y = Hero.position.y + velocity.x * 8.0f;
-        position.z = Hero.waterHeight - MB_randRangeFloat(0.0f, 0.2f);
-        color = MB_randInt(2);
-        lifetime = MB_randRange(0x5A, 0x78);
+        position.z = Hero.waterHeight - MB_randRange(0.0f, 0.2f);
+        color = MB_rand(2);
+        lifetime = MB_randRangeInt(0x5A, 0x78);
         SpawnPart_035(&position, &velocity, color, lifetime);
     }
 }
@@ -1247,16 +1247,16 @@ void Hero_UpdateCheatTweaks(void)
         return;
     if ((uint32_t)(animSequence - 1) < 2) {
         minDelayFrames = FastScaleRoundInt(40);
-        Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(70));
+        Hero.headLookTimer = MB_randRangeInt(minDelayFrames, FastScaleRoundInt(70));
     }
     if (FastDecTimer(Hero.headLookTimer) != 0) {
-        Hero.idlePitchTarget = -MB_randRangeFloat(-0.15707964f, 0.43633232f);
-        Hero.idleYawTarget = MB_randRangeSigned(0.34906584f, 0.99483764f);
-        randomBlendFactor = MB_randRangeFloat(0.0f, 1.0f);
+        Hero.idlePitchTarget = -MB_randRange(-0.15707964f, 0.43633232f);
+        Hero.idleYawTarget = MB_randRange2(0.34906584f, 0.99483764f);
+        randomBlendFactor = MB_randRange(0.0f, 1.0f);
         Hero.idleLookEaseRate = Lerp(0.015f, 0.007f, randomBlendFactor);
         Hero.idleLookDamping = Lerp(0.29f, 0.3f, randomBlendFactor);
         minDelayFrames = FastScaleRoundInt(90);
-        Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(200));
+        Hero.headLookTimer = MB_randRangeInt(minDelayFrames, FastScaleRoundInt(200));
         Hero.headLookTimer += FastFloatToInt((float)FastScaleRoundInt(80) * randomBlendFactor);
     }
     if ((uint32_t) Hero.moby->animationId - 1 < 2) {
@@ -2673,7 +2673,7 @@ void Hero_GetIdealThrustForWalk(void)
 }
 
 void FastEulerToMtx1(Mtx4 *out, Vec4 *angles);
-void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *out);
+void DecomposeMtx4ToAng(Mtx4 *matrix, Vec4 *out);
 
 void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle)
 {
@@ -2687,7 +2687,7 @@ void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle)
     FastEulerToMtx1(&rotationDelta, &angles);
     FastEulerToMtx1(&orientation, &Hero.rotation);
     FastMtxTransform(&orientation, &orientation, &rotationDelta);
-    MB_GetOrientationMtx(&orientation, &Hero.rotation);
+    DecomposeMtx4ToAng(&orientation, &Hero.rotation);
 }
 
 float AccelDeltAng(float &angle, float target, float &speed, float gain, float damping, float limit, int32_t direction);
@@ -3627,9 +3627,9 @@ void Hero_Turn3D_XYZ(Vec4 *referenceVector, Mtx4 *matrix, float gain, float damp
     FastEulerToMtx2(&rollMatrix, &rotationAngles);
     FastMtxTransform(matrix, &rollMatrix, matrix);
     if (rotation)
-        MB_GetOrientationMtx(matrix, rotation);
+        DecomposeMtx4ToAng(matrix, rotation);
     else
-        MB_GetOrientationMtx(matrix, &Hero.rotation);
+        DecomposeMtx4ToAng(matrix, &Hero.rotation);
 }
 
 
@@ -3892,7 +3892,7 @@ int32_t Hero_IsInSpecialMovementState(void);
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
 void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend);
 COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage);
-float MB_randRangeSigned(float low, float high);
+float MB_randRange2(float low, float high);
 extern float frameTime;
 extern float frameTimeSq;
 extern uint8_t optMirrorAnim;
@@ -4471,11 +4471,11 @@ void Hero_DoBehavior(void)
             scratch.particle.velocity.z += frameTime * 2.0f;
             SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, 25200.0f, -1.0f);
 
-            if (MB_randInt(0x64) < 40.0f)
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(4), FastScaleRoundInt(0xB));
+            if (MB_rand(0x64) < 40.0f)
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(4), FastScaleRoundInt(0xB));
 
             else
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(0x28), FastScaleRoundInt(0x5A));
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(0x28), FastScaleRoundInt(0x5A));
         }
 
         if (Hero.state == HERO_STATE_CHARGEUNDER) {
@@ -4493,13 +4493,13 @@ void Hero_DoBehavior(void)
                         scratch.particle.offset.x = -0.15f;
                         FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset, &Hero.moby->transform);
                         FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos, &scratch.particle.offset);
-                        scratch.particle.bonePos.x += MB_randRangeFloat(0.0f, 0.03f);
-                        scratch.particle.bonePos.y += MB_randRangeFloat(0.0f, 0.03f);
-                        scratch.particle.bonePos.z += MB_randRangeFloat(0.0f, 0.03f);
+                        scratch.particle.bonePos.x += MB_randRange(0.0f, 0.03f);
+                        scratch.particle.bonePos.y += MB_randRange(0.0f, 0.03f);
+                        scratch.particle.bonePos.z += MB_randRange(0.0f, 0.03f);
                         CopyVec4Inline(&scratch.particle.velocity, &Hero.displacement);
                         MB_AddVectorSphere(&scratch.particle.velocity, &scratch.particle.velocity, frameTime * -0.75f, Hero.rotation.z, Hero.rotation.y);
                         Hero.packParticleTimer = FastFloatToInt((frameTime * 7.0f - Hero.storedNeutralSpeed) / (frameTime * 7.0f) * FastScaleRoundInt(5));
-                        SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, MB_randRangeFloat(6300.0f, 9450.0f), -1.0f);
+                        SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, MB_randRange(6300.0f, 9450.0f), -1.0f);
                     }
                 }
             }
@@ -4630,10 +4630,10 @@ void Hero_DoBehavior(void)
             SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, 25200.0f, -1.0f);
 
             if (Hero.stateTimer < FastScaleRoundInt(0x28))
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(2), FastScaleRoundInt(5)) + Hero.stateTimer / 5;
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(2), FastScaleRoundInt(5)) + Hero.stateTimer / 5;
 
             else if (Hero.stateTimer > FastScaleRoundInt(0x46))
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(0xA), FastScaleRoundInt(0x14));
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(0xA), FastScaleRoundInt(0x14));
         }
 
         if (Hero.drownSinkSpeed > 0.0f)
@@ -5326,14 +5326,14 @@ void Hero_DoBehavior(void)
 
         if (Level != LEVEL_QUARTU) {
             Hero_SpawnWaterBubbles(4, 2);
-            scratch.slide.bubblePos.x = Hero.position.x + MB_randRangeFloat(-0.25f, 0.25f);
-            scratch.slide.bubblePos.y = Hero.position.y + MB_randRangeFloat(-0.25f, 0.25f);
-            scratch.slide.bubblePos.z = Hero.position.z + MB_randRangeFloat(-0.1f, 0.4f);
+            scratch.slide.bubblePos.x = Hero.position.x + MB_randRange(-0.25f, 0.25f);
+            scratch.slide.bubblePos.y = Hero.position.y + MB_randRange(-0.25f, 0.25f);
+            scratch.slide.bubblePos.z = Hero.position.z + MB_randRange(-0.1f, 0.4f);
             FastVec3Scale(&scratch.slide.bubbleVelocity, &Hero.displacement, 0.9f);
-            scratch.slide.bubbleVelocity.x += MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
-            scratch.slide.bubbleVelocity.y += MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
-            scratch.slide.bubbleVelocity.z += MB_randRangeFloat(frameTime, frameTime * 2.0f);
-            SpawnPart_047(&scratch.slide.bubblePos, &scratch.slide.bubbleVelocity, MB_randRangeFloat(37800.0f, 75600.0f));
+            scratch.slide.bubbleVelocity.x += MB_randRange(frameTime * -0.7f, frameTime * 0.7f);
+            scratch.slide.bubbleVelocity.y += MB_randRange(frameTime * -0.7f, frameTime * 0.7f);
+            scratch.slide.bubbleVelocity.z += MB_randRange(frameTime, frameTime * 2.0f);
+            SpawnPart_047(&scratch.slide.bubblePos, &scratch.slide.bubbleVelocity, MB_randRange(37800.0f, 75600.0f));
         }
 
         {
@@ -6102,7 +6102,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
 
         hero->stateType = HERO_STATE_TYPE_IDLE;
         hero->requestedCamType = 0;
-        hero->headLookTimer = MB_randRange(FastScaleRoundInt(0x32), FastScaleRoundInt(0x64));
+        hero->headLookTimer = MB_randRangeInt(FastScaleRoundInt(0x32), FastScaleRoundInt(0x64));
         Hero_ClearBlock();
 
         if (hero->type != HERO_TYPE_RATCHET) {
@@ -6878,8 +6878,8 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
             if (hero->type == HERO_TYPE_RATCHET)
                 hero->fallVoiceSlot = Hero_PlaySound(0x17, 0x20);
 
-            hero->pivotRotXTarget = MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
-            hero->fatalFallTumbleTargetY = MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
+            hero->pivotRotXTarget = MB_randRange2(frameTime * 3.1415927f, frameTime * 4.3633232f);
+            hero->fatalFallTumbleTargetY = MB_randRange2(frameTime * 3.1415927f, frameTime * 4.3633232f);
         }
 
         {
@@ -8389,8 +8389,8 @@ float FastAngleCosF(float angle);
 int32_t PadRingBitsOn(int32_t bits, int32_t frames, int32_t *frame);
 int32_t PadRingCoincidentBitsOn(int32_t firstBits, int32_t secondBits, int32_t frames, int32_t window);
 float PadRingAng(int32_t frames);
-float MB_randRangeFloat(float low, float high);
-int32_t MB_randRange(int32_t low, int32_t high);
+float MB_randRange(float low, float high);
+int32_t MB_randRangeInt(int32_t low, int32_t high);
 
 
 void Hero_Transitions(void)
@@ -8572,7 +8572,7 @@ void Hero_Transitions(void)
                         if (Hero.items[3].moby2 != 0 && Hero.items[3].moby2->animationId == 1) {
                             if (FastDecTimer(Hero.slot3AnimTimer)) {
                                 if (0.55850536f > HeroTweaks[3].rot.z && HeroTweaks[3].rot.y < 0.34906584f && Hero.items[3].state == 2) {
-                                    Hero.slot3AnimTimer = MB_randRange( FastScaleRoundInt(0x6E), FastScaleRoundInt(0x10E));
+                                    Hero.slot3AnimTimer = MB_randRangeInt( FastScaleRoundInt(0x6E), FastScaleRoundInt(0x10E));
                                     Hero_PlayBackpackIdleAnim();
                                 }
                             }
@@ -10116,7 +10116,7 @@ void Hero_Transitions(void)
                         if (Hero.moby->animationId != 0)
                             Hero_TransAnim(HERO_ANIM_IDLE, 0, FastScaleRoundInt(0xC));
 
-                        else if (MB_randRangeFloat(0.0f, 1.0f) < 0.5f)
+                        else if (MB_randRange(0.0f, 1.0f) < 0.5f)
                             Hero_TransAnim(HERO_ANIM_SKID_RIGHT, 0, FastScaleRoundInt(8));
                     }
 
@@ -10449,7 +10449,7 @@ int32_t Hero_GetBackpackAnim(int32_t animation, int32_t *first, int32_t *second)
     }
 
     if (count) {
-        int32_t choice = MB_randRange(0, count - 1);
+        int32_t choice = MB_randRangeInt(0, count - 1);
         int32_t index = choices[choice];
         *first = table[index].key;
         *second = table[index].unk3;
@@ -11152,7 +11152,7 @@ void Hero_SnapMobyToBonePose(MobyInstance *sourceMoby, MobyInstance *destination
 {
     Mtx4 bone;
 
-    MB_GetBoneTransformation(sourceMoby, 4, &bone);
+    GetMobyJointMatrix(sourceMoby, 4, &bone);
     CopyVec4Inline(&destinationMoby->pos, &bone.v3);
     FastMtx4Copy(&destinationMoby->transform, &bone);
     PostUpdateMobyBsphere(destinationMoby);

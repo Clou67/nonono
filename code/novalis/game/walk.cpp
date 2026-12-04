@@ -154,7 +154,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             float speedThreshold = (walker->anims[WALK_ANIM_RUN]->speed + walker->anims[WALK_ANIM_WALK]->speed) * 0.375f;
 
             if (speed > speedThreshold && walker->speed > speedThreshold && !(walker->onground & (WALK_CONTACT_HEEL0 | WALK_CONTACT_HEEL1 | WALK_CONTACT_MOVE1 | WALK_CONTACT_MOVE2))) {
-                float currentFrame = MB_BlendAnimFrame(moby);
+                float currentFrame = MobyMayaFrame(moby);
 
                 int32_t framesToFootUp0 = FastFloatToInt(walker->anims[animSlot]->footUp[0] - currentFrame + walker->anims[animSlot]->frames) % FastFloatToInt(walker->anims[animSlot]->frames);
                 int32_t framesToFootUp1 = FastFloatToInt(walker->anims[animSlot]->footUp[1] - currentFrame + walker->anims[animSlot]->frames) % FastFloatToInt(walker->anims[animSlot]->frames);
@@ -689,7 +689,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             walker->jumpPos.w = FastArcTan(walker->jumpPos.x - moby->pos.x, walker->jumpPos.y - moby->pos.y);
         }
 
-        if (MB_BlendAnimFrame(moby) >= walker->anims[WALK_ANIM_JUMP_B]->frame0 + walker->anims[WALK_ANIM_JUMP_B]->frames - moby->animIScale) {
+        if (MobyMayaFrame(moby) >= walker->anims[WALK_ANIM_JUMP_B]->frame0 + walker->anims[WALK_ANIM_JUMP_B]->frames - moby->animIScale) {
             MB_SetAnimation(moby, walker->rjumpc, 0, 10);
             walk_ResetLegTwist(walker);
             walker->state = WALK_STATE_AIR;
@@ -728,7 +728,7 @@ void walk_UpdateStateMachine(float speed, float angle, float accel, MobyInstance
             walker->jumpPos.w = FastArcTan(walker->jumpPos.x - moby->pos.x, walker->jumpPos.y - moby->pos.y);
         }
 
-        if (MB_BlendAnimFrame(moby) >= walker->anims[WALK_ANIM_JUMP_A]->frame0 + walker->anims[WALK_ANIM_JUMP_A]->frames - moby->animIScale) {
+        if (MobyMayaFrame(moby) >= walker->anims[WALK_ANIM_JUMP_A]->frame0 + walker->anims[WALK_ANIM_JUMP_A]->frames - moby->animIScale) {
             MB_SetAnimation(moby, walker->rjumpc, 0, 10);
             walk_ResetLegTwist(walker);
             walker->state = WALK_STATE_AIR;

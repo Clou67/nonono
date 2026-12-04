@@ -197,7 +197,7 @@ PartInstance *SpawnPart_002(Vec4 *position, Vec4 *initialVelocity, Vec4 *finalVe
         particle->scale = 0.0f;
         particle->type = 0;
         particle->gs_alpha = PART_THREE_PHASE_BLEND_NORMAL;
-        particle->rot = FastFloatToInt(MB_randRangeFloat(particle->scale, 255.0f));
+        particle->rot = FastFloatToInt(MB_randRange(particle->scale, 255.0f));
         if (textureFlags == -1)
             particle->tex = *PartClassTexs[PART_THREE_PHASE_DEFAULT_TEXTURE];
 
@@ -377,7 +377,7 @@ updateDistanceFade:
 
         else {
             motion->state = 1;
-            particle->timer = MB_randRange(FastScaleRoundInt(0x78) * 3, FastScaleRoundInt(0x78) * 9);
+            particle->timer = MB_randRangeInt(FastScaleRoundInt(0x78) * 3, FastScaleRoundInt(0x78) * 9);
         }
     }
 }
@@ -535,7 +535,7 @@ void UpdatePart_006(PartInstance *particle)
         velocity.x = motion->vel.x;
         velocity.y = motion->vel.y;
         velocity.z = motion->vel.z;
-        MB_RemoveVecComponent(&reflectedVelocity, (Vec4 *)&velocity, &CollOutput.normal, deltas->bounce);
+        CalculateBounce(&reflectedVelocity, (Vec4 *)&velocity, &CollOutput.normal, deltas->bounce);
         motion->vel.x = reflectedVelocity.x;
         motion->vel.y = reflectedVelocity.y;
         motion->vel.z = reflectedVelocity.z;
@@ -764,7 +764,7 @@ void SpawnPart_010(Vec4 *position, Vec4 *velocity)
         particle->draw_dist = FastFloatToInt(8.0f) - 0x60;
         particle->type = 0;
         particle->gs_alpha = PART_NUMBER_BLEND_NORMAL;
-        particle->scale = MB_randRangeFloat(60900.0f, 90300.0f);
+        particle->scale = MB_randRange(60900.0f, 90300.0f);
         particle->rot = 0;
         particle->tex = *PartClassTexs[PART_NUMBER_TEXTURE];
         motion->r = 0.425f;
@@ -813,15 +813,15 @@ void SpawnPart_011(Vec4 *position, Vec4 *velocity, int32_t beginRGBA, int32_t en
         return;
 
     if (0.85f < FrameLoad || 0.85f < PerfLoad) {
-        if (MB_randInt(3) == 0)
+        if (MB_rand(3) == 0)
             return;
     }
     if (0.9f < FrameLoad || 0.9f < PerfLoad) {
-        if (MB_randInt(2) == 0)
+        if (MB_rand(2) == 0)
             return;
     }
     if (1.0f < FrameLoad || 1.0f < PerfLoad) {
-        if (MB_randInt(1) == 0)
+        if (MB_rand(1) == 0)
             return;
     }
 
@@ -832,16 +832,16 @@ void SpawnPart_011(Vec4 *position, Vec4 *velocity, int32_t beginRGBA, int32_t en
     CopyVec4Inline(&particle->pos, position);
     particle->rgba = beginRGBA;
     particle->draw_dist = FastFloatToInt(4.0f) - 0x60;
-    particle->gs_alpha = MB_randInt(100) < 20 ? PART_CHILD_BLEND_NORMAL : PART_CHILD_BLEND_ADDITIVE;
+    particle->gs_alpha = MB_rand(100) < 20 ? PART_CHILD_BLEND_NORMAL : PART_CHILD_BLEND_ADDITIVE;
     particle->type = 0;
     motion = (Part011 *)particle->update;
     particle->scale = 0.0f;
     particle->rot = rand();
     particle->tex = *PartClassTexs[PART_CHILD_CLASS];
     ClearVec4(&randomDirection);
-    randomDirection.x = MB_randRangeFloat(-1.0f, 1.0f);
-    randomDirection.y = MB_randRangeFloat(-1.0f, 1.0f);
-    randomDirection.z = MB_randRangeFloat(-1.0f, 1.0f);
+    randomDirection.x = MB_randRange(-1.0f, 1.0f);
+    randomDirection.y = MB_randRange(-1.0f, 1.0f);
+    randomDirection.z = MB_randRange(-1.0f, 1.0f);
     CopyVec4(&velocityOffset, &randomDirection);
     FastVec3Normalize(&velocityOffset, &velocityOffset, randomVelSpeed);
     FastVec3Add(&motion->vel, velocity, &velocityOffset);
@@ -875,9 +875,9 @@ void UpdatePart_011(PartInstance *particle)
 
         if (particle->timer == FastFloatToInt((float)motion->lifeSpan * 0.85f) && motion->generationCount < 2 && !(motion->stateFlags & PART_BRANCH_GRAVITY)) {
             for (childIndex = 4; childIndex >= 0; childIndex--) {
-                int32_t childLifetime = FastFloatToInt((float)motion->lifeSpan * MB_randRangeFloat(0.9f, 1.1f));
+                int32_t childLifetime = FastFloatToInt((float)motion->lifeSpan * MB_randRange(0.9f, 1.1f));
                 int32_t childTimer = motion->totalTime;
-                float childVelocityScale = MB_randRangeFloat(0.85f, 1.0f);
+                float childVelocityScale = MB_randRange(0.85f, 1.0f);
                 SpawnPart_011(&particle->pos, &motion->vel, motion->beginRGBA, motion->endRGBA, motion->maxScale, childLifetime, childTimer, motion->generationCount + 1, motion->stateFlags, motion->vel.w * childVelocityScale);
             }
         }
@@ -915,7 +915,7 @@ void UpdatePart_011(PartInstance *particle)
                 particle->timer = tripledLifetime;
                 motion->lifeSpan = tripledLifetime;
                 motion->stateFlags = (motion->stateFlags & ~PART_BRANCH_BOOST) | PART_BRANCH_GRAVITY;
-                FastVec3Normalize(&motion->vel, &motion->vel, motion->vel.w * MB_randRangeFloat(1.6f, 2.0f));
+                FastVec3Normalize(&motion->vel, &motion->vel, motion->vel.w * MB_randRange(1.6f, 2.0f));
             }
 
             else {
@@ -923,7 +923,7 @@ void UpdatePart_011(PartInstance *particle)
                 motion->beginRGBA = motion->endRGBA;
                 motion->endRGBA = ((uint8_t)particle->gs_alpha == 0x48) ? 0 : 0xF2F3F3F;
                 motion->stateFlags |= PART_BRANCH_FADING;
-                fadeLifetime = MB_randRange(motion->lifeSpan * 2, motion->lifeSpan * 3);
+                fadeLifetime = MB_randRangeInt(motion->lifeSpan * 2, motion->lifeSpan * 3);
                 if (motion->stateFlags & PART_BRANCH_LONG_FADE)
                     fadeLifetime *= 5;
                 motion->lifeSpan = fadeLifetime;
@@ -1010,9 +1010,9 @@ PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, uint8_t flags, float
 
             particle->rgba = PartSpinAlternateInitialColorSource;
             particle->scale = scale * 210000.0f;
-            particle->timer = FastFloatToInt(FastScaleBySpeed(MB_randRangeFloat(minLifetime, maxLifetime)));
-            motion->initRGBA = FastTweenColor(PartSpinAlternateInitialColorSource, PartSpinAlternateInitialColorTarget, MB_randRangeFloat(zero, one));
-            motion->finalRGBA = FastTweenColor(PartSpinAlternateFinalColorSource, PartSpinAlternateFinalColorTarget, MB_randRangeFloat(zero, one));
+            particle->timer = FastFloatToInt(FastScaleBySpeed(MB_randRange(minLifetime, maxLifetime)));
+            motion->initRGBA = FastTweenColor(PartSpinAlternateInitialColorSource, PartSpinAlternateInitialColorTarget, MB_randRange(zero, one));
+            motion->finalRGBA = FastTweenColor(PartSpinAlternateFinalColorSource, PartSpinAlternateFinalColorTarget, MB_randRange(zero, one));
 
             uint8_t texture = *PartClassTexs[PART_SPIN_ALTERNATE_TEXTURE];
             particle->gs_alpha = PART_SPIN_BLEND_ALTERNATE;
@@ -1029,23 +1029,23 @@ PartInstance *SpawnPart_012(Vec4 *position, Vec4 *velocity, uint8_t flags, float
 
             particle->rgba = PartSpinInitialColorSource;
             particle->scale = scale * 210000.0f;
-            particle->timer = FastFloatToInt(FastScaleBySpeed(MB_randRangeFloat(minLifetime, maxLifetime)));
-            motion->initRGBA = FastTweenColor(PartSpinInitialColorSource, PartSpinInitialColorTarget, MB_randRangeFloat(zero, one));
-            motion->finalRGBA = FastTweenColor(PartSpinFinalColorSource, PartSpinFinalColorTarget, MB_randRangeFloat(zero, one));
+            particle->timer = FastFloatToInt(FastScaleBySpeed(MB_randRange(minLifetime, maxLifetime)));
+            motion->initRGBA = FastTweenColor(PartSpinInitialColorSource, PartSpinInitialColorTarget, MB_randRange(zero, one));
+            motion->finalRGBA = FastTweenColor(PartSpinFinalColorSource, PartSpinFinalColorTarget, MB_randRange(zero, one));
 
             if (flags & PART_SPIN_SIZE_BOOST) {
                 textureBank = PART_SPIN_TEXTURE_BANK_SIZE;
                 if (!GoldWeaponFlags[PART_SPIN_GOLD_WEAPON_INDEX])
                     textureBank = 0;
             }
-            particle->tex = PartClassTexs[PART_SPIN_CLASS][MB_randInt(PART_SPIN_TEXTURE_BANK_SIZE) + textureBank];
+            particle->tex = PartClassTexs[PART_SPIN_CLASS][MB_rand(PART_SPIN_TEXTURE_BANK_SIZE) + textureBank];
             particle->gs_alpha = PART_SPIN_BLEND_DEFAULT;
         }
 
         particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
         particle->type = 0;
-        particle->rot = MB_randInt(0xFF);
-        motion->rotSpeed = FastFloatToInt(MB_randRangeSigned(1.0f, 4.0f));
+        particle->rot = MB_rand(0xFF);
+        motion->rotSpeed = FastFloatToInt(MB_randRange2(1.0f, 4.0f));
         motion->dist = travelDistance;
         motion->flags = flags;
 
@@ -1113,17 +1113,17 @@ PartInstance *SpawnPart_013(Vec4 *position, int32_t rotationSpeed, int32_t color
         particle->type = 0;
         particle->rot = 0;
         particle->tex = *PartClassTexs[13];
-        particle->pos.x += MB_randRangeSigned(0.0f, spread);
-        particle->pos.y += MB_randRangeSigned(0.0f, spread);
-        particle->pos.z += MB_randRangeSigned(0.0f, spread);
+        particle->pos.x += MB_randRange2(0.0f, spread);
+        particle->pos.y += MB_randRange2(0.0f, spread);
+        particle->pos.z += MB_randRange2(0.0f, spread);
         particle->timer = FastScaleRoundInt(10);
         motion->state = 0;
-        if (MB_randInt(2))
+        if (MB_rand(2))
             motion->rotDir = rotationSpeed;
         else
             motion->rotDir = -rotationSpeed;
         motion->rgb = color & 0xFFFFFF;
-        motion->scale = MB_randRangeFloat(minScale, maxScale);
+        motion->scale = MB_randRange(minScale, maxScale);
         motion->zSpeed = zSpeed;
     }
     return particle;
@@ -1167,15 +1167,15 @@ PartInstance *SpawnPart_014(int32_t particleValue, MobyInstance *owner)
     if (particle) {
         Part014 *motion;
         CopyVec4Inline(&particle->pos, &owner->pos);
-        particle->pos.x += MB_randRangeSigned(0.0f, 0.03f);
-        particle->pos.y += MB_randRangeSigned(0.0f, 0.03f);
-        particle->pos.z += MB_randRangeSigned(0.0f, 0.03f);
+        particle->pos.x += MB_randRange2(0.0f, 0.03f);
+        particle->pos.y += MB_randRange2(0.0f, 0.03f);
+        particle->pos.z += MB_randRange2(0.0f, 0.03f);
         particle->rgba = -1;
         particle->draw_dist = FastFloatToInt(4.0f) - 0x60;
         particle->type = 0;
         particle->gs_alpha = PART_NUMBER_TRAIL_BLEND;
         particle->scale = 29400.0f;
-        particle->rot = MB_randInt(255);
+        particle->rot = MB_rand(255);
         particle->tex = *PartClassTexs[PART_NUMBER_TRAIL_TEXTURE];
         particle->timer = FastScaleRoundInt(6);
         motion = (Part014 *)particle->update;
@@ -1183,7 +1183,7 @@ PartInstance *SpawnPart_014(int32_t particleValue, MobyInstance *owner)
         motion->pMoby = owner;
         if (particleValue == 0)
             motion->rot = 0;
-        else if (MB_randInt(2))
+        else if (MB_rand(2))
             motion->rot = particleValue;
         else
             motion->rot = -particleValue;
@@ -1271,15 +1271,15 @@ void UpdatePart_015(PartInstance *particle)
 
     if (motion->master && (worldUpdateTime & 1)) {
         ClearVec4(&randomDirection);
-        randomDirection.x = MB_randRangeFloat(-1.0f, 1.0f);
-        randomDirection.y = MB_randRangeFloat(-1.0f, 1.0f);
-        randomDirection.z = MB_randRangeFloat(-1.0f, 1.0f);
+        randomDirection.x = MB_randRange(-1.0f, 1.0f);
+        randomDirection.y = MB_randRange(-1.0f, 1.0f);
+        randomDirection.z = MB_randRange(-1.0f, 1.0f);
         CopyVec4(&spawnVelocity, &randomDirection);
         lifetimeOrSpeed = FastVec3Length2(&motion->vel);
-        FastVec3Normalize(&spawnVelocity, &spawnVelocity, lifetimeOrSpeed * MB_randRangeFloat(0.15f, 0.25f));
+        FastVec3Normalize(&spawnVelocity, &spawnVelocity, lifetimeOrSpeed * MB_randRange(0.15f, 0.25f));
         FastVec3Add(&spawnVelocity, &spawnVelocity, &motion->vel);
-        FastVec3Scale(&spawnVelocity, &spawnVelocity, MB_randRangeFloat(0.75f, 0.95f));
-        SpawnPart_015(position, &spawnVelocity, particle->rgba, motion->endRGBA, particle->scale, FastScaleRoundInt(MB_randRange(15, 30)), 0, (uint8_t)particle->tex, (uint8_t)particle->gs_alpha);
+        FastVec3Scale(&spawnVelocity, &spawnVelocity, MB_randRange(0.75f, 0.95f));
+        SpawnPart_015(position, &spawnVelocity, particle->rgba, motion->endRGBA, particle->scale, FastScaleRoundInt(MB_randRangeInt(15, 30)), 0, (uint8_t)particle->tex, (uint8_t)particle->gs_alpha);
     }
 
     else
@@ -1294,11 +1294,11 @@ PartInstance *SpawnPart_016(Vec4 *position, Vec4 *velocity, int32_t startColor, 
 
     if (lifetime == 0)
         return 0;
-    if (FrameLoad > 0.9f && MB_randInt(3) == 0)
+    if (FrameLoad > 0.9f && MB_rand(3) == 0)
         return 0;
-    if (FrameLoad > 0.95f && MB_randInt(2) == 0)
+    if (FrameLoad > 0.95f && MB_rand(2) == 0)
         return 0;
-    if (FrameLoad > 1.0f && MB_randInt(1) == 0)
+    if (FrameLoad > 1.0f && MB_rand(1) == 0)
         return 0;
 
     particle = CreatePart(PART_DEBRIS_CLASS);
@@ -1369,13 +1369,13 @@ void UpdatePart_016(PartInstance *particle)
         if (particle->pos.z < motion->vel.w) {
             if (kind == PART_DEBRIS_SPAWN_ON_LANDING) {
                 int32_t spawnStartColor, spawnEndColor, minSpawnLifetime;
-                spawnStartColor = TweenColor(0x7F000000, 0x7F182030, MB_randRangeFloat(0.25f, 1.0f));
-                spawnEndColor = TweenColor(0, 0x5F5F5F, MB_randRangeFloat(0.5f, 1.0f));
+                spawnStartColor = TweenColor(0x7F000000, 0x7F182030, MB_randRange(0.25f, 1.0f));
+                spawnEndColor = TweenColor(0, 0x5F5F5F, MB_randRange(0.5f, 1.0f));
 
                 motion->vel.z = 0;
-                distanceOrSpawnScale = MB_randRangeFloat(200000.0f, 300000.0f);
+                distanceOrSpawnScale = MB_randRange(200000.0f, 300000.0f);
                 minSpawnLifetime = FastScaleRoundInt(0x5A);
-                spawnLifetime = MB_randRange(minSpawnLifetime, FastScaleRoundInt(0x96));
+                spawnLifetime = MB_randRangeInt(minSpawnLifetime, FastScaleRoundInt(0x96));
                 SpawnPart_016(&particle->pos, &motion->vel, spawnStartColor, spawnEndColor, distanceOrSpawnScale, spawnLifetime, PART_DEBRIS_UPWARD_ACCELERATING);
             }
 
@@ -1402,9 +1402,9 @@ void SpawnPart_018(Vec4 *position, Mtx3 *rotation)
         CopyVec4(&basis.v0, &rotation->v0);
         CopyVec4(&basis.v1, &rotation->v1);
         CopyVec4(&basis.v2, &rotation->v2);
-        offset.x = MB_randRangeFloat(-0.1f, 0.1f);
-        offset.y = MB_randRangeFloat(-0.3f, 0.3f);
-        offset.z = MB_randRangeFloat(-0.3f, 0.3f);
+        offset.x = MB_randRange(-0.1f, 0.1f);
+        offset.y = MB_randRange(-0.3f, 0.3f);
+        offset.z = MB_randRange(-0.3f, 0.3f);
         FastTransformVec4(&transformedOffset, &offset, &basis);
         FastVec3Add(&particle->pos, &transformedOffset, position);
         particle->rgba = 0x806040;
@@ -1414,7 +1414,7 @@ void SpawnPart_018(Vec4 *position, Mtx3 *rotation)
         particle->rot = rand();
         particle->tex = *PartClassTexs[18];
         motion->alpha = 0.08f;
-        particle->scale = MB_randRangeFloat(27993.001953125f, 49980.0f);
+        particle->scale = MB_randRange(27993.001953125f, 49980.0f);
         particle->timer = FastScaleRoundInt(210);
         motion->asign = 1.0f;
     }
@@ -1448,7 +1448,7 @@ void SpawnPart_019(Vec4 *position, Vec4 *velocity)
 {
     PartInstance *particle = CreatePart(19);
     if (particle) {
-        int32_t color = (MB_randInt(6) * 6 + 0x40) | 0x78404000;
+        int32_t color = (MB_rand(6) * 6 + 0x40) | 0x78404000;
         particle->rgba = color;
         *(int32_t *)&particle->scale = color;
         particle->draw_dist = FastFloatToInt(2.0f) + 0x20;
@@ -1595,15 +1595,15 @@ void UpdatePart_021(PartInstance *particle)
 
     if (motion->master && (worldUpdateTime & 1)) {
         ClearVec4(&randomDirection);
-        randomDirection.x = MB_randRangeFloat(-1.0f, 1.0f);
-        randomDirection.y = MB_randRangeFloat(-1.0f, 1.0f);
-        randomDirection.z = MB_randRangeFloat(-1.0f, 1.0f);
+        randomDirection.x = MB_randRange(-1.0f, 1.0f);
+        randomDirection.y = MB_randRange(-1.0f, 1.0f);
+        randomDirection.z = MB_randRange(-1.0f, 1.0f);
         CopyVec4(&spawnVelocity, &randomDirection);
         lifetimeOrSpeed = FastVec3Length2(&motion->vel);
-        FastVec3Normalize(&spawnVelocity, &spawnVelocity, lifetimeOrSpeed * MB_randRangeFloat(0.21f, 0.25f));
+        FastVec3Normalize(&spawnVelocity, &spawnVelocity, lifetimeOrSpeed * MB_randRange(0.21f, 0.25f));
         FastVec3Add(&spawnVelocity, &spawnVelocity, &motion->vel);
-        FastVec3Scale(&spawnVelocity, &spawnVelocity, MB_randRangeFloat(0.75f, 0.95f));
-        SpawnPart_021(position, &spawnVelocity, particle->rgba, motion->endRGBA, particle->scale, FastScaleRoundInt(MB_randRange(15, 20)), 0);
+        FastVec3Scale(&spawnVelocity, &spawnVelocity, MB_randRange(0.75f, 0.95f));
+        SpawnPart_021(position, &spawnVelocity, particle->rgba, motion->endRGBA, particle->scale, FastScaleRoundInt(MB_randRangeInt(15, 20)), 0);
     }
 
     else
@@ -1653,19 +1653,19 @@ PartInstance *SpawnPart_023(Vec4 *position, int32_t spinRate, Vec4 *velocity, fl
         particle->type = 0;
         particle->rot = 0;
         particle->tex = *PartClassTexs[PART_JITTERED_FADE_CLASS];
-        particle->pos.x += MB_randRangeSigned(zero, jitterScale);
-        particle->pos.y += MB_randRangeSigned(zero, jitterScale);
-        particle->pos.z += MB_randRangeSigned(zero, jitterScale);
+        particle->pos.x += MB_randRange2(zero, jitterScale);
+        particle->pos.y += MB_randRange2(zero, jitterScale);
+        particle->pos.z += MB_randRange2(zero, jitterScale);
         particle->timer = FastScaleRoundInt(10);
         motion->state = PART_JITTERED_FADE_INITIAL;
         motion->rgb = color;
-        if (MB_randInt(2))
+        if (MB_rand(2))
             motion->rotDir = FastFloatToInt(transStepScale * spinRate);
 
         else
             motion->rotDir = FastFloatToInt(-spinRate * transStepScale);
 
-        motion->scale = MB_randRangeFloat(minScaleMultiplier, maxScaleMultiplier);
+        motion->scale = MB_randRange(minScaleMultiplier, maxScaleMultiplier);
         CopyVec4Inline(&motion->vel, velocity);
     }
 
@@ -1785,7 +1785,7 @@ void SpawnPart_025(Vec4 *position, Vec4 *velocity, int32_t flag)
         particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
         particle->type = 0;
         particle->gs_alpha = PART_COLOR_FADE_BLEND_NORMAL;
-        particle->scale = MB_randRangeFloat(5000.0f, 30000.0f);
+        particle->scale = MB_randRange(5000.0f, 30000.0f);
         particle->rot = 0;
         particle->tex = *PartClassTexs[PART_COLOR_FADE_TEXTURE];
         motion->alpha = 0.6f;
@@ -1994,8 +1994,8 @@ void SpawnPart_028(Vec4 *position, Mtx4 *basis, float velocityScale)
     particle = CreatePart(PART_JITTERED_CLASS);
     if (particle) {
         motion = (Part028 *)particle->update;
-        spawnOffset.x = MB_randRangeFloat(-0.03f, 0.03f);
-        spawnOffset.y = MB_randRangeFloat(-0.03f, 0.03f);
+        spawnOffset.x = MB_randRange(-0.03f, 0.03f);
+        spawnOffset.y = MB_randRange(-0.03f, 0.03f);
         spawnOffset.z = 0.0f;
         if (basis) {
             FastMtx3x4Copy(&rotation, basis);
@@ -2020,8 +2020,8 @@ void SpawnPart_028(Vec4 *position, Mtx4 *basis, float velocityScale)
         particle->type = 0;
         particle->rot = 0;
         particle->tex = *PartClassTexs[PART_JITTERED_CLASS];
-        motion->alpha = MB_randRangeFloat(0.0f, 0.0223456f) + 0.00001f;
-        particle->scale = MB_randRangeFloat(10080.0f, 19950.0f);
+        motion->alpha = MB_randRange(0.0f, 0.0223456f) + 0.00001f;
+        particle->scale = MB_randRange(10080.0f, 19950.0f);
         motion->rot = 0.0f;
         particle->timer = FastScaleRoundInt(0xFC);
         motion->asign = 1.0f;
@@ -2033,8 +2033,8 @@ void SpawnPart_028(Vec4 *position, Mtx4 *basis, float velocityScale)
         }
 
         else {
-            motion->vel.x = MB_randRangeFloat(-velocityScale, velocityScale);
-            motion->vel.y = MB_randRangeFloat(-velocityScale, velocityScale);
+            motion->vel.x = MB_randRange(-velocityScale, velocityScale);
+            motion->vel.y = MB_randRange(-velocityScale, velocityScale);
             motion->vel.z = -0.0025f;
         }
     }
@@ -2294,7 +2294,7 @@ PartInstance *SpawnPart_032(MobyInstance *parent)
         motion->parent = parent;
         motion->alpha = 0.0f;
         motion->dalpha = transStepScale * 0.016f;
-        motion->rot = MB_randRangeFloat(motion->alpha, 1.0f);
+        motion->rot = MB_randRange(motion->alpha, 1.0f);
         motion->r = 1.0f;
         motion->g = 1.0f;
         motion->b = 1.0f;
@@ -2303,7 +2303,7 @@ PartInstance *SpawnPart_032(MobyInstance *parent)
         particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
         particle->type = 0;
         particle->gs_alpha = PART_BOUND_BLEND_NORMAL;
-        particle->scale = MB_randRangeFloat(50000.0f, 50000.0f);
+        particle->scale = MB_randRange(50000.0f, 50000.0f);
         particle->rot = FastFloatToInt(motion->rot * 255.0f);
         particle->tex = *PartClassTexs[PART_BOUND_TEXTURE];
     }
@@ -2379,12 +2379,12 @@ PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, fl
         particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
         particle->type = 0;
         particle->gs_alpha = PART_WATER_SWIRL_BLEND;
-        motion->idealScale = MB_randRangeFloat(0.75f, 1.25f) * idealScale;
+        motion->idealScale = MB_randRange(0.75f, 1.25f) * idealScale;
         particle->scale = 5250.0f;
-        particle->rot = MB_randRange(-10, 10) - 0x80;
+        particle->rot = MB_randRangeInt(-10, 10) - 0x80;
         particle->tex = *PartClassTexs[PART_WATER_SWIRL_CLASS];
         minLifetime = FastScaleRoundInt(70);
-        particle->timer = MB_randRange(minLifetime, FastScaleRoundInt(140));
+        particle->timer = MB_randRangeInt(minLifetime, FastScaleRoundInt(140));
 
         if (waterHeight == -1.0f) {
             HeroState *hero = &Hero;
@@ -2399,8 +2399,8 @@ PartInstance *SpawnPart_034(Vec4 *position, Vec3 *velocity, float idealScale, fl
             motion->waterHeight = waterHeight;
 
         motion->t = MB_randRot();
-        motion->dt = MB_randRangeFloat(frameTime * 1.7453293f, frameTime * 6.981317f);
-        motion->waveSpeed = MB_randRangeFloat(frameTime * 0.5f, frameTime * 1.4f);
+        motion->dt = MB_randRange(frameTime * 1.7453293f, frameTime * 6.981317f);
+        motion->waveSpeed = MB_randRange(frameTime * 0.5f, frameTime * 1.4f);
         motion->velx = velocity->x;
         motion->vely = velocity->y;
         motion->velz = velocity->z;
@@ -2430,7 +2430,7 @@ void UpdatePart_034(PartInstance *particle)
             particle->timer = FastScaleRoundInt(PART_WATER_FADE_FRAMES) - 2;
     }
     if (motion->waterHeight < particle->pos.z + frameTime * 1.3f * 40.0f) {
-        if (MB_randInt(20) == 0) {
+        if (MB_rand(20) == 0) {
             if (particle->timer > FastScaleRoundInt(PART_WATER_FADE_FRAMES) - 2)
                 particle->timer = FastScaleRoundInt(PART_WATER_FADE_FRAMES) - 2;
         }
@@ -2474,7 +2474,7 @@ void SpawnPart_035(Vec4 *position, Vec4 *velocity, int32_t type, int32_t timer)
         particle->draw_dist = FastFloatToInt(2.0f) + 0x10;
         particle->type = 0;
         particle->gs_alpha = 0x44;
-        particle->scale = MB_randRangeFloat(10500.0f, 16800.0f);
+        particle->scale = MB_randRange(10500.0f, 16800.0f);
         particle->tex = *PartClassTexs[PART_DEBRIS_CHUNK_TEXTURE];
         motion = (Part035 *)particle->update;
         CopyVec4Inline(&motion->vel, velocity);
@@ -2483,7 +2483,7 @@ void SpawnPart_035(Vec4 *position, Vec4 *velocity, int32_t type, int32_t timer)
         motion->spawn_height = particle->pos.z;
         if (type == 2)
             motion->spawn_height = 0.0f;
-        motion->gravity = MB_randRangeFloat(frameTimeSq * 10.5f, frameTimeSq * 18.0f);
+        motion->gravity = MB_randRange(frameTimeSq * 10.5f, frameTimeSq * 18.0f);
     }
 }
 
@@ -2683,7 +2683,7 @@ PartInstance *SpawnPart_040(Vec4 *position, Vec4 *velocity, uint8_t flags, MobyI
             int32_t baseLifetime;
             int32_t lifetimeRange;
 
-            particle->scale = MB_randRangeFloat(7000.0f, 10000.0f);
+            particle->scale = MB_randRange(7000.0f, 10000.0f);
             randomValue = rand();
             baseLifetime = (int32_t)(8.0f / (transStepScale * 0.443f));
             lifetimeRange = baseLifetime * 6 / 7;
@@ -2729,27 +2729,27 @@ void UpdatePart_040(PartInstance *particle)
         velocitySpread = 0.2f;
         particle->scale = particle->scale * 0.8f;
         zeroVelocity = 0.0f;
-        factor = MB_randRangeFloat(minVelocityScale, maxVelocityScale);
+        factor = MB_randRange(minVelocityScale, maxVelocityScale);
         minPositionSpread = -positionSpread;
         FastVec3Scale(&nextPosition, &motion->vel, factor);
-        probeStart.x = particle->pos.x + MB_randRangeFloat(minPositionSpread, positionSpread);
-        probeStart.y = particle->pos.y + MB_randRangeFloat(minPositionSpread, positionSpread);
-        probeStart.z = particle->pos.z + MB_randRangeFloat(minPositionSpread, positionSpread);
-        nextPosition.x = nextPosition.x + MB_randRangeFloat(-((Part040 *)particle->update)->vel.x * velocitySpread, ((Part040 *)particle->update)->vel.x * velocitySpread);
-        nextPosition.y = nextPosition.y + MB_randRangeFloat(-motion->vel.y * velocitySpread, motion->vel.y * velocitySpread);
-        nextPosition.z = nextPosition.z + MB_randRangeFloat(-motion->vel.z * velocitySpread, zeroVelocity);
+        probeStart.x = particle->pos.x + MB_randRange(minPositionSpread, positionSpread);
+        probeStart.y = particle->pos.y + MB_randRange(minPositionSpread, positionSpread);
+        probeStart.z = particle->pos.z + MB_randRange(minPositionSpread, positionSpread);
+        nextPosition.x = nextPosition.x + MB_randRange(-((Part040 *)particle->update)->vel.x * velocitySpread, ((Part040 *)particle->update)->vel.x * velocitySpread);
+        nextPosition.y = nextPosition.y + MB_randRange(-motion->vel.y * velocitySpread, motion->vel.y * velocitySpread);
+        nextPosition.z = nextPosition.z + MB_randRange(-motion->vel.z * velocitySpread, zeroVelocity);
         spawnedParticle = SpawnPart_040(&probeStart, &nextPosition, PART_SPLIT_FADING | PART_SPLIT_CHILD, motion->parent);
         if (spawnedParticle != 0) {
             spawnedParticle->timer = FastScaleRoundInt(2);
             spawnedParticle->scale = particle->scale;
         }
-        FastVec3Scale(&motion->vel, &motion->vel, MB_randRangeFloat(minVelocityScale, maxVelocityScale));
-        ((Part040 *)particle->update)->vel.x = ((Part040 *)particle->update)->vel.x + MB_randRangeFloat(-((Part040 *)particle->update)->vel.x * velocitySpread, ((Part040 *)particle->update)->vel.x * velocitySpread);
-        motion->vel.y = motion->vel.y + MB_randRangeFloat(-motion->vel.y * velocitySpread, motion->vel.y * velocitySpread);
-        motion->vel.z = motion->vel.z + MB_randRangeFloat(-motion->vel.z * velocitySpread, zeroVelocity);
-        particle->pos.x = particle->pos.x + MB_randRangeFloat(minPositionSpread, positionSpread);
-        particle->pos.y = particle->pos.y + MB_randRangeFloat(minPositionSpread, positionSpread);
-        particle->pos.z = particle->pos.z + MB_randRangeFloat(minPositionSpread, positionSpread);
+        FastVec3Scale(&motion->vel, &motion->vel, MB_randRange(minVelocityScale, maxVelocityScale));
+        ((Part040 *)particle->update)->vel.x = ((Part040 *)particle->update)->vel.x + MB_randRange(-((Part040 *)particle->update)->vel.x * velocitySpread, ((Part040 *)particle->update)->vel.x * velocitySpread);
+        motion->vel.y = motion->vel.y + MB_randRange(-motion->vel.y * velocitySpread, motion->vel.y * velocitySpread);
+        motion->vel.z = motion->vel.z + MB_randRange(-motion->vel.z * velocitySpread, zeroVelocity);
+        particle->pos.x = particle->pos.x + MB_randRange(minPositionSpread, positionSpread);
+        particle->pos.y = particle->pos.y + MB_randRange(minPositionSpread, positionSpread);
+        particle->pos.z = particle->pos.z + MB_randRange(minPositionSpread, positionSpread);
     }
 
     textureFrames = PartClassTexs[PART_TEXTURE_SPLITTING];
@@ -2923,7 +2923,7 @@ PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, uint8_t flags, MobyI
         particle->draw_dist = FastFloatToInt(4.0f) + 0x40;
         particle->type = 0;
         particle->gs_alpha = PART_SPLITTING_FADE_BLEND;
-        rotationPhase = MB_randRangeFloat(0.0f, 1.0f);
+        rotationPhase = MB_randRange(0.0f, 1.0f);
         motion->rot = rotationPhase;
         particle->rot = (int32_t)(rotationPhase * 256.0f);
         particle->tex = PartClassTexs[PART_TEXTURE_SPLITTING][rand() & 7];
@@ -2935,7 +2935,7 @@ PartInstance *SpawnPart_042(Vec4 *position, Vec4 *velocity, uint8_t flags, MobyI
             int32_t baseLifetime;
             int32_t lifetimeRange;
 
-            particle->scale = MB_randRangeFloat(7000.0f, 10000.0f);
+            particle->scale = MB_randRange(7000.0f, 10000.0f);
             randomValue = rand();
             baseLifetime = (int32_t)(8.0f / (transStepScale * 0.443f));
             lifetimeRange = baseLifetime * 6 / 7;
@@ -2968,25 +2968,25 @@ void UpdatePart_042(PartInstance *particle)
         positionSpread = particle->scale / 900000.0f;
         particle->scale *= 0.8f;
         minPositionSpread = -positionSpread;
-        FastVec3Scale(&nextPosition, &motion->vel, MB_randRangeFloat(0.5f, 0.7f));
-        probeStart.x = particle->pos.x + MB_randRangeFloat(minPositionSpread, positionSpread);
-        probeStart.y = particle->pos.y + MB_randRangeFloat(minPositionSpread, positionSpread);
-        probeStart.z = particle->pos.z + MB_randRangeFloat(minPositionSpread, positionSpread);
-        nextPosition.x += MB_randRangeFloat(-motion->vel.x * 0.2f, motion->vel.x * 0.2f);
-        nextPosition.y += MB_randRangeFloat(-motion->vel.y * 0.2f, motion->vel.y * 0.2f);
-        nextPosition.z += MB_randRangeFloat(-motion->vel.z * 0.2f, 0.0f);
+        FastVec3Scale(&nextPosition, &motion->vel, MB_randRange(0.5f, 0.7f));
+        probeStart.x = particle->pos.x + MB_randRange(minPositionSpread, positionSpread);
+        probeStart.y = particle->pos.y + MB_randRange(minPositionSpread, positionSpread);
+        probeStart.z = particle->pos.z + MB_randRange(minPositionSpread, positionSpread);
+        nextPosition.x += MB_randRange(-motion->vel.x * 0.2f, motion->vel.x * 0.2f);
+        nextPosition.y += MB_randRange(-motion->vel.y * 0.2f, motion->vel.y * 0.2f);
+        nextPosition.z += MB_randRange(-motion->vel.z * 0.2f, 0.0f);
         spawnedParticle = SpawnPart_042(&probeStart, &nextPosition, PART_SPLIT_FADING | PART_SPLIT_CHILD, motion->parent);
         if (spawnedParticle) {
             spawnedParticle->timer = FastScaleRoundInt(2);
             spawnedParticle->scale = particle->scale;
         }
-        FastVec3Scale(&motion->vel, &motion->vel, MB_randRangeFloat(0.5f, 0.7f));
-        motion->vel.x += MB_randRangeFloat(-motion->vel.x * 0.2f, motion->vel.x * 0.2f);
-        motion->vel.y += MB_randRangeFloat(-motion->vel.y * 0.2f, motion->vel.y * 0.2f);
-        motion->vel.z += MB_randRangeFloat(-motion->vel.z * 0.2f, 0.0f);
-        particle->pos.x += MB_randRangeFloat(minPositionSpread, positionSpread);
-        particle->pos.y += MB_randRangeFloat(minPositionSpread, positionSpread);
-        particle->pos.z += MB_randRangeFloat(minPositionSpread, positionSpread);
+        FastVec3Scale(&motion->vel, &motion->vel, MB_randRange(0.5f, 0.7f));
+        motion->vel.x += MB_randRange(-motion->vel.x * 0.2f, motion->vel.x * 0.2f);
+        motion->vel.y += MB_randRange(-motion->vel.y * 0.2f, motion->vel.y * 0.2f);
+        motion->vel.z += MB_randRange(-motion->vel.z * 0.2f, 0.0f);
+        particle->pos.x += MB_randRange(minPositionSpread, positionSpread);
+        particle->pos.y += MB_randRange(minPositionSpread, positionSpread);
+        particle->pos.z += MB_randRange(minPositionSpread, positionSpread);
     }
 
     particle->tex = PartClassTexs[PART_TEXTURE_SPLITTING] [(particle->timer + motion->posttimer + ((uint8_t)particle->tex - PartClassTexs[PART_TEXTURE_SPLITTING][0])) & 7];
@@ -3007,7 +3007,7 @@ void UpdatePart_042(PartInstance *particle)
             return;
         }
         motion->flags = motionFlags | PART_SPLIT_FADING;
-        if (!MB_randInt(3))
+        if (!MB_rand(3))
             hitCollision = CollLine(&probeStart, &nextPosition, 0, motion->parent, 0) != 0;
     }
 
@@ -3017,7 +3017,7 @@ void UpdatePart_042(PartInstance *particle)
         CopyVec4(&damage.momentum, &motion->vel);
         damage.damageFlags = 1;
         damage.flags = 1;
-        if (!MB_randInt(3))
+        if (!MB_rand(3))
             hitCollision = CollLine(&probeStart, &nextPosition, 0, motion->parent, &damage) != 0;
     }
 
@@ -3142,7 +3142,7 @@ PartInstance *SpawnPart_044(Vec4 *position, Vec4 *velocity, int32_t lifetime, in
         particle->scale = scale;
         particle->type = 0;
         particle->gs_alpha = PART_FADE_BLEND;
-        particle->rot = MB_randInt(0xFF);
+        particle->rot = MB_rand(0xFF);
         particle->tex = *PartClassTexs[PART_FADE_CLASS];
         particle->timer = lifetime;
         scaledRotation = (float)rotationSpeed * transStepScale;
@@ -3218,7 +3218,7 @@ PartInstance *SpawnPart_045(Vec4 *position, float *waterHeight, int32_t color, f
         float speed;
         CopyVec4Inline(&particle->pos, position);
         if (color == -1)
-            resolvedColor = ((MB_randInt(6) + 0x14) << 24) | 0x808080;
+            resolvedColor = ((MB_rand(6) + 0x14) << 24) | 0x808080;
         else
             resolvedColor = color;
         motion = (Part045 *)particle->update;
@@ -3231,7 +3231,7 @@ PartInstance *SpawnPart_045(Vec4 *position, float *waterHeight, int32_t color, f
         particle->timer = 4;
         particle->scale = size * 210000.0f;
         angle = MB_randRot();
-        speed = MB_randRangeFloat(0.0015f, 0.0025f);
+        speed = MB_randRange(0.0015f, 0.0025f);
         motion->vel.x = FastAngleSinF(angle) * speed;
         motion->vel.y = FastAngleCosF(angle) * speed;
         motion->vel.z = 0.0f;
@@ -3273,7 +3273,7 @@ PartInstance *SpawnPart_046(Vec4 *position, Vec4 *velocity, int32_t surfaceHeigh
         Part046 *motion;
         float rotation;
         CopyVec4Inline(&particle->pos, position);
-        particle->rgba = ((MB_randInt(10) + 0x26) << 24) | 0x808080;
+        particle->rgba = ((MB_rand(10) + 0x26) << 24) | 0x808080;
         particle->draw_dist = FastFloatToInt(2.0f) + 0x20;
         particle->gs_alpha = 0x48;
         particle->type = 1;
@@ -3282,7 +3282,7 @@ PartInstance *SpawnPart_046(Vec4 *position, Vec4 *velocity, int32_t surfaceHeigh
         particle->scale = scale * 210000.0f;
         motion = (Part046 *)particle->update;
         CopyVec4Inline(&motion->vel, velocity);
-        rotation = MB_randRangeFloat(0.0f, 256.0f);
+        rotation = MB_randRange(0.0f, 256.0f);
         motion->rot = rotation;
         particle->rot = FastFloatToInt(rotation);
         motion->spin = speed;
@@ -3320,7 +3320,7 @@ PartInstance *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale)
     if (part != 0) {
         CopyVec4Inline(&part->pos, position);
 
-        part->rgba = ((MB_randInt(8) + 0x28) << 0x18) | 0x808080;
+        part->rgba = ((MB_rand(8) + 0x28) << 0x18) | 0x808080;
         part->draw_dist = FastFloatToInt(2.0f) + 0x20;
 
         part->gs_alpha = 0x48;
@@ -3329,7 +3329,7 @@ PartInstance *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale)
         part->scale = scale;
 
         CopyVec4Inline(&((Part000 *)part->update)->vel, velocity);
-        part->rot = MB_randInt(0x100);
+        part->rot = MB_rand(0x100);
     }
 
     return part;
@@ -3440,7 +3440,7 @@ PartInstance *SpawnPart_052(Vec4 *position, int32_t color, int32_t finalColor, i
         particle->tex = *PartClassTexs[52];
         particle->timer = lifetime;
         particle->scale = scale * 210000.0f;
-        particle->rot = MB_randInt(0xFF);
+        particle->rot = MB_rand(0xFF);
         fade->initRGBA = color;
         fade->finalRGBA = finalColor;
         fade->initScale = scale;
@@ -3484,7 +3484,7 @@ PartInstance *SpawnPart_053(Vec4 *position, int32_t lifetime, int32_t color, int
         else if (mode == 1)
             particle->rot = 0x20;
         else
-            particle->rot = MB_randInt(0xFF);
+            particle->rot = MB_rand(0xFF);
         motion->initScale = particle->scale;
         motion->finalScale = finalScale * 210000.0f;
         motion->initTime = lifetime;
@@ -3609,12 +3609,12 @@ void UpdatePart_055(PartInstance *particle)
         return;
     }
 
-    width = attachment->start_width * MB_randRangeFloat(0.5f, 1.0f);
+    width = attachment->start_width * MB_randRange(0.5f, 1.0f);
     savedWidth = ((Part055TwoPoint *)particle->update)->end.w;
     CopyVec4Inline(&positionDelta, &particle->pos);
     MB_GetBonePos(attachment->pParent, attachment->joint, &particle->pos);
     FastSubVec3(&positionDelta, &positionDelta, &particle->pos);
-    lengthJitter = MB_randRangeFloat(-0.021f, 0.021f);
+    lengthJitter = MB_randRange(-0.021f, 0.021f);
     if (FastVec3Length2(&positionDelta) < 0.0625f)
         targetLength = lengthJitter + 0.0625f;
 
@@ -3636,7 +3636,7 @@ PartInstance *SpawnPart_056(Vec4 *position, Vec4 *velocity, float scale)
 
         CopyVec4Inline(&part->pos, position);
 
-        shade = (MB_randInt(0x10) * 2) + 0x60;
+        shade = (MB_rand(0x10) * 2) + 0x60;
         greenAlpha = (shade << 8) | 0x40000000;
         part->rgba = (shade << 0x10) | greenAlpha | shade;
         part->draw_dist = FastFloatToInt(4.0f) + 0x20;
@@ -3646,7 +3646,7 @@ PartInstance *SpawnPart_056(Vec4 *position, Vec4 *velocity, float scale)
         part->scale = scale;
 
         CopyVec4Inline(&((Part000 *)part->update)->vel, velocity);
-        part->rot = MB_randInt(0x100);
+        part->rot = MB_rand(0x100);
     }
 
     return part;
@@ -3674,7 +3674,7 @@ PartInstance *SpawnPart_057(Vec4 *position, Vec4 *velocity, float scale, float s
         Part057 *motion;
         float randomSpin;
         CopyVec4Inline(&particle->pos, position);
-        particle->rgba = (MB_randInt(16) << 25) | 0x808080;
+        particle->rgba = (MB_rand(16) << 25) | 0x808080;
         particle->draw_dist = FastFloatToInt(12.0f) + 0x20;
         particle->gs_alpha = 0x48;
         particle->type = 1;
@@ -3683,7 +3683,7 @@ PartInstance *SpawnPart_057(Vec4 *position, Vec4 *velocity, float scale, float s
         particle->scale = scale * 210000.0f;
         motion = (Part057 *)particle->update;
         CopyVec4Inline(&motion->vel, velocity);
-        randomSpin = MB_randRangeFloat(0.0f, 256.0f);
+        randomSpin = MB_randRange(0.0f, 256.0f);
         motion->rot = randomSpin;
         particle->rot = FastFloatToInt(randomSpin);
         motion->spin = speed;
@@ -3748,9 +3748,9 @@ PartInstance *SpawnPart_058(Vec4 *position, uint8_t phase, uint8_t tweenFrames, 
             break;
 
         case PART_TWEEN_EMITTED:
-            radius = MB_randRangeFloat(3.0f, 9.0f) * speedScale * frameTime;
+            radius = MB_randRange(3.0f, 9.0f) * speedScale * frameTime;
             azimuth = MB_randRot();
-            elevation = MB_randRangeFloat(1.3439035f, 1.7976891f);
+            elevation = MB_randRange(1.3439035f, 1.7976891f);
             MB_SphericalToVector(&motion->vel, radius, azimuth, elevation);
             particle->scale = 42000.0f;
             alpha = (rand() & 0x1F) + 0x10;
@@ -4019,7 +4019,7 @@ PartInstance *SpawnPart_062(Vec4 *position, int32_t alphaFadeDivisor, int32_t pa
         particle->type = 0;
         particle->gs_alpha = 0x48;
         particle->scale = 30000.0f;
-        particle->rot = MB_randInt(0xFF);
+        particle->rot = MB_rand(0xFF);
         *(int16_t *)&fade->type = particleMode;
         if (particleMode >= 2)
             particleMode = 0;
@@ -4080,7 +4080,7 @@ PartInstance *SpawnPart_064(Vec4 *position, Vec4 *velocity, float scale, int32_t
         particle->tex = PartClassTexs[64][1];
         particle->rgba = beginColor;
         particle->scale = scale * 210000.0f;
-        particle->rot = (int32_t)MB_randRangeFloat(0.0f, 255.0f);
+        particle->rot = (int32_t)MB_randRange(0.0f, 255.0f);
         particle->timer = lifetime;
         CopyVec4Inline(&motion->vel, velocity);
         motion->height = height;
@@ -4112,46 +4112,46 @@ void UpdatePart_064(PartInstance *particle)
     green = (particle->rgba & 0xFF00) >> 8;
     blue = ((uint32_t)particle->rgba >> 16) & 0xFF;
 
-    if (!MB_randInt(PartFloorBurstRandomLimit - 1)) {
+    if (!MB_rand(PartFloorBurstRandomLimit - 1)) {
         particle->pos.z = motion->height;
-        motion->vel.x *= MB_randRangeFloat(1.0f, 3.5f);
-        motion->vel.y *= MB_randRangeFloat(1.0f, 3.5f);
-        motion->vel.z *= MB_randRangeFloat(-1.0f, -1.5f);
+        motion->vel.x *= MB_randRange(1.0f, 3.5f);
+        motion->vel.y *= MB_randRange(1.0f, 3.5f);
+        motion->vel.z *= MB_randRange(-1.0f, -1.5f);
         spawnScale = particle->scale;
         spawnScale *= 0.5f;
-        emittedLifetime = MB_randRange(FastScaleRoundInt(0x3C), FastScaleRoundInt(0x78));
+        emittedLifetime = MB_randRangeInt(FastScaleRoundInt(0x3C), FastScaleRoundInt(0x78));
         SpawnPart_015(&particle->pos, &motion->vel, particle->rgba, motion->endRGBA, spawnScale, emittedLifetime, 0, (uint8_t)particle->tex, (uint8_t)particle->gs_alpha);
     }
 
     else {
         particle->pos.z = motion->height;
-        motion->vel.x += MB_randRangeFloat(-5.0f, 5.0f) * frameTime;
-        motion->vel.y += MB_randRangeFloat(-5.0f, 5.0f) * frameTime;
-        motion->vel.z *= MB_randRangeFloat(-0.5f, -1.0f);
+        motion->vel.x += MB_randRange(-5.0f, 5.0f) * frameTime;
+        motion->vel.y += MB_randRange(-5.0f, 5.0f) * frameTime;
+        motion->vel.z *= MB_randRange(-0.5f, -1.0f);
         spawnScale = particle->scale;
         spawnScale *= 0.25f;
-        emittedLifetime = MB_randRange(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x3C));
+        emittedLifetime = MB_randRangeInt(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x3C));
         SpawnPart_015(&particle->pos, &motion->vel, particle->rgba, motion->endRGBA, spawnScale, emittedLifetime, 0, (uint8_t)particle->tex, (uint8_t)particle->gs_alpha);
     }
 
     if (Level == LEVEL_ORXON) {
-        if (!MB_randInt(0x13)) {
+        if (!MB_rand(0x13)) {
             CopyVec4(&emittedPosition, &particle->pos);
             emittedPosition.z += 0.1f;
-            SpawnPart_045(&emittedPosition, 0, ((MB_randInt(6) + 0x34) << 24) | (blue << 16) | (green << 8) | red, 0.05f, 10500.0f);
+            SpawnPart_045(&emittedPosition, 0, ((MB_rand(6) + 0x34) << 24) | (blue << 16) | (green << 8) | red, 0.05f, 10500.0f);
         }
-        if (!MB_randInt(9)) {
-            debrisStartColor = TweenColor(0x7F000000, 0x7F000000 | (blue << 16) | (green << 8) | red, MB_randRangeFloat(0.25f, 1.0f));
-            debrisEndColor = TweenColor(0, 0x5F00, MB_randRangeFloat(0.5f, 1.0f));
-            motion->vel.x = MB_randRangeFloat(-1.0f, 1.0f);
-            motion->vel.y = MB_randRangeFloat(-1.0f, 1.0f);
+        if (!MB_rand(9)) {
+            debrisStartColor = TweenColor(0x7F000000, 0x7F000000 | (blue << 16) | (green << 8) | red, MB_randRange(0.25f, 1.0f));
+            debrisEndColor = TweenColor(0, 0x5F00, MB_randRange(0.5f, 1.0f));
+            motion->vel.x = MB_randRange(-1.0f, 1.0f);
+            motion->vel.y = MB_randRange(-1.0f, 1.0f);
             motion->vel.z = 0.0f;
-            FastVec3Normalize(&motion->vel, &motion->vel, MB_randRangeFloat(1.5f, 3.0f) * frameTime);
+            FastVec3Normalize(&motion->vel, &motion->vel, MB_randRange(1.5f, 3.0f) * frameTime);
             motion->vel.z = frameTime * 3.0f;
             CopyVec4(&emittedPosition, &particle->pos);
             emittedPosition.z -= 1.5f;
-            spawnScale = MB_randRangeFloat(420000.0f, 630000.0f);
-            emittedLifetime = MB_randRange(FastScaleRoundInt(0x5A), FastScaleRoundInt(0x96));
+            spawnScale = MB_randRange(420000.0f, 630000.0f);
+            emittedLifetime = MB_randRangeInt(FastScaleRoundInt(0x5A), FastScaleRoundInt(0x96));
             SpawnPart_016(&emittedPosition, &motion->vel, debrisStartColor, debrisEndColor, spawnScale, emittedLifetime, 3);
         }
     }
@@ -4222,14 +4222,14 @@ PartInstance *SpawnPart_066(Vec4 *position, int32_t color, float size, float z)
         float speed;
         CopyVec4Inline(&particle->pos, position);
         if (color == -1)
-            resolvedColor = ((MB_randInt(6) + 0x14) << 24) | 0x808080;
+            resolvedColor = ((MB_rand(6) + 0x14) << 24) | 0x808080;
         else
             resolvedColor = color;
         particle->rgba = resolvedColor;
         particle->draw_dist = FastFloatToInt(2.0f) + 0x20;
         particle->gs_alpha = 0x48;
         particle->type = 1;
-        if (MB_randInt(0x100) & 1)
+        if (MB_rand(0x100) & 1)
             particle->tex = *PartClassTexs[66];
         else
             particle->tex = PartClassTexs[66][1];
@@ -4238,7 +4238,7 @@ PartInstance *SpawnPart_066(Vec4 *position, int32_t color, float size, float z)
         particle->timer = 4;
         particle->scale = size * 210000.0f;
         angle = MB_randRot();
-        speed = MB_randRangeFloat(0.0015f, 0.0025f);
+        speed = MB_randRange(0.0015f, 0.0025f);
         motion->vel.x = FastAngleSinF(angle) * speed;
         motion->vel.y = FastAngleCosF(angle) * speed;
         motion->vel.z = 0.0f;
@@ -4283,7 +4283,7 @@ PartInstance *SpawnPart_067(MobyInstance *parent, Vec4 *position, int32_t lifeti
         particle->type = 0;
         particle->gs_alpha = 0x48;
         particle->scale = 52500.0f;
-        particle->rot = MB_randInt(0xFF);
+        particle->rot = MB_rand(0xFF);
         motion->type = mode;
         motion->aliveTime = 0;
         if (mode == 0)
@@ -4392,12 +4392,12 @@ void UpdatePart_068(PartInstance *particle)
 
     position = &particle->pos;
     one = 1.0f;
-    width = attachment->start_width * MB_randRangeFloat(0.05f, one);
+    width = attachment->start_width * MB_randRange(0.05f, one);
     savedWidth = ((Part068TwoPoint *)particle->update)->end.w;
     MB_GetBonePos(attachment->pParent, (uint8_t)attachment->joint, position);
-    MB_GetBoneTransformation(attachment->pParent, (uint8_t)attachment->joint, &transform);
+    GetMobyJointMatrix(attachment->pParent, (uint8_t)attachment->joint, &transform);
     jitter = FastIntToFloat(attachment->vary_percent);
-    jitter = MB_randRangeFloat(-jitter, jitter);
+    jitter = MB_randRange(-jitter, jitter);
     FastVec3Normalize(&offset, &transform.v0, (jitter / 100.0f - one) * attachment->length);
     FastVec3Add(&((Part068TwoPoint *)particle->update)->end, position, &offset);
     particle->pos.w = width;
@@ -4433,7 +4433,7 @@ void UpdatePart_069(PartInstance *particle)
     if (particle->pos.x < 2.0f || 1021.0f < particle->pos.x || particle->pos.y < 2.0f || 1021.0f < particle->pos.y || particle->pos.z < 2.0f || 1021.0f < particle->pos.z)
         goto kill;
     rotation = (uint8_t)particle->rot;
-    rotation += FastFloatToInt(MB_randRangeSigned(0.0f, 64.0f));
+    rotation += FastFloatToInt(MB_randRange2(0.0f, 64.0f));
     if (rotation >= 0x100)
         rotation -= 0xFF;
     particle->rot = rotation;
@@ -4535,23 +4535,23 @@ PartInstance *SpawnPart_072(Vec4 *position, Vec4 *velocity, int32_t type, float 
         particle->gs_alpha = 0x48;
         particle->type = 0;
         if (type >= 0)
-            particle->scale = MB_randRangeFloat(20000.0f, 40000.0f);
+            particle->scale = MB_randRange(20000.0f, 40000.0f);
         else
-            particle->scale = MB_randRangeFloat(40000.0f, 80000.0f);
+            particle->scale = MB_randRange(40000.0f, 80000.0f);
         motion = (Part072 *)particle->update;
-        particle->rot = MB_randInt(8) + 0x1C;
+        particle->rot = MB_rand(8) + 0x1C;
         particle->tex = *PartClassTexs[72];
         motion->type = type;
         CopyVec4Inline(&motion->vel, velocity);
         motion->spawnedSmoke = 0;
-        motion->rot = MB_randInt(12) - 6;
+        motion->rot = MB_rand(12) - 6;
         motion->vel.w = velocityW;
         motion->scaleFactor = particle->scale * 0.1f;
         if (type >= 0) {
             motion->scaleFactor = particle->scale * 0.05f;
-            if (MB_randInt(30) == 0)
+            if (MB_rand(30) == 0)
                 motion->spawnedSmoke = -40;
-            else if (MB_randInt(30) == 0)
+            else if (MB_rand(30) == 0)
                 motion->spawnedSmoke = -1;
         }
     }
@@ -4794,7 +4794,7 @@ PartInstance *SpawnPart_078(Vec4 *position, int32_t lifetime, int32_t color, int
         else if (mode == 1)
             particle->rot = 0x20;
         else
-            particle->rot = MB_randInt(0xFF);
+            particle->rot = MB_rand(0xFF);
         motion->initScale = particle->scale;
         motion->finalScale = finalScale * 210000.0f;
         motion->initTime = lifetime;

@@ -377,7 +377,7 @@ void RestoreMobyClassDists(void);
 
 void MB_GetBonePos(MobyInstance *moby, int32_t index, Vec4 *out);
 
-void MB_GetBoneTransformation(MobyInstance *moby, int32_t index, Mtx4 *out);
+void GetMobyJointMatrix(MobyInstance *moby, int32_t index, Mtx4 *out);
 
 int32_t MB_FindNearestAnimTrigger(MobySeq *sequence, float time);
 

@@ -232,7 +232,7 @@ int32_t MB_FindNearestAnimTrigger(MobySeq *sequence, float time)
 
 TEXT_PADDING(0x27BD0050, 0x00000000);
 
-float MB_BlendAnimFrame(MobyInstance *moby)
+float MobyMayaFrame(MobyInstance *moby)
 {
     MobySeqFrame *frame;
 
@@ -628,7 +628,7 @@ void FastMtx3x4Copy(Mtx4 *out, Mtx4 *source);
 void FastMtxTransform(Mtx4 *out, Mtx4 *left, Mtx4 *right);
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
 
-void MB_GetBoneTransformation(MobyInstance *moby, int32_t index, Mtx4 *out)
+void GetMobyJointMatrix(MobyInstance *moby, int32_t index, Mtx4 *out)
 {
     Mtx4 world;
     float scale = moby->scale * (1.0f / 1024.0f);

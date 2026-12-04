@@ -3061,7 +3061,7 @@ void MenuHero_MobyUpdateA(MobyInstance *moby)
             break;
     }
 
-    MB_GetBoneTransformation(sourceMoby, Gadgets[gadgetIndex].holdJoint, &bone);
+    GetMobyJointMatrix(sourceMoby, Gadgets[gadgetIndex].holdJoint, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     PostUpdateMoby(moby);
     resetBindings = Gadgets[gadgetIndex].animationCount == 0;
@@ -3102,7 +3102,7 @@ void MenuHero_MobyUpdateB(MobyInstance *moby)
 
     UpdateMobyAnimFrame(moby);
     PostUpdateMoby(moby);
-    MB_GetBoneTransformation(sourceMoby, 4, &bone);
+    GetMobyJointMatrix(sourceMoby, 4, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     FastMtx4Copy(&moby->transform, &bone);
     MB_NormalizeMtx3Columns(&moby->transform);
@@ -3133,7 +3133,7 @@ void MenuHero_MobyUpdateC(MobyInstance *moby)
     UpdateMobyAnimFrame(moby);
     PostUpdateMoby(moby);
     secondMoby = moby == vars->hero->pairedItemMobys[1];
-    MB_GetBoneTransformation(sourceMoby, secondMoby ? 3 : 2, &bone);
+    GetMobyJointMatrix(sourceMoby, secondMoby ? 3 : 2, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     FastMtx4Copy(&moby->transform, &bone);
     MB_NormalizeMtx3Columns(&moby->transform);
@@ -3208,7 +3208,7 @@ void MenuHero_MobyUpdateD(MobyInstance *moby)
             MB_SetAnimation(moby, 1, 0, 0);
     }
 
-    MB_GetBoneTransformation(source, 5, &bone);
+    GetMobyJointMatrix(source, 5, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     FastMtx4Copy(&moby->transform, &bone);
     MB_NormalizeMtx3Columns(&moby->transform);
@@ -3222,7 +3222,7 @@ void MenuHero_MobyUpdateE(MobyInstance *moby)
     UpdateMobyAnimFrame(moby);
     PostUpdateMoby(moby);
     Mtx4 bone;
-    MB_GetBoneTransformation(parent, (int16_t)moby->oClass == OCLASS_PERSUADER_407 ? 30 : 29, &bone);
+    GetMobyJointMatrix(parent, (int16_t)moby->oClass == OCLASS_PERSUADER_407 ? 30 : 29, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     FastMtx4Copy(&moby->transform, &bone);
     MB_NormalizeMtx3Columns(&moby->transform);
@@ -3592,8 +3592,8 @@ void Respawn_IncCounter(void)
 
 void BeginMenu_InitHudTables(void)
 {
-    int32_t hasSkillPoints15 = MB_CountSkillPoints() >= 15;
-    int32_t hasSkillPoints30 = MB_CountSkillPoints() >= 30;
+    int32_t hasSkillPoints15 = MB_SkillPointsDone() >= 15;
+    int32_t hasSkillPoints30 = MB_SkillPointsDone() >= 30;
     int32_t hasGoldWeapons10 = MB_CountGoldWeapons() >= 10;
 
     HudTableItems[5].action = hasSkillPoints15 ? MENU_ITEM_OPEN_PAGE : MENU_ITEM_BACK_SOUND;

@@ -762,14 +762,14 @@ void HudBubbles_Init(HudEntry *entry)
         band = (232.0f - (margin + margin)) / (float)bands;
         low = (margin - 116.0f) + (float)(bubbleIndex % bands) * band;
         high = low + band;
-        OxygenBubbles[bubbleIndex].x = MB_randRangeFloat(margin - 17.0f, 17.0f - margin);
-        OxygenBubbles[bubbleIndex].y = MB_randRangeFloat(low, high);
-        OxygenBubbles[bubbleIndex].velocityX = MB_randRangeFloat(-0.4f, 0.4f);
-        OxygenBubbles[bubbleIndex].velocityY = MB_randRangeFloat(-0.6f, 0.6f);
-        OxygenBubbles[bubbleIndex].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
-        OxygenBubbles[bubbleIndex].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
-        OxygenBubbles[bubbleIndex].velocityX += MB_randRangeFloat(-0.4f, 0.4f);
-        OxygenBubbles[bubbleIndex].velocityY += MB_randRangeFloat(-0.6f, 0.6f);
+        OxygenBubbles[bubbleIndex].x = MB_randRange(margin - 17.0f, 17.0f - margin);
+        OxygenBubbles[bubbleIndex].y = MB_randRange(low, high);
+        OxygenBubbles[bubbleIndex].velocityX = MB_randRange(-0.4f, 0.4f);
+        OxygenBubbles[bubbleIndex].velocityY = MB_randRange(-0.6f, 0.6f);
+        OxygenBubbles[bubbleIndex].velocityX += MB_randRange(-0.4f, 0.4f);
+        OxygenBubbles[bubbleIndex].velocityY += MB_randRange(-0.6f, 0.6f);
+        OxygenBubbles[bubbleIndex].velocityX += MB_randRange(-0.4f, 0.4f);
+        OxygenBubbles[bubbleIndex].velocityY += MB_randRange(-0.6f, 0.6f);
     }
 }
 
@@ -1572,7 +1572,7 @@ int32_t HudIcon_GetAnimFrame(HudIconState *icon)
                     else {
                         frame = entry->variantCount;
                         int32_t pause = FastScaleRoundInt(10);
-                        int32_t randomPause = MB_randInt(FastScaleRoundInt(30));
+                        int32_t randomPause = MB_rand(FastScaleRoundInt(30));
                         icon->timer = entry->frameCount * 2 + pause + randomPause;
                     }
                 }

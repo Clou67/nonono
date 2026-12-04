@@ -179,10 +179,10 @@ void Vendor_PlayDudeSpeech(int32_t event)
     case VENDOR_SELECTION_CHANGED: {
         int32_t state = dude->state;
         if (state == VENDOR_DUDE_WAIT || state == VENDOR_DUDE_IDLE) {
-            if (MB_randInt(4) == 0) {
+            if (MB_rand(4) == 0) {
                 if (menu->auxiliaryReactionTime + FastScaleRoundInt(360) < gsFrame) {
                     menu->auxiliaryReactionTime = gsFrame;
-                    int32_t variant = MB_randInt(2);
+                    int32_t variant = MB_rand(2);
                     menu->auxiliaryReactionVariant = variant;
                     VendorReactionStarted = 1;
                     VendorReactionTimer = 0;
@@ -194,7 +194,7 @@ void Vendor_PlayDudeSpeech(int32_t event)
         break;
     }
     case VENDOR_DUDE_READY: {
-        int32_t variant = MB_randInt(2);
+        int32_t variant = MB_rand(2);
         menu->auxiliaryReactionVariant = variant;
         VendorReactionStarted = event;
         VendorReactionTimer = 0;
@@ -1043,7 +1043,7 @@ void Vendor_UpdateScrollText(MobyInstance *vendorMoby)
         VendorMenu.scrollOffset += 2;
 
     else
-        Vendor_CopyScrollString(msg_string(VendorScrollMessages[MB_randInt(24)]));
+        Vendor_CopyScrollString(msg_string(VendorScrollMessages[MB_rand(24)]));
 
     Vendor_DrawScrollText(VendorMenu.scratchBuffer, -VendorMenu.scrollOffset, 8, 2.0f);
 

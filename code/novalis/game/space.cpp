@@ -483,9 +483,9 @@ void Space_SpawnShipParticles(MobyInstance *pMoby, float zVelocity)
     int32_t fadeFramesBase;
 
     for (sparkIndex = 0; sparkIndex < 6; sparkIndex++) {
-        initialVelocity.x = MB_randRangeFloat(-frameTime, frameTime);
-        initialVelocity.y = MB_randRangeFloat(-frameTime, frameTime);
-        initialVelocity.z = zVelocity + MB_randRangeFloat(frameTime * -0.25f, frameTime * 0.25f);
+        initialVelocity.x = MB_randRange(-frameTime, frameTime);
+        initialVelocity.y = MB_randRange(-frameTime, frameTime);
+        initialVelocity.z = zVelocity + MB_randRange(frameTime * -0.25f, frameTime * 0.25f);
         initialVelocity.w = 0.4f;
         CopyVec4Inline(&finalVelocity, &initialVelocity);
         finalVelocity.w = 0.6f;
@@ -498,7 +498,7 @@ void Space_SpawnShipParticles(MobyInstance *pMoby, float zVelocity)
         slowFrames = FastScaleRoundInt(4);
         fadeFramesBase = FastScaleRoundInt(4);
 
-        SpawnPart_002(&position, &initialVelocity, &finalVelocity, 0x24C0C0C0, 0x14C0C0C0, shootFrames, slowFrames, fadeFramesBase + MB_randInt(FastScaleRoundInt(4)), -1);
+        SpawnPart_002(&position, &initialVelocity, &finalVelocity, 0x24C0C0C0, 0x14C0C0C0, shootFrames, slowFrames, fadeFramesBase + MB_rand(FastScaleRoundInt(4)), -1);
     }
 }
 
@@ -1735,7 +1735,7 @@ void Space_DrawTransitionOverlay(MobyInstance *moby)
     quad.colors[1] = color;
     quad.colors[0] = color;
 
-    MB_GetBoneTransformation(moby, 0, &objectTransform);
+    GetMobyJointMatrix(moby, 0, &objectTransform);
 
     if (gameMode != GAME_MODE_NORMAL || (FastAbsF(GameCamera.position.x - moby->pos.x) < 16.0f && FastAbsF(GameCamera.position.y - moby->pos.y) < 16.0f)) {
         mappingEnabled = 1;
