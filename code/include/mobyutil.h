@@ -532,4 +532,7 @@ struct HeadJointManipulator {
 
 void MB_TurnHeadJoint(MobyInstance *pMoby, HeadJointManipulator *head, int32_t jointIndex, float gain, float damping);
 
+enum { COLL_LINE_SHADOW = 0x22 };
+void MB_SetZBoundsFromFloorCeil(MobyInstance *pMoby);
+
 #endif

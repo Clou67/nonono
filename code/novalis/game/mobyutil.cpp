@@ -887,7 +887,53 @@ void MB_SetZBoundsFromGround(MobyInstance *moby)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SetZBoundsFromFloorCeil);
+void MB_SetZBoundsFromFloorCeil(MobyInstance *pMoby)
+{
+    Vec4 probeDirection;
+    Vec4 scaledPosition;
+    Vec4 segmentStart;
+    Vec4 segmentEnd;
+    float secondHeight;
+    float firstHeight;
+    float upperHeight;
+    COLLOUTPUT *hit;
+
+    CopyVec4Inline(&probeDirection, &LightDirection);
+    FastVec3RSqrtScale(&probeDirection, &probeDirection, 1.0f);
+    FastVec3Scale(&scaledPosition, (Vec4 *)&pMoby->bSphere, 0.0009765625f);
+    CopyVec4Inline(&segmentStart, &scaledPosition);
+    segmentStart.x -= probeDirection.x * pMoby->bSphere.rad * 0.000732421875f;
+    segmentStart.y -= probeDirection.y * pMoby->bSphere.rad * 0.000732421875f;
+    CopyVec4Inline(&segmentEnd, &segmentStart);
+    segmentEnd.z -= 8.0f;
+
+    if (CollLine(&segmentStart, &segmentEnd, COLL_LINE_SHADOW, 0, 0) != 0) {
+        CopyVec4Inline(&segmentStart, &scaledPosition);
+        hit = &CollOutput;
+        firstHeight = hit->ip.z;
+        segmentStart.z = segmentStart.z + pMoby->bSphere.rad * 0.00048828125f;
+        segmentStart.x = segmentStart.x + probeDirection.x * pMoby->bSphere.rad * 0.000732421875f;
+        segmentStart.y = segmentStart.y + probeDirection.y * pMoby->bSphere.rad * 0.000732421875f;
+        FastVec3Normalize(&probeDirection, &probeDirection, (segmentStart.z - firstHeight) / -probeDirection.z);
+        FastVec3Add(&segmentEnd, &segmentStart, &probeDirection);
+        secondHeight = firstHeight;
+        if (CollLine(&segmentStart, &segmentEnd, COLL_LINE_SHADOW, 0, 0) != 0)
+            secondHeight = hit->ip.z;
+
+        pMoby->shadowPlane = FastMinF(firstHeight, secondHeight) - 0.25f;
+        upperHeight = FastMaxF(firstHeight, secondHeight) + 0.25f;
+        pMoby->shadowRange = upperHeight;
+
+        if (pMoby->shadowPlane + 4.0f < upperHeight)
+            pMoby->shadowRange = pMoby->shadowPlane + 4.0f;
+    }
+
+    else {
+        pMoby->shadowPlane = 0.0f;
+        pMoby->shadowRange = 0.0f;
+    }
+}
+
 
 int32_t TweenColor(int32_t col0, int32_t col1, float step)
 {

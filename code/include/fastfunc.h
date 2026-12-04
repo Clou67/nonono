@@ -54,6 +54,7 @@ void FastMemSet(void *destination, int32_t value, int32_t size);
 int32_t FastCharScan(char *buffer, int32_t size, int32_t length, uint8_t *mask);
 float FastVec3Length2(Vec4 *vector);
 float FastMaxF(float first, float second);
+float FastMinF(float first, float second);
 // Rotates vector by the 3x3 part of matrix.
 void FastVecMtx3Mult(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
 void FastVecMtx3Mult(Vec4 *out, Vec4 *vector, Mtx3 *matrix);
