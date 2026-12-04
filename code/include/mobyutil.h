@@ -602,4 +602,12 @@ MobyInstance *MB_SpawnDebrisMoby(MobyInstance *source, int32_t oClass, Vec4 *pos
 
 int32_t CollMovingSphere(MobyInstance *ignore, Vec4 *position, Vec4 *proposed, int32_t flags, float height, float radius, float maxHeightDifference, float slopeLimit);
 
+extern float HitDamageOverrides[4];
+extern uint8_t HitResponseCodes[18][4];
+extern float HitMomentumScales[4][8];
+extern uint8_t ShortHitCooldowns[];
+extern const char MobyNoCollisionDataMessage[];
+extern const char MobyStrangeCollisionMessage[];
+int32_t MB_HandleDamage(MobyInstance *moby, COLL_DAM_OUT *hit, TargetVars *target, uint32_t overrideFlags, int32_t *status, float *damageHp, int32_t *sourceClass, int32_t scaleRow);
+
 #endif

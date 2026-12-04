@@ -83,7 +83,8 @@ segments:
     - [0x2028, .sdata, game/memcard]  # g_loaderr, entry path and delete formats
     - [0x2050, lit4]
     - [0x2080, .sdata, game/mobyfunc]  # timer labels, moby lists and markers, env samples
-    - [0x2180, lit4]
+    - [0x2180, .sdata, game/mobyutil]  # per-target-class damage overrides
+    - [0x2190, lit4]
     - [0x2220, .sdata, game/music]  # cdrom device, stop warning
     - [0x2230, .sdata, game/npc]  # BoltHudHandle, separators, price format
     - [0x2260, lit4]
@@ -156,7 +157,7 @@ segments:
     - [0xabfa0, .rodata, game/mission]  # MissionCond jump table
     - [0xabfd0, .rodata, game/mobyfunc]  # create failure, chain overflow, env sample messages
     - [0xac060, data]
-    - [0xac1c0, .rodata, game/mobyutil]  # MB_ToastMessageByIndex message ids
+    - [0xac0a0, .rodata, game/mobyutil]  # damage response jump tables, collision diagnostics, explosion colors and toast message ids
     - [0xac210, data]
     - [0xac258, .rodata, game/music]
     - [0xac280, .rodata, game/npc]  # separators, jump table

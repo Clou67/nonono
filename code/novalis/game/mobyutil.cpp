@@ -1197,9 +1197,257 @@ int32_t TweenColor(int32_t col0, int32_t col1, float step)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_FindSlotByMask);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_HandleDamage);
+float HitDamageOverrides[4] = {1.0f, 0.667f, 0.5f, 0.5f};
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026F868);
+int32_t MB_HandleDamage(MobyInstance *moby, COLL_DAM_OUT *hit, TargetVars *target, uint32_t overrideFlags, int32_t *status, float *damageHp, int32_t *sourceClass, int32_t scaleRow)
+ {
+    enum { OCLASS_DAMAGE_OVERRIDE_305 = 305, OCLASS_DAMAGE_OVERRIDE_168 = 168 };
+    enum { HIT_OVERRIDE_AUX_RESPONSE = 1, HIT_OVERRIDE_AUX_STATUS = 2, HIT_OVERRIDE_DURATION_RESPONSE = 4, HIT_OVERRIDE_DURATION_STATUS = 8, HIT_OVERRIDE_DEFAULT_RESPONSE = 0x10, HIT_OVERRIDE_DEFAULT_STATUS = 0x20 };
+    enum {
+        KIND_GATED_HIT_RESPONSE = 0x0, DEFAULT_HIT_RESPONSE = 0x1, AUXILIARY_FLAG_SETTING_HIT_RESPONSE = 0x4, CONDITIONAL_DURATION_HIT_RESPONSE = 0x7, DAMAGE_PRESERVING_COOLDOWN_RESPONSE = 0xB
+    };
+    enum {
+        KIND_GATED_HIT_STATE = 0, SUBSTATE_GATED_DAMAGE_PRESERVING_HIT_STATE = 1, SUBSTATE_GATED_HIT_STATE = 2, COOLDOWN_RESETTING_HIT_STATE = 3, FIXED_RESPONSE_HIT_STATE = 4, SUBSTATE_GATED_AUXILIARY_FLAG_HIT_STATE = 5, SUBSTATE_GATED_COOLDOWN_DAMAGE_CLEARING_HIT_STATE = 7
+    };
+    enum {
+        FALLBACK_ATTACK_TYPE = 8
+    };
+    enum {
+        FALLBACK_HIT_KIND = 0x47
+    };
+    Vec4 blendMomentum;
+    Vec4 combinedMomentum;
+    int32_t responseIndex;
+    int32_t sourceKind;
+    int32_t response;
+    ReactVars *react;
+
+    *status = 0;
+    if (sourceClass)
+        *sourceClass = -1;
+    if (hit && hit->pDamager && ((int16_t)hit->pDamager->oClass == OCLASS_DAMAGE_OVERRIDE_305 || (int16_t)hit->pDamager->oClass == OCLASS_DAMAGE_OVERRIDE_168) && target) {
+        hit->damageHp = HitDamageOverrides[target->damageClass];
+    }
+    if (!moby) {
+        if (target) {
+            target->hitCooldown = 0;
+            target->lastDamageType = -1;
+        }
+        target->lastHitId = -1;
+        *status = 0;
+        return 0;
+    }
+    if (!target) {
+        target = MB_GetTargetVars(moby);
+        if (!target) {
+            *status = 0;
+            return 0;
+        }
+    }
+    if (scaleRow == 4)
+        scaleRow = target->damageClass;
+    if (!hit) {
+        if (target) {
+            FastDecTimer(target->hitCooldown);
+            target->lastHitId = -1;
+        }
+        *status = 1;
+        if (damageHp)
+            *damageHp = 0;
+        return 0xB;
+    }
+    if (hit->momentum.w == 5627.9248f) {
+        Vec4 *momentum = &hit->momentum;
+        FastVec3Scale(momentum, momentum, HitMomentumScales[scaleRow][hit->damageClass]);
+        sourceKind = hit->damageIndex;
+        hit->momentum.w = 5627.9248f;
+        if (sourceKind == FALLBACK_HIT_KIND) {
+            blendMomentum.x = FastAngleSinF(FastArcTan(moby->pos.x - Hero.position.x, moby->pos.y - Hero.position.y));
+            blendMomentum.y = FastAngleCosF(FastArcTan(moby->pos.x - Hero.position.x, moby->pos.y - Hero.position.y));
+            blendMomentum.z = 1.0f;
+            FastVec3Normalize(
+                &blendMomentum, &blendMomentum, FastVec3Length2(momentum) * 0.7f);
+            FastVec3Scale(momentum, momentum, 0.3f);
+            FastVec3Add(&combinedMomentum, momentum, &blendMomentum);
+            CopyVec4(momentum, &combinedMomentum);
+            FastVec3RSqrtScale(momentum, momentum, 1.0f);
+        }
+    }
+
+    else {
+        if (!hit->pDamager) {
+            hit->damageClass = FALLBACK_ATTACK_TYPE;
+            sourceKind = FALLBACK_HIT_KIND;
+        }
+
+    else {
+            sourceKind = (int16_t)hit->pDamager->oClass;
+            hit->damageClass = FALLBACK_ATTACK_TYPE;
+        }
+    }
+    switch (hit->damageClass) {
+    case KIND_GATED_HIT_STATE:
+        if (hit->damageIndex == 1 || hit->damageIndex == 2) {
+            *status = 2;
+            responseIndex = 0;
+            break;
+        }
+        goto dflt;
+    case SUBSTATE_GATED_DAMAGE_PRESERVING_HIT_STATE:
+        if (hit->damageStrength < 2) {
+            *status = 2;
+            responseIndex = 0xB;
+            break;
+        }
+        if (hit->damageStrength == 2) {
+            *status = 2;
+            responseIndex = 5;
+            break;
+        }
+        *status = 2;
+        responseIndex = 9;
+        break;
+    case SUBSTATE_GATED_HIT_STATE:
+        if (hit->damageStrength < 2) {
+            *status = 2;
+            responseIndex = 8;
+            break;
+        }
+        *status = 2;
+        responseIndex = 0xD;
+        break;
+    case COOLDOWN_RESETTING_HIT_STATE:
+        if (hit->damageStrength < 2) {
+            *status = 2;
+            responseIndex = 0xA;
+            break;
+        }
+        if (hit->damageStrength < 3) {
+            *status = 2;
+            responseIndex = 0xF;
+            break;
+        }
+        *status = 2;
+        responseIndex = 0x10;
+        target->lastDamageType = -1;
+        target->hitCooldown = 0;
+        break;
+    case FIXED_RESPONSE_HIT_STATE:
+        *status = 2;
+        responseIndex = 0xE;
+        break;
+    case SUBSTATE_GATED_AUXILIARY_FLAG_HIT_STATE:
+        if (hit->damageStrength < 2) {
+            *status = 3;
+            responseIndex = 4;
+            break;
+        }
+        *status = 4;
+        responseIndex = 7;
+        break;
+    case SUBSTATE_GATED_COOLDOWN_DAMAGE_CLEARING_HIT_STATE:
+        if (hit->damageStrength < 2) {
+            *status = 2;
+            responseIndex = 0xC;
+            break;
+        }
+        *status = 2;
+        responseIndex = 0x11;
+        break;
+    default:
+    dflt:
+        *status = 2;
+        responseIndex = 1;
+        break;
+    }
+    if (sourceClass)
+        *sourceClass = sourceKind;
+    response = HitResponseCodes[responseIndex][target->damageClass];
+    if (target->lastDamageType != sourceKind)
+        target->hitCooldown = 0;
+    if (FastDecTimer(target->hitCooldown)) {
+        switch (responseIndex) {
+        case KIND_GATED_HIT_RESPONSE:
+            target->hitCooldown = FastScaleRoundInt(0x25);
+            break;
+        case DEFAULT_HIT_RESPONSE:
+            target->hitCooldown = FastScaleRoundInt(0xF);
+            break;
+        case AUXILIARY_FLAG_SETTING_HIT_RESPONSE:
+            target->hitCooldown = FastScaleRoundInt(0x3C);
+            break;
+        case CONDITIONAL_DURATION_HIT_RESPONSE:
+            if (ShortHitCooldowns[0])
+                target->hitCooldown = FastScaleRoundInt(0x2D);
+            else
+                target->hitCooldown = FastScaleRoundInt(0x3C);
+            break;
+        case DAMAGE_PRESERVING_COOLDOWN_RESPONSE:
+            target->hitCooldown = FastScaleRoundInt(0x3C);
+            break;
+        default:
+            target->hitCooldown = FastScaleRoundInt(0x1E);
+            break;
+        }
+    }
+
+    else {
+        switch (responseIndex) {
+        case KIND_GATED_HIT_RESPONSE:
+        case DEFAULT_HIT_RESPONSE:
+            if ((overrideFlags & HIT_OVERRIDE_DEFAULT_RESPONSE) == 0)
+                response = 0xB;
+            if ((overrideFlags & HIT_OVERRIDE_DEFAULT_STATUS) == 0)
+                *status = 1;
+            goto z;
+        case AUXILIARY_FLAG_SETTING_HIT_RESPONSE:
+            if ((overrideFlags & HIT_OVERRIDE_AUX_RESPONSE) == 0)
+                response = 0xB;
+            if ((overrideFlags & HIT_OVERRIDE_AUX_STATUS) == 0)
+                *status = 1;
+            goto z;
+        case CONDITIONAL_DURATION_HIT_RESPONSE:
+            if ((overrideFlags & HIT_OVERRIDE_DURATION_RESPONSE) == 0)
+                response = 0xB;
+            if ((overrideFlags & HIT_OVERRIDE_DURATION_STATUS) == 0)
+                *status = 1;
+        z:
+            hit->damageHp = 0;
+            break;
+        case DAMAGE_PRESERVING_COOLDOWN_RESPONSE:
+            response = 0xC;
+            break;
+        default:
+            hit->damageHp = 0;
+            response = 0xD;
+            break;
+        }
+    }
+    target->lastDamageType = sourceKind;
+    target->lastHitId = sourceKind;
+    if (damageHp)
+        *damageHp = hit->damageHp;
+    if (responseIndex == 4) {
+        react = MB_GetReactVars(moby);
+        if (react)
+            react->modeFlag = 1;
+    }
+
+    else {
+        ReactVars *clearReact = MB_GetReactVars(moby);
+        if (clearReact)
+            clearReact->modeFlag = 0;
+    }
+    return response;
+}
+
+extern const char MobyNoCollisionDataMessage[] = "MB_CheckCollPill: No collision data for this moby... aborting\n";
+extern const char MobyStrangeCollisionMessage[] = "MB_CheckCollPill - Strange collision type %d\n";
+const ExplosionColorPalette ExplosionStartColors = {{0x4F008FFF, 0x4F008FFF, 0x4F007FFF, 0x4F006FFF, 0x2FFFFFFF, 0x2FFFFFFF}};
+const ExplosionColorPalette ExplosionEndColors = {{0x2F005F7F, 0x2F004F7F, 0x2F003F7F, 0x2F00004F, 0x2F000000, 0x3F000000}};
+
+
+
 
 // Damages every moby of the list except skip, pushing each one away from the center.
 void MB_DamageMobyList(MobyInstance *pMoby, Vec4 *pCenter, MobyInstance **mobyList, int32_t mobyCount, MobyInstance *pSkipMoby, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight)

@@ -986,7 +986,7 @@ MB_SetZBoundsFromGround__FP12MobyInstance = 0x0026F020; // type:func size:0xC0
 MB_SetZBoundsFromFloorCeil__FP12MobyInstance = 0x0026F0E0; // type:func size:0x220
 TweenColor__Fiif = 0x0026F300; // type:func size:0x1C
 MB_FindSlotByMask = 0x0026F320; // type:func size:0x58
-MB_HandleDamage = 0x0026F378; // type:func size:0x4F0
+MB_HandleDamage__FP12MobyInstanceP12COLL_DAM_OUTP10TargetVarsUiPiPfT4i = 0x0026F378; // type:func size:0x580
 MB_DamageMobyList__FP12MobyInstanceP4Vec4PP12MobyInstanceiT0Uiiifff = 0x0026F8F8; // type:func size:0x14C
 MB_ReadDamagePush__FG4Vec4PfN21 = 0x0026FA48; // type:func size:0xA8
 MB_computeLobVelocity__FP4Vec4T0ffPf = 0x0026FAF0; // type:func size:0xB0
@@ -2541,8 +2541,6 @@ BoltScaleFiveMessage = 0x001600A0; // size:0x10
 BoltIntegerScaleFormat = 0x001600B0; // size:0x10
 BoltFloatScaleFormat = 0x001600C0; // size:0xC
 
-ExplosionStartColors = 0x0020A090; // size:0x18
-ExplosionEndColors = 0x0020A0A8; // size:0x18
 DefaultExplosionFlash = 0x001B06D0; // size:0x50
 AlternateExplosionFlash = 0x001B0720; // size:0x50
 
@@ -2896,3 +2894,6 @@ MorphedChickenMobys = 0x001DD580;
 SparkExplosionFlash = 0x001B0770; // size:0x50
 
 ZeroVector = 0x0015F580; // size:0x10
+HitResponseCodes = 0x001B0600; // size:0x48
+HitMomentumScales = 0x001B0648; // size:0x80
+ShortHitCooldowns = 0x0013E533; // size:0x1

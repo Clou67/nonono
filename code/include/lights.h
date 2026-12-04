@@ -55,8 +55,8 @@ struct ExplosionColorPalette {
     int32_t colors[6];
 };
 
-extern ExplosionColorPalette ExplosionStartColors;
-extern ExplosionColorPalette ExplosionEndColors;
+extern const ExplosionColorPalette ExplosionStartColors;
+extern const ExplosionColorPalette ExplosionEndColors;
 extern M639_paramInit DefaultExplosionFlash;
 extern M639_paramInit AlternateExplosionFlash;
 extern M639_paramInit SparkExplosionFlash;
