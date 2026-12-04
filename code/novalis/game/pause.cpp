@@ -3229,7 +3229,62 @@ void MenuHero_MobyUpdateE(MobyInstance *moby)
     PostUpdateMobyBsphere(moby);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateF);
+void MenuHero_MobyUpdateF(MobyInstance *moby)
+{
+    Vec4 positionOffset;
+    Mtx3 rotationBasis;
+    Vec4 angles;
+    MobyInstance *sourceMoby;
+    Mtx4 *basis;
+    int32_t phaseIndex;
+    float phase;
+    float orbitAngle;
+    float phaseAngle;
+    float bobAngle;
+    float doublePhase;
+    float zero;
+
+    sourceMoby = ((MenuHeroVars *)moby->pVar)->hero->sourceMoby;
+    UpdateMobyAnimFrame(moby);
+    PostUpdateMoby(moby);
+    CopyVec4Inline(&moby->pos, &sourceMoby->pos);
+    basis = &moby->transform;
+    FastMtx4Copy(basis, &sourceMoby->transform);
+    MB_NormalizeMtx3Columns(basis);
+    moby->scale = moby->pClass->scale;
+    if (moby->command < 3U)
+        phaseIndex = (moby->command * 2) % 6;
+
+    else
+        phaseIndex = (moby->command * 2 + 1) % 6;
+
+    orbitAngle = (((float)(gsFrame % 200) / FastIntToFloat(200)) * 6.28318f) - 3.14159f;
+    phase = (float)phaseIndex;
+    phaseAngle = ((phase * 6.28318f) / FastIntToFloat(6)) - 3.14159f;
+    bobAngle = (((float)(gsFrame % 170) / FastIntToFloat(170)) * 6.28318f) - 3.14159f;
+    doublePhase = (phase * 12.56636f) / FastIntToFloat(6);
+    FastWrapRot(doublePhase);
+    zero = 0.0f;
+    orbitAngle = FastAddRots(orbitAngle, phaseAngle);
+    bobAngle = FastAddRots(bobAngle, doublePhase);
+    if (MenuDroneOffsets[moby->command] != zero) {
+        OrganicDelt(&MenuDroneOffsets[moby->command], &MenuDroneVelocities[moby->command], zero, 1.0f, frameTimeSq * 6.0f, frameTime * 6.0f);
+    }
+
+    positionOffset.x = FastAngleSinF(orbitAngle);
+    positionOffset.y = FastAngleCosF(orbitAngle);
+    positionOffset.z = zero;
+    positionOffset.z = FastAngleCosF(bobAngle) * 0.25f + 0.5f + MenuDroneOffsets[moby->command];
+    FastVecMtx3Mult(&positionOffset, &positionOffset, &sourceMoby->transform);
+    FastVec3Add(&moby->pos, &moby->pos, &positionOffset);
+
+    FastVecZero(&angles);
+    angles.z = FastAddRots(orbitAngle, 1.5707964f);
+    FastEulerToMtx(&rotationBasis, &angles);
+    FastMtx3Mult(&moby->transform, &rotationBasis, &moby->transform);
+    PostUpdateMobyBsphere(moby);
+}
+
 
 MobyInstance *Menu_CreateMoby(int32_t oClass)
 {

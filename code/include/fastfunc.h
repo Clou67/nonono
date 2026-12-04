@@ -102,4 +102,7 @@ uint32_t FastVectorToPackedChars(Vec4 *vector);
 
 uint64_t FastVecMultAndPack(Vec4 *vector, float scale);
 
+void FastEulerToMtx(Mtx3 *matrix, Vec4 *rotation);
+void FastMtx3Mult(Mtx4 *out, Mtx3 *left, Mtx4 *right);
+
 #endif
