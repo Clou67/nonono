@@ -2260,7 +2260,60 @@ int32_t Hero_isMobyWrench(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCollisionSize);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMovement);
+void Hero_UpdateMovement(void)
+{
+    int32_t historyIndex;
+    int32_t buttons;
+    uint8_t gravityMode;
+    HeroState *hero;
+    PAD *pad;
+    Vec4 *positions;
+
+    gravityMode = Hero_GetSpecialPadState();
+    hero = &Hero;
+    hero->gravityMode = gravityMode;
+    hero->padMagnitude = Hero_GetPadMagnitude();
+    hero->wallMoby = 0;
+    pad = &padState;
+    hero->padStick[0] = pad->analog[2];
+    hero->padStick[1] = pad->analog[3];
+    if (FastVec3Length(&hero->padStick[0]) < 0.25f) {
+        int32_t upButton, rightButton, downButton, leftButton;
+
+        buttons = pad->digitalBits;
+        rightButton = (buttons >> PAD_RIGHT_SHIFT) & 1;
+        leftButton = (buttons >> PAD_LEFT_SHIFT) & 1;
+        downButton = (buttons >> PAD_DOWN_SHIFT) & 1;
+        upButton = (buttons >> PAD_UP_SHIFT) & 1;
+        leftButton = rightButton - leftButton;
+        upButton = downButton - upButton;
+        hero->padStick[0] = (float)leftButton;
+        hero->padStick[1] = (float)upButton;
+    }
+    Hero_DoBehavior();
+
+    hero->rotZHistory[hero->rotZHistoryIdx] = hero->rotation.z;
+    hero->rotZHistoryIdx = (hero->rotZHistoryIdx + 1) % 32;
+    ++hero->rotZHistoryCount;
+    if (hero->rotZHistoryCount > 32)
+        hero->rotZHistoryCount = 32;
+
+    positions = hero->posHistory;
+    historyIndex = hero->posHistoryIdx;
+    CopyVec4Inline(&positions[historyIndex], &hero->position);
+    hero->posHistoryIdx = (historyIndex + 1) % 32;
+    ++hero->posHistoryCount;
+    if (hero->posHistoryCount > 32)
+        hero->posHistoryCount = 32;
+
+    FastEulerToMtx1(&hero->mtx, &hero->rotation);
+    FastMtx4Identity(&hero->gravityMtx.v0.x);
+    FastMtx3Transpose(&hero->gravityMtx, &hero->mtx);
+    Hero_UpdateCollisionSize();
+    Hero_UpdateGroundCollision();
+    Hero_UpdateMovementState();
+}
+
 
 float Hero_GetPadMagnitude(void)
 {

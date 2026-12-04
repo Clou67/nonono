@@ -167,7 +167,8 @@ struct HeroState {
     float collRadius;
     float collRadiusSpeed;
     MobyInstance *collHitMoby;
-    char unk240[8];
+    MobyInstance *wallMoby; // 0x240: wall object used by movement
+    char unk244[4];
     float wallProbeDistance;
     char unk24C[0xB];
     uint8_t wallHit;
@@ -1246,5 +1247,11 @@ void Hero_AlignToGravityInAir(void);
 
 void Hero_SubGravity(Vec4 *out, Vec4 *in, float amount);
 void Hero_MapToMoby(void);
+
+int32_t Hero_GetSpecialPadState(void);
+void Hero_DoBehavior(void);
+void Hero_UpdateGroundCollision(void);
+void Hero_UpdateMovementState(void);
+void Hero_UpdateMovement(void);
 
 #endif

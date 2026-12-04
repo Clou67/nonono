@@ -19,6 +19,10 @@
 #define PAD_RIGHT 0x2000
 #define PAD_DOWN 0x4000
 #define PAD_LEFT 0x8000
+#define PAD_UP_SHIFT 12
+#define PAD_RIGHT_SHIFT 13
+#define PAD_DOWN_SHIFT 14
+#define PAD_LEFT_SHIFT 15
 #define PAD_DPAD (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)
 
 // Set in bitsOn when the stick was flicked to full deflection.
