@@ -370,7 +370,71 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", CollMovingSphe
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D608);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PushOutOfWalls);
+int32_t MB_PushOutOfWalls(MobyInstance *moby, Vec4 *velocity, int32_t flags, float stepHeight, float radius, float height)
+{
+    enum { PUSH_HIT_WALL = 1, PUSH_HIT_GROUND = 2, PUSH_HIT_STEEP_GROUND = 4 };
+    enum { PUSH_QUERY_FILTER = 0x20, PUSH_QUERY_WALLS = 4, PUSH_QUERY_GROUND = 2 };
+    Vec4 originalPosition;
+    Vec4 raisedPosition;
+    Vec4 probeEnd;
+    Vec4 scaledDisplacement;
+    int32_t result = 0;
+    int32_t collisionFlags = (flags * 2) & PUSH_QUERY_FILTER;
+    Vec4 *position = &moby->pos;
+    int32_t attempt;
+    Vec4 *collisionPosition;
+
+    CopyVec4Inline(&originalPosition, position);
+    FastVec3Add(position, position, velocity);
+    if (radius < FastVec3Length2(velocity)) {
+        CopyVec4Inline(&raisedPosition, &originalPosition);
+        raisedPosition.z += stepHeight;
+        FastVec3Normalize(&scaledDisplacement, velocity, radius);
+        FastVec3Add(&probeEnd, &scaledDisplacement, position);
+        probeEnd.z += stepHeight;
+        if (CollLine(&raisedPosition, &probeEnd, collisionFlags, moby, 0)) {
+            FastSubVec3(position, &CollOutput.ip, &scaledDisplacement);
+            result = PUSH_HIT_WALL;
+            moby->pos.z -= stepHeight;
+        }
+    }
+
+    for (attempt = 0, collisionPosition = &moby->pos; attempt < 6; attempt++) {
+        CopyVec4Inline(&raisedPosition, collisionPosition);
+        raisedPosition.z += stepHeight;
+        if (CollSphere(&raisedPosition, radius, collisionFlags | PUSH_QUERY_WALLS, moby)) {
+            CopyVec4Inline(collisionPosition, &CollOutput.push);
+            result |= PUSH_HIT_WALL;
+            moby->pos.z -= stepHeight;
+        }
+
+        else
+            break;
+    }
+
+    radius = moby->pos.z - height;
+    CopyVec4Inline(&raisedPosition, collisionPosition);
+    CopyVec4Inline(&probeEnd, collisionPosition);
+    raisedPosition.z += stepHeight;
+    probeEnd.z = radius - 0.05f;
+    if (CollLine(&raisedPosition, &probeEnd, collisionFlags | PUSH_QUERY_GROUND, moby, 0)) {
+        if (CollOutput.poly > 0) {
+            float slope;
+            result |= PUSH_HIT_GROUND;
+            slope = FastArcTan(CollOutput.normal.z, FastVec3Length(&CollOutput.normal.x));
+            if (slope > 0.5f)
+                result |= PUSH_HIT_STEEP_GROUND;
+
+            slope = CollOutput.ip.z;
+            if (radius < slope)
+                moby->pos.z += (slope - radius) * 0.3f;
+        }
+    }
+
+    FastSubVec3(velocity, collisionPosition, &originalPosition);
+    return result;
+}
+
 
 int32_t MB_PushOutOfWalls(MobyInstance *moby, Vec4 *move, float height, float radius, float stepHeight, int32_t flags);
 

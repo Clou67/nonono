@@ -588,4 +588,6 @@ void MB_SpawnExplosionSparks2(MobyInstance *moby, Vec4 *position, float scale, f
 
 void MB_SpawnBonePartFx(MobyInstance *moby);
 
+int32_t MB_PushOutOfWalls(MobyInstance *moby, Vec4 *velocity, int32_t flags, float stepHeight, float radius, float height);
+
 #endif
