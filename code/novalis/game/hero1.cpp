@@ -380,7 +380,51 @@ void Hero_RotEffects(void)
         MB_SwingMotion(Hero.moby, &Hero.swingPhase, &Hero.swingSpeed, 0.174532920122147f, frameTime * 1.57079637050629f, frameTime * 2.09439516067505f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateScaleEffect);
+void Hero_UpdateScaleEffect(void)
+{
+    HeroState *hero = &Hero;
+    Vec4 planarOffset;
+    float sequenceScale;
+    float itemScale;
+    int32_t slot;
+    int32_t mobyIndex;
+    MobyInstance *itemMoby;
+
+    if (hero->scalePulseStep) {
+        sequenceScale = HeroScalePulseValues[++hero->scalePulseStep];
+        if (sequenceScale == -1.0f) {
+            hero->scalePulseStep = 0;
+            return;
+        }
+
+        FastVec3Scale(&hero->moby->transform.v0, &hero->moby->transform.v0, sequenceScale);
+        FastVec3Scale(&hero->moby->transform.v1, &hero->moby->transform.v1, sequenceScale);
+        if (hero->type == HERO_TYPE_RATCHET) {
+            for (slot = 0; slot < 7; slot++) {
+                for (mobyIndex = 0; mobyIndex < 3; mobyIndex++) {
+                    itemMoby = HERO_SLOT_VIEW(slot)->items[0].moby;
+                    if (mobyIndex == 1)
+                        itemMoby = HERO_SLOT_VIEW(slot)->items[0].moby2;
+
+                    itemScale = sequenceScale;
+                    if (slot == 0 && Hero.type == HERO_TYPE_RATCHET && 1.0f < sequenceScale)
+                        itemScale = 1.0f;
+
+                    if (itemMoby) {
+                        FastVec3Scale(&itemMoby->transform.v0, &itemMoby->transform.v0, itemScale);
+                        FastVec3Scale(&itemMoby->transform.v1, &itemMoby->transform.v1, itemScale);
+                        FastSubVec3(&planarOffset, &itemMoby->pos, &Hero.cgPos);
+                        Hero_ToHeroRelative(&planarOffset, &planarOffset, 0.0f);
+                        FastSubVec3(&itemMoby->pos, &itemMoby->pos, &planarOffset);
+                        FastVec3Scale(&planarOffset, &planarOffset, sequenceScale);
+                        FastVec3Add(&itemMoby->pos, &itemMoby->pos, &planarOffset);
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 void Hero_UpdateScreenFadeInOut(void)
 {

@@ -464,7 +464,7 @@ Hero_AddPulsingMobyGlow = 0x00228BC0; // type:func size:0x278
 Hero_UpdateColorEffects__Fv = 0x00228E38; // type:func size:0x16C
 Hero_GetHeroRelativeVector__Fv = 0x00228FA8; // type:func size:0x13C
 Hero_RotEffects__Fv = 0x002290E8; // type:func size:0x70
-Hero_UpdateScaleEffect = 0x00229158; // type:func size:0x1F0
+Hero_UpdateScaleEffect__Fv = 0x00229158; // type:func size:0x1F0
 Hero_UpdateScreenFadeInOut__Fv = 0x00229348; // type:func size:0xB4
 Hero_RegisterGlowDraw__Fv = 0x00229400; // type:func size:0x40
 Hero_DrawGlows = 0x00229440; // type:func size:0x2F8
@@ -2888,3 +2888,5 @@ MenuItemPoseJoints = 0x0017AA40;
 MenuItemPoseBuffer = 0x0017C900;
 
 ItemUnlockMessages = 0x001B07C0;
+
+HeroScalePulseValues = 0x00179C58;

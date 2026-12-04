@@ -1072,6 +1072,8 @@ void TakeDamage(int32_t damage);
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
 void Hero_UpdateCollisionSize(void);
+extern float HeroScalePulseValues[];
+
 void Hero_UpdateScaleEffect(void);
 void SetHeroType(int32_t type, int32_t state, MobyInstance *moby);
 void Hero_MakeVisible(void);
