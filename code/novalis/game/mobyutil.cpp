@@ -4299,7 +4299,75 @@ void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby)
     SceneLoad.rotation.z = FastAddRots(moby->rotation.z, 3.14159274101257324f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBonePartFx);
+enum { OCLASS_INFOBOT = 750 };
+
+void MB_SpawnBonePartFx(MobyInstance *moby)
+{
+    Mtx4 bone;
+    Vec4 position;
+    Vec4 scaled;
+    float fraction, jitter, lifetime, scale;
+    int32_t remaining;
+    int32_t state;
+    PartInstance *particle;
+
+    if ((int16_t)moby->oClass == OCLASS_INFOBOT && moby != 0) {
+        MB_GetBoneTransformation(moby, 0, &bone);
+        fraction = FastVec3Length2(&bone.v0) / 1.026f;
+        if (1.0f < fraction)
+            fraction = 1.0f;
+        {
+            int32_t alpha;
+            scale = fraction * -0.025f + -0.025f;
+            lifetime = fraction * 44000.0f + 6000.0f;
+            jitter = fraction * 0.02f + 0.01f;
+            state = PART_PULSE_CUSTOM_FADE_OUT;
+            FastVec3Normalize(&scaled, &bone.v2, scale);
+            FastVec3Add(&position, &bone.v3, &scaled);
+            alpha = 0x50;
+            remaining = 1;
+            do {
+                int32_t spin;
+                spin = MB_randInt(0x10);
+                if (MB_randInt(2) != 0)
+                    spin = -spin;
+                particle = SpawnPart_023(&position, jitter, 1.0f, 0.75f, spin, &ZeroVector, lifetime, 0x503030FF);
+                if (particle) {
+                    Part023 *part = (Part023 *)particle->update;
+                    particle->timer = FastScaleRoundInt(6);
+                    part->state = state;
+                    part->initAlpha = alpha;
+                    part->initTimer = particle->timer;
+                }
+                remaining--;
+            } while (remaining >= 0);
+        }
+        {
+            int32_t alpha;
+            scale = fraction * -0.015000001f + -0.01f;
+            lifetime = fraction * 25000.0f + 5000.0f;
+            jitter = fraction * 0.015000001f + 0.01f;
+            state = PART_PULSE_CUSTOM_FADE_OUT;
+            alpha = 0x7f;
+            FastVec3Normalize(&scaled, &bone.v2, scale);
+            FastVec3Add(&position, &bone.v3, &scaled);
+            remaining = 4;
+            do {
+                particle = SpawnPart_023(&position, jitter, 1.0f, 1.0f, 0x10, &ZeroVector, lifetime, 0x7FFFFFFF);
+                if (particle) {
+                    Part023 *part = (Part023 *)particle->update;
+                    particle->timer = FastScaleRoundInt(2);
+                    particle->rot = MB_randInt(0xFF);
+                    part->state = state;
+                    part->initAlpha = alpha;
+                    part->initTimer = particle->timer;
+                }
+                remaining--;
+            } while (remaining >= 0);
+        }
+    }
+}
+
 
 void MB_ToggleManipulator(MobyInstance *moby, int32_t animJoint, Manipulator *manipulator, float scale)
 {

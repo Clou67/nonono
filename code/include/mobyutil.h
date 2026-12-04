@@ -586,4 +586,6 @@ void MB_SpawnExplosionSparks(MobyInstance *moby, Vec4 *position, int32_t sound, 
 
 void MB_SpawnExplosionSparks2(MobyInstance *moby, Vec4 *position, float scale, float flash);
 
+void MB_SpawnBonePartFx(MobyInstance *moby);
+
 #endif

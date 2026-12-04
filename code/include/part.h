@@ -1554,4 +1554,6 @@ void UpdatePart_054(PartInstance *particle);
 
 void SpawnPart_001(Vec4 *position, int32_t alpha);
 
+PartInstance *SpawnPart_023(Vec4 *position, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, int32_t spinRate, Vec4 *velocity, float scale, int32_t color);
+
 #endif

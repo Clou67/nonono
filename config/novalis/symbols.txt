@@ -1084,7 +1084,7 @@ MB_SampleByteGrid__FP4Vec4 = 0x00278020; // type:func size:0x8C
 MB_SpawnGridParticles__FP4Vec4 = 0x002780B0; // type:func size:0x120
 MB_DrawGlowFX__FP4Vec4Uiff = 0x002781D0; // type:func size:0x1D0
 MB_SetPointAheadOfMoby__FfP12MobyInstance = 0x002783A8; // type:func size:0xA4
-MB_SpawnBonePartFx = 0x00278450; // type:func size:0x2D0
+MB_SpawnBonePartFx__FP12MobyInstance = 0x00278450; // type:func size:0x2D0
 MB_ToggleManipulator__FP12MobyInstanceiP11Manipulatorf = 0x00278720; // type:func size:0x70
 MB_DistributeBoltsNearHero__FP12MobyInstance = 0x002787A0; // type:func size:0x70
 MB_SpawnSparksPair__FP4Vec4N20ff = 0x00278810; // type:func size:0x1D0
@@ -2894,3 +2894,5 @@ HeroScalePulseValues = 0x00179C58;
 MorphedChickenMobys = 0x001DD580;
 
 SparkExplosionFlash = 0x001B0770; // size:0x50
+
+ZeroVector = 0x0015F580; // size:0x10
