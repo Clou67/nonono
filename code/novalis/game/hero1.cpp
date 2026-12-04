@@ -2423,7 +2423,49 @@ int32_t Hero_isMobyWrench(MobyInstance *moby)
     return (int16_t)moby->oClass == WRENCH_CLASS;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCollisionSize);
+#include "stddef.h"
+
+void Hero_UpdateCollisionSize(void)
+{
+    switch (Hero.type) {
+    case HERO_TYPE_RATCHET:
+        Hero.collTopTarget = 0.8f;
+        Hero.collBottomTarget = 0.7f;
+        Hero.collRadiusTarget = 0.45f;
+        break;
+    case HERO_TYPE_HOLOGUISE:
+        Hero.collTopTarget = 0.8f;
+        Hero.collBottomTarget = 0.6f;
+        Hero.collRadiusTarget = 0.45f;
+        break;
+    }
+    if (Hero.stateType == HERO_STATE_TYPE_JUMP) {
+        if (Hero.stateTimer > Hero.takeoffFrame && Hero.pastJumpApex == 0)
+            Hero.collBottomTarget = Hero.airCapsuleBottom;
+    }
+
+    else if (Hero.state == HERO_STATE_FALL)
+        Hero.collBottomTarget = 0.5f;
+
+    else if (Hero.state == HERO_STATE_CROUCH)
+        Hero.collTopTarget = 0.35000002f;
+
+    else if ((uint32_t)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2) {
+        Hero.collTopTarget = 0.0f;
+        Hero.collBottomTarget = 0.0f;
+    }
+
+    else if (Hero.state == HERO_STATE_ICEWATER_FREEZE)
+        Hero.collRadiusTarget = 0.8f;
+    if (!Hero.wallHit || Hero.prevStateType == HERO_STATE_TYPE_WATER_SURFACE || Hero.stateType == HERO_STATE_TYPE_SWIM || Hero.hotSpotWater || FastVec3DistLen(&Hero.wallContactPoint, &Hero.position) > Hero.collRadius * 0.5f) {
+        float *smoothedValues = &Hero.collTop;
+        HeroState *hero = (HeroState *)((char *)smoothedValues - offsetof(HeroState, collTop));
+        Delt(*smoothedValues, hero->collTopTarget, transStepScale * 0.02f);
+        Delt(smoothedValues[1], hero->collBottomTarget, transStepScale * 0.02f);
+        AccelDelt(smoothedValues[5], hero->collRadiusTarget, smoothedValues[6], transStepScaleSq * 0.02f, transStepScaleSq * 0.3f, frameTime * 4.0f);
+    }
+}
+
 
 void Hero_UpdateMovement(void)
 {

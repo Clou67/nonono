@@ -834,7 +834,6 @@ FUN_002bdb18__FP4Vec4i = 0x002BDB18;
 WaterTile_GetHeight__FPffff = 0x002B8910;
 FastVecUnitW__FP4Vec4 = 0x00221178;
 MB_GetLightColor__FP12MobyInstanceP4Vec4 = 0x002651A0;
-Hero_UpdateCollisionSize__Fv = 0x00231AE0;
 SetMobyLightFromBlender__FP12MobyInstance = 0x0026BE04;
 
 MB_ClampVecToPlanes__FR4Vec4P4Vec4 = 0x002720F8;

@@ -178,7 +178,7 @@ struct HeroState {
     float collBottom;
     float collTopTarget;
     float collBottomTarget;
-    char unk230[4];
+    float collRadiusTarget; // 0x230
     float collRadius;
     float collRadiusSpeed;
     MobyInstance *collHitMoby;
