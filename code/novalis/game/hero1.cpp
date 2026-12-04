@@ -1138,7 +1138,61 @@ int32_t Hero_ProbeLineHit(float *distance, float height, float length)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCrateTargeting);
+#include "stddef.h"
+
+void Hero_UpdateCrateTargeting(void)
+{
+    HeroState *hero = &Hero;
+    HeroTweaker *stateTweaks;
+    HeroTweaker *hitTweaks;
+    Vec4 *heroPosition;
+    HeroState *hitHero;
+    float probeHeight, probeLength, bend, stateScaleSq, scaleSq;
+    hero->weaponLowered = 0;
+    if (hero->heldItemAnimations == 0)
+        return;
+    if (Hero_GetGadgetMoby(0) == GADGET_TRESPASSER)
+        return;
+    if (hero->state == HERO_STATE_ROCKET_HOVER) {
+        stateTweaks = HeroTweaks;
+        stateScaleSq = transStepScaleSq;
+        stateTweaks[9].target.y = -0.349065840f;
+        stateTweaks[9].gain = stateScaleSq * 0.05f;
+        stateTweaks[9].damp = stateScaleSq * 0.3f;
+    }
+    probeLength = 1.29999995f;
+    if (hero->weaponLowered != 0)
+        probeLength = 1.5999999f;
+    probeHeight = 0.569999993f;
+    if (hero->itemAnimActive != 0)
+        probeHeight = 0.699999988f;
+    if (Hero_ProbeLineHit(0, probeHeight, probeLength) == 0)
+        return;
+    if (hero->itemAnimActive != 0) {
+        if (CollOutput.pMoby != 0) {
+            if (MB_isCrate(CollOutput.pMoby) != 0)
+                return;
+        }
+    }
+    scaleSq = transStepScaleSq;
+    hitTweaks = HeroTweaks;
+    hitTweaks[9].gain = scaleSq * 0.05f;
+    hitTweaks[9].damp = scaleSq * 0.3f;
+    heroPosition = &HeroPosition;
+    bend = FastVec3Dist(heroPosition, &CollOutput.ip);
+    hitHero = (HeroState *)((char *)heroPosition - offsetof(HeroState, position));
+    bend = bend - hitHero->collRadius;
+    bend = (1.29999995f - bend) / 1.29999995f;
+    bend = bend * 1.25f;
+    bend = bend * -1.22173047f;
+    if (bend > -0.523598790f)
+        bend = -0.523598790f;
+    if (bend < -1.22173047f)
+        bend = -1.22173047f;
+    hitTweaks[9].target.y = bend;
+    hitHero->weaponLowered = 1;
+}
+
 
 void Hero_ClearBlock(void)
 {
