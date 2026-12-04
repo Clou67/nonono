@@ -2646,9 +2646,83 @@ int32_t MB_PathStepIndex(MobyPath *path, int32_t index, int32_t step, int32_t wr
     return index;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathMoveDist);
+int32_t MB_PathMoveDist(MobyPath *path, Vec4 *position, int32_t *segment, float *offset, float distance, int32_t loop)
+{
+    Vec4 delta;
+    int32_t crossedBoundary = 0;
+    int32_t direction = 1;
+    int32_t index;
+    int32_t nextIndex;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0027292C);
+    if (distance < 0.0f) {
+        distance = -distance;
+        direction = -1;
+    }
+    while (distance != 0.0f && (*segment != path->pointCount - 1 || loop)) {
+        int32_t advance;
+
+        index = *segment;
+        if (direction == 1) {
+            advance = path->points[index].w < *offset + distance;
+        }
+
+        else {
+            advance = *offset < distance;
+        }
+        if (advance) {
+            index += direction;
+            if (index >= path->pointCount || index < 0) {
+                index = (index + path->pointCount) % path->pointCount;
+            }
+            if (direction == 1) {
+                distance -= path->points[*segment].w - *offset;
+                *offset = 0.0f;
+                if (distance < 0.0f) {
+                    distance = 0.0f;
+                }
+            }
+
+            else {
+                distance -= *offset;
+                *offset = path->points[index].w;
+            }
+            if ((direction == 1 && *segment == path->pointCount - 1) || (direction == -1 && *segment == 0)) {
+                crossedBoundary = 1;
+            }
+            *segment = index;
+        }
+
+        else {
+            if (direction == 1) {
+                *offset = *offset + distance;
+            }
+
+            else {
+                *offset = *offset - distance;
+            }
+            distance = 0.0f;
+        }
+    }
+    index = *segment;
+    CopyVec4InlineNoClobber(position, &path->points[index]);
+    if (index == path->pointCount - 1 && !loop) {
+        if (direction == -1) {
+            *segment = 0;
+            CopyVec4InlineNoClobber(position, &path->points[0]);
+            *offset = 0.0f;
+        }
+        return 1;
+    }
+    nextIndex = index + 1;
+    if (nextIndex >= path->pointCount) {
+        nextIndex %= path->pointCount;
+    }
+    FastSubVec3(&delta, &path->points[nextIndex], &path->points[index]);
+    FastVec3Normalize(&delta, &delta, *offset);
+    FastVec3Add(position, position, &delta);
+    return crossedBoundary;
+}
+
 
 float MB_DistIgnoreSmallZ(Vec4 *start, Vec4 *end, float heightTolerance)
 {
