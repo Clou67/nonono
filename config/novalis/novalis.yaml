@@ -102,6 +102,8 @@ segments:
     - [0x3050, lit4]
     - [0x30a0, .sdata, game/tiefunc]  # tie texs, tie draw labels
     - [0x30c0, lit4]
+    - [0x30f0, .sdata, game/update]  # Controller idle frame counter
+    - [0x30f4, lit4]
     - [0x3160, .sdata, game/vendor]  # timer labels, bolt formats, arrows, dude state
     - [0x32a0, .sdata, game/vuchain]  # VifChainFlags
     - [0x32a4, lit4]

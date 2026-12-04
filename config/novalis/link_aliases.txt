@@ -603,7 +603,6 @@ Space_DrawShipEffects__FP12MobyInstance = 0x002A2D28;
 Space_DrawShipEngineGlow__FP12MobyInstance = 0x002A2AB8;
 Space_DrawTransitionOverlay__FP12MobyInstance = 0x002A70A8;
 Space_UpdateCutsceneScene__Fv = 0x002A33B0;
-UpdateGameCounters__Fv = 0x002AB960;
 UpdateMobyChain__Fv = 0x002793D8;
 UpdateParts__Fv = 0x0027C7E8;
 camPolarInit__FP4Mtx4 = 0x00125218;

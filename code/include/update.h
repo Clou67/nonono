@@ -34,4 +34,7 @@ void PlayHelpMovie(int32_t movie);
 void PlaySpecialMovie(int32_t movie);
 void PlayInfobotMovie(int32_t movie);
 
+extern int32_t ControllerIdleFrames;
+void UpdateGameCounters(void);
+
 #endif

@@ -12,6 +12,10 @@
 #include "sound.h"
 #include "sce.h"
 #include "fastfunc.h"
+#include "pad.h"
+#include "mobyutil.h"
+
+int32_t ControllerIdleFrames = 0;
 
 void update_stub(void)
 {
@@ -34,7 +38,22 @@ void ResetGameCounters(void)
     DrawSdata15F2F4 = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateGameCounters);
+void UpdateGameCounters(void)
+{
+    if (padState.bits != 0 || padState.analog[2] != 0.0f || padState.analog[3] != 0.0f || padState.analog[0] != 0.0f || padState.analog[1] != 0.0f)
+        ControllerIdleFrames = 0;
+
+    else
+        ControllerIdleFrames++;
+
+    worldUpdateTime++;
+    TotalPlayTime++;
+    if (CountAdaptiveBolts != 0) {
+        if (ControllerIdleFrames < (int32_t)((float)FastScaleRoundInt(15) * 60.0f))
+            AdaptiveBoltFrames++;
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/update", UpdateGameplay);
 
