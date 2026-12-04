@@ -2124,7 +2124,61 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapPage_DrawOverl
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SlotConfig_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ConfirmDialog_Update);
+int32_t ConfirmDialog_Update(MenuScreen *menu)
+{
+    int32_t active;
+    int32_t previousSelection;
+    int32_t remainingFrames;
+    int32_t cappedFrames;
+
+    active = PauseMenu.current->focus == menu;
+    if (menu->data.options.fadeTimer != 0) {
+        remainingFrames = menu->data.options.fadeTimer - 1;
+        cappedFrames = remainingFrames < 5 ? remainingFrames : 4;
+        menu->data.options.fadeTimer = remainingFrames;
+        screenFade = (float)cappedFrames * 0.25f;
+        return 0;
+    }
+
+    if (!active)
+        return 0;
+    if ((padState.hudBitsOn & (PAD_SELECT | PAD_R3 | PAD_START)) && PauseMenu.closeLocked == 0)
+        return 1;
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        if (PauseMenu.current->back != 0)
+            PauseMenu.next = PauseMenu.current->back;
+
+        else if (PauseMenu.closeLocked == 0)
+            return -1;
+    }
+
+    previousSelection = menu->data.options.selection;
+    if ((padState.hudBitsOn & PAD_UP) && previousSelection != 0)
+        menu->data.options.selection = previousSelection - 1;
+    if ((padState.hudBitsOn & PAD_DOWN) && menu->data.options.list[menu->data.options.selection + 1].label != 0)
+        menu->data.options.selection = menu->data.options.selection + 1;
+    if (padState.hudBitsOn & PAD_CROSS) {
+        sound_PlayMobySound(0, MENU_UI_SOUND_FLAGS, menu->moby);
+        if (menu->data.options.list[menu->data.options.selection].flags & MENU_OPTION_VIDEO_MODE) {
+            if (PalModeRequest != 0)
+                mode_freezeInit(FREEZE_DIALOG_60HZ_CONFIRM, (int32_t)PauseMenu.current);
+
+            else {
+                FadeToBlack(4);
+                menu->data.options.fadeTimer = FastScaleRoundInt(0x10);
+                PalModeRequest = PalModeRequest == 0;
+            }
+        }
+
+        else if (menu->data.options.list[menu->data.options.selection].flag != 0)
+            *menu->data.options.list[menu->data.options.selection].flag = *menu->data.options.list[menu->data.options.selection].flag == 0;
+    }
+
+    if (menu->data.options.selection != previousSelection)
+        sound_PlayMobySound(1, MENU_UI_SOUND_FLAGS, menu->moby);
+    return 0;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ConfirmDialog_Draw);
 

@@ -116,6 +116,22 @@ struct MenuChoice {
     int32_t options[4];
 };
 
+struct MenuOption {
+    int32_t label;
+    uint8_t *flag;
+    uint8_t unk_08[8];
+    uint32_t flags;
+};
+
+struct MenuOptionListData {
+    uint8_t unk_00[4];
+    MenuOption *list;
+    int32_t selection;
+    int32_t fadeTimer;
+};
+
+enum { MENU_OPTION_VIDEO_MODE = 1 };
+
 struct MenuChoiceListData {
     char unk_00[4];
     MenuChoice *list;
@@ -192,6 +208,7 @@ struct MenuScreen {
         MenuGridData grid;
         MenuSaveSlotData save;
         MenuChoiceListData choices;
+        MenuOptionListData options;
         struct {
             uint8_t unk_00[8];
             int32_t side; // MenuScreen + 0x38
@@ -750,5 +767,7 @@ int32_t MenuIconText_Draw(MenuScreen *menu);
 
 extern char MenuAnimationStashTag[];
 void LoadHudSeqs(void);
+
+int32_t ConfirmDialog_Update(MenuScreen *menu);
 
 #endif
