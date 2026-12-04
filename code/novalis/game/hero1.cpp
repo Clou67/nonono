@@ -2130,7 +2130,49 @@ int32_t Hero_CanSwitchGadget(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_HandleGadgetSwitching);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGadgetSlots);
+void Hero_UpdateGadgetSlots(void)
+{
+    int32_t slot;
+    int32_t easeIndex;
+    MobyInstance *moby;
+
+    for (slot = 0; slot < 7; slot++) {
+        moby = HERO_SLOT_VIEW(slot)->items[0].moby;
+        if (moby != 0) {
+            switch (HERO_SLOT_VIEW(slot)->items[0].state) {
+            case HERO_ITEM_SLOT_READY:
+                HERO_SLOT_VIEW(slot)->items[0].readyFrames++;
+                Hero_HandleGadgetSwitching(slot);
+                if (slot == 0) {
+                    for (easeIndex = 0; easeIndex < 3; easeIndex++) {
+                        if (Hero.itemEases[easeIndex].joint != -1) {
+                            Hero.itemEases[easeIndex].whichMoby = HERO_TWEAK_MOBY_ITEM;
+                            hero_SetManipulator(&Hero.itemEases[easeIndex]);
+                        }
+                    }
+                }
+                if ((moby->animationFlags & MOBY_ANIMATION_ENDED) && moby->animationId == 0)
+                    MB_SetAnimation(moby, 1, 0, 2);
+                break;
+
+            case HERO_ITEM_SLOT_REMOVING:
+                HERO_SLOT_VIEW(slot)->items[0].releasedFrames++;
+                if ((moby->animationFlags & MOBY_ANIMATION_ENDED) || slot == 1 || slot == 0)
+                    Hero_KillGadget(slot, gsFrame + 2);
+                break;
+            }
+
+            if (moby != 0 && moby->state != MOBY_STATE_DELETED_DYNAMIC && moby->state != MOBY_STATE_DELETED_PERMANENT) {
+                if (slot != 6 && moby->pUpdate != 0)
+                    moby->pUpdate(moby);
+            }
+        }
+
+        else
+            Hero_HandleGadgetSwitching(slot);
+    }
+}
+
 
 void Hero_UpdateGadgets(void)
 {

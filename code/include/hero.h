@@ -40,11 +40,25 @@ struct HeroRandTimer {
 
 // One of the hero's item slots. Slot 0 is the equipped gadget.
 // An item moby blending toward the hero joint it is held at.
-struct HeroEase {
-    char unk00[0xA0];
-    int16_t attachJoint;
-    char unkA2[0xE];
+struct HeroTweaker {
+    Manipulator manip;
+    Vec4 rot;
+    Vec4 speed;
+    Vec4 target;
+    Vec4 trans;
+    Vec4 transSpeed;
+    Vec4 transTarget;
+    union {
+        int16_t joint;
+        int16_t attachJoint;
+    };
+    int16_t whichMoby;
+    float gain;
+    float damp;
+    float scale;
 };
+
+typedef HeroTweaker HeroEase;
 
 // Cleared by Hero_ClearBlock; only the first two words are touched.
 struct HeroBlockEntry {
@@ -1039,20 +1053,7 @@ void Hero_SetNextAnimFrame(int32_t animation, int32_t frame);
 void Hero_PlayLoopSound(int32_t slot, MobyInstance *moby, int32_t soundId);
 
 // One joint tweak: the manipulator eases rot toward target at speed, trans toward transTarget.
-struct HeroTweaker {
-    Manipulator manip;
-    Vec4 rot;
-    Vec4 speed;
-    Vec4 target;
-    Vec4 trans;
-    Vec4 transSpeed;
-    Vec4 transTarget;
-    int16_t joint;
-    int16_t whichMoby;
-    float gain;
-    float damp;
-    float scale;
-};
+
 
 extern HeroTweaker HeroTweaks[31];
 
@@ -1256,5 +1257,14 @@ void Hero_UpdateMovementState(void);
 void Hero_UpdateMovement(void);
 
 void Hero_UpdateIdleDetect(void);
+
+enum { HERO_ITEM_SLOT_READY = 2, HERO_ITEM_SLOT_REMOVING = 3 };
+enum { HERO_TWEAK_MOBY_ITEM = 5 };
+
+// Item slot windows retain the hero field offsets while stepping through its slot records.
+#define HERO_SLOT_VIEW(slot) ((HeroState *)((char *)&Hero + (slot) * sizeof(HeroItemSlot)))
+
+void Hero_HandleGadgetSwitching(int32_t slot);
+void Hero_UpdateGadgetSlots(void);
 
 #endif
