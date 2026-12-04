@@ -3361,7 +3361,45 @@ void DeleteMotionBlur(MotionBlur *blur)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002777C0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_TurnHeadJoint);
+void MB_TurnHeadJoint(MobyInstance *pMoby, HeadJointManipulator *head, int32_t jointIndex, float gain, float damping)
+{
+    enum { HEAD_OWNER_DETACH_STATE_LIMIT = 0x7F };
+    MobyInstance *pPreviousMoby = head->pMoby;
+    float scale;
+
+    if (!pPreviousMoby)
+        head->pMoby = pMoby;
+
+    else if (pPreviousMoby != pMoby) {
+        if (head->manip.state && pPreviousMoby->state < HEAD_OWNER_DETACH_STATE_LIMIT)
+            DetachManipulator(pPreviousMoby, &head->manip);
+
+        head->manip.state = 0;
+        head->pMoby = pMoby;
+    }
+
+    if (head->targetAngles.x == 0.0f && head->targetAngles.y == 0.0f && head->targetAngles.z == 0.0f && head->targetScale == 1.0f && FastAbsF(head->angles.x) < 0.005f && FastAbsF(head->angles.y) < 0.005f && FastAbsF(head->angles.z) < 0.005f) {
+        if (head->manip.state)
+            DetachManipulator(pMoby, &head->manip);
+
+        return;
+    }
+
+    AccelDeltAng(head->angles.x, head->targetAngles.x, head->angularVelocity.x, gain, damping, 0.0f, 0);
+    AccelDeltAng(head->angles.y, head->targetAngles.y, head->angularVelocity.y, gain, damping, 0.0f, 0);
+    AccelDeltAng(head->angles.z, head->targetAngles.z, head->angularVelocity.z, gain, damping, 0.0f, 0);
+    if (!head->manip.state)
+        AttachManipulator(pMoby, jointIndex, &head->manip);
+
+    MB_QuatToEuler(&head->manip.q, &head->angles);
+    scale = head->targetScale;
+    head->manip.scale.x = scale;
+    head->manip.scale.y = scale;
+    head->manip.scale.z = scale;
+    FastVecZero(&head->targetAngles);
+    head->targetScale = 1.0f;
+}
+
 
 void MB_BobMotion(MobyInstance *moby, float *phase, float *offset, float height, float phaseStep)
 {

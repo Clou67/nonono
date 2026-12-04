@@ -520,4 +520,16 @@ int32_t MB_SplineFindRouteNode(int32_t *splineIds, int32_t splineCount, int32_t 
 
 void UpdateMotionBlur(MotionBlur *blur, int32_t fadeStep);
 
+struct HeadJointManipulator {
+    Manipulator manip;
+    Vec4 angles;
+    Vec4 angularVelocity;
+    Vec4 targetAngles;
+    float targetScale;
+    uint8_t unk_74[4];
+    MobyInstance *pMoby;
+};
+
+void MB_TurnHeadJoint(MobyInstance *pMoby, HeadJointManipulator *head, int32_t jointIndex, float gain, float damping);
+
 #endif
