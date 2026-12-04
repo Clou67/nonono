@@ -815,13 +815,48 @@ void MB_SetStateByGroup(int32_t group, int32_t value)
 
 TEXT_PADDING(0, 0, 0, 0, 0, 0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_GetFirstMobyInGroup);
+int32_t MB_GetFirstMobyInGroup(MobyInstance **first, int32_t group, int32_t includeNegative, int32_t requireNegative)
+{
+    uint16_t *entry;
+    MobyInstance *moby;
+    int32_t index;
+    int32_t isNegative;
+
+    if (group < 0 || MobyGroupCnt < group) {
+        *first = NULL;
+        return -1;
+    }
+
+    *first = NULL;
+    MobyGroupCurMoby = NULL;
+    entry = (uint16_t *)MobyGroupEntries[group];
+    MobyGroupCurEntry_r = (int16_t *)entry;
+    if (entry == NULL)
+        return -1;
+
+    index = *entry & MOBY_GROUP_INDEX_MASK;
+    MobyGroupCurIndex = index;
+    moby = MobyInstances + index;
+    MobyGroupCurMoby = moby;
+    *first = moby;
+
+    isNegative = (uint32_t)(int8_t)MobyGroupCurMoby->state >> 31;
+    if (!includeNegative) {
+        if (requireNegative || isNegative)
+            return MB_GetNextMobyInGroup(first, MobyGroupCurMoby_r);
+    }
+
+    else if (requireNegative && !isNegative)
+        return MB_GetNextMobyInGroup(first, MobyGroupCurMoby_r);
+
+    return 0;
+}
 
 int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t includeNegative, int32_t requireNegative)
 {
     *next = 0;
     if (target != MobyGroupCurMoby) {
-        if (MobySdata15FFF4 < target->group)
+        if (MobyGroupCnt < target->group)
             goto fail;
 
         MobyGroupCurMoby = 0;

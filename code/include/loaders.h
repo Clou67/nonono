@@ -521,7 +521,7 @@ extern int16_t MobyIndexRemap[];
 extern int16_t *MobyGroupEntries[];
 extern int32_t MobyDrawDist;
 // One more than the last moby group in use.
-extern int32_t MobySdata15FFF4;
+extern int32_t MobyGroupCnt;
 extern char *mobyVars;
 extern MobyInstance *MobyInstancePermEnd;
 extern MobyInstance *MobyInstanceEnd;

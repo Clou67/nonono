@@ -94,6 +94,12 @@ extern MobyInstance *MobyInstances;
 extern MobyInstance *MobyGroupCurMoby;
 extern int16_t *MobyGroupCurEntry;
 extern int16_t MobyGroupCurIndex;
+extern int32_t MobyGroupCnt;
+extern MobyInstance *MobyGroupCurMoby_r;
+extern int16_t *MobyGroupCurEntry_r;
+int32_t MB_GetFirstMobyInGroup(MobyInstance **first, int32_t group, int32_t includeNegative, int32_t requireNegative);
+// Retail's two-argument entry leaves the incoming group filters in $a2/$a3.
+int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target);
 int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t includeNegative, int32_t requireNegative);
 // The mobys that are near enough to update this frame, ended by a null entry.
 extern MobyInstance *ActiveMobies[];

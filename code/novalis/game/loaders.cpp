@@ -2091,7 +2091,7 @@ char *ResetLevelData(int32_t reload)
                 MobyGroupEntries[index] = (int16_t *)entry;
                 source = (uint16_t *)entry;
                 out = (int16_t *)source;
-                MobySdata15FFF4 = index + 1;
+                MobyGroupCnt = index + 1;
 
                 do {
                     int32_t groupWord = *source;
