@@ -2682,7 +2682,95 @@ void MB_RotateQuatAxisAngle(Vec4 *out, Vec4 *vector, Vec4 *axis, float angle)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00274B70);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_getTarget);
+enum { DECOY_STATE_ACTIVE = 3, OCLASS_DECOY = 203, OCLASS_GOLD_DECOY = 1900, OCLASS_MORPH_O_RAY_CHICKEN = 270 };
+
+int32_t MB_getTarget(MobyInstance *sourceMoby, MobyTargetInfo *target, float best)
+{
+    enum {
+        POINT_AHEAD_HERO_FALLBACK = 0,
+        POINT_AHEAD_CANDIDATE_SELECTED = 1,
+        POINT_AHEAD_NO_TARGET = 2
+    };
+    HeroState *hero = &Hero;
+    MobyInstance *selectedMoby;
+    MobyInstance *candidateMoby;
+    int32_t selectionStatus;
+    int32_t mobyIndex;
+    int32_t chickenIndex;
+    float candidateDistance;
+
+    selectedMoby = hero->moby;
+    selectionStatus = POINT_AHEAD_HERO_FALLBACK;
+    if (hero->stateType == HERO_STATE_TYPE_NPC || hero->state == HERO_STATE_CUT_SCENE) {
+        selectedMoby = 0;
+        selectionStatus = POINT_AHEAD_NO_TARGET;
+    }
+    for (mobyIndex = 1; mobyIndex <= MobyIdListC[0]; mobyIndex++) {
+        candidateMoby = &MobyInstances[MobyIdListC[mobyIndex]];
+        if (candidateMoby == 0)
+            continue;
+        if ((int16_t)candidateMoby->oClass != OCLASS_DECOY && (int16_t)candidateMoby->oClass != OCLASS_GOLD_DECOY)
+            continue;
+        if (candidateMoby->state == MOBY_STATE_DELETED_DYNAMIC)
+            continue;
+        if (candidateMoby->state == MOBY_STATE_DELETED_PERMANENT)
+            continue;
+        if (candidateMoby->state != DECOY_STATE_ACTIVE)
+            continue;
+        candidateDistance = FastVec3DistLen(&sourceMoby->pos, &candidateMoby->pos);
+        if (candidateDistance < best) {
+            selectedMoby = candidateMoby;
+            best = candidateDistance;
+            selectionStatus = POINT_AHEAD_CANDIDATE_SELECTED;
+        }
+    }
+    for (chickenIndex = 0; chickenIndex < 20; chickenIndex++) {
+        candidateMoby = MorphedChickenMobys[chickenIndex];
+        if (candidateMoby == 0)
+            continue;
+        if ((int16_t)candidateMoby->oClass != OCLASS_MORPH_O_RAY_CHICKEN)
+            continue;
+        if (candidateMoby->state == MOBY_STATE_DELETED_DYNAMIC)
+            continue;
+        if (candidateMoby->state == MOBY_STATE_DELETED_PERMANENT)
+            continue;
+        if (candidateMoby->command == 0)
+            continue;
+        candidateDistance = FastVec3DistLen(&sourceMoby->pos, &candidateMoby->pos);
+        if (candidateDistance < best) {
+            selectedMoby = candidateMoby;
+            best = candidateDistance;
+            selectionStatus = POINT_AHEAD_CANDIDATE_SELECTED;
+        }
+    }
+    if (selectedMoby != 0) {
+        target->moby = selectedMoby;
+        CopyVec4Inline(&target->position, &selectedMoby->pos);
+        CopyVec4Inline(&target->rotation, &selectedMoby->rotation);
+        hero = &Hero;
+        if (selectedMoby == hero->moby) {
+            CopyVec4Inline(&target->groundPoint, &hero->aimPos);
+            CopyVec4Inline(&target->center, &hero->cgPos);
+        }
+
+        else {
+            CopyVec4Inline(&target->center, &target->position);
+            target->center.z += 0.6f;
+            CopyVec4Inline(&target->groundPoint, &target->center);
+        }
+    }
+
+    else {
+        target->moby = 0;
+        ZeroVec4Inline(&target->position);
+        ZeroVec4Inline(&target->rotation);
+        ZeroVec4Inline(&target->center);
+        ZeroVec4Inline(&target->groundPoint);
+    }
+    target->status = selectionStatus;
+    return selectionStatus;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_getTargetInArea);
 

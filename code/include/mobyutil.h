@@ -542,4 +542,16 @@ extern int32_t ItemUnlockMessages[];
 
 int32_t MB_DropAmmo(MobyInstance *sourceMoby, int32_t *itemType);
 
+
+struct MobyTargetInfo {
+    Vec4 position;
+    Vec4 rotation;
+    Vec4 groundPoint;
+    Vec4 center;
+    MobyInstance *moby;
+    int32_t status;
+};
+extern MobyInstance *MorphedChickenMobys[20];
+int32_t MB_getTarget(MobyInstance *sourceMoby, MobyTargetInfo *target, float maxDistance);
+
 #endif

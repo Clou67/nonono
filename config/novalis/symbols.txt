@@ -1044,7 +1044,7 @@ MB_IsPntInCylinder__FP4Vec4i = 0x002748F8; // type:func size:0xB4
 MB_IsPntInSphere__FP4Vec4i = 0x002749B0; // type:func size:0x88
 MB_QuatMultiply__FP4Vec4N20 = 0x00274A38; // type:func size:0x8C
 MB_RotateQuatAxisAngle__FP4Vec4N20f = 0x00274AC8; // type:func size:0xA8
-MB_getTarget = 0x00274B78; // type:func size:0x280
+MB_getTarget__FP12MobyInstanceP14MobyTargetInfof = 0x00274B78; // type:func size:0x280
 MB_getTargetInArea = 0x00274DF8; // type:func size:0x488
 MB_GetTrackVars__FP12MobyInstance = 0x00275290; // type:func size:0x30
 MB_TransformBetweenFrames__FP12MobyInstanceT0P4Vec4N32 = 0x002752C0; // type:func size:0xF0
@@ -2890,3 +2890,5 @@ MenuItemPoseBuffer = 0x0017C900;
 ItemUnlockMessages = 0x001B07C0;
 
 HeroScalePulseValues = 0x00179C58;
+
+MorphedChickenMobys = 0x001DD580;
