@@ -610,4 +610,10 @@ extern const char MobyNoCollisionDataMessage[];
 extern const char MobyStrangeCollisionMessage[];
 int32_t MB_HandleDamage(MobyInstance *moby, COLL_DAM_OUT *hit, TargetVars *target, uint32_t overrideFlags, int32_t *status, float *damageHp, int32_t *sourceClass, int32_t scaleRow);
 
+extern int32_t numSpawnableMobys;
+extern const char CrateBoltReportFormat[];
+extern const char CrateBoltRememberedFormat[];
+void MB_DistributeBolts(MobyInstance *moby, int32_t minimum, int32_t maximum, uint32_t flags, int32_t splineIndex);
+void MB_SpawnBoltsFromCrate(MobyInstance *moby, int32_t flags, int32_t splineIndex);
+
 #endif

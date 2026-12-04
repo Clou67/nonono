@@ -1882,7 +1882,7 @@ char *ResetLevelData(int32_t reload)
                 moby = MobyInstances + spawned;
                 InitMobyInstance(moby, *(int32_t *)record);
                 record += 4;
-                moby->unkB1 = mapSlot;
+                moby->boltSourceSlot = mapSlot;
                 moby->uid = uid;
                 moby->levelFlagIdx = levelFlagIdx;
                 moby->bolts = boltsAdjusted;

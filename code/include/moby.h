@@ -342,7 +342,7 @@ struct MobyInstance {
     int32_t handle;
     uint32_t index;
     uint8_t levelFlagIdx;
-    uint8_t unkB1;
+    uint8_t boltSourceSlot; // 0xB1: adaptive bolt-source slot, 0xFE disables drops
     uint16_t uid;
     int16_t bolts; // 0xB4: adjusted bolt drop
     int16_t baseBolts; // 0xB6: unadjusted bolt drop

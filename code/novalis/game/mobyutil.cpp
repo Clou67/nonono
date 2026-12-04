@@ -79,7 +79,80 @@ int32_t MB_DropAmmo(MobyInstance *sourceMoby, int32_t *itemType)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SpawnBoltsFromCrate);
+enum { BOLT_SOURCE_NO_DROP = 0xFE, CRATE_BOLT_INHERIT_VELOCITY = 0x100, CRATE_BOLT_MODE_200 = 0x200, CRATE_BOLT_MODE_400 = 0x400, CRATE_BOLT_THREE_COINS = 0x800 };
+enum { BOLT_DROP_MODE_1 = 1, BOLT_DROP_MODE_2 = 2, BOLT_DROP_MODE_10 = 0x10 };
+extern const char CrateBoltReportFormat[] = "Class: %4d UID: %4d Bolts: %3d (%3d)";
+extern const char CrateBoltRememberedFormat[] = " Remembered: %3d";
+
+void MB_SpawnBoltsFromCrate(MobyInstance *moby, int32_t flags, int32_t splineIndex)
+{
+    float amount;
+    int32_t level;
+    int32_t levelFlag;
+    int32_t amountDelta;
+    int32_t dropFlags;
+    int32_t variation;
+    int32_t availableMobys;
+
+    amount = moby->bolts;
+    printf_stub(CrateBoltReportFormat, (int16_t)moby->oClass, ((int16_t)moby->uid), moby->bolts, moby->baseBolts);
+    if (moby->boltSourceSlot == BOLT_SOURCE_NO_DROP)
+        return;
+    if (((int16_t)moby->uid) < 0)
+        return;
+    level = Level;
+    LevelCheckpointBits[level][((int16_t)moby->uid) >> 5] |= 1 << (moby->uid & 0x1F);
+    CheckpointBits[((int16_t)moby->uid) >> 5] |= 1 << (moby->uid & 0x1F);
+    LiveCheckpoint.objectState[((int16_t)moby->uid)] = moby->levelFlagIdx + 2;
+    levelFlag = moby->levelFlagIdx;
+    {
+        uint32_t flagIndex = levelFlag & 0xFF;
+        if (levelFlag == 0xFF || (CheckpointLevelFlags[flagIndex] != 0xFF && occlCharTable[level][flagIndex] == 0xFF))
+            CheckpointSet.objectState[((int16_t)moby->uid)] = levelFlag + 2;
+    }
+    if ((int8_t)moby->boltSourceSlot >= 0) {
+        int32_t baseBolts = moby->baseBolts;
+        amountDelta = baseBolts - BoltSources[Level][moby->boltSourceSlot].bolts;
+        {
+            int32_t adjustedBolts = (baseBolts + 1) / 2 < amountDelta ? amountDelta : 0;
+            if (adjustedBolts)
+                amount = adjustedBolts;
+        }
+        if (amount < 1.0f)
+            amount = 1.0f;
+        printf_stub(CrateBoltRememberedFormat, FastFloatToInt(amount));
+    }
+    dropFlags = BOLT_DROP_MODE_1;
+    if (flags & CRATE_BOLT_INHERIT_VELOCITY)
+        dropFlags = BOLT_DROP_MODE_1 | BOLT_DROP_INHERIT_VELOCITY;
+    if (Hero.onHoverboard || (flags & CRATE_BOLT_MODE_200))
+        dropFlags |= BOLT_DROP_MODE_2;
+    if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP && FastVec3Dist(&Hero.position, &moby->pos) < 4.0f) {
+        dropFlags |= BOLT_DROP_MODE_2;
+    }
+    availableMobys = numSpawnableMobys;
+    if (flags & CRATE_BOLT_MODE_400)
+        dropFlags |= BOLT_DROP_MODE_10;
+    if (availableMobys < 100 || (flags & CRATE_BOLT_THREE_COINS))
+        dropFlags |= BOLT_DROP_THREE_COINS;
+    if (numSpawnableMobys < 50)
+        dropFlags |= BOLT_DROP_MODE_2;
+    if (amount < 0.0f)
+        amount = 0.0f;
+    if (amount > 0.0f) {
+        variation = 0;
+        if (amount >= 8.0f)
+            variation = FastFloatToInt(amount * 0.25f); else if (amount >= 2.0f)
+            variation = 1;
+        {
+            int32_t minimum = FastFloatToInt(amount);
+            int32_t maximum = minimum + variation;
+            minimum -= variation;
+            MB_DistributeBolts(moby, minimum, maximum, dropFlags, splineIndex);
+        }
+    }
+}
+
 
 void MB_SetAnimationNoBlend(MobyInstance *moby, int32_t animation, int32_t frame)
 {
