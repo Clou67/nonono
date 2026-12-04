@@ -43,6 +43,7 @@ static inline void ZeroVec4Inline(Vec4 *vector)
 
 #ifndef SPAD_JOINTS
 #define SPAD_JOINTS ((Vec4 *)0x70000000)
+#define SPAD_JOINT_POSES ((MobyJointPose *)0x70000000)
 #endif
 
 static inline void OffsetCircleInline(Vec4 *position, float angle, float radius)

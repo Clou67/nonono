@@ -871,4 +871,5 @@ CollDamageMobyDirect__FP12MobyInstanceG11COLL_DAM_IN = 0x0026E968;
 FastMinF__Fff = 0x00221138;
 
 Draw_MetalDetectorHud__FP8HudEntry = 0x0024EED8;
-Hero_BuildPoseFromJoints__FPiP12MobySeqFrameP9MobyClassiP12MobyInstance = 0x0022A9C8;
+FastVecMultAndPack__FP4Vec4f = 0x00221678;
+Moby_BuildJointMatrices__FP12MobyInstance = 0x00269938;

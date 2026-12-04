@@ -87,8 +87,35 @@ struct MobyCollPrims {
     CollPrim primitives[0]; // 0x10
 };
 
+// Packed animation keys use the fourth halfword for a joint index and its flags.
+union MobySeqPackedKey {
+    uint64_t packed;
+    struct {
+        int16_t x, y, z;
+        uint16_t index;
+    };
+};
+
+#define MOBY_SEQ_XYZ_MASK 0xFFFFFFFFFFFFUL
+#define MOBY_SEQ_IDENTITY_ROTATION 0x7FFF000000000000UL
+#define MOBY_SEQ_UNIT_SCALE 0x100010001000UL
+#define MOBY_SEQ_SCALE_KEY 0x8000
+
+struct MobyJointPose {
+    Vec4 rotation;
+    Vec4 scale;
+    Vec4 translation;
+    Vec4 unk_30;
+};
+
 struct MobySeqFrame {
-    float length;
+    union {
+        float length;
+        struct {
+            int16_t rateLo;
+            int16_t rateHi;
+        };
+    };
     int16_t time;
     int16_t qwords;
     int16_t jointBytes;
@@ -405,5 +432,7 @@ void DrawMobyListProc(MobyInstance *moby, int32_t mode);
 
 void UpdateMobyAnimFrame(MobyInstance *moby);
 void PostUpdateMobyBsphere(MobyInstance *moby);
+
+void Moby_BuildJointMatrices(MobyInstance *moby);
 
 #endif

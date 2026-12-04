@@ -756,7 +756,77 @@ void Hero_GetJoint9Mtx(MobyInstance *moby)
     MB_GetJointsWorldMtx(moby, 9, selection.joints, Hero.jointMatrices);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_BuildPoseFromJoints);
+void Hero_BuildPoseFromJoints(int32_t *joints, MobySeqFrame *pose, MobyClass *mobyClass, int32_t extraJoints, MobyInstance *sourceMoby)
+{
+    MobySeqPackedKey *key;
+    int32_t rotationCount;
+    int32_t scaleCount;
+    int32_t translationCount;
+    int32_t jointIndex;
+    int32_t translationIndex;
+    int32_t rotationBytes;
+    uint64_t packedComponents;
+
+    if (sourceMoby == 0)
+        sourceMoby = Hero.moby;
+
+    key = (MobySeqPackedKey *)&pose->joints[1];
+    Moby_BuildJointMatrices(sourceMoby);
+    pose->joints[0] = MOBY_SEQ_IDENTITY_ROTATION;
+
+    rotationCount = 1;
+    for (jointIndex = 1; joints[jointIndex] >= 0; jointIndex++) {
+        (key++)->packed = FastVecMultAndPack(&SPAD_JOINT_POSES[joints[jointIndex]].rotation, 32768.0f);
+        rotationCount++;
+    }
+
+    if (extraJoints > 0) {
+        int32_t remaining = extraJoints;
+        do {
+            key->packed = MOBY_SEQ_IDENTITY_ROTATION;
+            remaining--;
+            key++;
+            rotationCount++;
+        } while (remaining != 0);
+    }
+
+    scaleCount = 0;
+    jointIndex = 1;
+    rotationBytes = rotationCount << 3;
+    for (; joints[jointIndex] >= 0; jointIndex++) {
+        packedComponents = FastVecMultAndPack(&SPAD_JOINT_POSES[joints[jointIndex]].scale, 4096.0f);
+        if ((packedComponents & MOBY_SEQ_XYZ_MASK) != MOBY_SEQ_UNIT_SCALE) {
+            key->packed = packedComponents & MOBY_SEQ_XYZ_MASK;
+            scaleCount++;
+            key->index = jointIndex | MOBY_SEQ_SCALE_KEY;
+            key++;
+        }
+    }
+
+    translationCount = 0;
+    for (translationIndex = 1; joints[translationIndex] >= 0; translationIndex++) {
+        packedComponents = FastVecMultAndPack(&SPAD_JOINT_POSES[joints[translationIndex]].translation, 1.0f);
+        if ((packedComponents & MOBY_SEQ_XYZ_MASK) != (FastVecMultAndPack(&mobyClass->commonTranslations[translationIndex], 1.0f) & MOBY_SEQ_XYZ_MASK)) {
+            key->packed = packedComponents & MOBY_SEQ_XYZ_MASK;
+            translationCount++;
+            key->index = translationIndex;
+            key++;
+        }
+    }
+
+    if ((uint32_t)key & 0xf)
+        (key++)->packed = 0;
+
+    pose->transKeys = translationCount;
+    pose->jointBytes = rotationBytes;
+    pose->qwords = ((uint8_t *)key - (uint8_t *)&pose->joints[0]) >> 4;
+    pose->scaleKeys = scaleCount;
+    pose->transOffset = (rotationCount + scaleCount) << 3;
+    pose->rateHi = 0;
+    pose->time = 0;
+    pose->rateLo = 0;
+}
+
 
 void Hero_SpawnWaterRings(int32_t resetRange, int32_t interval)
 {

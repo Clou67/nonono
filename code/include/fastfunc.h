@@ -100,4 +100,6 @@ void FastQuaternionToMtx4(Vec4 *quaternion, Mtx4 *matrix);
 
 uint32_t FastVectorToPackedChars(Vec4 *vector);
 
+uint64_t FastVecMultAndPack(Vec4 *vector, float scale);
+
 #endif
