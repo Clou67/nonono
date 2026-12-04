@@ -2361,7 +2361,27 @@ int32_t MenuCycle12_Update(MenuCycle12Widget *widget)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuIconText_Draw);
+int32_t MenuIconText_Draw(MenuScreen *menu)
+{
+    MenuButtonGlyph indicator;
+
+    FlipAndExploreTimersVU1(0);
+    if (menu->data.cycle.side != 0) {
+        indicator = MenuCycleLeftGlyph[0];
+        FontPrintMediumLeft(4, menu->height / 2 - 8, 0x80FFA888UL, indicator.text, -1);
+        Hud_DrawRotatedSprite16(640.0f, (float)(menu->height << 3), 128.0f, 256.0f, 0.0f, 0x20, 0x10, HudTex_Bind(HudTex_GetFrame(0xE99E, 6)));
+    }
+
+    else {
+        indicator = MenuCycleRightGlyph[0];
+        FontPrintMediumLeft(menu->width - 0x18, menu->height / 2 - 8, 0x80FFA888UL, indicator.text, -1);
+        Hud_DrawRotatedSprite16(192.0f, (float)(menu->height << 3), 128.0f, 256.0f, 3.14159274f, 0x20, 0x10, HudTex_Bind(HudTex_GetFrame(0xE99E, 6)));
+    }
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 int32_t LevelFilter_Draw(MenuScreen *screen)
 {

@@ -1363,7 +1363,7 @@ MessageBox_OnExit__FP16MessageBoxWidget = 0x00295490; // type:func size:0x30
 MessageBox_Draw__FP10MenuScreen = 0x00295558; // type:func size:0x1D4
 MenuCycle30_Update__FP17MenuCycle30Widget = 0x00295770; // type:func size:0xE4
 MenuCycle12_Update__FP17MenuCycle12Widget = 0x00295858; // type:func size:0x108
-MenuIconText_Draw = 0x00295960; // type:func size:0x198
+MenuIconText_Draw__FP10MenuScreen = 0x00295960; // type:func size:0x198
 LevelFilter_Draw__FP10MenuScreen = 0x00295AF8; // type:func size:0x19C
 ShowScreenAfterDrekDefeat__Fv = 0x00295C98; // type:func size:0x144
 SecretMenu_Update = 0x00295DF8; // type:func size:0x378
@@ -2859,3 +2859,6 @@ GlowQuadPositions = 0x001B08F0; // size:0x40
 QuaternionNextAxes = 0x00160090; // size:0xC
 
 MenuErrorText = 0x001603A8; // type:char size:0x8
+
+MenuCycleLeftGlyph = 0x001603B0; // size:0x8
+MenuCycleRightGlyph = 0x001603B8; // size:0x8

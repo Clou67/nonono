@@ -192,6 +192,10 @@ struct MenuScreen {
         MenuGridData grid;
         MenuSaveSlotData save;
         MenuChoiceListData choices;
+        struct {
+            uint8_t unk_00[8];
+            int32_t side; // MenuScreen + 0x38
+        } cycle;
         MenuStreamData stream;
         MenuIconListData icons;
         struct {
@@ -734,5 +738,13 @@ enum SavePromptVariant {
 
 extern char MenuErrorText[];
 int32_t MessageBox_Draw(MenuScreen *menu);
+
+struct MenuButtonGlyph {
+    char text[2];
+};
+
+extern MenuButtonGlyph MenuCycleLeftGlyph[];
+extern MenuButtonGlyph MenuCycleRightGlyph[];
+int32_t MenuIconText_Draw(MenuScreen *menu);
 
 #endif
