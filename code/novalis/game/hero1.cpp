@@ -8121,7 +8121,56 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetSpecialId
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00242194);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpLandTransitions);
+void Hero_JumpLandTransitions(void)
+{
+    HeroState *hero, *runHero, *idleHero;
+    int32_t blendFrames;
+    hero = &Hero;
+    hero->requestedCamType = 0;
+    Hero_GetIdealThrustFromPad(1.0f, 0);
+    if (padState.digitalBits & (PAD_R2 | PAD_R1)) {
+        Hero_InitBodyState(HERO_STATE_CROUCH, 0);
+        Hero_TransAnim(HERO_ANIM_CROUCH, 2, -2.0f);
+        Hero_SetNextAnimFrame(HERO_ANIM_WALK, 18);
+        return;
+    }
+    runHero = &Hero;
+    if (0.3f < runHero->padMagnitude && runHero->moveLockTimer == 0) {
+        if (runHero->onIceGround != 0 || runHero->wading != 0) {
+            Hero_InitBodyState(HERO_STATE_WALK, 1);
+            return;
+        }
+        if (Hero_InitBodyState(HERO_STATE_WALK, 0)) {
+            runHero->subState = 1;
+            blendFrames = FastScaleRoundInt(8);
+            if (FastScaleRoundInt(5) < runHero->dustHoverState)
+                blendFrames = FastScaleRoundInt(14);
+            Hero_TransAnim(HERO_ANIM_RUN, HeroSlideAnimFrames[1], (float)blendFrames);
+            runHero->runStartBlending = 1;
+        }
+        return;
+    }
+    idleHero = &Hero;
+    if ((frameTime * 3.0f < idleHero->forwardSpeed && FastScaleRoundInt(3) < idleHero->dustHoverState) || idleHero->state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) {
+        if (Hero_InitBodyState(HERO_STATE_SKID, 0)) {
+            Hero_TransAnim(HERO_ANIM_SKID_RIGHT, 0, -1.0f);
+            ClampVec3Magnitude(&Hero.externalMomentum, frameTime * 5.0f);
+        }
+        return;
+    }
+    if (FastScaleRoundInt(12) < idleHero->dustHoverState || (idleHero->animFlags & MOBY_ANIMATION_ENDED)) {
+        if (Hero_InitBodyState(HERO_STATE_IDLE, 0)) {
+            if (Hero_GetIdleAnim(0) == HERO_ANIM_LOW_HEALTH_IDLE) {
+                blendFrames = Hero_GetIdleAnim(0);
+                Hero_TransAnim(blendFrames, 0, (float)FastScaleRoundInt(15));
+            }
+
+            else if (idleHero->animFlags & MOBY_ANIMATION_ENDED)
+                Hero_TransAnim(Hero_GetIdleAnim(0), 0, -2.0f);
+        }
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CrouchJumpTransitions);
 

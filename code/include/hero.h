@@ -1271,4 +1271,7 @@ void Hero_UpdateGadgetSlots(void);
 
 void Hero_UpdateOverlayAnimLayer(void);
 
+void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
+void Hero_JumpLandTransitions(void);
+
 #endif
