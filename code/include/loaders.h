@@ -597,7 +597,7 @@ char *ResetLevelData(int32_t reload);
 struct GadgetModelEntry {
     char unk_00[8];
     int32_t slot;                   // 0x08: hero item slot the item is held in
-    char unk_0C[4];
+    int32_t holdJoint;            // 0x0C: source hero joint for the held model
     int32_t oClass;                 // 0x10
     int32_t secondOClass;           // 0x14: class of the item's second moby
     int32_t animationCount;         // 0x18

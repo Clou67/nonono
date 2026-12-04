@@ -787,4 +787,7 @@ extern int32_t SecondAttachmentPoseJoints[];
 extern MobySeqFrame FirstAttachmentPoseBuffer[];
 extern MobySeqFrame SecondAttachmentPoseBuffer[];
 
+extern int32_t MenuItemPoseJoints[];
+extern MobySeqFrame MenuItemPoseBuffer[];
+
 #endif

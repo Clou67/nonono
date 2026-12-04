@@ -3044,7 +3044,56 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00298568);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00298570);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateA);
+void MenuHero_MobyUpdateA(MobyInstance *moby)
+{
+    Mtx4 bone;
+    MobyInstance *sourceMoby = ((MenuHeroVars *)moby->pVar)->hero->sourceMoby;
+    int32_t gadgetIndex;
+    int32_t resetBindings;
+    int32_t manipulatorActive;
+    Manipulator *manipulator;
+
+    if ((moby->animationFlags & MOBY_ANIMATION_ENDED) && moby->animationId != 1)
+        MB_SetAnimation(moby, 1, 0, 0);
+
+    for (gadgetIndex = 0; gadgetIndex < TOTAL_GADGETS; gadgetIndex++) {
+        if (Gadgets[gadgetIndex].oClass == (int16_t)moby->oClass)
+            break;
+    }
+
+    MB_GetBoneTransformation(sourceMoby, Gadgets[gadgetIndex].holdJoint, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    PostUpdateMoby(moby);
+    resetBindings = Gadgets[gadgetIndex].animationCount == 0;
+    FastMtx4Copy(&moby->transform, &bone);
+    if (!resetBindings)
+        MB_NormalizeMtx3Columns(&moby->transform);
+
+    PostUpdateMobyBsphere(moby);
+    manipulatorActive = 0;
+    manipulator = &MenuItemManipulator;
+    if (manipulator->state != 0) {
+        manipulatorActive = 1;
+        DetachManipulator(sourceMoby, manipulator);
+    }
+
+    if (resetBindings) {
+        Hero_BuildPoseFromJoints(MenuItemPoseJoints, MenuItemPoseBuffer, moby->pClass, 0, sourceMoby);
+        moby->pPreviousAnimationData = MenuItemPoseBuffer;
+        moby->animationBlend = 0.0f;
+        moby->pCurrentAnimationData = MenuItemPoseBuffer;
+        moby->animIScale = 0.0f;
+        moby->animationState = 0;
+    }
+
+    if (manipulatorActive) {
+        AttachManipulator(sourceMoby, 0, manipulator);
+        manipulator->scale.x = 0.0f;
+        manipulator->scale.y = 0.0f;
+        manipulator->scale.z = 0.0f;
+    }
+}
+
 
 void MenuHero_MobyUpdateB(MobyInstance *moby)
 {
