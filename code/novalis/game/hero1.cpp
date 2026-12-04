@@ -1,5 +1,6 @@
 #include "stdint.h"
 #include "common.h"
+#include "subvars.h"
 #include "mathfunc_inline.h"
 #include "draw.h"
 #include "npc.h"
@@ -1450,7 +1451,85 @@ int32_t Hero_GetOverlayAnimId(int32_t overlay)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateOverlayAnimLayer);
+void Hero_UpdateOverlayAnimLayer(void)
+{
+    int32_t enabled, animation, itemId, heroAnimation;
+    float speed, blendBase;
+    TargetVars *targetVars;
+    AnimLayer *layer;
+    AnimLayer *reloadedLayer;
+
+    animation = 0;
+    speed = 1.0f;
+    enabled = 0;
+    if (Hero.trackedTargetMoby) {
+        enabled = 1;
+        targetVars = MB_GetTargetVars(Hero.trackedTargetMoby);
+        animation = HERO_ANIM_FACE_SCHEMING;
+        if (targetVars && targetVars->lookAtMeExpression) {
+            animation = Hero_GetOverlayAnimId(targetVars->lookAtMeExpression);
+            if (Hero.stateType == HERO_STATE_TYPE_RUN)
+                speed = 0.7f;
+        }
+    }
+    if (Hero.faceExpressionTimer) {
+        enabled = 1;
+        animation = Hero_GetOverlayAnimId(Hero.faceExpression);
+    }
+    if (Hero.health == 1) {
+        enabled = 1;
+        heroAnimation = Hero.moby->animationId;
+        if (heroAnimation == HERO_ANIM_LOW_HEALTH_IDLE || heroAnimation == HERO_ANIM_COLLECT_GOLD_BOLT || heroAnimation == HERO_ANIM_LOW_HEALTH_SWEATING) {
+            if (!Hero.animChanging)
+                enabled = 0;
+        }
+        speed = 0.8f;
+        animation = HERO_ANIM_FACE_EARS_DOWN;
+    }
+    if (Hero.stateType == HERO_STATE_TYPE_SWIM && !UnlockableItems[GADGET_O2_MASK]) {
+        enabled = 1;
+        animation = HERO_ANIM_FACE_CHEEKS_BLOWN;
+        blendBase = FastIntToFloat(Hero.oxygen) / FastIntToFloat(10000);
+        blendBase = 1.0f - blendBase;
+        speed = blendBase + 0.25f;
+        if (1.0f < speed)
+            speed = 1.0f;
+    }
+    itemId = Hero_GetGadgetMoby(0);
+    if ((uint32_t)(itemId - GADGET_BOLT_GUN) < 2 || itemId == GADGET_TESLA_CLAW) {
+        if (Hero.itemAnimActive) {
+            speed = 0.8f;
+            enabled = 1;
+            animation = HERO_ANIM_FACE_ANGRY;
+        }
+    }
+    if (enabled) {
+        if (!Hero.faceAnimLayer) {
+            Hero.faceAnimLayer = MB_AllocAnimLayer(Hero.moby, 0x18);
+            Hero.faceAnimLayer->weight = 0.0f;
+        }
+    }
+
+    else {
+        if (!Hero.faceAnimLayer)
+            return;
+        if (Delt(Hero.faceAnimLayer->weight, 0.0f, transStepScale * 0.05f) == 0.0f)
+            MB_FreeAnimLayer(Hero.moby, &Hero.faceAnimLayer);
+    }
+    layer = Hero.faceAnimLayer;
+    if (layer && enabled) {
+        Delt(layer->weight, speed, transStepScale * 0.05f);
+        reloadedLayer = Hero.faceAnimLayer;
+        if (reloadedLayer->curSeq != animation) {
+            MB_StartAnimLayer(Hero.moby, Hero.faceAnimLayer, animation, 0, FastScaleRoundInt(8), 1);
+        }
+
+    else {
+            MB_UpdateAnimLayer(Hero.moby, reloadedLayer);
+        }
+    }
+}
+
 
 AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int32_t slot);
 void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);

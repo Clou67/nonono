@@ -404,7 +404,7 @@ struct HeroState {
     Mtx4 jointMatrices[9];
     AnimLayer *gadgetAnimLayers[2]; // 0xD00: arm layers that follow the held gadget
     AnimLayer *heldItemAnimLayer[2];
-    char unkD10[0x4];
+    AnimLayer *faceAnimLayer; // 0xD10: expression and status animation overlay
     int32_t armLayerFade;
     char unkD18[0x2D8];
     // Random-interval timer; range 0 holds it off.
@@ -1266,5 +1266,7 @@ enum { HERO_TWEAK_MOBY_ITEM = 5 };
 
 void Hero_HandleGadgetSwitching(int32_t slot);
 void Hero_UpdateGadgetSlots(void);
+
+void Hero_UpdateOverlayAnimLayer(void);
 
 #endif

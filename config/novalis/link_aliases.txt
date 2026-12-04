@@ -260,7 +260,6 @@ Menu_InitStreamBuffers__Fi = 0x002996C8;
 
 Hero_UpdateGadgetAnimLayers = 0x0022E660;
 Hero_UpdateFiringAnimLayer__Fv = 0x0022F068;
-Hero_UpdateOverlayAnimLayer__Fv = 0x0022E3A8;
 
 
 
