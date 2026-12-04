@@ -229,7 +229,7 @@ void MB_SetAnimationFrame(MobyInstance *moby, int32_t animation, int32_t frame, 
     moby->soundDesired = moby->pClass->animations[animation]->sound;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026C900);
+TEXT_PADDING(0x460C0001, 0x00000000, 0x00000000, 0x00000000, 0x46010001, 0x00000000, 0x460D0002, 0x00000000, 0x460D0002, 0x00000000, 0x460D0802, 0x00000000);
 
 int32_t RandomNext(void);
 
@@ -416,7 +416,7 @@ void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float a
     moby->rotation.z = FastAddRots(moby->rotation.z, *speed);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D1C0);
+TEXT_PADDING(0x27BD0020, 0x00000000, 0x27BD0020, 0x00000000);
 
 int32_t GetGroundZ(Vec4 *position, MobyInstance *ignore, int32_t flags, float up, float down)
 {
@@ -532,7 +532,7 @@ int32_t CollMovingSphere(MobyInstance *ignore, Vec4 *position, Vec4 *proposed, i
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026D608);
+TEXT_PADDING(0x27BD0050, 0x00000000);
 
 int32_t MB_PushOutOfWalls(MobyInstance *moby, Vec4 *velocity, int32_t flags, float stepHeight, float radius, float height)
 {
@@ -742,7 +742,7 @@ int32_t MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4
     return resultFlags;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DE78);
+TEXT_PADDING(0x27BD0060, 0x00000000);
 
 int32_t MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement)
 {
@@ -770,7 +770,7 @@ int32_t MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec
     return resultFlags;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026DFF8);
+TEXT_PADDING(0x27BD0070, 0x00000000, 0x27BD00C0, 0x00000000);
 
 int32_t MB_CountActiveMobysByGroup(int32_t group, int32_t excludedState)
 {
@@ -858,7 +858,7 @@ int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t
     return -1;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E3A0);
+TEXT_PADDING(0x27BD0040, 0x00000000, 0x27BD0030, 0x00000000);
 
 int32_t DecAlpha(int32_t *rgba, int32_t decrement)
 {
@@ -945,7 +945,7 @@ float MB_CollLineWrapper(Vec4 *position)
     return MB_CollLineDown(position, 0.5f, COLLISION_PROBE_FLAGS);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E6B8);
+TEXT_PADDING(0x27BD0030, 0x00000000);
 
 int32_t PointInsideComplexPoly(Vec4 *point, Vec4 *vertices, int32_t vertexCount)
 {
@@ -968,7 +968,7 @@ int32_t PointInsideComplexPoly(Vec4 *point, Vec4 *vertices, int32_t vertexCount)
     return inside;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026E790);
+TEXT_PADDING(0x27BD0080, 0x00000000, 0x27BD00C0, 0x00000000, 0x27BD0030, 0x00000000, 0x27BD0040, 0x00000000);
 
 int32_t MB_HasCollPrims(MobyInstance *moby)
 {
@@ -1091,7 +1091,7 @@ void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t
     CollOutput.damageNext = (slot + 1) & 0x3F;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EBE0);
+TEXT_PADDING(0x27BD0010, 0x00000000);
 
 // Sweeps a line segment from its start to its end in the given number of steps, testing each
 // step against the collision world; returns 1 on the first hit.
@@ -1179,7 +1179,7 @@ void MB_RegisterLameShadow(MobyInstance *moby, float radius)
     shadow->position.w = radius * fade;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0026EFF0);
+TEXT_PADDING(0xE4800084, 0x00000000);
 
 void MB_SetZBoundsFromPos(MobyInstance *moby, float z)
 {
@@ -1772,7 +1772,7 @@ int32_t MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int32_t maxPo
     return pointCount;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00270330);
+TEXT_PADDING(0x27BD0040, 0x00000000, 0x27BD01E0, 0x00000000);
 
 int32_t MB_updateJump(MobyInstance *moby, MobyJumpMotion *motion)
 {
@@ -1836,7 +1836,7 @@ int32_t MB_updateJump(MobyInstance *moby, MobyJumpMotion *motion)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002705A0);
+TEXT_PADDING(0x27BD0020, 0x00000000);
 
 float Lerp(float val0, float val1, float alpha)
 {
@@ -1845,7 +1845,7 @@ float Lerp(float val0, float val1, float alpha)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", Lerp_vec4);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00270650);
+TEXT_PADDING(0x27BD0020, 0x00000000);
 
 void GainDampLimit(float delta, float &speed, float gain, float damping, float limit)
 {
@@ -3287,7 +3287,7 @@ MobyInstance *MB_FindMobyByVarId(int32_t id)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00274798);
+TEXT_PADDING(0x27BD0070, 0x00000000);
 
 void MB_randOffset(Vec4 *vector, float range)
 {
@@ -3389,7 +3389,7 @@ void MB_RotateQuatAxisAngle(Vec4 *out, Vec4 *vector, Vec4 *axis, float angle)
     MB_QuatMultiply(out, vector, &rotation);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00274B70);
+TEXT_PADDING(0x27BD0080, 0x00000000);
 
 enum { DECOY_STATE_ACTIVE = 3, OCLASS_DECOY = 203, OCLASS_GOLD_DECOY = 1900, OCLASS_MORPH_O_RAY_CHICKEN = 270 };
 
@@ -4077,7 +4077,7 @@ void SetNtscPalTiming(int32_t pal)
     frameSeconds = 0.02f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276378);
+TEXT_PADDING(0x27BD01C0, 0x00000000);
 
 void MB_compressVector(Vec4 *vector, uint32_t *packed)
 {
@@ -4271,7 +4271,7 @@ uint32_t MB_SplineSegmentsReachable(int32_t spline, uint32_t targets, uint32_t f
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00276CB0);
+TEXT_PADDING(0x27BD0140, 0x00000000);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_CollideSplineWall);
 
@@ -4512,7 +4512,7 @@ void DeleteMotionBlur(MotionBlur *blur)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002777C0);
+TEXT_PADDING(0x27BD0030, 0x00000000, 0x27BD0040, 0x00000000, 0x27BD00C0, 0x00000000);
 
 void MB_TurnHeadJoint(MobyInstance *pMoby, HeadJointManipulator *head, int32_t jointIndex, float gain, float damping)
 {
@@ -4570,7 +4570,7 @@ void MB_SwingMotion(MobyInstance *moby, float *phase, float *direction, float am
     *direction = FastAddRots(*direction, directionStep);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00277B48);
+TEXT_PADDING(0x27BD0120, 0x00000000);
 
 void MB_SphericalToVector(Vec4 *out, float radius, float azimuth, float elevation)
 {
@@ -4685,7 +4685,7 @@ int32_t MB_HeroStandingOnMoby(MobyInstance *moby)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278010);
+TEXT_PADDING(0x27BD0080, 0x00000000, 0x27BD0040, 0x00000000);
 
 float MB_SampleByteGrid(Vec4 *position)
 {
@@ -4763,7 +4763,7 @@ void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScal
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_002783A0);
+TEXT_PADDING(0x27BD0040, 0x00000000);
 
 void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby)
 {
@@ -4860,7 +4860,7 @@ void MB_ToggleManipulator(MobyInstance *moby, int32_t animJoint, Manipulator *ma
         DetachManipulator(moby, manipulator);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278790);
+TEXT_PADDING(0xA480001C, 0x00000000, 0x27BD0120, 0x00000000);
 
 enum { BOLTS_SPAWN = 2 };
 
@@ -4933,7 +4933,7 @@ void MB_ToastMessageFmt(int32_t message, int32_t value, int32_t frames)
     ToastMsgTimer = frames;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00278AD0);
+TEXT_PADDING(0x27BD01D0, 0x00000000);
 
 enum { MOBY_DEBRIS_ACTIVE = 1 };
 
