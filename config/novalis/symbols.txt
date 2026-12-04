@@ -1360,7 +1360,7 @@ Menu_SetClipRect__FP14MenuClipWidget = 0x00295338; // type:func size:0x38
 PlanetSelect_Update__FP10MenuScreen = 0x00295370; // type:func size:0xDC
 MessageBox_OnEnter__FP16MessageBoxWidget = 0x00295450; // type:func size:0x3C
 MessageBox_OnExit__FP16MessageBoxWidget = 0x00295490; // type:func size:0x30
-MessageBox_Draw = 0x00295558; // type:func size:0x1D4
+MessageBox_Draw__FP10MenuScreen = 0x00295558; // type:func size:0x1D4
 MenuCycle30_Update__FP17MenuCycle30Widget = 0x00295770; // type:func size:0xE4
 MenuCycle12_Update__FP17MenuCycle12Widget = 0x00295858; // type:func size:0x108
 MenuIconText_Draw = 0x00295960; // type:func size:0x198
@@ -2857,3 +2857,5 @@ ShipSparkPositions = 0x001BE0E0; // size:0x120
 GlowQuadPositions = 0x001B08F0; // size:0x40
 
 QuaternionNextAxes = 0x00160090; // size:0xC
+
+MenuErrorText = 0x001603A8; // type:char size:0x8

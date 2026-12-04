@@ -2279,7 +2279,43 @@ int32_t MessageBox_OnExit(MessageBoxWidget *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002954C0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MessageBox_Draw);
+int32_t MessageBox_Draw(MenuScreen *menu)
+{
+    char *text;
+    int32_t promptVariant;
+
+    VU1_addGSregister(GS_REG_ALPHA_1, MAP_ALPHA_BLEND);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(4) | GS_TEST_ZTST_ALWAYS);
+    FlipAndExploreTimersVU1(0);
+    text = MenuErrorText;
+    promptVariant = PauseMenu.savePromptVariant;
+    switch (promptVariant) {
+    case SAVE_PROMPT_OVERWRITE:
+    case SAVE_PROMPT_OVERWRITE_EXISTING:
+    case SAVE_PROMPT_OVERWRITE_OTHER:
+        text = msg_string(HELP_STR_A_RATCHET_AND_CLANK_0x4FB3);
+        break;
+    case SAVE_PROMPT_SAVING:
+        text = msg_string(HELP_STR_SAVING_DATAPLEASE_DO_NOT_0x4FB5);
+        break;
+    }
+
+    FontWindow window = {1, menu->height + 1, 1, menu->width + 1, menu->width >> 1, 5, 0, 0, 16, FONT_WINDOW_CENTER_X | FONT_WINDOW_MEASURE_ONLY};
+    FontPrintWindowSmall(&window, 0x80000000UL, text, -1);
+    window.text_y = (menu->height - window.max_height) >> 1;
+    window.flags ^= FONT_WINDOW_MEASURE_ONLY;
+    FontPrintWindowSmall(&window, 0x80000000UL, text, -1);
+    window.win_top--;
+    window.win_bot--;
+    window.win_left--;
+    window.win_right--;
+    window.text_x--;
+    window.text_y--;
+    FontPrintWindowSmall(&window, 0x80FFA888UL, text, -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295730);
 

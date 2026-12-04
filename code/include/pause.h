@@ -254,7 +254,7 @@ struct PauseMenuState {
     uint8_t pendingBuffer;
     int32_t streamedAnimationBase;      // 0x0CC: first animation that comes from the streamed archive
     MenuPage *previousPage;         // 0x0D0
-    char unk_0D4[4];
+    int32_t savePromptVariant; // 0x0D4
     int32_t goodiesPageShown;           // 0x0D8: the goodies backdrop is drawn
     char unk_0DC[4];
     char *saveSlot;                 // 0x0E0: the game block restored from
@@ -724,5 +724,15 @@ enum { MENU_UI_SOUND_FLAGS = 0x11 };
 int32_t CameraSettings_Update(MenuScreen *menu);
 
 int32_t PlanetInfo_Draw(MenuScreen *menu);
+
+enum SavePromptVariant {
+    SAVE_PROMPT_OVERWRITE = 0,
+    SAVE_PROMPT_OVERWRITE_EXISTING = 1,
+    SAVE_PROMPT_OVERWRITE_OTHER = 2,
+    SAVE_PROMPT_SAVING = 3
+};
+
+extern char MenuErrorText[];
+int32_t MessageBox_Draw(MenuScreen *menu);
 
 #endif
