@@ -117,6 +117,7 @@ struct HudSelectorSlot {
 
 // UpdateQuickSelect's selectorState: the phase is in the top byte.
 enum {
+    HUD_SELECTOR_SLOT_UNINITIALIZED = -2,
     HUD_SELECTOR_PHASE_SHIFT = 24,
     HUD_SELECTOR_PHASE_IDLE = 0,
     HUD_SELECTOR_PHASE_ACTIVE = 1,
@@ -132,6 +133,9 @@ extern int32_t HudSelectorSavedFrame;
 extern int32_t HudSelectorSavedState;
 extern int32_t HudSelectorSavedSlot;
 extern HudSelectorSlot **HudSelectorTables;
+extern HudSelectorSlot QuickSelectSlots[];
+extern HudSelectorSlot QuickSelectAlternateSlots[];
+extern HudSelectorSlot *QuickSelectSlotTables[4];
 // The slots the d-pad starts from when nothing is highlighted yet.
 struct HudSelectorDefaults {
     int32_t left;

@@ -688,7 +688,7 @@ GetHelpLen__FPc = 0x0024CDB0; // type:func size:0x80
 Hud_GetTexIndex__FP8HudEntry = 0x0024CE30; // type:func size:0x1C
 Moby849Hud_Update__FP8HudEntry = 0x0024CE50; // type:func size:0x84
 Draw_Moby849Meter = 0x0024CED8; // type:func size:0x2A8
-QuickSelectHud_Init = 0x0024D180; // type:func size:0xB8
+QuickSelectHud_Init__FP8HudEntry = 0x0024D180; // type:func size:0xB8
 UpdateQuickSelect__FP8HudEntry = 0x0024D238; // type:func size:0x6FC
 Draw_QuickSelectHud__FP8HudEntry = 0x0024D938; // type:func size:0x870
 HudEntry_DrawIcon__FP8HudEntry = 0x0024E238; // type:func size:0x1E0
@@ -2862,3 +2862,6 @@ MenuErrorText = 0x001603A8; // type:char size:0x8
 
 MenuCycleLeftGlyph = 0x001603B0; // size:0x8
 MenuCycleRightGlyph = 0x001603B8; // size:0x8
+
+QuickSelectSlots = 0x0017DF40; // size:0xE0
+QuickSelectAlternateSlots = 0x0017E020; // size:0xE0

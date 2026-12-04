@@ -28,9 +28,9 @@ int32_t HudMobyBank = 0;
 
 int32_t HudSelectorMode = 0;
 
-int32_t HudSdata15F730[8] __attribute__((section(".sdata"))) = {
-    0x00000000, 0x00000000, 0x0017DF40, 0x00000000, 0x0017E020, 0x00000000, 0x2E647568, 0x00707063
-};
+int32_t HudSdata15F730[2] __attribute__((section(".sdata"))) = {0, 0};
+HudSelectorSlot *QuickSelectSlotTables[4] = {QuickSelectSlots, 0, QuickSelectAlternateSlots, 0};
+char HudSourceName[8] = "hud.cpp";
 float OxygenBubbleSizeLarge = 6.0f;
 float OxygenBubbleSizeMedium = 4.5f;
 float OxygenBubbleSizeSmall = 3.0f;
@@ -875,7 +875,33 @@ void Moby849Hud_Update(HudEntry *entry)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", Draw_Moby849Meter);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hud", QuickSelectHud_Init);
+void QuickSelectHud_Init(HudEntry *entry)
+{
+    HudSelectorSlot *slot;
+    int32_t *item;
+    GadgetModelEntry *gadgets;
+
+    HudSelectorSlotCount = 8;
+    HudSelectorTables = QuickSelectSlotTables;
+    entry->offsetX = 0;
+    entry->offsetY = 0;
+    entry->width = QuickSelectWidth;
+    entry->height = QuickSelectHeight;
+    entry->selectedSlot = HUD_SELECTOR_SLOT_UNINITIALIZED;
+    entry->selectorState = FastScaleRoundInt(30);
+    entry->fadeState = 0;
+    HudSelectorMode = 0;
+    slot = QuickSelectSlots;
+    gadgets = Gadgets;
+    item = QuickSelectItems;
+    for (int32_t remaining = 7; remaining >= 0; remaining--) {
+        slot->command = *item;
+        slot->icon = gadgets[*item].icon;
+        item++;
+        slot++;
+    }
+}
+
 
 void UpdateQuickSelect(HudEntry *entry)
 {
