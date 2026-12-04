@@ -1983,7 +1983,21 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_PathMoveDis
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_0027292C);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_DistIgnoreSmallZ);
+float MB_DistIgnoreSmallZ(Vec4 *start, Vec4 *end, float heightTolerance)
+{
+    Vec4 startPosition;
+    Vec4 endPosition;
+
+    CopyVec4(&startPosition, start);
+    CopyVec4(&endPosition, end);
+    start = &startPosition;
+    end = &endPosition;
+    if (heightTolerance > 0.0f && FastAbsF(startPosition.z - end->z) < heightTolerance)
+        return FastVec3DistLen(start, end);
+
+    return FastVec3Dist(start, end);
+}
+
 
 float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end)
 {
