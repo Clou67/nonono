@@ -776,4 +776,10 @@ int32_t MapMenu_DrawOptions(MenuScreen *menu);
 enum { MENU_OPTIONS_SHOW_EMPTY = 1 };
 int32_t ConfirmDialog_Draw(MenuScreen *menu);
 
+extern char MenuAmmoCountFormat[];
+extern char MenuAmmoThousandsFormat[];
+extern char MenuAmmoCapacityFormat[];
+extern char MenuAmmoCapacityThousandsFormat[];
+int32_t ItemInfo_DrawCost(MenuClipWidget *widget);
+
 #endif

@@ -35,6 +35,8 @@
 #include "freeze.h"
 #include "galaxymap.h"
 
+enum { MAP_ALPHA_BLEND = 0x44, MAP_DRAW_RESULT = 8 };
+
 void LoadHudSeqs(void)
 {
     uint8_t *source = MemSlots.vu1_chain[1];
@@ -1730,10 +1732,57 @@ void GoldBolt_SpinMobyUpdate(MobyInstance *moby)
     moby->rotation.x = FastAddRots(moby->rotation.x, 0.02f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ItemInfo_DrawCost);
+int32_t ItemInfo_DrawCost(MenuClipWidget *widget)
+{
+    char ammoText[0x50];
+    FontWindow window;
+    int16_t cellId;
+    int32_t item;
+    int32_t ammo;
+    int32_t capacity;
+    VendorPrice *price;
+    MenuScreen *grid;
+    char *textEnd;
+
+    grid = PauseMenu.current->focus;
+    cellId = grid->data.grid.cells[grid->data.grid.selectedCell].itemId;
+    item = cellId;
+    if (UnlockableItems[item] == 0)
+        return 0;
+
+    ammo = WeaponAmmo[item];
+    price = &VendorPrices[item];
+    capacity = price->maxAmmo;
+    VU1_addGSregister(GS_REG_ALPHA_1, MAP_ALPHA_BLEND);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL);
+    if (price->ammoPrice == 0)
+        sprintf(ammoText, msg_string(HELP_STR_NO_AMMO));
+
+    else {
+        if (ammo < 1000)
+            textEnd = ammoText + sprintf(ammoText, MenuAmmoCountFormat, ammo);
+
+        else
+            textEnd = ammoText + sprintf(ammoText, MenuAmmoThousandsFormat, ammo / 1000, ammo % 1000);
+
+        if (capacity < 1000)
+            sprintf(textEnd, MenuAmmoCapacityFormat, capacity);
+
+        else
+            sprintf(textEnd, MenuAmmoCapacityThousandsFormat, capacity / 1000, capacity % 1000);
+    }
+
+    FlipAndExploreTimersVU1(0);
+    Menu_InitSpriteRect(&window, widget);
+    window.line_spacing = 16;
+    window.flags = FONT_WINDOW_CENTER_X | FONT_WINDOW_CENTER_Y;
+    FontPrintWindowMedium(&window, 0x80FFA888UL, ammoText, -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 void DrawMapFrame(void);
-enum { MAP_ALPHA_BLEND = 0x44, MAP_DRAW_RESULT = 8 };
 
 int32_t MapPage_Draw(void)
 {
