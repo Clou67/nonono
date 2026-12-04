@@ -119,12 +119,13 @@ struct MenuChoice {
 struct MenuOption {
     int32_t label;
     uint8_t *flag;
-    uint8_t unk_08[8];
+    int32_t enabledText;
+    int32_t disabledText;
     uint32_t flags;
 };
 
 struct MenuOptionListData {
-    uint8_t unk_00[4];
+    uint32_t flags;
     MenuOption *list;
     int32_t selection;
     int32_t fadeTimer;
@@ -771,5 +772,8 @@ void LoadHudSeqs(void);
 int32_t ConfirmDialog_Update(MenuScreen *menu);
 
 int32_t MapMenu_DrawOptions(MenuScreen *menu);
+
+enum { MENU_OPTIONS_SHOW_EMPTY = 1 };
+int32_t ConfirmDialog_Draw(MenuScreen *menu);
 
 #endif

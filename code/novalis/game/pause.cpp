@@ -2235,7 +2235,59 @@ int32_t ConfirmDialog_Update(MenuScreen *menu)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ConfirmDialog_Draw);
+int32_t ConfirmDialog_Draw(MenuScreen *menu)
+{
+    FontWindow textWindow;
+    FontWindow initialWindow;
+    MenuOption *option;
+    int32_t entryCount;
+    int32_t entryIndex;
+    int32_t textY;
+    int32_t lineSpacing;
+    int32_t color;
+    int32_t enabled;
+
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(4) | GS_TEST_ZTST_ALWAYS);
+    FlipAndExploreTimersVU1(0);
+    if ((menu->data.options.flags & MENU_OPTIONS_SHOW_EMPTY) && menu->data.options.list->label == 0) {
+        memset(&initialWindow, 0, sizeof(initialWindow));
+        initialWindow.win_bot = menu->height + 1;
+        initialWindow.win_right = menu->width + 1;
+        initialWindow.text_x = menu->width >> 1;
+        initialWindow.win_top = 1;
+        initialWindow.win_left = 1;
+        initialWindow.text_y = menu->height / 3;
+        initialWindow.line_spacing = 16;
+        initialWindow.flags = FONT_WINDOW_CENTER_X;
+
+        textWindow = initialWindow;
+        FontPrintWindowMedium(&textWindow, 0x80FFA888UL, msg_string(HELP_STR_NO_CHEATS_ACTIVATED), -1);
+    }
+
+    entryCount = 0;
+    while (menu->data.options.list[entryCount].label != 0)
+        entryCount++;
+    lineSpacing = menu->height / (entryCount + 1);
+    textY = menu->height / (entryCount + 1) - 8;
+    entryIndex = 0;
+    if (menu->data.options.list[0].label != 0) {
+        do {
+            option = &menu->data.options.list[entryIndex];
+            color = entryIndex == menu->data.options.selection ? 0x8020FFFF : 0x80FFA888UL;
+            enabled = 0;
+            if (option->flag != 0)
+                enabled = *option->flag;
+            FontPrintMediumLeft(0xC, textY, color, msg_string(option->label), -1);
+            FontPrintMediumRight(menu->width - 0xC, textY, 0x80FFA888UL, msg_string(enabled ? option->enabledText : option->disabledText), -1);
+            textY += lineSpacing;
+            entryIndex++;
+        } while (menu->data.options.list[entryIndex].label != 0);
+    }
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 int32_t CameraSettings_Update(MenuScreen *menu)
 {
