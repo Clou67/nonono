@@ -1832,7 +1832,7 @@ int32_t MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int32_t maxPo
 
 TEXT_PADDING(0x27BD0040, 0x00000000, 0x27BD01E0, 0x00000000);
 
-int32_t MB_updateJump(MobyInstance *pMoby, MobyJumpMotion *pJD)
+int32_t MB_updateJump(MobyInstance *pMoby, jumpVars *pJD)
 {
     enum {
         CHECK_ARC_ENTRY_GATES = 0, INTEGRATE_ARC_MOTION = 1, DESCEND_TO_GROUND = 2, WAIT_AFTER_GROUND_CLAMP = 3
@@ -1846,33 +1846,33 @@ int32_t MB_updateJump(MobyInstance *pMoby, MobyJumpMotion *pJD)
 
     switch (pJD->state) {
     case CHECK_ARC_ENTRY_GATES:
-        if (pMoby->updateId != pJD->startAnimation)
+        if (pMoby->updateId != pJD->sAnim)
             break;
 
-        if (MobyMayaFrame(pMoby) <= pJD->startFrame)
+        if (MobyMayaFrame(pMoby) <= pJD->launchFrame)
             break;
         if (pMoby->animationFlags & MOBY_ANIMATION_ENDED) {
-            MB_SetAnimation(pMoby, pJD->jumpAnimation, 0, 10);
+            MB_SetAnimation(pMoby, pJD->cAnim, 0, 10);
             pJD->state = INTEGRATE_ARC_MOTION;
         }
     case INTEGRATE_ARC_MOTION:
-        OrganicDeltAngSpeed(pMoby, &pJD->turnSpeed, pJD->heading, pJD->turnGain, pJD->turnDamping, pJD->turnLimit);
-        displacement.x = FastAngleSinF(pJD->heading) * pJD->horizontalSpeed;
-        displacement.y = FastAngleCosF(pJD->heading) * pJD->horizontalSpeed;
-        displacement.z = pJD->verticalSpeed;
+        OrganicDeltAngSpeed(pMoby, &pJD->turnSpeed, pJD->ang, pJD->turnGain, pJD->turnDamp, pJD->turnLimit);
+        displacement.x = FastAngleSinF(pJD->ang) * pJD->xyVel;
+        displacement.y = FastAngleCosF(pJD->ang) * pJD->xyVel;
+        displacement.z = pJD->zVel;
         FastVec3Add(&pMoby->pos, &pMoby->pos, &displacement);
-        pJD->verticalSpeed -= pJD->gravity;
-        if (pJD->verticalSpeed < 0.0f) {
-            predictionTime = FastScaleBySpeed(pJD->landingFrames + pJD->landingFrames + 10.0f);
-            if (pMoby->pos.z <= pJD->landingHeight - (pJD->verticalSpeed * predictionTime - pJD->gravity * 0.5f * predictionTime * predictionTime)) {
-                MB_SetAnimation(pMoby, pJD->landAnimation, 0, 10);
+        pJD->zVel -= pJD->grav;
+        if (pJD->zVel < 0.0f) {
+            predictionTime = FastScaleBySpeed(pJD->landFrame + pJD->landFrame + 10.0f);
+            if (pMoby->pos.z <= pJD->target.z - (pJD->zVel * predictionTime - pJD->grav * 0.5f * predictionTime * predictionTime)) {
+                MB_SetAnimation(pMoby, pJD->eAnim, 0, 10);
                 pJD->state = DESCEND_TO_GROUND;
             }
         }
         break;
     case DESCEND_TO_GROUND:
-        pMoby->pos.z += pJD->verticalSpeed;
-        pJD->verticalSpeed -= pJD->gravity;
+        pMoby->pos.z += pJD->zVel;
+        pJD->zVel -= pJD->grav;
         groundHeight = MB_CollLineDown(&pMoby->pos, 0.5f, 0);
         if (pMoby->pos.z <= groundHeight) {
             pMoby->pos.z = groundHeight;
@@ -1880,8 +1880,8 @@ int32_t MB_updateJump(MobyInstance *pMoby, MobyJumpMotion *pJD)
         }
 
         else {
-            displacement.x = FastAngleSinF(pJD->heading) * pJD->horizontalSpeed;
-            displacement.y = FastAngleCosF(pJD->heading) * pJD->horizontalSpeed;
+            displacement.x = FastAngleSinF(pJD->ang) * pJD->xyVel;
+            displacement.y = FastAngleCosF(pJD->ang) * pJD->xyVel;
             displacement.z = 0.0f;
             FastVec3Add(&pMoby->pos, &pMoby->pos, &displacement);
         }

@@ -562,28 +562,26 @@ int32_t MB_getTarget(MobyInstance *sourceMoby, MobyTargetInfo *target, float max
 
 int32_t MB_getTargetInArea(MobyInstance *sourceMoby, MobyTargetInfo *target, float maxDistance, int32_t *exclusions, int32_t exclusionCount, Vec4 *vertices, int32_t vertexCount);
 
-struct MobyJumpMotion {
-    char unk00[8];
-    float landingHeight; // 0x08
-    char unk0C[4];
-    float verticalSpeed; // 0x10
-    float horizontalSpeed;
-    float heading;
-    float gravity;
-    char unk20[4];
-    float startFrame; // 0x24
-    float landingFrames;
-    uint8_t startAnimation;
-    uint8_t jumpAnimation;
-    uint8_t landAnimation;
+struct jumpVars {
+    Vec4 target; // target.z is the landing height
+    float zVel;
+    float xyVel;
+    float ang;
+    float grav;
+    float limit;
+    float launchFrame;
+    float landFrame;
+    uint8_t sAnim;
+    uint8_t cAnim;
+    uint8_t eAnim;
     uint8_t state;
     float turnSpeed;
     float turnGain;
-    float turnDamping;
+    float turnDamp;
     float turnLimit;
 };
 
-int32_t MB_updateJump(MobyInstance *pMoby, MobyJumpMotion *pJD);
+int32_t MB_updateJump(MobyInstance *pMoby, jumpVars *pJD);
 
 int32_t CollMobySphere(Vec4 *center, float radius, int32_t flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 int32_t DamageSphereAtPos(MobyInstance *pMoby, Vec4 *pos, int32_t damageType, float radius, float damageHp, float momentumScale, int32_t damageClass, int32_t damageStrength, int32_t collFlags);
