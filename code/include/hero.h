@@ -1226,4 +1226,6 @@ void Hero_SurfBob(void);
 
 void Hero_SpawnWaterSplash(int32_t puffCount, int32_t debrisCount, int32_t flash);
 
+void MetalDetectorUpdate_Unused(void);
+
 #endif

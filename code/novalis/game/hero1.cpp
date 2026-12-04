@@ -161,7 +161,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", hero_SetEyeManipu
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGlowAndBlink);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", MetalDetectorUpdate_Unused);
+void MetalDetectorUpdate_Unused(void)
+{
+    if (UnlockableItems[GADGET_METAL_DETECTOR] == 0) {
+        Hero.metalDetectorSpotIsClose = 0;
+        return;
+    }
+
+    if (Hero.metalDetectorTargetDistance < 20.0f && Hero.metalDetectorTarget != 0)
+        Hero.metalDetectorSpotIsClose = 1;
+
+    else
+        Hero.metalDetectorSpotIsClose = 0;
+
+    Hero.metalDetectorTargetDistance = 100000.0f;
+    Hero.metalDetectorTarget = 0;
+
+    if (Hero.metalDetectorSpotIsClose != 0)
+        RegisterHUDCallback(7, 0x753A, HudEntry_InitCounter32, Hud_UpdateMetalDetector, Draw_MetalDetectorHud, &Hero.metalDetectorSpotIsClose, 1);
+}
+
 
 enum { OCLASS_MAGNEBOOTS = 0xAD };
 

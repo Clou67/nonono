@@ -872,3 +872,5 @@ Lerp_vec4__FP4Vec4N20f = 0x002705B8;
 CollDamageMobyDirect__FP12MobyInstanceG11COLL_DAM_IN = 0x0026E968;
 
 FastMinF__Fff = 0x00221138;
+
+Draw_MetalDetectorHud__FP8HudEntry = 0x0024EED8;
