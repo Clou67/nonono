@@ -3155,7 +3155,48 @@ int32_t MB_LineCrossesSpline(int32_t pathIndex, Vec4 *start, Vec4 *end)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineIntersect);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineCrossCheck);
+uint32_t MB_SplineCrossCheck(int32_t *ids, int32_t idCount, float radius, int32_t pathIndex, Vec4 *origin)
+{
+    MobyPath *path = Splines[pathIndex];
+    Vec4 side;
+    Vec4 left;
+    Vec4 right;
+    Vec4 upAxis;
+    uint32_t mask = 0;
+    int32_t nodeIndex;
+    int32_t idIndex;
+    int32_t hit;
+
+    for (nodeIndex = 0; nodeIndex < path->pointCount; nodeIndex++) {
+        hit = 0;
+        for (idIndex = 0; idIndex < idCount; idIndex++) {
+            if (radius != 0.0f) {
+                ClearVec4(&upAxis);
+                upAxis.z = 1.0f;
+                FastSubVec3(&side, origin, &path->points[nodeIndex]);
+                FastVec3Cross(&side, &side, &upAxis);
+                FastVec3Normalize(&side, &side, radius);
+                FastSubVec3(&left, origin, &side);
+                FastVec3Add(&right, origin, &side);
+                if (MB_LineCrossesSpline(ids[idIndex], &left, &path->points[nodeIndex]))
+                    hit = 1;
+
+                else if (MB_LineCrossesSpline(ids[idIndex], &right, &path->points[nodeIndex]))
+                    hit = 1;
+            }
+
+            else if (MB_LineCrossesSpline(ids[idIndex], origin, &path->points[nodeIndex]))
+                hit = 1;
+            if (hit)
+                break;
+        }
+        if (!hit)
+            mask |= 1U << nodeIndex;
+    }
+
+    return mask;
+}
+
 
 enum { SPLINE_MASK_BITS = 32 };
 extern MobyPath *Splines[];
