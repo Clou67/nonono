@@ -4309,7 +4309,58 @@ int32_t MB_LineCrossesSpline(int32_t pathIndex, Vec4 *start, Vec4 *end)
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_SplineIntersect);
+int32_t MB_SplineIntersect(int32_t pathIndex, Vec4 *start, Vec4 *end, Vec4 *out)
+{
+    Mtx3 basis;
+    Vec4 previousPoint;
+    Vec4 currentPoint;
+    Vec4 *previous;
+    Vec4 *current;
+    MobyPath **pathSlot;
+    int32_t found = 0;
+    int32_t index = 1;
+    float zero;
+    float best;
+
+    FastSubVec3(&basis.v0, end, start);
+    basis.v0.z = 0.0f;
+    FastVec3Normalize(&basis.v0, &basis.v0, 1.0f / FastVec3Length2(&basis.v0));
+    FastVecZero(&basis.v1);
+    basis.v1.x = basis.v0.y;
+    basis.v1.y = -basis.v0.x;
+    FastVecZero(&basis.v2);
+    pathSlot = &Splines[pathIndex];
+    basis.v2.z = 1.0f;
+    best = 1.0f;
+    FastSubVec3(&previousPoint, &(*pathSlot)->points[0], start);
+    FastVecMtx3Mult(&previousPoint, &previousPoint, &basis);
+    current = &currentPoint;
+    previous = &previousPoint;
+    if (index < (*pathSlot)->pointCount) {
+        zero = 0.0f;
+        do {
+            FastSubVec3(current, &(*pathSlot)->points[index], start);
+            FastVecMtx3Mult(current, current, &basis);
+            if (previousPoint.w != zero || currentPoint.w != zero) {
+                if (currentPoint.y * previousPoint.y < 0.0f) {
+                    float crossing = (previousPoint.x - currentPoint.x) / (previousPoint.y - currentPoint.y) * -currentPoint.y + currentPoint.x;
+                    if (crossing > 0.0f && crossing < best) {
+                        best = crossing;
+                        found = 1;
+                        CopyVec4Inline(previous, current);
+                        goto nextPoint;
+                    }
+                }
+            }
+            CopyVec4Inline(previous, current);
+        nextPoint:
+            index++;
+        } while (index < (*pathSlot)->pointCount);
+    }
+    FastVecLerp(out, start, end, best);
+    return found;
+}
+
 
 uint32_t MB_SplineCrossCheck(int32_t *ids, int32_t idCount, float radius, int32_t pathIndex, Vec4 *origin)
 {

@@ -622,7 +622,6 @@ Space_DrawHelper__Fi = 0x002A3310;
 MB_compressVector__FP4Vec4PUi = 0x00276380;
 MB_decompressVector__FP4Vec4PUi = 0x002764A8;
 
-MB_SplineIntersect__FiP4Vec4N21 = 0x00276820;
 SpawnBoltByValue__FP12MobyInstanceP4Vec4T1iii = 0x002BCDB8;
 FastVecDivScalar__FP4Vec4T0f = 0x00221288;
 ScaleJointPosition__FP4Vec4T0f = 0x001251E8;
