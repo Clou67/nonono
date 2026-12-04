@@ -791,23 +791,23 @@ extern MobyInstance *MobyInstances;
 void SetGroupExternalTrigger(int32_t group, int32_t val)
 {
     if (MobyGroupEntries[group]) {
-        int16_t *entry = MobyGroupEntries[group];
+        int16_t *pGroup = MobyGroupEntries[group];
         do {
-            int32_t mobyIndex = *entry & MOBY_GROUP_INDEX_MASK;
+            int32_t mobyIndex = *pGroup & MOBY_GROUP_INDEX_MASK;
             MobyInstances[mobyIndex].command = val;
-        } while (*entry++ >= 0);
+        } while (*pGroup++ >= 0);
     }
 }
 
 void GroupGoto(int32_t group, int32_t newState)
 {
     if (MobyGroupEntries[group]) {
-        int16_t *entry = MobyGroupEntries[group];
+        int16_t *pGroup = MobyGroupEntries[group];
         do {
-            int32_t mobyIndex = *entry & MOBY_GROUP_INDEX_MASK;
+            int32_t mobyIndex = *pGroup & MOBY_GROUP_INDEX_MASK;
             if ((int8_t)MobyInstances[mobyIndex].state >= 0)
                 MobyInstances[mobyIndex].state = newState;
-        } while (*entry++ >= 0);
+        } while (*pGroup++ >= 0);
     }
 }
 
@@ -2181,8 +2181,8 @@ void CalculateBounce(Vec4 *newvel, Vec4 *vel, Vec4 *norm, float bounce)
     Vec4 unitAxis;
 
     FastVec3Normalize(&unitAxis, norm, 1.0f);
-    float scale = FastVec3Dot(&unitAxis, vel) * bounce;
-    FastVec3Scale(&component, &unitAxis, scale);
+    float dp = FastVec3Dot(&unitAxis, vel) * bounce;
+    FastVec3Scale(&component, &unitAxis, dp);
     FastSubVec3(newvel, vel, &component);
 }
 
@@ -3183,14 +3183,14 @@ void MB_Explode(MobyInstance *pMoby, void *vel, Vec4 *pos, float coll_radius, fl
         for (i = 0; i < num_spawn; i++) {
             ExplosionColorPalette beginColor;
             ExplosionColorPalette endColor;
-            float speed;
-            speed = MB_randRange(8.0f, 10.0f) * frameTime;
+            float explosion_speed;
+            explosion_speed = MB_randRange(8.0f, 10.0f) * frameTime;
             beginColor = ExplosionStartColors;
             endColor = ExplosionEndColors;
-            speed = speed - cam_speed_mod * frameTime;
-            speed = speed * scale;
-            SpawnPart_011(pos, &expVel, ReorderRGB(beginColor.colors[MB_rand(6)], reorderRGB), ReorderRGB(endColor.colors[MB_rand(6)], reorderRGB), scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, MB_randRangeInt(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x2D)) - reduce * 5, 0, 0, speed);
-            SpawnPart_011(pos, &expVel, 0x7FFFFFFF, 0xFFFFFF, scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(5), FastScaleRoundInt(0xA)) - reduce * 2, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, 0, 0, speed * 0.5f);
+            explosion_speed = explosion_speed - cam_speed_mod * frameTime;
+            explosion_speed = explosion_speed * scale;
+            SpawnPart_011(pos, &expVel, ReorderRGB(beginColor.colors[MB_rand(6)], reorderRGB), ReorderRGB(endColor.colors[MB_rand(6)], reorderRGB), scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, MB_randRangeInt(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x2D)) - reduce * 5, 0, 0, explosion_speed);
+            SpawnPart_011(pos, &expVel, 0x7FFFFFFF, 0xFFFFFF, scale * 400000.0f, MB_randRangeInt(FastScaleRoundInt(5), FastScaleRoundInt(0xA)) - reduce * 2, MB_randRangeInt(FastScaleRoundInt(0xF), FastScaleRoundInt(0x14)) - reduce * 3, 0, 0, explosion_speed * 0.5f);
         }
     }
     {
@@ -3200,17 +3200,17 @@ void MB_Explode(MobyInstance *pMoby, void *vel, Vec4 *pos, float coll_radius, fl
             ExplosionColorPalette endColor = ExplosionEndColors;
             Vec4 smokeVelocity;
             Vec4 rndVel;
-            int32_t beginRGBA;
-            int32_t endRGBA;
+            int32_t bcolor;
+            int32_t ecolor;
             ClearVec4(&rndVel);
             rndVel.x = MB_randRange(-1.0f, 1.0f);
             rndVel.y = MB_randRange(-1.0f, 1.0f);
             rndVel.z = MB_randRange(-1.0f, 1.0f);
             CopyVec4(&smokeVelocity, &rndVel);
             FastVec3Normalize(&smokeVelocity, &smokeVelocity, scale * (MB_randRange(0.0f, 3.0f) * frameTime));
-            beginRGBA = ReorderRGB(beginColor.colors[MB_rand(6)], reorderRGB);
-            endRGBA = ReorderRGB(endColor.colors[MB_rand(6)], reorderRGB);
-            SpawnPart_008(pos, &smokeVelocity, beginRGBA, endRGBA, MB_randRangeInt(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x2D)) - reduce * 5, 200000.0f);
+            bcolor = ReorderRGB(beginColor.colors[MB_rand(6)], reorderRGB);
+            ecolor = ReorderRGB(endColor.colors[MB_rand(6)], reorderRGB);
+            SpawnPart_008(pos, &smokeVelocity, bcolor, ecolor, MB_randRangeInt(FastScaleRoundInt(0x1E), FastScaleRoundInt(0x2D)) - reduce * 5, 200000.0f);
         }
     }
 
