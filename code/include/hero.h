@@ -1246,7 +1246,7 @@ void Hero_BuildPoseFromJoints(int32_t *joints, MobySeqFrame *frame, MobyClass *m
 
 void Hero_SnapMobyToBonePose(MobyInstance *sourceMoby, MobyInstance *destinationMoby);
 
-void Hero_Turn3D_XYZ(Vec4 *up, Mtx4 *matrix, float pitchRate, float rollRate, float yaw, int32_t mode);
+void Hero_Turn3D_XYZ(Vec4 *up, Mtx4 *matrix, float gain, float damping, float limit, Vec4 *rotation);
 void Hero_AlignToGravityInAir(void);
 
 void Hero_SubGravity(Vec4 *out, Vec4 *in, float amount);

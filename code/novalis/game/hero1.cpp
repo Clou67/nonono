@@ -3568,7 +3568,70 @@ void Hero_AlignToVec(Vec4 *direction, Vec4 *out)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00236090);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_Turn3D_XYZ);
+void Hero_Turn3D_XYZ(Vec4 *referenceVector, Mtx4 *matrix, float gain, float damping, float limit, Vec4 *rotation)
+{
+    Mtx4 pitchMatrix;
+    Mtx4 rollMatrix;
+    Vec4 rotationAngles;
+    Vec4 axis;
+    float smoothedPitch;
+    float dot, pitch, yaw, roll;
+    smoothedPitch = 0.0f;
+    CopyVec4(&matrix->v0, &Hero.mtx.v0);
+    CopyVec4(&matrix->v1, &Hero.mtx.v1);
+    CopyVec4(&matrix->v2, &Hero.mtx.v2);
+    CopyVec4(&matrix->v3, &Hero.mtx.v3);
+    dot = FastVec3Dot(referenceVector, &matrix->v2);
+    pitch = FastArcTan(dot, FastFSqrt(1.0f - dot * dot));
+    FastVec3Cross(&axis, referenceVector, &matrix->v2);
+    if (axis.z < 0.99f) {
+        roll = FastArcTan(axis.x, axis.y);
+        rotationAngles.x = 0.0f;
+        rotationAngles.y = 0.0f;
+        rotationAngles.z = -roll;
+        FastEulerToMtx2(&rollMatrix, &rotationAngles);
+        FastMtxTransform(matrix, &rollMatrix, matrix);
+        FastTransformVec4(&axis, &axis, &rollMatrix);
+        yaw = FastArcTan(axis.z, axis.x);
+        rotationAngles.x = 0.0f;
+        rotationAngles.z = 0.0f;
+        rotationAngles.y = -yaw;
+        FastEulerToMtx2(&pitchMatrix, &rotationAngles);
+        FastMtxTransform(matrix, &pitchMatrix, matrix);
+        FastTransformVec4(&axis, &axis, &pitchMatrix);
+    }
+
+    else {
+        roll = 0.0f;
+        yaw = roll;
+    }
+    if (rotation) {
+        rotationAngles.z = pitch;
+        rotationAngles.x = 0.0f;
+    }
+
+    else {
+        AccelDeltAng(smoothedPitch, pitch, Hero.tiltSpeedY, gain, damping, limit, 0);
+        rotationAngles.x = 0.0f;
+        rotationAngles.z = smoothedPitch;
+    }
+    rotationAngles.y = 0.0f;
+    FastEulerToMtx2(&rollMatrix, &rotationAngles);
+    FastMtxTransform(matrix, &rollMatrix, matrix);
+    rotationAngles.y = yaw;
+    rotationAngles.z = 0.0f;
+    FastEulerToMtx2(&pitchMatrix, &rotationAngles);
+    FastMtxTransform(matrix, &pitchMatrix, matrix);
+    rotationAngles.z = roll;
+    rotationAngles.y = 0.0f;
+    FastEulerToMtx2(&rollMatrix, &rotationAngles);
+    FastMtxTransform(matrix, &rollMatrix, matrix);
+    if (rotation)
+        MB_GetOrientationMtx(matrix, rotation);
+    else
+        MB_GetOrientationMtx(matrix, &Hero.rotation);
+}
+
 
 void Hero_AlignToGravityInAir(void)
 {
