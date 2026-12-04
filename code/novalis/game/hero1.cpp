@@ -2690,7 +2690,7 @@ void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle)
     DecomposeMtx4ToAng(&orientation, &Hero.rotation);
 }
 
-float AccelDeltAng(float &angle, float target, float &speed, float gain, float damping, float limit, int32_t direction);
+float AccelDeltAng(float &val, float target, float &speed, float gain, float damp, float limit, int32_t turnDir);
 
 void Hero_Turn3D(float gain, float damping, float limit, int32_t direction)
 {
@@ -3883,7 +3883,7 @@ void Hero_UpdateWeaponReadyAnim(int32_t previous, int32_t current);
 void Hero_ScaleMotion(float scale);
 void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit);
 void Hero_SetNextAnimFrame(int32_t animation, int32_t frame);
-void AddMotionBlurElem(MotionBlur *blur, int32_t alpha, int32_t delay);
+void AddMotionBlurElem(MotionBlur *blur, int32_t alpha, int32_t stepsBehindTarget);
 void Hero_ToHeroRelative(Vec4 *out, Vec4 *in, float z);
 float Hero_RelativeXYLength(float *vector);
 MobyInstance *Hero_HandGadgetID(int32_t slot);
@@ -3948,7 +3948,7 @@ int32_t CollMobySphere(float radius, Vec4 *center, int32_t flags, MobyInstance *
 void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
 int32_t SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
 void *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale);
-void UpdateMotionBlur(MotionBlur *blur, int32_t count);
+void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout);
 
 
 

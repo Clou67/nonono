@@ -108,11 +108,11 @@ void CreateMotionBlur(MobyInstance *pMoby, MotionBlur *blur);
 void DeleteMotionBlur(MotionBlur *blur);
 void MB_SetVarsFromEnvSample(MobyInstance *moby);
 void SetMobyLightFromBlender(MobyInstance *moby);
-void MB_QueueMiscMessage(int32_t message, int32_t time);
+void MB_QueueMiscMessage(int32_t msg_tag, int32_t vblanks);
 void MB_EnemyBigHeadCheat(MobyInstance *pMoby, int32_t joint, Manipulator *manip, float scale);
 float MB_WrapRot(float ang);
 int32_t MB_PathFollowToPos(MobyPath *path, Vec4 *point, Vec4 *nearest, int32_t *segment, float *fraction, int32_t wrap, float limit, float step, float tolerance);
-void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, int16_t *group);
+void MB_DeleteMobyFromDynamicGroup(MobyInstance *pMoby, int16_t *pGroup);
 void MB_InitMoveVars(MoveVars *vars);
 
 enum MoveFlags {
@@ -130,7 +130,7 @@ enum MoveResult {
     MOVE_UNSAFE_GROUND = 0x20
 };
 
-int32_t GetGroundZ(Vec4 *position, MobyInstance *ignore, int32_t flags, float down, float up);
+int32_t GetGroundZ(Vec4 *pos, MobyInstance *pSkip, int32_t flags, float up, float down);
 int32_t MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement, float speedScale);
 
 void MB_UnlockLevel(int32_t level);
@@ -199,7 +199,7 @@ void MB_SetZBoundsFromPos(MobyInstance *moby, float z);
 
 int32_t TweenColor(int32_t col0, int32_t col1, float step);
 
-int32_t DecAlpha(int32_t *rgba, int32_t decrement);
+int32_t DecAlpha(int32_t *rgba, int32_t decVal);
 
 float MB_CollLineWrapper(Vec4 *position);
 
@@ -207,7 +207,7 @@ float MB_CubicInterpolate(float v0, float v1, float v2, float v3, float x);
 
 TargetVars *MB_getTargetVars(MobyInstance *pMoby);
 
-void MB_SetDefaultLights(MobyInstance *moby);
+void MB_SetDefaultLights(MobyInstance *pMoby);
 
 int32_t MB_rand(int32_t limit);
 int32_t MB_randPrimPoints(MobyInstance *pMoby, float pointDensity, int32_t maxPoints, Vec4 *pPoints, int32_t primMask);
@@ -222,7 +222,7 @@ float MB_randRot(void);
 
 void MB_randVector(Vec4 *v, float min, float max);
 
-void SetCollDamIn(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFlags, float damageHp);
+void SetCollDamIn(COLL_DAM_IN &cdi, MobyInstance *pDamager, int32_t damageFlags, float damageHp);
 
 void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFlags, float damageHp, Vec4 *momentum);
 
@@ -236,7 +236,7 @@ float Delt(float &val, float target, float speed);
 
 void MB_AxisAngleToQuat(Vec4 *quaternion, Vec4 *axis, float angle);
 
-void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, float elevation);
+void MB_AddVectorSphere(Vec4 *v, Vec4 *oldVec, float rad, float ang, float elv);
 
 TrackVars *MB_getTrackVars(MobyInstance *pMoby);
 
@@ -261,19 +261,19 @@ int32_t MB_SkillPointsDone(void);
 
 int32_t MB_GetUnspentGoldBolts(void);
 
-void SetGroupExternalTrigger(int32_t group, int32_t value);
+void SetGroupExternalTrigger(int32_t group, int32_t val);
 
 float MB_CosineInterpolate(float a, float b, float x);
 
 float MB_CosineInterpolateAngs(float a, float b, float x);
 
-float MB_getJumpPeak(Vec4 *start, Vec4 *velocity, float gravity, int32_t *ticksOut);
+float MB_getJumpPeak(Vec4 *pos, Vec4 *vel, float gravity, int32_t *ticks);
 
 void MB_BallisticPosAtTicks(Vec4 *out, Vec4 *start, Vec4 *velocity, float gravity, int32_t ticks);
 
-void CalculateBounce(Vec4 *out, Vec4 *vector, Vec4 *axis, float weight);
+void CalculateBounce(Vec4 *newvel, Vec4 *vel, Vec4 *norm, float bounce);
 
-void MB_BobMotion(MobyInstance *moby, float *phase, float *offset, float height, float phaseStep);
+void MB_BobMotion(MobyInstance *pMoby, float *bobt, float *bobz, float bobAmp, float bobSpeed);
 
 void MB_SphericalToVector(Vec4 *out, float radius, float azimuth, float elevation);
 
@@ -289,15 +289,15 @@ void MB_RotateQuatAxisAngle(Vec4 *out, Vec4 *vector, Vec4 *axis, float angle);
 
 uint32_t Float_To_RGBA(float r, float g, float b, float alpha);
 
-uint32_t ReorderRGB(uint32_t rgba, int32_t mask);
+uint32_t ReorderRGB(uint32_t rgb, int32_t order);
 
-void GroupGoto(int32_t group, int32_t value);
+void GroupGoto(int32_t group, int32_t newState);
 
 int32_t MB_PushMobyOutOfWalls(MobyInstance *moby, Vec4 *move, float height, int32_t radiusFixed, float stepHeight, int32_t flags);
 
 void MB_Turn3D_XYZ(MobyInstance *pMoby, float rotx, float roty, float rotz);
 
-float MB_computeLobVelocity(Vec4 *from, Vec4 *to, float speed, float gravity, float *timeOut);
+float MB_computeLobVelocity(Vec4 *start, Vec4 *target, float xySpeed, float gravity, float *pNumSteps);
 
 int32_t MB_IsInvalidOrClass502(MobyInstance *moby);
 
@@ -319,29 +319,29 @@ void MB_CosineInterpolateUnitVec(float fraction, Vec4 *out, Vec4 *from, Vec4 *to
 
 uint32_t MB_SplineSegmentsReachable(int32_t spline, uint32_t targets, uint32_t from);
 
-void GainDampLimit(float delta, float &speed, float gain, float damping, float limit);
+void GainDampLimit(float distToTarget, float &speed, float gain, float damp, float limit);
 
-void MB_CosineInterpolateAngVec(float fraction, Vec4 *out, Vec4 *from, Vec4 *to);
+void MB_CosineInterpolateAngVec(float x, Vec4 *res, Vec4 *a, Vec4 *b);
 
 int32_t MB_isCrate(MobyInstance *pMoby);
 
-void MB_SpawnGravyBolts(MobyInstance *moby);
+void MB_SpawnGravyBolts(MobyInstance *pMoby);
 
 float AccelDeltAng(float &val, float target, float &speed, float gain, float damp, float limit, int32_t turnDir);
 
-bool MB_isAmmo(MobyInstance *moby);
+bool MB_isAmmo(MobyInstance *pMoby);
 
-int32_t MB_HeroOnBoard(MobyInstance *moby);
+int32_t MB_HeroOnBoard(MobyInstance *pMoby);
 
 int32_t MB_MayaFrameTrigger(MobyInstance *pMoby, float frameTrig);
 
 void MB_SetZBoundsFromGround(MobyInstance *moby);
 
-int32_t MB_IsPntInSphere(Vec4 *point, int32_t index);
+int32_t MB_IsPntInSphere(Vec4 *pnt, int32_t spherelink);
 
 int32_t MB_IsPntInCuboid(Vec4 *point, int32_t index);
 
-int32_t MB_IsPntInCylinder(Vec4 *point, int32_t index);
+int32_t MB_IsPntInCylinder(Vec4 *pnt, int32_t cylinderlink);
 
 void MB_SetKickAngXYZ(Vec4 momentum, float *ang, float *xy, float *z);
 
@@ -365,11 +365,11 @@ enum {
 
 MobyInstance *Spawn_Moby122(Vec4 *pos, Vec4 *vel, int32_t timer, int32_t type, int32_t reorder);
 MobyInstance *Spawn_Moby112(MobyInstance *pParent, Vec4 *pos, Vec4 *vel, float scale, int32_t lifeSpan, int32_t r, int32_t g, int32_t b, int32_t a);
-void MB_Explode(MobyInstance *pMoby, void *unused, Vec4 *pos, float damageRadius, float damageHp, int32_t burstCount, int32_t particlePairCount, int32_t smokeCount, float glowScale, float whiteGlowScale, float minGlowDistance, float scale, int32_t sound, float pointlight_radius, int32_t shakeCamera, int32_t debrisCount, int32_t reductionLevel, uint8_t colorSwap);
+void MB_Explode(MobyInstance *pMoby, void *vel, Vec4 *pos, float coll_radius, float coll_hp, int32_t num_sparks, int32_t max_fireball_particles1, int32_t max_fireball_particles2, float shockwave_outer_scale, float shockwave_inner_scale, float camera_dist_threshold, float scale, int32_t sound_number, float pointlight_radius, int32_t do_camera_shake, int32_t num_fragments, int32_t reduce, uint8_t reorderRGB);
 
 float MobyMayaFrame(MobyInstance *moby);
 int32_t MB_UpdateKick(MobyInstance *moby, KickVars *motion);
-void MB_MistDeathEffect(MobyInstance *pMoby, Vec4 *velocity, int32_t primitiveMask);
+void MB_MistDeathEffect(MobyInstance *pMoby, Vec4 *kickVel, int32_t primMask);
 void M775_SpawnSplash(Vec4 *position, float scale);
 void OrganicDeltAngSpeed(MobyInstance *moby, float *speed, float target, float gain, float damping, float limit);
 int32_t CollHotspot(void);
@@ -391,10 +391,10 @@ float MB_GetNormalizedMtxElem(Vec4 *origin, Mtx4 *matrix, Vec4 *position, int32_
 
 
 // Four signed bytes: xyz normalized to the largest component, plus a shared scale.
-void MB_compressVector(Vec4 *vector, uint32_t *packed);
+void MB_compressVector(Vec4 *v, uint32_t *c);
 void MB_decompressVector(Vec4 *vector, uint32_t *packed);
 
-float OrganicDelt(float *value, float *velocity, float target, float acceleration, float braking, float maximumSpeed);
+float OrganicDelt(float *val, float *speed, float target, float accel, float deccel, float limit);
 
 float MB_SampleByteGrid(Vec4 *position);
 void MB_SpawnGridParticles(Vec4 *position);
@@ -405,16 +405,16 @@ void MB_DamageMobyList(MobyInstance *pMoby, Vec4 *pCenter, MobyInstance **mobyLi
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *matrix);
 
-void MB_SwingMotion(MobyInstance *moby, float *phase, float *speed, float amplitude, float accel, float maxSpeed);
+void MB_SwingMotion(MobyInstance *pMoby, float *swingAng1, float *swingAng2, float swingAmp, float swingRate1, float swingRate2);
 
 struct MobyPath;
 int32_t MB_PathStepIndex(MobyPath *path, int32_t index, int32_t step, int32_t wrap);
 
-void MB_QueueAmmoMessage(int32_t message, int32_t value, int32_t frames);
+void MB_QueueAmmoMessage(int32_t msg_tag, int32_t ammo, int32_t vblanks);
 extern char ToastMsgBuff[];
 extern int32_t ToastMsgTimer;
 
-void MB_AddMobyToDynamicGroup(MobyInstance *moby, int16_t *group, int16_t capacity);
+void MB_AddMobyToDynamicGroup(MobyInstance *pMoby, int16_t *pGroup, int16_t limit);
 
 void MB_NormalizeMtx3Columns(Mtx4 *matrix);
 
@@ -442,7 +442,7 @@ struct MobyVarId {
 MobyInstance *MB_FindMobyByVarId(int32_t id);
 
 int32_t CollLine(Vec4 *start, Vec4 *end, int32_t flags, MobyInstance *ignore, COLL_DAM_IN *damage);
-float CollWaterHeight(Vec4 *point, Vec4 *normal);
+float CollWaterHeight(Vec4 *pos, Vec4 *normal);
 int32_t CollSoundSurface(void);
 
 void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby);
@@ -490,9 +490,9 @@ struct LameShadow {
 };
 extern LameShadow LameShadows[];
 extern int32_t LameShadowCount;
-void MB_RegisterLameShadow(MobyInstance *moby, float radius);
+void MB_RegisterLameShadow(MobyInstance *pMoby, float size);
 
-float OrganicDeltAng(float *value, float target, float *velocity, float acceleration, float braking, float maximumSpeed);
+float OrganicDeltAng(float *val, float target, float *speed, float accel, float deccel, float limit);
 
 float MB_SegmentPushDist2D(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end);
 
@@ -510,13 +510,13 @@ void MB_StartAnimLayer(MobyInstance *moby, AnimLayer *layer, int32_t sequence, i
 
 
 
-void CollDamageMobyDirect(MobyInstance *target, COLL_DAM_IN damage);
+void CollDamageMobyDirect(MobyInstance *pMoby, COLL_DAM_IN damIn);
 
 void SetColorOfMoby_Part(MobyInstance *pMoby, int32_t red, int32_t green, int32_t blue);
 
 void MB_ColorDyingMoby(MobyInstance *pMoby, MobyColorTransition *transition);
 
-void MB_DrawGlowFX(Vec4 *position, uint32_t color, float scale, float offsetScale);
+void MB_DrawGlowFX(Vec4 *pos, uint32_t rgba, float scale, float pushForward);
 
 extern int32_t QuaternionNextAxes[];
 void MB_MtxToQuat(Vec4 *quaternion, Mtx4 *matrix);
@@ -524,7 +524,7 @@ void MB_MtxToQuat(Vec4 *quaternion, Mtx4 *matrix);
 uint32_t MB_SplineCrossCheck(int32_t *splineIds, int32_t count, float radius, int32_t spline, Vec4 *position);
 int32_t MB_SplineFindRouteNode(int32_t *splineIds, int32_t splineCount, int32_t pathIndex, float radius, Vec4 *start, Vec4 *target, Vec4 *goal);
 
-void UpdateMotionBlur(MotionBlur *blur, int32_t fadeStep);
+void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout);
 
 struct HeadJointManipulator {
     Manipulator manip;
@@ -546,7 +546,7 @@ void MB_PathEvalSpline(MobyPath *path, int32_t loop, Vec4 *position, Vec4 *rotat
 
 extern int32_t ItemUnlockMessages[];
 
-int32_t MB_spawnAmmoAmounts(MobyInstance *sourceMoby, int32_t *itemType);
+int32_t MB_spawnAmmoAmounts(MobyInstance *pMoby, int32_t *gadgetID);
 
 
 struct MobyTargetInfo {
@@ -583,10 +583,10 @@ struct MobyJumpMotion {
     float turnLimit;
 };
 
-int32_t MB_updateJump(MobyInstance *moby, MobyJumpMotion *motion);
+int32_t MB_updateJump(MobyInstance *pMoby, MobyJumpMotion *pJD);
 
 int32_t CollMobySphere(Vec4 *center, float radius, int32_t flags, MobyInstance *ignore, COLL_DAM_IN *damage);
-int32_t DamageSphereAtPos(MobyInstance *moby, Vec4 *position, int32_t damageFlags, float radius, float damageHp, float momentumScale, int32_t damageClass, int32_t damageStrength, int32_t collisionFlags);
+int32_t DamageSphereAtPos(MobyInstance *pMoby, Vec4 *pos, int32_t damageType, float radius, float damageHp, float momentumScale, int32_t damageClass, int32_t damageStrength, int32_t collFlags);
 
 void MB_SpawnExplosionSparks(MobyInstance *moby, Vec4 *position, int32_t sound, float scale, float flash);
 
