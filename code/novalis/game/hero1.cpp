@@ -1562,7 +1562,7 @@ MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle
     MobyInstance *candidate;
 
     while ((candidate = ActiveMobies[index]) != 0) {
-        TargetVars *targetVars = MB_GetTargetVars(candidate);
+        TargetVars *targetVars = MB_getTargetVars(candidate);
 
         if (targetVars != 0 && targetVars->hitPoints != 0.0f && (candidate->modeBits & CAN_BE_AUTO_TARGETED)) {
             int32_t rejected;
@@ -1607,7 +1607,7 @@ void Hero_UpdateOverlayAnimLayer(void)
     enabled = 0;
     if (Hero.trackedTargetMoby) {
         enabled = 1;
-        targetVars = MB_GetTargetVars(Hero.trackedTargetMoby);
+        targetVars = MB_getTargetVars(Hero.trackedTargetMoby);
         animation = HERO_ANIM_FACE_SCHEMING;
         if (targetVars && targetVars->lookAtMeExpression) {
             animation = Hero_GetOverlayAnimId(targetVars->lookAtMeExpression);
@@ -2945,7 +2945,7 @@ void Hero_GetGroundInfo(void)
         if (MB_isCrate(CollOutput.pMoby))
             Hero.onFlaggedGroundMoby = 1;
 
-        target = MB_GetTargetVars(CollOutput.pMoby);
+        target = MB_getTargetVars(CollOutput.pMoby);
 
         if (target != 0 && (target->flags & 8))
             Hero.onFlaggedGroundMoby = 1;
@@ -3891,7 +3891,7 @@ float Hero_GetRotationHistory(int32_t back);
 int32_t Hero_IsInSpecialMovementState(void);
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
 void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend);
-COLL_DAM_OUT *MB_FindSlotByMask(MobyInstance *moby, int32_t mask, int32_t flag);
+COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage);
 float MB_randRangeSigned(float low, float high);
 extern float frameTime;
 extern float frameTimeSq;
@@ -6383,7 +6383,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
         Hero_ScaleMotion(0.5f);
         hero->itemSelectBlocked = 1;
         CopyVec4Inline(&hero->velocity, &hero->displacement);
-        damage = MB_FindSlotByMask(hero->moby, 1, 0);
+        damage = _MB_damage(hero->moby, 1, 0);
 
         if (damage != 0)
             TakeDamage(FastFloatToInt(damage->damageHp));
@@ -7621,7 +7621,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
         hero->screenFlashRed = FastScaleRoundInt(0x2D);
         CopyVec4Inline(&hero->velocity, &hero->resolvedVelocity);
         ClampVec3Magnitude(&hero->velocity, frameTime * 7.0f);
-        damage = MB_FindSlotByMask(hero->moby, 1, 0);
+        damage = _MB_damage(hero->moby, 1, 0);
 
         if (damage != 0)
             TakeDamage(FastFloatToInt(damage->damageHp));

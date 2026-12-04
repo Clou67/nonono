@@ -294,16 +294,16 @@ void MB_randSphere(Vec4 *v, float minRad, float maxRad)
     v->z = FastAngleSinF(elevation) * radius;
 }
 
-float MB_catmullRom(float first, float second, float third, float fourth, float fraction)
+float MB_CubicInterpolate(float v0, float v1, float v2, float v3, float x)
 {
-    float firstDelta = first - second;
-    float cubic = (fourth - third) - firstDelta;
-    float fractionSquared = fraction * fraction;
-    float linear = third - first;
-    float fractionCubed = fractionSquared * fraction;
-    float quadratic = firstDelta - cubic;
+    float firstDelta = v0 - v1;
+    float P = (v3 - v2) - firstDelta;
+    float fractionSquared = x * x;
+    float R = v2 - v0;
+    float fractionCubed = fractionSquared * x;
+    float Q = firstDelta - P;
 
-    return cubic * fractionCubed + quadratic * fractionSquared + linear * fraction + second;
+    return P * fractionCubed + Q * fractionSquared + R * x + v1;
 }
 
 float MB_CosineInterpolate(float a, float b, float x)
@@ -319,12 +319,12 @@ float MB_CosineInterpolate(float a, float b, float x)
 
 float FastSubRots(float first, float second);
 
-float MB_lerpRotCosine(float start, float end, float weight)
+float MB_CosineInterpolateAngs(float a, float b, float x)
 {
-    float delta = FastSubRots(end, start);
-    float blend = (1.0f - FastAngleSinF(weight * 3.14159265358979323846f)) * 0.5f;
+    float delta = FastSubRots(b, a);
+    float blend = (1.0f - FastAngleSinF(x * 3.14159265358979323846f)) * 0.5f;
 
-    return FastAddRots(start, delta * blend);
+    return FastAddRots(a, delta * blend);
 }
 
 void FastSubVec3(Vec4 *out, Vec4 *first, Vec4 *second);
@@ -356,34 +356,34 @@ void MB_CosineInterpolateAngVec(float fraction, Vec4 *out, Vec4 *from, Vec4 *to)
     out->z = FastAddRots(from->z, FastSubRots(to->z, from->z) * weight);
 }
 
-float MB_DeltAngSpeed(float current, float target, float *speed, float acceleration, float drag, float maximumSpeed)
+float MB_turnTowardAng(float ang, float ideal, float *speed, float gain, float damp, float limit)
 {
-    float difference = FastSubRots(target, current);
-    float steering = difference / 0.15707964f;
+    float diff = FastSubRots(ideal, ang);
+    float scale = diff / 0.15707964f;
 
-    if (steering > 1.0f)
-        steering = 1.0f;
+    if (scale > 1.0f)
+        scale = 1.0f;
 
-    else if (steering < -1.0f)
-        steering = -1.0f;
+    else if (scale < -1.0f)
+        scale = -1.0f;
 
-    *speed += acceleration * steering - drag * *speed;
+    *speed += gain * scale - damp * *speed;
 
-    if (maximumSpeed != 0.0f) {
-        if (*speed > maximumSpeed)
-            *speed = maximumSpeed;
+    if (limit != 0.0f) {
+        if (*speed > limit)
+            *speed = limit;
 
-        else if (*speed < -maximumSpeed)
-            *speed = -maximumSpeed;
+        else if (*speed < -limit)
+            *speed = -limit;
     }
 
-    if (*speed > FastAbsF(difference))
-        *speed = FastAbsF(difference);
+    if (*speed > FastAbsF(diff))
+        *speed = FastAbsF(diff);
 
-    else if (*speed < -FastAbsF(difference))
-        *speed = -FastAbsF(difference);
+    else if (*speed < -FastAbsF(diff))
+        *speed = -FastAbsF(diff);
 
-    return FastAddRots(current, *speed);
+    return FastAddRots(ang, *speed);
 }
 
 void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float acceleration, float drag, float maximumSpeed)
@@ -815,12 +815,12 @@ void MB_SetStateByGroup(int32_t group, int32_t value)
 
 TEXT_PADDING(0, 0, 0, 0, 0, 0);
 
-int32_t MB_GetFirstMobyInGroup(MobyInstance **first, int32_t group, int32_t includeNegative, int32_t requireNegative)
+int32_t FirstGroupMoby(MobyInstance **first, int32_t group, int32_t deadOK, int32_t deadRequired)
 {
     uint16_t *entry;
     MobyInstance *moby;
     int32_t index;
-    int32_t isNegative;
+    int32_t dead;
 
     if (group < 0 || MobyGroupCnt < group) {
         *first = NULL;
@@ -840,27 +840,27 @@ int32_t MB_GetFirstMobyInGroup(MobyInstance **first, int32_t group, int32_t incl
     MobyGroupCurMoby = moby;
     *first = moby;
 
-    isNegative = (uint32_t)(int8_t)MobyGroupCurMoby->state >> 31;
-    if (!includeNegative) {
-        if (requireNegative || isNegative)
-            return MB_GetNextMobyInGroup(first, MobyGroupCurMoby_r);
+    dead = (uint32_t)(int8_t)MobyGroupCurMoby->state >> 31;
+    if (!deadOK) {
+        if (deadRequired || dead)
+            return NextGroupMoby(first, MobyGroupCurMoby_r);
     }
 
-    else if (requireNegative && !isNegative)
-        return MB_GetNextMobyInGroup(first, MobyGroupCurMoby_r);
+    else if (deadRequired && !dead)
+        return NextGroupMoby(first, MobyGroupCurMoby_r);
 
     return 0;
 }
 
-int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t includeNegative, int32_t requireNegative)
+int32_t NextGroupMoby(MobyInstance **next, MobyInstance *pMoby, int32_t deadOK, int32_t deadRequired)
 {
     *next = 0;
-    if (target != MobyGroupCurMoby) {
-        if (MobyGroupCnt < target->group)
+    if (pMoby != MobyGroupCurMoby) {
+        if (MobyGroupCnt < pMoby->group)
             goto fail;
 
         MobyGroupCurMoby = 0;
-        MobyGroupCurEntry = MobyGroupEntries[target->group];
+        MobyGroupCurEntry = MobyGroupEntries[pMoby->group];
         if (MobyGroupCurEntry == 0) {
         fail:
             return -1;
@@ -873,7 +873,7 @@ int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t
             MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
             if (*MobyGroupCurEntry < 0)
                 return -1;
-        } while (target != MobyGroupCurMoby);
+        } while (pMoby != MobyGroupCurMoby);
     } else if (*MobyGroupCurEntry < 0) {
         goto fail;
     }
@@ -883,9 +883,9 @@ int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t
         MobyGroupCurIndex = (uint16_t)*MobyGroupCurEntry & 0x7FFF;
         MobyGroupCurMoby = MobyInstances + MobyGroupCurIndex;
         *next = MobyGroupCurMoby;
-        int32_t negative = (int8_t)MobyGroupCurMoby->state < 0;
-        if ((includeNegative == 0 && requireNegative == 0 && negative == 0) ||
-            (includeNegative != 0 && (requireNegative == 0 || negative != 0)))
+        int32_t dead = (int8_t)MobyGroupCurMoby->state < 0;
+        if ((deadOK == 0 && deadRequired == 0 && dead == 0) ||
+            (deadOK != 0 && (deadRequired == 0 || dead != 0)))
             return 0;
     } while (*MobyGroupCurEntry >= 0);
 
@@ -934,26 +934,26 @@ void MB_BallisticPosAtTicks(Vec4 *out, Vec4 *start, Vec4 *velocity, float gravit
 float FastAbsF(float value);
 float FastFSqrt(float value);
 
-int32_t MB_SolveQuad(float first, float second, float third, float *largerRoot, float *smallerRoot)
+int32_t SolveQuad(float a, float b, float c, float *r1, float *r2)
 {
-    float discriminant = second * second - first * 4.0f * third;
-    if (discriminant == 0.0f) {
-        *largerRoot = -second / (first + first);
+    float b2m4ac = b * b - a * 4.0f * c;
+    if (b2m4ac == 0.0f) {
+        *r1 = -b / (a + a);
         return 1;
     }
 
-    float root = FastFSqrt(FastAbsF(discriminant));
-    float denominator = first + first;
-    *largerRoot = (-second + root) / denominator;
-    *smallerRoot = (-second - root) / denominator;
+    float root = FastFSqrt(FastAbsF(b2m4ac));
+    float denominator = a + a;
+    *r1 = (-b + root) / denominator;
+    *r2 = (-b - root) / denominator;
 
-    if (*largerRoot < *smallerRoot) {
-        float value = *largerRoot;
-        float other = *smallerRoot;
-        *smallerRoot = value;
-        *largerRoot = other;
+    if (*r1 < *r2) {
+        float value = *r1;
+        float other = *r2;
+        *r2 = value;
+        *r1 = other;
     }
-    return discriminant > 0.0f ? 2 : 0;
+    return b2m4ac > 0.0f ? 2 : 0;
 }
 
 enum { COLL_LINE_GROUND_QUERY = 2 };
@@ -1130,29 +1130,29 @@ TEXT_PADDING(0x27BD0010, 0x00000000);
 
 // Sweeps a line segment from its start to its end in the given number of steps, testing each
 // step against the collision world; returns 1 on the first hit.
-int32_t MB_CollLineMulti(Vec4 *endA, Vec4 *endB, Vec4 *startA, Vec4 *startB, MobyInstance *ignore, COLL_DAM_IN *damage, int32_t steps)
+int32_t CollDamageSweep(Vec4 *new_p0, Vec4 *new_p1, Vec4 *old_p0, Vec4 *old_p1, MobyInstance *pMoby, COLL_DAM_IN *pDamIn, int32_t steps)
 {
     Vec4 deltaA;
     Vec4 deltaB;
-    Vec4 lineA;
-    Vec4 lineB;
-    int32_t index = 0;
+    Vec4 p0;
+    Vec4 p1;
+    int32_t i = 0;
 
-    float step = 1.0f / FastIntToFloat(steps);
-    FastSubVec3(&deltaA, endA, startA);
-    FastSubVec3(&deltaB, endB, startB);
+    float fstep = 1.0f / FastIntToFloat(steps);
+    FastSubVec3(&deltaA, new_p0, old_p0);
+    FastSubVec3(&deltaB, new_p1, old_p1);
 
-    float fraction = step;
-    for (; index < steps; index++) {
-        FastVec3Scale(&lineA, &deltaA, fraction);
-        FastVec3Scale(&lineB, &deltaB, fraction);
-        FastVec3Add(&lineA, &lineA, startA);
-        FastVec3Add(&lineB, &lineB, startB);
+    float intp = fstep;
+    for (; i < steps; i++) {
+        FastVec3Scale(&p0, &deltaA, intp);
+        FastVec3Scale(&p1, &deltaB, intp);
+        FastVec3Add(&p0, &p0, old_p0);
+        FastVec3Add(&p1, &p1, old_p1);
 
-        if (CollLine(&lineA, &lineB, 0, ignore, damage))
+        if (CollLine(&p0, &p1, 0, pMoby, pDamIn))
             return 1;
 
-        fraction += step;
+        intp += fstep;
     }
 
     return 0;
@@ -1310,20 +1310,20 @@ static inline uint8_t ReadMobyHitSlot(uint8_t *slot)
 
 extern COLL_DAM_OUT CollDamageList[];
 
-COLL_DAM_OUT *MB_FindSlotByMask(MobyInstance *moby, int32_t mask, int32_t flag)
+COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage)
 {
-    uint8_t slot = ReadMobyHitSlot(&moby->hitSlot);
-    if (ReadMobyHitSlot(&moby->hitSlot) == MOBY_LIST_END)
+    uint8_t slot = ReadMobyHitSlot(&pMoby->hitSlot);
+    if (ReadMobyHitSlot(&pMoby->hitSlot) == MOBY_LIST_END)
         return NULL;
 
     COLL_DAM_OUT *damage = &CollDamageList[slot];
-    if (damage->pMoby != moby)
+    if (damage->pMoby != pMoby)
         return NULL;
 
-    if (damage->damageFlags & mask)
+    if (damage->damageFlags & damageMask)
         return damage;
 
-    if (flag == 0)
+    if (noClearDamage == 0)
         damage->pMoby->hitSlot = MOBY_LIST_END;
 
     return NULL;
@@ -1371,7 +1371,7 @@ int32_t MB_HandleDamage(MobyInstance *moby, COLL_DAM_OUT *hit, TargetVars *targe
         return 0;
     }
     if (!target) {
-        target = MB_GetTargetVars(moby);
+        target = MB_getTargetVars(moby);
         if (!target) {
             *status = 0;
             return 0;
@@ -1561,13 +1561,13 @@ int32_t MB_HandleDamage(MobyInstance *moby, COLL_DAM_OUT *hit, TargetVars *targe
     if (damageHp)
         *damageHp = hit->damageHp;
     if (responseIndex == 4) {
-        react = MB_GetReactVars(moby);
+        react = MB_getReactVars(moby);
         if (react)
             react->modeFlag = 1;
     }
 
     else {
-        ReactVars *clearReact = MB_GetReactVars(moby);
+        ReactVars *clearReact = MB_getReactVars(moby);
         if (clearReact)
             clearReact->modeFlag = 0;
     }
@@ -1616,17 +1616,17 @@ void MB_DamageMobyList(MobyInstance *pMoby, Vec4 *pCenter, MobyInstance **mobyLi
 
 static const float DAMAGE_PUSH_TAG = 5627.9248046875f;
 
-void MB_ReadDamagePush(Vec4 impact, float *angle, float *speed, float *height)
+void MB_SetKickAngXYZ(Vec4 momentum, float *ang, float *xy, float *z)
 {
-    if (impact.w != DAMAGE_PUSH_TAG)
-        *angle = FastArcTan(impact.x, impact.y);
+    if (momentum.w != DAMAGE_PUSH_TAG)
+        *ang = FastArcTan(momentum.x, momentum.y);
 
     else {
-        *angle = FastArcTan(impact.x, impact.y);
-        float length = FastVec3Length(&impact.x);
-        impact.w = 0.0f;
-        *speed *= length;
-        *height *= impact.z;
+        *ang = FastArcTan(momentum.x, momentum.y);
+        float length = FastVec3Length(&momentum.x);
+        momentum.w = 0.0f;
+        *xy *= length;
+        *z *= momentum.z;
     }
 }
 
@@ -2188,24 +2188,24 @@ void MB_RemoveVecComponent(Vec4 *out, Vec4 *vector, Vec4 *axis, float weight)
     FastSubVec3(out, vector, &component);
 }
 
-TargetVars *MB_GetTargetVars(MobyInstance *moby)
+TargetVars *MB_getTargetVars(MobyInstance *pMoby)
 {
-    if (!moby)
+    if (!pMoby)
         return 0;
 
-    if (moby->modeBits & HAS_SPECIAL_VARS)
-        return ((SubVars *)moby->pVar)->tVars;
+    if (pMoby->modeBits & HAS_SPECIAL_VARS)
+        return ((SubVars *)pMoby->pVar)->tVars;
 
     return 0;
 }
 
-ReactVars *MB_GetReactVars(MobyInstance *moby)
+ReactVars *MB_getReactVars(MobyInstance *pMoby)
 {
-    if (!moby)
+    if (!pMoby)
         return 0;
 
-    if (moby->modeBits & HAS_SPECIAL_VARS)
-        return ((SubVars *)moby->pVar)->rVars;
+    if (pMoby->modeBits & HAS_SPECIAL_VARS)
+        return ((SubVars *)pMoby->pVar)->rVars;
 
     return 0;
 }
@@ -2258,7 +2258,7 @@ void MB_StartKick(MobyInstance *moby, KickVars *kick, int32_t animation, int32_t
     kick->stage = 0;
     kick->kickActive = 1;
 
-    TargetVars *target = MB_GetTargetVars(moby);
+    TargetVars *target = MB_getTargetVars(moby);
 
     if (target && target->hitPoints == 0.0f) {
         kick->flag |= KICK_NO_COLLISION;
@@ -2356,7 +2356,7 @@ int32_t MB_UpdateKick(MobyInstance *moby, KickVars *motion)
             else {
                 float negativeHalfGravity = motion->grav * -0.5f;
                 landingTicks = 60.0f;
-                hitCount = MB_SolveQuad(negativeHalfGravity, motion->kickVel.z - negativeHalfGravity, moby->pos.z - groundHeight, &largerRoot, &smallerRoot);
+                hitCount = SolveQuad(negativeHalfGravity, motion->kickVel.z - negativeHalfGravity, moby->pos.z - groundHeight, &largerRoot, &smallerRoot);
                 if (hitCount > 0 && 0.0f < largerRoot && largerRoot < landingTicks)
                     landingTicks = largerRoot;
                 if (landingTicks < 0.0001f)
@@ -3765,20 +3765,20 @@ int32_t MB_getTargetInArea(MobyInstance *sourceMoby, MobyTargetInfo *target, flo
 
 TEXT_PADDING(0x27BD0070, 0);
 
-TrackVars *MB_GetTrackVars(MobyInstance *moby)
+TrackVars *MB_getTrackVars(MobyInstance *pMoby)
 {
-    if (!moby)
+    if (!pMoby)
         return 0;
 
-    if (!(moby->modeBits & HAS_SPECIAL_VARS))
+    if (!(pMoby->modeBits & HAS_SPECIAL_VARS))
         return 0;
 
-    return ((SubVars *)moby->pVar)->trVars;
+    return ((SubVars *)pMoby->pVar)->trVars;
 }
 
 int32_t MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
-    TrackVars *track = MB_GetTrackVars(platform);
+    TrackVars *track = MB_getTrackVars(platform);
     if (!track)
         return 0;
 
@@ -3800,7 +3800,7 @@ int32_t MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4
     Mtx4 platformMatrix;
     Mtx4 objectMatrix;
     Vec4 adjustment;
-    TrackVars *track = MB_GetTrackVars(platform);
+    TrackVars *track = MB_getTrackVars(platform);
     if (!track)
         return 0;
 
@@ -3827,7 +3827,7 @@ int32_t MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4
 
 int32_t MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
-    if (!MB_GetTrackVars(platform))
+    if (!MB_getTrackVars(platform))
         return 0;
 
     Mtx4 inverse;
@@ -3880,7 +3880,7 @@ void MB_UnlockLevel(int32_t level)
         GalacticMap[unlockedCount] = level;
 
         if (level != Level)
-            MB_ToastMessageByIndex(level);
+            MB_ShowInfobotMessage(level);
     }
 }
 
@@ -3982,7 +3982,7 @@ void MB_DistributeBolts(MobyInstance *moby, int32_t minimum, int32_t maximum, ui
     if (minimum == 0 && maximum == 0)
         return;
     if (dropFlags & BOLT_DROP_INHERIT_VELOCITY) {
-        sourceVars = MB_GetTargetVars(moby);
+        sourceVars = MB_getTargetVars(moby);
         if (sourceVars)
             CopyVec4Inline(&baseVelocity, &sourceVars->velocity);
     }
@@ -4147,7 +4147,7 @@ void MB_DistributeBolts(MobyInstance *moby, int32_t minimum, int32_t maximum, ui
             rise = velocity.z - gravity;
             height = position.z - Splines[splineIndex]->points[0].z;
             time = 120.0f;
-            roots = MB_SolveQuad(gravity, rise, height, &firstRoot, &secondRoot);
+            roots = SolveQuad(gravity, rise, height, &firstRoot, &secondRoot);
             if (1.0f <= (float)roots) {
                 if (0.0f < firstRoot) {
                     if (firstRoot < time)
@@ -4266,30 +4266,30 @@ void MB_decompressVector(Vec4 *vector, uint32_t *packed)
     FastVec3Scale(vector, &work.vector, scale);
 }
 
-float MB_RoundToDecimals(float value, int32_t digits)
+float Round(float val, int32_t d)
 {
-    int32_t scale = 1;
-    if (digits > 0) {
+    int32_t p = 1;
+    if (d > 0) {
         do {
-            scale *= 10;
-        } while (--digits);
+            p *= 10;
+        } while (--d);
     }
 
-    float factor = scale;
-    value += 1.0f / (factor + factor);
-    value *= factor;
-    value = FastFloatToInt(value);
-    return value / factor;
+    float factor = p;
+    val += 1.0f / (factor + factor);
+    val *= factor;
+    val = FastFloatToInt(val);
+    return val / factor;
 }
 
 float MB_BlendAnimFrame(MobyInstance *moby);
-float MB_RoundToDecimals(float value, int32_t digits);
+float Round(float value, int32_t digits);
 
 int32_t MB_MayaFrameTrigger(MobyInstance *pMoby, float frameTrig)
 {
     float current = MB_BlendAnimFrame(pMoby);
-    float offset = MB_RoundToDecimals(current - frameTrig, 4);
-    float step = MB_RoundToDecimals(pMoby->animIScale * pMoby->animSpeed, 4);
+    float offset = Round(current - frameTrig, 4);
+    float step = Round(pMoby->animIScale * pMoby->animSpeed, 4);
 
     if (frameTrig <= current) {
         if (offset < step)
@@ -4647,19 +4647,19 @@ void MB_PathPosAtDist(float distance, float spacing, MobyPath *path, int32_t *no
 void FastEulerToMtx1(Mtx4 *out, Vec4 *angles);
 void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *out);
 
-void MB_RotateMoby(MobyInstance *moby, float xAngle, float yAngle, float zAngle)
+void MB_Turn3D_XYZ(MobyInstance *pMoby, float rotx, float roty, float rotz)
 {
-    Vec4 angles;
-    Mtx4 rotationDelta;
-    Mtx4 orientation;
+    Vec4 New_Rot;
+    Mtx4 rotMatrix;
+    Mtx4 NewMatrix;
 
-    angles.x = xAngle;
-    angles.y = yAngle;
-    angles.z = zAngle;
-    FastEulerToMtx1(&rotationDelta, &angles);
-    FastEulerToMtx1(&orientation, &moby->rotation);
-    FastMtxTransform(&orientation, &orientation, &rotationDelta);
-    MB_GetOrientationMtx(&orientation, &moby->rotation);
+    New_Rot.x = rotx;
+    New_Rot.y = roty;
+    New_Rot.z = rotz;
+    FastEulerToMtx1(&rotMatrix, &New_Rot);
+    FastEulerToMtx1(&NewMatrix, &pMoby->rotation);
+    FastMtxTransform(&NewMatrix, &NewMatrix, &rotMatrix);
+    MB_GetOrientationMtx(&NewMatrix, &pMoby->rotation);
 }
 
 void CreateMotionBlur(MobyInstance *pMoby, MotionBlur *blur)
@@ -4857,17 +4857,17 @@ void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, fl
     FastVec3Add(out, &offset, origin);
 }
 
-void MB_ToastMessageByIndex(int32_t index)
+void MB_ShowInfobotMessage(int32_t bot)
 {
     int32_t messageIds[19] = {0, 6, 0x3F1, 0x3F2, 0xBC6, 0x177B, 0xFA6, 0x1394, 0x1B58, 0x1F47, 0x1F48, 0x2719, 0x271A, 0x2EE5, 0x32C9, 0x36B1, 0x3AA1, 0x3AA2, 0x4269};
 
-    if (index < 0)
-        index = 0;
+    if (bot < 0)
+        bot = 0;
 
-    if (index > 18)
-        index = 18;
+    if (bot > 18)
+        bot = 18;
 
-    MB_ToastMessage(messageIds[index], FastScaleRoundInt(0x49C));
+    MB_ToastMessage(messageIds[bot], FastScaleRoundInt(0x49C));
 }
 
 void MB_PathEvalSpline(MobyPath *path, int32_t loop, Vec4 *position, Vec4 *rotation, int32_t rotationFlags, float progress)
@@ -5113,19 +5113,19 @@ void MB_SpawnBonePartFx(MobyInstance *moby)
 }
 
 
-void MB_ToggleManipulator(MobyInstance *moby, int32_t animJoint, Manipulator *manipulator, float scale)
+void MB_EnemyBigHeadCheat(MobyInstance *pMoby, int32_t joint, Manipulator *manip, float scale)
 {
     if (CheatsActivated[CHEAT_BIG_HEAD] != 0) {
-        if (manipulator->state == 0)
-            AttachManipulator(moby, animJoint, manipulator);
+        if (manip->state == 0)
+            AttachManipulator(pMoby, joint, manip);
 
-        manipulator->scale.x = scale;
-        manipulator->scale.y = scale;
-        manipulator->scale.z = scale;
+        manip->scale.x = scale;
+        manip->scale.y = scale;
+        manip->scale.z = scale;
     }
 
-    else if (manipulator->state != 0)
-        DetachManipulator(moby, manipulator);
+    else if (manip->state != 0)
+        DetachManipulator(pMoby, manip);
 }
 
 TEXT_PADDING(0xA480001C, 0x00000000, 0x27BD0120, 0x00000000);

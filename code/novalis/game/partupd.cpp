@@ -4803,7 +4803,7 @@ PartInstance *SpawnPart_078(Vec4 *position, int32_t lifetime, int32_t color, int
         motion->pTarget = target;
         motion->zOfs = 0;
         if (target) {
-            TargetVars *data = MB_GetTargetVars(target);
+            TargetVars *data = MB_getTargetVars(target);
             if (data)
                 motion->zOfs = data->targetHeight;
         }

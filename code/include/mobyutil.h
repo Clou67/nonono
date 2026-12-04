@@ -88,19 +88,19 @@ int32_t MB_RequestHelpMessage(int32_t selector, int32_t messageId);
 void DeleteMoby(MobyInstance *pMoby);
 void AttachManipulator(MobyInstance *pMoby, int32_t animJoint, Manipulator *pManip);
 void DetachManipulator(MobyInstance *pMoby, Manipulator *pManip);
-void MB_ToastMessageByIndex(int32_t level);
+void MB_ShowInfobotMessage(int32_t bot);
 extern MobyInstance *MobyInstances;
-// The moby group walk MB_GetFirstMobyInGroup and MB_GetNextMobyInGroup share: where it is in the group.
+// The moby group walk FirstGroupMoby and NextGroupMoby share: where it is in the group.
 extern MobyInstance *MobyGroupCurMoby;
 extern int16_t *MobyGroupCurEntry;
 extern int16_t MobyGroupCurIndex;
 extern int32_t MobyGroupCnt;
 extern MobyInstance *MobyGroupCurMoby_r;
 extern int16_t *MobyGroupCurEntry_r;
-int32_t MB_GetFirstMobyInGroup(MobyInstance **first, int32_t group, int32_t includeNegative, int32_t requireNegative);
+int32_t FirstGroupMoby(MobyInstance **first, int32_t group, int32_t deadOK, int32_t deadRequired);
 // Retail's two-argument entry leaves the incoming group filters in $a2/$a3.
-int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target);
-int32_t MB_GetNextMobyInGroup(MobyInstance **next, MobyInstance *target, int32_t includeNegative, int32_t requireNegative);
+int32_t NextGroupMoby(MobyInstance **next, MobyInstance *pMoby);
+int32_t NextGroupMoby(MobyInstance **next, MobyInstance *pMoby, int32_t deadOK, int32_t deadRequired);
 // The mobys that are near enough to update this frame, ended by a null entry.
 extern MobyInstance *ActiveMobies[];
 
@@ -109,7 +109,7 @@ void DeleteMotionBlur(MotionBlur *blur);
 void MB_SetVarsFromEnvSample(MobyInstance *moby);
 void SetMobyLightFromBlender(MobyInstance *moby);
 void MB_ToastMessage(int32_t message, int32_t time);
-void MB_ToggleManipulator(MobyInstance *moby, int32_t animJoint, Manipulator *manipulator, float scale);
+void MB_EnemyBigHeadCheat(MobyInstance *pMoby, int32_t joint, Manipulator *manip, float scale);
 float MB_WrapRot(float ang);
 int32_t MB_PathFollowToPos(MobyPath *path, Vec4 *point, Vec4 *nearest, int32_t *segment, float *fraction, int32_t wrap, float limit, float step, float tolerance);
 void MB_DeleteMobyFromDynamicGroup(MobyInstance *moby, int16_t *group);
@@ -203,9 +203,9 @@ int32_t DecAlpha(int32_t *rgba, int32_t decrement);
 
 float MB_CollLineWrapper(Vec4 *position);
 
-float MB_catmullRom(float first, float second, float third, float fourth, float fraction);
+float MB_CubicInterpolate(float v0, float v1, float v2, float v3, float x);
 
-TargetVars *MB_GetTargetVars(MobyInstance *moby);
+TargetVars *MB_getTargetVars(MobyInstance *pMoby);
 
 void MB_CopyHeroLights(MobyInstance *moby);
 
@@ -228,7 +228,7 @@ void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFl
 
 void ReorderRGB_Swap(int32_t *red, int32_t *green, int32_t *blue, int32_t mask);
 
-ReactVars *MB_GetReactVars(MobyInstance *moby);
+ReactVars *MB_getReactVars(MobyInstance *pMoby);
 
 void MB_TransformToQuat(Vec4 *quaternion, Mtx4 *transform);
 
@@ -238,7 +238,7 @@ void MB_AxisAngleToQuat(Vec4 *quaternion, Vec4 *axis, float angle);
 
 void MB_AddVectorSphere(Vec4 *out, Vec4 *origin, float radius, float azimuth, float elevation);
 
-TrackVars *MB_GetTrackVars(MobyInstance *moby);
+TrackVars *MB_getTrackVars(MobyInstance *pMoby);
 
 void ClampVec3Magnitude(Vec4 *vector, float maximum);
 
@@ -265,7 +265,7 @@ void MB_SetGroupField(int32_t group, int32_t value);
 
 float MB_CosineInterpolate(float a, float b, float x);
 
-float MB_lerpRotCosine(float start, float end, float weight);
+float MB_CosineInterpolateAngs(float a, float b, float x);
 
 float MB_BallisticTicksToHeight(Vec4 *start, Vec4 *velocity, float gravity, int32_t *ticksOut);
 
@@ -295,7 +295,7 @@ void MB_SetStateByGroup(int32_t group, int32_t value);
 
 int32_t MB_PushMobyOutOfWalls(MobyInstance *moby, Vec4 *move, float height, int32_t radiusFixed, float stepHeight, int32_t flags);
 
-void MB_RotateMoby(MobyInstance *moby, float xAngle, float yAngle, float zAngle);
+void MB_Turn3D_XYZ(MobyInstance *pMoby, float rotx, float roty, float rotz);
 
 float MB_computeLobVelocity(Vec4 *from, Vec4 *to, float speed, float gravity, float *timeOut);
 
@@ -309,11 +309,11 @@ float DeltAng(float &val, float target, float speed, int32_t turnDir);
 
 float AccelDelt(float &val, float target, float &speed, float gain, float damp, float limit);
 
-float MB_RoundToDecimals(float value, int32_t digits);
+float Round(float val, int32_t d);
 
 float SubRots(float rot1, float rot2, int32_t turnDir);
 
-int32_t MB_SolveQuad(float first, float second, float third, float *largerRoot, float *smallerRoot);
+int32_t SolveQuad(float a, float b, float c, float *r1, float *r2);
 
 void MB_CosineInterpolateUnitVec(float fraction, Vec4 *out, Vec4 *from, Vec4 *to);
 
@@ -343,7 +343,7 @@ int32_t MB_IsPntInCuboid(Vec4 *point, int32_t index);
 
 int32_t MB_IsPntInCylinder(Vec4 *point, int32_t index);
 
-void MB_ReadDamagePush(Vec4 impact, float *angle, float *speed, float *height);
+void MB_SetKickAngXYZ(Vec4 momentum, float *ang, float *xy, float *z);
 
 
 MobyInstance *CreateMoby(int32_t oClass);
@@ -474,7 +474,7 @@ void MB_SetAnimationFrame(MobyInstance *moby, int32_t animation, int32_t frame, 
 
 void MB_ClampVecToPlanes(Vec4 &start, Vec4 *end);
 
-float MB_DeltAngSpeed(float current, float target, float *speed, float acceleration, float drag, float maximumSpeed);
+float MB_turnTowardAng(float ang, float ideal, float *speed, float gain, float damp, float limit);
 
 void OrganicDeltAngSpeed(MobyInstance *moby, float target, float *speed, float acceleration, float drag, float maximumSpeed);
 
