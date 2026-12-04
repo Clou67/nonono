@@ -2772,9 +2772,150 @@ int32_t MB_getTarget(MobyInstance *sourceMoby, MobyTargetInfo *target, float bes
 }
 
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", MB_getTargetInArea);
+int32_t MB_getTargetInArea(MobyInstance *sourceMoby, MobyTargetInfo *target, float best, int32_t *exclusions, int32_t exclusionCount, Vec4 *vertices, int32_t vertexCount)
+{
+    enum {
+        FOLLOW_TARGET_STATUS_DEFAULT_HERO = 0,
+        FOLLOW_TARGET_STATUS_ALTERNATE_MOBY = 1,
+        FOLLOW_TARGET_STATUS_HERO_EXCLUDED = 2
+    };
+    HeroState *hero = &Hero;
+    MobyInstance *selectedMoby;
+    MobyInstance *indexedMoby;
+    MobyInstance *listedMoby;
+    int32_t selectionStatus;
+    int32_t mobyIndex;
+    int32_t chickenIndex;
+    int32_t exclusionIndex;
+    int32_t valid;
+    float candidateDistance;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/mobyutil", func_00275280);
+    selectedMoby = hero->moby;
+    selectionStatus = FOLLOW_TARGET_STATUS_DEFAULT_HERO;
+    if (hero->stateType == HERO_STATE_TYPE_NPC || hero->state == HERO_STATE_CUT_SCENE) {
+        selectedMoby = 0;
+        selectionStatus = FOLLOW_TARGET_STATUS_HERO_EXCLUDED;
+    }
+
+    else if (exclusionCount > 0) {
+        for (exclusionIndex = 0; exclusionIndex < exclusionCount - 1; exclusionIndex++) {
+            if (MB_IsPntInCuboid(&Hero.position, exclusions[exclusionIndex]) != 0) {
+                selectedMoby = 0;
+                selectionStatus = FOLLOW_TARGET_STATUS_HERO_EXCLUDED;
+                break;
+            }
+        }
+    }
+
+    else if (vertices != 0 && vertexCount > 0) {
+        if (PointInsideComplexPoly(&Hero.position, vertices, vertexCount) == 0) {
+            selectedMoby = 0;
+            selectionStatus = FOLLOW_TARGET_STATUS_HERO_EXCLUDED;
+        }
+    }
+    for (mobyIndex = 1; mobyIndex <= MobyIdListC[0]; mobyIndex++) {
+        indexedMoby = &MobyInstances[MobyIdListC[mobyIndex]];
+        if (indexedMoby == 0)
+            continue;
+        if ((int16_t)indexedMoby->oClass != OCLASS_DECOY && (int16_t)indexedMoby->oClass != OCLASS_GOLD_DECOY)
+            continue;
+        if (indexedMoby->state == MOBY_STATE_DELETED_DYNAMIC)
+            continue;
+        if (indexedMoby->state == MOBY_STATE_DELETED_PERMANENT)
+            continue;
+        if (indexedMoby->state != DECOY_STATE_ACTIVE)
+            continue;
+        valid = 1;
+        candidateDistance = FastVec3DistLen(&sourceMoby->pos, &indexedMoby->pos);
+        if (best <= candidateDistance)
+            valid = 0;
+
+        else if (exclusionCount > 0) {
+            for (exclusionIndex = 0; exclusionIndex < exclusionCount - 1; exclusionIndex++) {
+                if (MB_IsPntInCuboid(&indexedMoby->pos, exclusions[exclusionIndex]) != 0) {
+                    valid = 0;
+                    break;
+                }
+            }
+        }
+
+        else if (vertices != 0 && vertexCount > 0) {
+            if (PointInsideComplexPoly(&indexedMoby->pos, vertices, vertexCount) == 0)
+                valid = 0;
+        }
+        if (valid) {
+            selectedMoby = indexedMoby;
+            selectionStatus = FOLLOW_TARGET_STATUS_ALTERNATE_MOBY;
+            best = candidateDistance;
+        }
+    }
+    for (chickenIndex = 0; chickenIndex < 20; chickenIndex++) {
+        listedMoby = MorphedChickenMobys[chickenIndex];
+        if (listedMoby == 0)
+            continue;
+        if ((int16_t)listedMoby->oClass != OCLASS_MORPH_O_RAY_CHICKEN)
+            continue;
+        if (listedMoby->state == MOBY_STATE_DELETED_DYNAMIC)
+            continue;
+        if (listedMoby->state == MOBY_STATE_DELETED_PERMANENT)
+            continue;
+        if (listedMoby->command == 0)
+            continue;
+        valid = 1;
+        candidateDistance = FastVec3DistLen(&sourceMoby->pos, &listedMoby->pos);
+        if (best <= candidateDistance)
+            valid = 0;
+
+        else if (exclusionCount > 0) {
+            for (exclusionIndex = 0; exclusionIndex < exclusionCount - 1; exclusionIndex++) {
+                if (MB_IsPntInCuboid(&listedMoby->pos, exclusions[exclusionIndex]) != 0) {
+                    valid = 0;
+                    break;
+                }
+            }
+        }
+
+        else if (vertices != 0 && vertexCount > 0) {
+            if (PointInsideComplexPoly(&listedMoby->pos, vertices, vertexCount) == 0)
+                valid = 0;
+        }
+        if (valid) {
+            selectedMoby = listedMoby;
+            selectionStatus = FOLLOW_TARGET_STATUS_ALTERNATE_MOBY;
+            best = candidateDistance;
+        }
+    }
+    if (selectedMoby != 0) {
+        target->moby = selectedMoby;
+        CopyVec4Inline(&target->position, &selectedMoby->pos);
+        CopyVec4Inline(&target->rotation, &selectedMoby->rotation);
+        hero = &Hero;
+        if (selectedMoby == hero->moby) {
+            CopyVec4Inline(&target->groundPoint, &hero->aimPos);
+            CopyVec4Inline(&target->center, &hero->cgPos);
+        }
+
+        else {
+            CopyVec4Inline(&target->center, &target->position);
+            target->center.z += 0.6f;
+            CopyVec4Inline(&target->groundPoint, &target->center);
+        }
+    }
+
+    else {
+        target->moby = 0;
+        ZeroVec4Inline(&target->position);
+        ZeroVec4Inline(&target->rotation);
+        ZeroVec4Inline(&target->center);
+        ZeroVec4Inline(&target->groundPoint);
+    }
+    target->status = selectionStatus;
+    return selectionStatus;
+}
+
+
+
+TEXT_PADDING(0x27BD0070, 0);
 
 TrackVars *MB_GetTrackVars(MobyInstance *moby)
 {

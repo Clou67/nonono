@@ -554,4 +554,6 @@ struct MobyTargetInfo {
 extern MobyInstance *MorphedChickenMobys[20];
 int32_t MB_getTarget(MobyInstance *sourceMoby, MobyTargetInfo *target, float maxDistance);
 
+int32_t MB_getTargetInArea(MobyInstance *sourceMoby, MobyTargetInfo *target, float maxDistance, int32_t *exclusions, int32_t exclusionCount, Vec4 *vertices, int32_t vertexCount);
+
 #endif
