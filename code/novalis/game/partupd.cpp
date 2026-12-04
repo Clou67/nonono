@@ -3208,7 +3208,7 @@ void UpdatePart_044(PartInstance *particle)
     }
 }
 
-PartInstance *SpawnPart_045(Vec4 *position, int32_t x, int32_t color, float size, float sizeIncrement)
+PartInstance *SpawnPart_045(Vec4 *position, float *waterHeight, int32_t color, float size, float sizeIncrement)
 {
     PartInstance *particle = CreatePart(45);
     if (particle) {
@@ -3236,7 +3236,7 @@ PartInstance *SpawnPart_045(Vec4 *position, int32_t x, int32_t color, float size
         motion->vel.y = FastAngleCosF(angle) * speed;
         motion->vel.z = 0.0f;
         motion->expandSpeed = sizeIncrement;
-        motion->zHeight = (float *)x;
+        motion->zHeight = waterHeight;
     }
     return particle;
 }

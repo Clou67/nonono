@@ -752,7 +752,7 @@ void Hero_SpawnWaterRings(int32_t resetRange, int32_t interval)
         ringPosition.y = hero->position.y + MB_randRangeFloat(low, high);
         ringPosition.z = hero->waterHeight;
         float scale = MB_randRangeFloat(0.4f, 0.6f);
-        SpawnPart_045(&ringPosition, (int32_t)&hero->waterHeight, -1, scale, 5250.0f);
+        SpawnPart_045(&ringPosition, &hero->waterHeight, -1, scale, 5250.0f);
         hero->waterRingTimer = MB_randInt(resetRange);
     }
 }
@@ -879,7 +879,45 @@ void Hero_SpawnWaterBubbles(int32_t count, int32_t mode)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterSplash);
+void Hero_SpawnWaterSplash(int32_t puffCount, int32_t debrisCount, int32_t flash)
+{
+    Vec4 velocity;
+    Vec4 position;
+    float angle;
+    float speed;
+    int32_t color;
+    int32_t lifetime;
+    int32_t debrisIndex;
+    int32_t puffIndex;
+
+    if (flash) {
+        CopyVec4Inline(&velocity, &Hero.position);
+        velocity.z = Hero.waterHeight;
+        M775_SpawnSplash(&velocity, 2.25f);
+    }
+
+    for (puffIndex = 0; puffIndex < puffCount; puffIndex++) {
+        velocity.x = Hero.position.x + MB_randRangeFloat(-0.3f, 0.3f);
+        velocity.y = Hero.position.y + MB_randRangeFloat(-0.3f, 0.3f);
+        velocity.z = Hero.waterHeight;
+        SpawnPart_045(&velocity, &Hero.waterHeight, -1, MB_randRangeFloat(0.3f, 0.6f), 5250.0f);
+    }
+
+    for (debrisIndex = 0; debrisIndex < debrisCount; debrisIndex++) {
+        angle = MB_randRot();
+        speed = MB_randRangeFloat(frameTime * 0.0f, frameTime * 3.0f);
+        velocity.x = FastAngleSinF(angle) * speed;
+        velocity.y = FastAngleCosF(angle) * speed;
+        velocity.z = MB_randRangeFloat(frameTime * 3.0f, frameTime * 8.0f);
+        position.x = Hero.position.x + velocity.x * 8.0f;
+        position.y = Hero.position.y + velocity.x * 8.0f;
+        position.z = Hero.waterHeight - MB_randRangeFloat(0.0f, 0.2f);
+        color = MB_randInt(2);
+        lifetime = MB_randRange(0x5A, 0x78);
+        SpawnPart_035(&position, &velocity, color, lifetime);
+    }
+}
+
 
 void Hero_SetTweaker0(float gain, float damp)
 {

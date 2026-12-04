@@ -1222,4 +1222,6 @@ float Hero_GetThrustRelativeToGravity(void);
 
 void Hero_SurfBob(void);
 
+void Hero_SpawnWaterSplash(int32_t puffCount, int32_t debrisCount, int32_t flash);
+
 #endif

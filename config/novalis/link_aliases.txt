@@ -529,7 +529,6 @@ Hero_PlayBackpackIdle__Fv = 0x0022EFD8;
 Hero_QueueSound__Fiii = 0x00236810;
 Hero_RelativeXYLength__FPf = 0x00249068;
 Hero_ScaleMotion__Ff = 0x002342D8;
-Hero_SpawnWaterSplash__Fiii = 0x0022B3A8;
 Hero_ToHeroRelative__FP4Vec4T0f = 0x002491B8;
 Hero_TransAnim__Fiif = 0x00247A90;
 MB_FindSlotByMask__FP12MobyInstanceii = 0x0026F320;
