@@ -96,7 +96,6 @@ extern int16_t *MobyGroupCurEntry;
 extern int16_t MobyGroupCurIndex;
 extern int32_t MobyGroupCnt;
 extern MobyInstance *MobyGroupCurMoby_r;
-extern int16_t *MobyGroupCurEntry_r;
 int32_t FirstGroupMoby(MobyInstance **first, int32_t group, int32_t deadOK, int32_t deadRequired);
 // Retail's two-argument entry leaves the incoming group filters in $a2/$a3.
 int32_t NextGroupMoby(MobyInstance **next, MobyInstance *pMoby);

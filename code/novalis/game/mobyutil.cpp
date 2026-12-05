@@ -828,7 +828,7 @@ int32_t FirstGroupMoby(MobyInstance **first, int32_t group, int32_t deadOK, int3
     *first = NULL;
     MobyGroupCurMoby = NULL;
     entry = (uint16_t *)MobyGroupEntries[group];
-    MobyGroupCurEntry_r = (int16_t *)entry;
+    MobyGroupCurEntry = (int16_t *)entry;
     if (entry == NULL)
         return -1;
 
