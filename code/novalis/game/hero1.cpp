@@ -3461,7 +3461,148 @@ void Hero_JumpTranslation(float step)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpThrustGrav);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpTurnTrans);
+void Hero_JumpTurnTrans(void)
+{
+    if (Hero.state == HERO_STATE_HELI_PACK_FWD_JUMP) {
+        Hero_ThrustToMotion(0.7f, frameTime * 0.0f);
+        CopyVec4Inline(&Hero.externalMomentum, &Hero.moveImpulse);
+        Hero.storedNeutralSpeed = Hero.flatSpeed;
+    }
+
+    else if (Hero.state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) {
+        if (FastScaleRoundInt(54) < Hero.stateTimer) {
+            float stepSq = frameTimeSq;
+
+            Delt(Hero.jumpGravity, stepSq * 25.0f, stepSq * 7.0f);
+        }
+
+        if (Hero.stateTimer < FastScaleRoundInt(55))
+            Hero.idealSpeed = Hero.longJumpSpeed;
+
+        else
+            Hero.idealSpeed = frameTime * 3.5f;
+        Hero_ThrustModeAccel(frameTimeSq * 44.0f, frameTimeSq * 45.0f);
+        Hero_SetRelativeZ(&Hero.velocity, &Hero.velocity, 0.0f);
+        Hero_ToWorldVector(&Hero.velocity, &Hero.velocity, Hero.storedNeutralSpeed);
+    }
+
+    else if (Hero.state == HERO_STATE_LEDGE_JUMP) {
+        if (FastScaleRoundInt(40) < Hero.stateTimer) {
+            float turnStep = transStepScaleSq;
+
+            Hero_Turn(turnStep * 0.04f, turnStep * 0.2f, frameTime * 15.009831f, 0);
+            Hero_JumpTranslation(frameTimeSq * 20.0f);
+        }
+
+        if (Hero.animFrame >= 13.0f && Hero.animFrame <= 30.0f) {
+            if (Hero.animFrame > 27.0f)
+                Delt(Hero.ledgeJumpSpeed, 0.0f, frameTimeSq * 8.0f);
+
+            else
+                Delt(Hero.ledgeJumpSpeed, 2.0f * frameTime, frameTimeSq * 8.0f);
+        }
+
+        Hero.velocity.x = FastAngleSinF(Hero.rotation.z) * Hero.ledgeJumpSpeed;
+        Hero.velocity.y = FastAngleCosF(Hero.rotation.z) * Hero.ledgeJumpSpeed;
+    }
+
+    else if ((uint32_t)(Hero.state - HERO_STATE_FLIP_JUMP) < 2) {
+        float turnStep = transStepScaleSq;
+        float driftAlong;
+
+        Hero.idealRotZ = Hero.takeoffYaw;
+        Hero_Turn(turnStep * 0.04f, turnStep * 0.2f, frameTime * 6.981317f, 0);
+
+        if (Hero.jumpStickDirection != 3)
+            Hero.storedNeutralSpeed = Hero.airTargetSpeed;
+
+        else
+            Hero.storedNeutralSpeed = 0.0f;
+
+        if (Hero.state == HERO_STATE_FLIP_JUMP) {
+
+            if (Hero.pastJumpApex != 0) {
+                if (Hero.framesToLand < FastScaleRoundInt(12)) {
+                    Delt(Hero.highJumpDriftSpeed, 0.0f, frameTimeSq * 8.0f);
+                    goto drifted;
+                }
+
+            }
+
+            Delt(Hero.highJumpDriftSpeed, frameTime * 4.2f, frameTimeSq * 8.0f);
+        drifted:;
+        }
+
+        Hero.velocity.x = FastAngleSinF(Hero.highJumpDriftYaw) * Hero.highJumpDriftSpeed;
+        Hero.velocity.y = FastAngleCosF(Hero.highJumpDriftYaw) * Hero.highJumpDriftSpeed;
+        driftAlong = Hero.airTargetSpeed * FastAngleCosF(FastDiffRots(Hero.takeoffYaw, Hero.highJumpDriftYaw));
+        Hero.velocity.x = Hero.velocity.x + FastAngleSinF(Hero.takeoffYaw) * driftAlong;
+        Hero.velocity.y = Hero.velocity.y + FastAngleCosF(Hero.takeoffYaw) * driftAlong;
+        Hero_ThrustToMotion(0.7f, frameTime * 0.0f);
+        CopyVec4Inline(&Hero.externalMomentum, &Hero.moveImpulse);
+    }
+
+    else if (Hero.state == HERO_STATE_WALL_JUMP) {
+        // The wall jump keeps its heading in the w of its normal.
+        Hero.idealRotZ = Hero.wallJumpNormal.w;
+        CopyVec4Inline(&Hero.moveDirection, &Hero.wallJumpNormal);
+
+        if (FastScaleRoundInt(9) < Hero.stateTimer) {
+            float turnStep = transStepScaleSq;
+
+            Hero_Turn(turnStep * 0.042f, turnStep * 0.2f, frameTime * 11.868238f, -1);
+        }
+
+        if (Hero.stateTimer >= FastScaleRoundInt(9)) {
+            if (Hero.onMagnerail == 0) {
+                Hero.velocity.x = FastAngleSinF(Hero.idealRotZ) * (frameTime * 4.9f);
+                Hero.velocity.y = FastAngleCosF(Hero.idealRotZ) * (frameTime * 4.9f);
+            }
+
+            else {
+                Vec4 push;
+
+                Hero_SetRelativeZ(&Hero.velocity, &Hero.velocity, 0.0f);
+                FastVec3Normalize(&push, &Hero.moveDirection, frameTime * 4.9f);
+                FastVec3Add(&Hero.velocity, &Hero.velocity, &push);
+            }
+        }
+
+        Hero.storedNeutralSpeed = Hero.flatSpeed;
+    }
+
+    else {
+        float turnStep = transStepScaleSq;
+        float translation;
+        float stepSq;
+
+        Hero_Turn(turnStep * 0.04f, turnStep * 0.2f, Hero.airTurnRate, 0);
+        Hero_ThrustToMotion(0.7f, frameTime * 0.0f);
+        CopyVec4Inline(&Hero.externalMomentum, &Hero.moveImpulse);
+        stepSq = frameTimeSq;
+        translation = stepSq * 20.0f;
+
+        if (Hero.idealSpeed < HeroJumpSpeeds.stepSpeed * frameTime * 0.2f) {
+            if (Hero.stateType == 2) {
+                float decel = Hero.sticklessDecel;
+                float speed = FastVec3Length(&Hero.velocity.x);
+
+                Delt(speed, 0.0f, decel);
+                FastVec3RSqrtScale(&Hero.velocity, &Hero.velocity, speed);
+                return;
+            }
+
+            if (Hero.onFlaggedGroundMoby != 0)
+                translation = stepSq * 6.0f;
+
+            else
+                translation = 2.0f * stepSq;
+        }
+
+        Hero_JumpTranslation(translation);
+    }
+}
+
 
 MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle, float elevationLimit);
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);

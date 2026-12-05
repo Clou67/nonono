@@ -1306,4 +1306,8 @@ void Hero_UpdateColorEffects(void);
 void Hero_UpdateShadow(void);
 void HeroUpdate(void);
 
+void Hero_JumpTranslation(float amount);
+extern HeroJumpSpeedTweaks HeroJumpSpeeds;
+void Hero_JumpTurnTrans(void);
+
 #endif
