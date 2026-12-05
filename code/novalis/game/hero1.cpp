@@ -3890,7 +3890,7 @@ MobyInstance *Hero_HandGadgetID(int32_t slot);
 float Hero_GetRotationHistory(int32_t back);
 int32_t Hero_IsInSpecialMovementState(void);
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
-void MB_transAnim(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend);
+void MB_transAnim(MobyInstance *pMoby, int32_t seq, int32_t frm, int32_t steps);
 COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage);
 float MB_randRange2(float low, float high);
 extern float frameTime;
@@ -3945,7 +3945,7 @@ float FastDiffRots(float first, float second);
 float FastVec3Length(Vec4 *vector);
 int32_t CollMobySphere(float radius, Vec4 *center, int32_t flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
-void CollDamageMobyDirect(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
+void CollDamageMobyDirect(MobyInstance *pMoby, MobyInstance *pDamager, int32_t damageFlags, Vec4 *ip, Vec4 *momentum, float damageHp);
 int32_t SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
 void *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale);
 void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout);
