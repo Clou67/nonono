@@ -853,7 +853,6 @@ Moby_BuildJointMatrices__FP12MobyInstance = 0x00269938;
 FastEulerToMtx__FP4Mtx3P4Vec4 = 0x00221960;
 FastMtx3Mult__FP4Mtx4P4Mtx3T0 = 0x00221C98;
 Hero_SubGravity__FP4Vec4T0f = 0x00248D80;
-Hero_UpdateGroundCollision__Fv = 0x0023C458;
 Hero_UpdateMovementState__Fv = 0x0023C710;
 CollMobySphere__FP4Vec4fiP12MobyInstanceP11COLL_DAM_IN = 0x00214468;
 SpawnPart_023__FP4Vec4fffiT0fi = 0x00282060;

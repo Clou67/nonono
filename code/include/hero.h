@@ -185,7 +185,11 @@ struct HeroState {
     MobyInstance *wallMoby; // 0x240: wall object used by movement
     float wallPushOutSpeed; // 0x244
     float wallProbeDistance;
-    char unk24C[0xB];
+    char unk24C[4];
+    float wallNormalPitch; // 0x250
+    uint8_t wallProbeCrate; // 0x254
+    uint8_t wallProbeHitMoby; // 0x255
+    char unk256;
     uint8_t wallHit;
     float forwardDropDistance;
     float forwardDropClearance;

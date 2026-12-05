@@ -6274,7 +6274,72 @@ void Hero_DoBehavior(void)
         Hero.animSeqFrames = 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGroundCollision);
+void Hero_UpdateGroundCollision(void)
+{
+    Vec4 probeStart;
+    Vec4 probeEnd;
+    Vec4 probe;
+    float localYOffset;
+    float hitDistance;
+    float localXOffset;
+    int32_t hit;
+
+    if (Hero.tiltDisabled == 0)
+        Hero_ApplyMotion();
+
+    if (worldUpdateTime % 3 == 0) {
+        Hero.wallProbeDistance = 4.0f;
+        Hero.wallProbeCrate = 0;
+        Hero.wallProbeHitMoby = 0;
+        if (Hero_ProbeLineHit(&Hero.wallProbeDistance, 0.7f, 4.0f)) {
+            Hero.wallNormalPitch = FastArcTan(CollOutput.normal.z, FastVec3Length(&CollOutput.normal.x));
+            if (CollOutput.pMoby != 0) {
+                Hero.wallProbeHitMoby = 1;
+                if (MB_isCrate(CollOutput.pMoby))
+                    Hero.wallProbeCrate = 1;
+            }
+        }
+    }
+
+    if (worldUpdateTime % 5 == 0) {
+        Hero.forwardDropDetected = 0;
+        Hero.forwardDropDistance = 0.0f;
+        if (Hero.framesGroundedCnt != 0) {
+            localYOffset = Hero.forwardDropDistance;
+            Hero_GetHeroRelativePos(&probeStart, 1.1f, localYOffset, 1.0f);
+            Hero_GetHeroRelativePos(&probeEnd, 1.1f, localYOffset, -20.0f);
+            if (probeEnd.z < 0.5f)
+                probeEnd.z = 0.5f;
+
+            hitDistance = 20.0f;
+            hit = CollLine(&probeStart, &probeEnd, 2, Hero.moby, 0);
+            if (hit != 0) {
+                hitDistance = FastVec3Dist(&probeStart, &CollOutput.ip);
+                if (!(3.0f < hitDistance))
+                    return;
+            }
+
+            for (localXOffset = -0.4f; localXOffset < 0.5f; localXOffset += 0.1f) {
+                Hero_GetHeroRelativePos(&probe, localXOffset + 1.1f, 0.0f, 0.0f);
+                if (!CollSphere(&probe, Hero.collRadius, 2, 0)) {
+                    Hero.forwardDropDetected = 1;
+                    if (hit == 0)
+                        Hero.forwardDropDistance = 20.0f;
+
+                    else
+                        Hero.forwardDropDistance = hitDistance;
+
+                    Hero.forwardDropClearance = Hero.collRadius + localXOffset;
+                    if (Hero.forwardDropClearance < 0.0f)
+                        Hero.forwardDropClearance = 0.0f;
+
+                    return;
+                }
+            }
+        }
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMovementState);
 
