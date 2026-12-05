@@ -1056,6 +1056,8 @@ void Hero_PlayLoopSound(int32_t slot, MobyInstance *moby, int32_t soundId);
 
 
 extern HeroTweaker HeroTweaks[31];
+extern float HeroYawReference[];
+extern Mtx4 HeroPadBasis;
 
 void Hero_SetTweaker0(float gain, float damp);
 

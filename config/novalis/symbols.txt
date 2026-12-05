@@ -541,7 +541,7 @@ Hero_UpdateMovement__Fv = 0x00231D18; // type:func size:0x1C0
 Hero_GetPadMagnitude__Fv = 0x00231ED8; // type:func size:0x3C
 Hero_AnimFrameInWindow__Ff = 0x00231F18; // type:func size:0x40
 Hero_ZeroThrustVars__Fv = 0x00231F58; // type:func size:0x14
-Hero_GetIdealThrustFromPad = 0x00231F70; // type:func size:0x320
+Hero_GetIdealThrustFromPad__Ffi = 0x00231F70; // type:func size:0x320
 Hero_GetIdealThrustForWalk__Fv = 0x00232290; // type:func size:0xC4
 Hero_RotateByEuler__Ffff = 0x00232358; // type:func size:0x7C
 Hero_Turn3D__Ffffi = 0x002323D8; // type:func size:0xB4
@@ -2897,3 +2897,5 @@ ZeroVector = 0x0015F580; // size:0x10
 HitResponseCodes = 0x001B0600; // size:0x48
 HitMomentumScales = 0x001B0648; // size:0x80
 ShortHitCooldowns = 0x0013E533; // size:0x1
+
+HeroPadBasis = 0x00167450; // size:0x40

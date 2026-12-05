@@ -517,7 +517,6 @@ LevelUnkVars = 0x0014EE90;
 UpdateMobysInitial__Fv = 0x002792D0;
 Hud_SetupBank__FiPv = 0x0024A848;
 Hud_UploadBankIcons__FiPci = 0x0024AB28;
-Hero_GetIdealThrustFromPad__Ffi = 0x00231F70;
 Hero_GetIdleAnim__Fi = 0x00226F10;
 Hero_KillLoopingSounds__Fv = 0x002283A8;
 Hero_PlayBackpackIdle__Fv = 0x0022EFD8;

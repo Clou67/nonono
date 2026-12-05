@@ -2701,7 +2701,68 @@ void Hero_ZeroThrustVars(void)
     Hero.storedNeutralSpeed = 0.0f;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetIdealThrustFromPad);
+void Hero_GetIdealThrustFromPad(float scale, int32_t mode)
+{
+    Vec4 stick;
+    float magnitude;
+    float horizontal;
+    float vertical;
+    HeroState *padHero = &Hero;
+
+    stick.y = padHero->padStick[1];
+    stick.x = padHero->padStick[0];
+    if (mode == 1) {
+        if (FastAbsF(stick.y) > 0.7f && FastAbsF(stick.x) < 0.12f)
+            stick.x = 0.0f;
+
+        if (FastAbsF(stick.x) > 0.7f && FastAbsF(stick.y) < 0.12f)
+            stick.y = 0.0f;
+    }
+    magnitude = FastVec3Length(&stick.x);
+    if (magnitude > 1.0f)
+        FastVecDivScalar(&stick, &stick, magnitude);
+
+    if (stick.x == 0.0f && stick.y == 0.0f) {
+        Vec4 forward;
+        HeroState *idleHero = &Hero;
+        idleHero->idealSpeed = 0.0f;
+        if (idleHero->gravityMode)
+            idleHero->idealRotZ = Hero_GetThrustRelativeToGravity();
+
+        else
+            idleHero->idealRotZ = idleHero->rotation.z;
+
+        ClearVec4(&forward);
+        forward.x = 1.0f;
+        FastVecMtx3Mult(&Hero.moveDirection, &forward, &Hero.moby->transform);
+        return;
+    }
+    HeroState *hero = &Hero;
+    hero->idealRotZ = FastArcTan(-stick.y, -stick.x);
+    if (mode == 2)
+        hero->idealRotZ = FastIntToFloat(FastFloatToInt((hero->idealRotZ + 3.1415927f) * 0.63662f + 0.5f) & 3) * 1.5707964f - 3.1415927f;
+
+    if (mode == 3)
+        hero->idealRotZ = FastIntToFloat(FastFloatToInt((hero->idealRotZ + 3.1415927f) * 1.27324f + 0.5f) & 7) * 0.785398f - 3.1415927f;
+
+    if (mode == 4)
+        hero->idealRotZ = FastAddRots(hero->idealRotZ, hero->rotation.z);
+
+    else
+        hero->idealRotZ = FastAddRots(hero->idealRotZ, HeroYawReference[0]);
+
+    horizontal = stick.x;
+    vertical = stick.y;
+    stick.y = -horizontal;
+    stick.x = -vertical;
+    stick.z = stick.w = 0.0f;
+    if (MapMirrored)
+        stick.y = horizontal;
+
+    FastVecMtx3Mult(&Hero.moveDirection, &stick, &HeroPadBasis);
+    Hero.idealSpeed = scale * FastVec3Length(&stick.x);
+}
+
 
 extern HeroJumpSpeedTweaks HeroJumpSpeeds;
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
