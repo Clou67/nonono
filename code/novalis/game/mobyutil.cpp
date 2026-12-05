@@ -154,7 +154,7 @@ void MB_SpawnBoltsFromCrate(MobyInstance *moby, int32_t flags, int32_t splineInd
 }
 
 
-void MB_SetAnimationNoBlend(MobyInstance *moby, int32_t animation, int32_t frame)
+void MB_snapAnim(MobyInstance *moby, int32_t animation, int32_t frame)
 {
     MobyClass *mobyClass = moby->pClass;
     MobySeq **sequences = mobyClass->animations;
@@ -178,7 +178,7 @@ void MB_SetAnimationNoBlend(MobyInstance *moby, int32_t animation, int32_t frame
     moby->animationFlags &= ~2;
 }
 
-void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend)
+void MB_transAnim(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend)
 {
     int32_t count = moby->pClass->animations[animation]->frameCount;
     if (frame >= count) frame = count - 1;
@@ -203,7 +203,7 @@ void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32
     moby->soundDesired = moby->pClass->animations[animation]->sound;
 }
 
-void MB_SetAnimationFrame(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend, int32_t flags)
+void MB_transAnim(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend, int32_t flags)
 {
     if (moby->animationBlend > 0.025f || moby->pAnimationLayers || moby->pManipulators || (flags & 4)) {
         int32_t slot = AnimCache_Register(moby);
@@ -742,7 +742,7 @@ int32_t MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4
 
 TEXT_PADDING(0x27BD0060, 0x00000000);
 
-int32_t MB_MoveAndCollide2(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement)
+int32_t MB_MoveAndCollide(MobyInstance *moby, MoveVars *vars, Vec4 *target, Vec4 *movement)
 {
     int32_t resultFlags = 0;
     FastVecZero(movement);
@@ -920,7 +920,7 @@ float MB_getJumpPeak(Vec4 *pos, Vec4 *vel, float gravity, int32_t *ticks)
 
 void FastVec3Add(Vec4 *out, Vec4 *first, Vec4 *second);
 
-void MB_BallisticPosAtTicks(Vec4 *out, Vec4 *start, Vec4 *velocity, float gravity, int32_t ticks)
+void MB_projectWithGravity(Vec4 *out, Vec4 *start, Vec4 *velocity, float gravity, int32_t ticks)
 {
     Vec4 displacement;
 
@@ -1026,7 +1026,7 @@ void SetCollDamIn(COLL_DAM_IN &cdi, MobyInstance *pDamager, int32_t damageFlags,
 
 enum { COLL_DAMAGE_HAS_MOMENTUM = 1 };
 
-void SetCollDamIn_2(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFlags, float damageHp, Vec4 *momentum)
+void SetCollDamIn(COLL_DAM_IN &damage, MobyInstance *damager, int32_t damageFlags, float damageHp, Vec4 *momentum)
 {
     damage.pMoby = damager;
     damage.damageFlags = damageFlags;
@@ -1053,7 +1053,7 @@ int32_t DamageSphereAtPos(MobyInstance *pMoby, Vec4 *pos, int32_t damageType, fl
     FastVec3Scale(&momentum, &momentum, momentumScale);
     momentum.z = 1.0f;
     momentum.w = 5627.9248046875f;
-    SetCollDamIn_2(damIn, pMoby, damageType, damageHp, &momentum);
+    SetCollDamIn(damIn, pMoby, damageType, damageHp, &momentum);
     damIn.damageClass = damageClass;
     damIn.damageStrength = damageStrength;
     damIn.damageIndex = pMoby->oClass;
@@ -1092,7 +1092,7 @@ void CollDamageMobyDirect(MobyInstance *pMoby, COLL_DAM_IN damIn)
 }
 
 
-void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp)
+void CollDamageMobyDirect(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp)
 {
     int32_t slot = CollOutput.damage_next;
 
@@ -1214,14 +1214,14 @@ void MB_RegisterLameShadow(MobyInstance *pMoby, float size)
 
 TEXT_PADDING(0xE4800084, 0x00000000);
 
-void MB_SetZBoundsFromPos(MobyInstance *moby, float z)
+void MB_UpdateShadowAtHeight(MobyInstance *moby, float z)
 {
     const float padding = 0.2f;
     moby->shadowPlane = z - padding;
     moby->shadowRange = z + padding;
 }
 
-void MB_SetZBoundsFromGround(MobyInstance *moby)
+void MB_UpdateShadowOnGround(MobyInstance *moby)
 {
     Vec4 ground;
     Vec4 start;
@@ -1248,7 +1248,7 @@ void MB_SetZBoundsFromGround(MobyInstance *moby)
     }
 }
 
-void MB_SetZBoundsFromFloorCeil(MobyInstance *pMoby)
+void MB_UpdateShadowPrecise(MobyInstance *pMoby)
 {
     Vec4 probeDirection;
     Vec4 scaledPosition;
@@ -1581,7 +1581,7 @@ const ExplosionColorPalette ExplosionEndColors = {{0x2F005F7F, 0x2F004F7F, 0x2F0
 
 
 // Damages every moby of the list except skip, pushing each one away from the center.
-void MB_DamageMobyList(MobyInstance *pMoby, Vec4 *pCenter, MobyInstance **mobyList, int32_t mobyCount, MobyInstance *pSkipMoby, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight)
+void MB_passMomentumDamage(MobyInstance *pMoby, Vec4 *pCenter, MobyInstance **mobyList, int32_t mobyCount, MobyInstance *pSkipMoby, uint32_t flags, int32_t damageClass, int32_t damageStrength, float damageHp, float pushSpeed, float pushHeight)
 {
     Vec4 origin = *pCenter;
     COLL_DAM_IN damage;
@@ -1852,7 +1852,7 @@ int32_t MB_updateJump(MobyInstance *pMoby, jumpVars *pJD)
         if (MobyMayaFrame(pMoby) <= pJD->launchFrame)
             break;
         if (pMoby->animationFlags & MOBY_ANIMATION_ENDED) {
-            MB_SetAnimation(pMoby, pJD->cAnim, 0, 10);
+            MB_transAnim(pMoby, pJD->cAnim, 0, 10);
             pJD->state = INTEGRATE_ARC_MOTION;
         }
     case INTEGRATE_ARC_MOTION:
@@ -1865,7 +1865,7 @@ int32_t MB_updateJump(MobyInstance *pMoby, jumpVars *pJD)
         if (pJD->zVel < 0.0f) {
             timer = FastScaleBySpeed(pJD->landFrame + pJD->landFrame + 10.0f);
             if (pMoby->pos.z <= pJD->target.z - (pJD->zVel * timer - pJD->grav * 0.5f * timer * timer)) {
-                MB_SetAnimation(pMoby, pJD->eAnim, 0, 10);
+                MB_transAnim(pMoby, pJD->eAnim, 0, 10);
                 pJD->state = DESCEND_TO_GROUND;
             }
         }
@@ -1901,7 +1901,7 @@ float Lerp(float val0, float val1, float alpha)
     return val0 + (val1 - val0) * alpha;
 }
 
-void Lerp_vec4(Vec4 *out, Vec4 start, Vec4 end, float fraction)
+void Lerp(Vec4 *out, Vec4 start, Vec4 end, float fraction)
 {
     out->x = Lerp(start.x, end.x, fraction);
     out->y = Lerp(start.y, end.y, fraction);
@@ -2264,10 +2264,10 @@ void MB_StartKick(MobyInstance *moby, KickVars *kick, int32_t animation, int32_t
     }
 
     if (kick->flag & KICK_ANIMATION_AT_FRAME)
-        MB_SetAnimationFrame(moby, animation, frame, flags, 1);
+        MB_transAnim(moby, animation, frame, flags, 1);
 
     else
-        MB_SetAnimation(moby, animation, frame, flags);
+        MB_transAnim(moby, animation, frame, flags);
 }
 
 int32_t MB_UpdateKick(MobyInstance *moby, KickVars *motion)
@@ -2400,7 +2400,7 @@ int32_t MB_UpdateKick(MobyInstance *moby, KickVars *motion)
             }
 
             else {
-                CollDamageMobyDirect_2(*hitMoby, moby, 0x10000, &moby->pos, &motion->kickVel, 1.0f);
+                CollDamageMobyDirect(*hitMoby, moby, 0x10000, &moby->pos, &motion->kickVel, 1.0f);
             }
             hitMoby++;
         } while (--remainingHits != 0);
@@ -2854,7 +2854,7 @@ float MB_SegmentPush(Vec4 *out, Vec4 *point, Vec4 *start, Vec4 *end, float toler
         planarDistance = MB_SegmentPushDist2D(out, point, start, end);
         tolerance = FastVec3DistLen(start, out);
         startDot = FastVec3DistLen(start, end);
-        Lerp_vec4(out, *start, *end, tolerance / startDot);
+        Lerp(out, *start, *end, tolerance / startDot);
         return planarDistance;
     }
 
@@ -3034,7 +3034,7 @@ float MB_WrapRot(float ang)
 int32_t MB_isCrate(MobyInstance *moby);
 enum { MOBY_CLASS_502 = 502 };
 
-int32_t MB_IsInvalidOrClass502(MobyInstance *moby)
+int32_t MB_isCrateMetal(MobyInstance *moby)
 {
     if (!moby)
         return 0;
@@ -3276,7 +3276,7 @@ void MB_Explode(MobyInstance *pMoby, void *vel, Vec4 *pos, float coll_radius, fl
     }
 }
 
-void MB_SpawnExplosionSparks(MobyInstance *moby, Vec4 *position, int32_t sound, float scale, float flash)
+void MB_genericExplosion(MobyInstance *moby, Vec4 *position, int32_t sound, float scale, float flash)
 {
     Vec4 velocity;
     int32_t particleIndex;
@@ -3774,7 +3774,7 @@ TrackVars *MB_getTrackVars(MobyInstance *pMoby)
     return ((SubVars *)pMoby->pVar)->trVars;
 }
 
-int32_t MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+int32_t MB_TrackMoby_OneFrame(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
     TrackVars *track = MB_getTrackVars(platform);
     if (!track)
@@ -3793,7 +3793,7 @@ int32_t MB_TransformBetweenFrames(MobyInstance *moby, MobyInstance *platform, Ve
     return 1;
 }
 
-int32_t MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+int32_t MB_TrackMoby_IdealPos(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
     Mtx4 platformMatrix;
     Mtx4 objectMatrix;
@@ -3810,7 +3810,7 @@ int32_t MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4
     DecomposeMtx4ToAng(&objectMatrix, outRotation);
     if (track->flags & 4) {
         FastVec3Add(outPosition, outPosition, &track->disp);
-        MB_PlatformWorldToLocal(moby, platform, outPosition, outRotation, position, rotation);
+        MB_TrackMoby_GetIdeal(moby, platform, outPosition, outRotation, position, rotation);
         return 1;
     }
 
@@ -3823,7 +3823,7 @@ int32_t MB_PlatformLocalToWorld(MobyInstance *moby, MobyInstance *platform, Vec4
     return 1;
 }
 
-int32_t MB_PlatformWorldToLocal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
+int32_t MB_TrackMoby_GetIdeal(MobyInstance *moby, MobyInstance *platform, Vec4 *position, Vec4 *rotation, Vec4 *outPosition, Vec4 *outRotation)
 {
     if (!MB_getTrackVars(platform))
         return 0;
@@ -4395,7 +4395,7 @@ int32_t MB_SplineIntersect(int32_t pathIndex, Vec4 *start, Vec4 *end, Vec4 *out)
 }
 
 
-uint32_t MB_SplineCrossCheck(int32_t *ids, int32_t idCount, float radius, int32_t pathIndex, Vec4 *origin)
+uint32_t MB_FindVisibleGuidePoints(int32_t *ids, int32_t idCount, float radius, int32_t pathIndex, Vec4 *origin)
 {
     MobyPath *path = Splines[pathIndex];
     Vec4 side;
@@ -4441,7 +4441,7 @@ uint32_t MB_SplineCrossCheck(int32_t *ids, int32_t idCount, float radius, int32_
 enum { SPLINE_MASK_BITS = 32 };
 extern MobyPath *Splines[];
 
-uint32_t MB_SplineSegmentsReachable(int32_t spline, uint32_t targets, uint32_t from)
+uint32_t MB_FindNextGuidePoint(int32_t spline, uint32_t targets, uint32_t from)
 {
     MobyPath *path = Splines[spline];
     int32_t reached = from;
@@ -4541,7 +4541,7 @@ int32_t MB_CollideSplineWall(int32_t pathIndex, float radius, Vec4 *position, Ve
     return found;
 }
 
-int32_t MB_SplineFindRouteNode(int32_t *splineIds, int32_t splineCount, int32_t pathIndex, float radius, Vec4 *start, Vec4 *target, Vec4 *goal)
+int32_t MB_NavigateZone(int32_t *splineIds, int32_t splineCount, int32_t pathIndex, float radius, Vec4 *start, Vec4 *target, Vec4 *goal)
 {
     Vec4 side;
     Vec4 left;
@@ -4582,9 +4582,9 @@ int32_t MB_SplineFindRouteNode(int32_t *splineIds, int32_t splineCount, int32_t 
 
     if (blocked) {
         path = Splines[pathIndex];
-        fromMask = MB_SplineCrossCheck(splineIds, splineCount, radius, pathIndex, start);
-        toMask = MB_SplineCrossCheck(splineIds, splineCount, radius, pathIndex, target);
-        mask = MB_SplineSegmentsReachable(pathIndex, fromMask, toMask);
+        fromMask = MB_FindVisibleGuidePoints(splineIds, splineCount, radius, pathIndex, start);
+        toMask = MB_FindVisibleGuidePoints(splineIds, splineCount, radius, pathIndex, target);
+        mask = MB_FindNextGuidePoint(pathIndex, fromMask, toMask);
         if (mask != 0) {
             nearest = 10000.0f;
             nearestPoint = -1;
@@ -5031,7 +5031,7 @@ void MB_DrawGlowFX(Vec4 *pos, uint32_t rgba, float scale, float pushForward)
 
 TEXT_PADDING(0x27BD0040, 0x00000000);
 
-void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby)
+void MB_SetEndNpcSceneWarpPos(float distance, MobyInstance *moby)
 {
     SceneLoad.request = 1;
     CopyVec4Inline(&SceneLoad.position, &moby->pos);
@@ -5043,7 +5043,7 @@ void MB_SetPointAheadOfMoby(float distance, MobyInstance *moby)
 
 enum { OCLASS_INFOBOT = 750 };
 
-void MB_SpawnBonePartFx(MobyInstance *moby)
+void MB_InfobotFireFX(MobyInstance *moby)
 {
     Mtx4 bone;
     Vec4 position;
@@ -5143,7 +5143,7 @@ void MB_SpawnGravyBolts(MobyInstance *pMoby)
     MB_DistributeBolts(pMoby, 4, 7, flags, -1);
 }
 
-void MB_SpawnSparksPair(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocity, float firstScale, float secondScale)
+void MB_SceneRocketExhaustFx(Vec4 *firstPosition, Vec4 *secondPosition, Vec4 *velocity, float firstScale, float secondScale)
 {
     enum { SPARK_TRAIL_STATE = 2, SPARK_ALPHA = 0x7F, SPARK_VIEW_DISTANCE_BASE = 0x40 };
     PartInstance *particle;

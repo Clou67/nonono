@@ -502,7 +502,7 @@ snd_BankLoadFromEE_CB__FPvPFUiUl_vUl = 0x0012E088;
 SetUpVisGif__FPiPsiiiii = 0x00254108;
 SetUpVisGifViewer__FPiiiiii = 0x00254360;
 FastMaxF__Fff = 0x00221130;
-MB_SetAnimationNoBlend__FP12MobyInstanceii = 0x0026C5A8;
+MB_snapAnim__FP12MobyInstanceii = 0x0026C5A8;
 Map_RegisterLevelObject__FP12MobyInstancei = 0x0025E7B0;
 UpdateMoby_Spaceship__FP12MobyInstance = 0x002A1C40;
 ResetDrawGlobals__Fv = 0x00219FD0;
@@ -526,7 +526,7 @@ Hero_RelativeXYLength__FPf = 0x00249068;
 Hero_ScaleMotion__Ff = 0x002342D8;
 Hero_ToHeroRelative__FP4Vec4T0f = 0x002491B8;
 Hero_TransAnim__Fiif = 0x00247A90;
-MB_SetAnimation__FP12MobyInstanceiii = 0x0026C660;
+MB_transAnim__FP12MobyInstanceiii = 0x0026C660;
 WaterTile_PutDrop__FP9WaterTileiiffff = 0x002B82A8;
 Draw_QuickSelectHud = 0x0024D938;
 FastScaleBySpeed__Ff = 0x00220E20;
@@ -847,7 +847,7 @@ FUN_00317070__Fi = 0x00317070;
 
 ShadowRasterizeTri__Fii = 0x0029C7A0;
 
-Lerp_vec4__FP4Vec4N20f = 0x002705B8;
+Lerp__FP4Vec4N20f = 0x002705B8;
 
 FastMinF__Fff = 0x00221138;
 

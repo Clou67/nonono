@@ -92,7 +92,7 @@ void SetPositionAfterMovie(void);
 void Hero_AddPulsingMobyGlow(MobyInstance *moby);
 void Hero_UpdateInScene(MobyInstance *moby);
 void Hero_SnapMobyToBonePose(MobyInstance *hero, MobyInstance *attachment);
-void MB_SetZBoundsFromFloorCeil(MobyInstance *moby);
+void MB_UpdateShadowPrecise(MobyInstance *moby);
 void UpdateMobyFrameData(MobyInstance *moby);
 float FastScaleBySpeed(float value);
 float FastSubRots(float first, float second);
@@ -165,7 +165,7 @@ void SetupSpaceShipVars(MobyInstance *moby)
     moby->pUpdate = UpdateMoby_Spaceship;
     moby->modeBits &= 0xFFFC;
     moby->collision = (uint16_t *)moby->pClass->collision;
-    MB_SetAnimationNoBlend(moby, 1, 0);
+    MB_snapAnim(moby, 1, 0);
 
     int32_t *shipVars = (int32_t *)moby->pVar;
     state->shipSplinePath = shipVars[0];
@@ -730,7 +730,7 @@ void UpdateSpace(void)
             }
 
             if (playbackObject->shadow != 0)
-                MB_SetZBoundsFromFloorCeil(playbackObject);
+                MB_UpdateShadowPrecise(playbackObject);
 
             if ((int16_t)playbackObject->oClass == OCLASS_CLANK_10)
                 Hero_AddPulsingMobyGlow(playbackObject);

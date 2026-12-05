@@ -345,7 +345,7 @@ void FrontEnd_UpdateMenu(void)
                 PauseMenuPageMobys[index]->rotation.y = 0.0f;
                 PauseMenuPageMobys[index]->rotation.z = 0.0f;
                 animation = PauseMenu.current->backdropAnimations[index];
-                MB_SetAnimationNoBlend(PauseMenuPageMobys[index], animation, PauseMenuPageMobys[index]->pClass->animations[animation]->frameCount - 1);
+                MB_snapAnim(PauseMenuPageMobys[index], animation, PauseMenuPageMobys[index]->pClass->animations[animation]->frameCount - 1);
             }
         }
     }
@@ -522,12 +522,12 @@ void UpdatePause(void)
 
             if (reverse) {
                 animation = PauseMenu.current->backdropAnimations[mobyIndex];
-                MB_SetAnimationNoBlend(PauseMenuPageMobys[mobyIndex], animation, PauseMenuPageMobys[mobyIndex]->pClass->animations[animation]->frameCount - 1);
+                MB_snapAnim(PauseMenuPageMobys[mobyIndex], animation, PauseMenuPageMobys[mobyIndex]->pClass->animations[animation]->frameCount - 1);
                 PauseMenuPageMobys[mobyIndex]->animIScale = -1.0f;
             }
 
             else {
-                MB_SetAnimationNoBlend(PauseMenuPageMobys[mobyIndex], PauseMenu.next->backdropAnimations[mobyIndex], 0);
+                MB_snapAnim(PauseMenuPageMobys[mobyIndex], PauseMenu.next->backdropAnimations[mobyIndex], 0);
                 PauseMenuPageMobys[mobyIndex]->animIScale = 1.0f;
             }
         }
@@ -2918,7 +2918,7 @@ int32_t MenuHero_Update(MenuHeroState *hero)
 
                 if ((int16_t)moby->oClass == OCLASS_HELIPACK_607) {
                     if (moby->animationId != 6)
-                        MB_SetAnimation(moby, 6, 0, 10);
+                        MB_transAnim(moby, 6, 0, 10);
 
                     moby->state = 8;
                 }
@@ -3054,7 +3054,7 @@ void MenuHero_MobyUpdateA(MobyInstance *moby)
     Manipulator *manipulator;
 
     if ((moby->animationFlags & MOBY_ANIMATION_ENDED) && moby->animationId != 1)
-        MB_SetAnimation(moby, 1, 0, 0);
+        MB_transAnim(moby, 1, 0, 0);
 
     for (gadgetIndex = 0; gadgetIndex < TOTAL_GADGETS; gadgetIndex++) {
         if (Gadgets[gadgetIndex].oClass == (int16_t)moby->oClass)
@@ -3193,19 +3193,19 @@ void MenuHero_MobyUpdateD(MobyInstance *moby)
             if (moby->updateId == 6) {
                 if (--moby->state == 0) {
                     if (moby->animationId != 1)
-                        MB_SetAnimation(moby, 1, 0, 10);
+                        MB_transAnim(moby, 1, 0, 10);
                 }
 
                 else if (moby->animationId != 6)
-                    MB_SetAnimation(moby, 6, 0, 0);
+                    MB_transAnim(moby, 6, 0, 0);
             }
 
             else if (moby->animationId != 1)
-                MB_SetAnimation(moby, 1, 0, 0);
+                MB_transAnim(moby, 1, 0, 0);
         }
 
         else if (moby->animationId != 1)
-            MB_SetAnimation(moby, 1, 0, 0);
+            MB_transAnim(moby, 1, 0, 0);
     }
 
     GetMobyJointMatrix(source, 5, &bone);

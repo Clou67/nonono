@@ -2092,7 +2092,7 @@ void EquipItem(void)
 
             if (handItem == GADGET_WRENCH) {
                 slotOwner->items[0].buttonMask = PAD_SQUARE;
-                MB_SetAnimation(moby, 1, 0, 1);
+                MB_transAnim(moby, 1, 0, 1);
             }
 
             else
@@ -2374,7 +2374,7 @@ void Hero_UpdateGadgetSlots(void)
                     }
                 }
                 if ((moby->animationFlags & MOBY_ANIMATION_ENDED) && moby->animationId == 0)
-                    MB_SetAnimation(moby, 1, 0, 2);
+                    MB_transAnim(moby, 1, 0, 2);
                 break;
 
             case HERO_ITEM_SLOT_REMOVING:
@@ -3890,7 +3890,7 @@ MobyInstance *Hero_HandGadgetID(int32_t slot);
 float Hero_GetRotationHistory(int32_t back);
 int32_t Hero_IsInSpecialMovementState(void);
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
-void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend);
+void MB_transAnim(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend);
 COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage);
 float MB_randRange2(float low, float high);
 extern float frameTime;
@@ -3945,7 +3945,7 @@ float FastDiffRots(float first, float second);
 float FastVec3Length(Vec4 *vector);
 int32_t CollMobySphere(float radius, Vec4 *center, int32_t flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
-void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
+void CollDamageMobyDirect(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
 int32_t SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
 void *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale);
 void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout);
@@ -4773,7 +4773,7 @@ void Hero_DoBehavior(void)
                 scratch.rocketStomp.hitDirection.x = FastAngleSinF(Hero.rotation.z);
                 scratch.rocketStomp.hitDirection.y = FastAngleCosF(Hero.rotation.z);
                 scratch.rocketStomp.hitDirection.z = 0.0f;
-                SetCollDamIn_2(scratch.rocketStomp.hit, Hero.moby, 0x30000, 1.0f, &scratch.rocketStomp.hitDirection);
+                SetCollDamIn(scratch.rocketStomp.hit, Hero.moby, 0x30000, 1.0f, &scratch.rocketStomp.hitDirection);
                 CollMobySphere(0.8f, &scratch.rocketStomp.hitPos, 0x10, Hero.moby, &scratch.rocketStomp.hit);
             }
         }
@@ -4844,7 +4844,7 @@ void Hero_DoBehavior(void)
             scratch.jumpAttack.hitDirection.x = FastAngleSinF(Hero.rotation.z) * 2.0f;
             scratch.jumpAttack.hitDirection.y = FastAngleCosF(Hero.rotation.z) * 2.0f;
             scratch.jumpAttack.hitDirection.z = 0.0f;
-            SetCollDamIn_2(scratch.jumpAttack.hit, Hero.moby, 0x10000, 2.0f, &scratch.jumpAttack.hitDirection);
+            SetCollDamIn(scratch.jumpAttack.hit, Hero.moby, 0x10000, 2.0f, &scratch.jumpAttack.hitDirection);
             scratch.jumpAttack.hit.momentum.w = 5627.925f;
             scratch.jumpAttack.hit.damageStrength = 1;
             scratch.jumpAttack.hit.damageIndex = 0x47;
@@ -5132,7 +5132,7 @@ void Hero_DoBehavior(void)
                     scratch.walloper.hitDirection.x = FastAngleSinF(Hero.rotation.z) * 2.0f;
                     scratch.walloper.hitDirection.y = FastAngleCosF(Hero.rotation.z) * 2.0f;
                     scratch.walloper.hitDirection.z = 1.3f;
-                    SetCollDamIn_2(scratch.walloper.hit, Hero.moby, 0x30000, 3.0f, &scratch.walloper.hitDirection);
+                    SetCollDamIn(scratch.walloper.hit, Hero.moby, 0x30000, 3.0f, &scratch.walloper.hitDirection);
                     scratch.walloper.hit.damageStrength = 3;
                     scratch.walloper.hit.momentum.w = 5627.925f;
                     scratch.walloper.hit.damageClass = 0;
@@ -5733,7 +5733,7 @@ void Hero_DoBehavior(void)
 
                     for (crateIndex = 0; crateIndex < hitCount; crateIndex++) {
                         if (MB_isCrate(HeroSphereQueryResults[crateIndex]))
-                            CollDamageMobyDirect_2(HeroSphereQueryResults[crateIndex], Hero.moby, 0x10000, &Hero.position, &scratch.crateSmash.shove, 1.0f);
+                            CollDamageMobyDirect(HeroSphereQueryResults[crateIndex], Hero.moby, 0x10000, &Hero.position, &scratch.crateSmash.shove, 1.0f);
                     }
                 }
             }
@@ -6162,7 +6162,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
             HeroState *hero = &Hero;
 
             if (hero->fidgetPropMoby != 0)
-                MB_SetAnimation(hero->fidgetPropMoby, 0, 0, blendFrames);
+                MB_transAnim(hero->fidgetPropMoby, 0, 0, blendFrames);
         }
 
         break;
@@ -7420,7 +7420,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
                 gadget = Hero_HandGadgetID(0);
 
                 if (Hero_isMobyWrench(gadget))
-                    MB_SetAnimation(gadget, 0xA, 4, blendFrames + 2);
+                    MB_transAnim(gadget, 0xA, 4, blendFrames + 2);
             }
 
             break;
@@ -7477,7 +7477,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
 
             if (animMode) {
                 Hero_TransAnim(HERO_ANIM_WALLOPER_PUNCH, 4, -1.0f);
-                MB_SetAnimation(hero->items[0].moby, 3, 4, -1);
+                MB_transAnim(hero->items[0].moby, 3, 4, -1);
             }
 
             Hero_UpdateAutoTargetAim(11.0f, 0.87266463f, -1.0f);
@@ -7543,7 +7543,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
                 gadget = Hero_HandGadgetID(0);
 
                 if (Hero_isMobyWrench(gadget))
-                    MB_SetAnimation(gadget, comboKind + 3, animOffset, blendFrames);
+                    MB_transAnim(gadget, comboKind + 3, animOffset, blendFrames);
             }
 
             break;
@@ -7590,7 +7590,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
             gadget = Hero_HandGadgetID(0);
 
             if (Hero_isMobyWrench(gadget))
-                MB_SetAnimation(gadget, comboKind + 7, 5, blendFrames);
+                MB_transAnim(gadget, comboKind + 7, 5, blendFrames);
         }
 
         break;
@@ -7872,7 +7872,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
         gadget = hero->items[0].moby;
 
         if (Hero_isMobyWrench(gadget))
-            MB_SetAnimation(gadget, 0xB, 2, blendFrames + FastScaleRoundInt(5));
+            MB_transAnim(gadget, 0xB, 2, blendFrames + FastScaleRoundInt(5));
 
         break;
     }
@@ -8509,24 +8509,24 @@ void Hero_Transitions(void)
                             backpackMoby = Hero.items[3].moby;
 
                             if (backpackMoby != 0 && (backpackMoby->animationFlags & 2) && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(7));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(7));
 
                             backpackMoby = Hero.items[3].moby2;
 
                             if (backpackMoby != 0 && (backpackMoby->animationFlags & 2) && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(7));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(7));
                         }
 
                         if (0.61086524f < HeroTweaks[3].rot.z || HeroTweaks[3].rot.y > 0.43633232f) {
                             backpackMoby = Hero.items[3].moby;
 
                             if (backpackMoby != 0 && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
 
                             backpackMoby = Hero.items[3].moby2;
 
                             if (backpackMoby != 0 && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
                         }
 
                         currentIdleAnimation = Hero_GetAnim(moby->animationId);
@@ -10336,8 +10336,8 @@ void Hero_PlayBackpackIdleAnim(void)
         int32_t firstAnimation;
         int32_t secondAnimation;
         if (Hero_GetBackpackAnim(0, &firstAnimation, &secondAnimation)) {
-            MB_SetAnimation(first, firstAnimation, 0, FastScaleRoundInt(7));
-            MB_SetAnimation(second, secondAnimation, 0, FastScaleRoundInt(7));
+            MB_transAnim(first, firstAnimation, 0, FastScaleRoundInt(7));
+            MB_transAnim(second, secondAnimation, 0, FastScaleRoundInt(7));
         }
     }
 }
@@ -10396,8 +10396,8 @@ void Hero_TransBackpackAnim(int32_t animation, int32_t frame, float blendFrames)
         if (backpack->animationId == first)
             return;
 
-        MB_SetAnimation(backpack, first, frame, (int32_t)blendFrames);
-        MB_SetAnimation(backpackExtra, second, frame, (int32_t)blendFrames);
+        MB_transAnim(backpack, first, frame, (int32_t)blendFrames);
+        MB_transAnim(backpackExtra, second, frame, (int32_t)blendFrames);
         return;
     }
 
@@ -10415,10 +10415,10 @@ void Hero_TransBackpackAnim(int32_t animation, int32_t frame, float blendFrames)
         blend = FastScaleRoundInt(19);
 
     if (backpack->animationId != 1)
-        MB_SetAnimation(backpack, 1, 0, blend);
+        MB_transAnim(backpack, 1, 0, blend);
 
     if (backpackExtra->animationId != 1)
-        MB_SetAnimation(backpackExtra, 1, 0, blend);
+        MB_transAnim(backpackExtra, 1, 0, blend);
 }
 
 int32_t Hero_GetBackpackAnim(int32_t animation, int32_t *first, int32_t *second)
@@ -10515,9 +10515,9 @@ void Hero_TransBoardAnim(int32_t animation, int32_t frame, float blend)
     if (Hero.animLinkMoby && Hero.animLinkTable) {
         int32_t boardAnimation;
         if (Hero_GetBoardAnim(animation, &boardAnimation))
-            MB_SetAnimation(Hero.animLinkMoby, boardAnimation, frame, (int32_t)blend);
+            MB_transAnim(Hero.animLinkMoby, boardAnimation, frame, (int32_t)blend);
         else if (Hero.animLinkMoby->animationId)
-            MB_SetAnimation(Hero.animLinkMoby, 0, 0, FastScaleRoundInt(7));
+            MB_transAnim(Hero.animLinkMoby, 0, 0, FastScaleRoundInt(7));
     }
 }
 

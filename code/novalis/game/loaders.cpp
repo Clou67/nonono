@@ -2353,7 +2353,7 @@ char *ResetLevelData(int32_t reload)
                 for (moby = MobyInstances; moby->state != MOBY_LIST_END; moby++) {
                     if ((int16_t)moby->oClass == SpaceshipOClasses[bootSpaceTransitionState.shipVariant]) {
                         SetupSpaceShipVars(moby);
-                        MB_SetAnimationNoBlend(moby, 1, 0);
+                        MB_snapAnim(moby, 1, 0);
                         break;
                     }
                 }
@@ -2373,7 +2373,7 @@ char *ResetLevelData(int32_t reload)
             moby->rotation.z = spawnRotation;
             moby->updateDistance = 16;
             moby->modeBits &= ~NO_UPDATE;
-            MB_SetAnimationNoBlend(moby, 1, 0);
+            MB_snapAnim(moby, 1, 0);
             PostUpdateMoby(moby);
             bootSpaceTransitionState.spaceship = moby;
             Map_RegisterLevelObject(moby, 0);

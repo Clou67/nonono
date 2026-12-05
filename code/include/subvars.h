@@ -42,7 +42,7 @@ struct TrackVars {                  // 0x40 bytes
     Vec4 oldTrackRot;               // 0x20
     void *oldMtx;                   // 0x30 DL: mtx3 *
     int32_t pad2[2];                    // 0x34
-    int32_t flags;                      // 0x3C bits 2 and 4 are tested by Hero_MoveWithPlatform, bit 4 by MB_PlatformLocalToWorld
+    int32_t flags;                      // 0x3C bits 2 and 4 are tested by Hero_MoveWithPlatform, bit 4 by MB_TrackMoby_IdealPos
 };
 
 struct ReactVars {                  // 0x60 bytes; DL's is 0x80, so the layout differs

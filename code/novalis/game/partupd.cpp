@@ -3570,7 +3570,7 @@ void UpdatePart_054(PartInstance *particle)
 
     count = CollMobySphere(0.15f, position, PART_PATH_QUERY_FLAGS, motion->pParent, 0);
     CopyVec4(&damagePosition, position);
-    MB_DamageMobyList(motion->pParent, &damagePosition, HeroSphereQueryResults, count, 0, PART_PATH_DAMAGE_FLAGS, 2, 1, 2.0f, 1.0f, 1.0f);
+    MB_passMomentumDamage(motion->pParent, &damagePosition, HeroSphereQueryResults, count, 0, PART_PATH_DAMAGE_FLAGS, 2, 1, 2.0f, 1.0f, 1.0f);
 }
 
 PartInstance *SpawnPart_055(float width, float length, MobyInstance *parent, int32_t joint, int32_t color, int32_t endColor)
@@ -3816,7 +3816,7 @@ void UpdatePart_058(PartInstance *particle)
                 FastSubVec3(&scratch, heroPosition, &particle->pos);
                 FastVec3Normalize(&scratch, &scratch, 1.0f);
                 scratch.z = 1.0f;
-                CollDamageMobyDirect_2(hero->moby, motion->pParent, 1, &particle->pos, &scratch, motion->damageHp);
+                CollDamageMobyDirect(hero->moby, motion->pParent, 1, &particle->pos, &scratch, motion->damageHp);
             }
         }
         break;
