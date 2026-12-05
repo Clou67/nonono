@@ -838,14 +838,15 @@ int32_t FirstGroupMoby(MobyInstance **first, int32_t group, int32_t deadOK, int3
     MobyGroupCurMoby = moby;
     *first = moby;
 
-    dead = (uint32_t)(int8_t)MobyGroupCurMoby->state >> 31;
+    // Retail re-reads the current moby here instead of reusing the register.
+    dead = (uint32_t)(int8_t)(*(MobyInstance *volatile *)&MobyGroupCurMoby)->state >> 31;
     if (!deadOK) {
         if (deadRequired || dead)
-            return NextGroupMoby(first, MobyGroupCurMoby_r);
+            return NextGroupMoby(first, MobyGroupCurMoby);
     }
 
     else if (deadRequired && !dead)
-        return NextGroupMoby(first, MobyGroupCurMoby_r);
+        return NextGroupMoby(first, MobyGroupCurMoby);
 
     return 0;
 }

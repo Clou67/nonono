@@ -862,4 +862,3 @@ Hero_UpdateMovementState__Fv = 0x0023C710;
 CollMobySphere__FP4Vec4fiP12MobyInstanceP11COLL_DAM_IN = 0x00214468;
 SpawnPart_023__FP4Vec4fffiT0fi = 0x00282060;
 NextGroupMoby__FPP12MobyInstanceP12MobyInstance = 0x0026E238;
-MobyGroupCurMoby_r = 0x00160114;
