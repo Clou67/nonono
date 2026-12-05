@@ -1348,7 +1348,7 @@ extern const float PartLiteralZero;
 extern const uint32_t PartLiteralNine;
 
 PartInstance *SpawnPart_015(Vec4 *pos, Vec4 *vel, int32_t beginRGBA, int32_t endRGBA, float maxScale, int32_t numFrames, int32_t master, int32_t useTex, int32_t useGsAlpha);
-PartInstance *SpawnPart_045(Vec4 *position, int32_t flags, int32_t color, float scale, float scaleStep);
+PartInstance *SpawnPart_045(Vec4 *position, float *waterHeight, int32_t color, float scale, float scaleStep);
 PartInstance *SpawnPart_046(Vec4 *position, Vec4 *velocity, int32_t surfaceHeight, float scale, float speed);
 void SpawnPart_035(Vec4 *position, Vec4 *velocity, int32_t type, int32_t timer);
 
@@ -1553,5 +1553,7 @@ extern float PartLiteralFifteen;
 void UpdatePart_054(PartInstance *particle);
 
 void SpawnPart_001(Vec4 *position, int32_t alpha);
+
+PartInstance *SpawnPart_023(Vec4 *position, float jitterScale, float minScaleMultiplier, float maxScaleMultiplier, int32_t spinRate, Vec4 *velocity, float scale, int32_t color);
 
 #endif

@@ -3,6 +3,11 @@
 
 #include "stdint.h"
 
+struct Vec2 {
+    float x;
+    float y;
+};
+
 struct Vec3 {
     float x;
     float y;
@@ -82,8 +87,35 @@ struct MobyCollPrims {
     CollPrim primitives[0]; // 0x10
 };
 
+// Packed animation keys use the fourth halfword for a joint index and its flags.
+union MobySeqPackedKey {
+    uint64_t packed;
+    struct {
+        int16_t x, y, z;
+        uint16_t index;
+    };
+};
+
+#define MOBY_SEQ_XYZ_MASK 0xFFFFFFFFFFFFUL
+#define MOBY_SEQ_IDENTITY_ROTATION 0x7FFF000000000000UL
+#define MOBY_SEQ_UNIT_SCALE 0x100010001000UL
+#define MOBY_SEQ_SCALE_KEY 0x8000
+
+struct MobyJointPose {
+    Vec4 rotation;
+    Vec4 scale;
+    Vec4 translation;
+    Vec4 unk_30;
+};
+
 struct MobySeqFrame {
-    float length;
+    union {
+        float length;
+        struct {
+            int16_t rateLo;
+            int16_t rateHi;
+        };
+    };
     int16_t time;
     int16_t qwords;
     int16_t jointBytes;
@@ -142,6 +174,7 @@ struct SoundDef;
 
 // The animation pointer table follows the 0x48-byte RaC1 class header.
 // The state that ends the list of live mobys.
+enum { MOBY_STATE_DELETED_PERMANENT = 0xFD, MOBY_STATE_DELETED_DYNAMIC = 0xFE };
 #define MOBY_LIST_END 0xFF
 
 struct MobyInstance;
@@ -257,10 +290,15 @@ struct MobyInstance {
         };
     };
     Vec4 rotation;
-    uint8_t previousAnimationFrame;
-    uint8_t animationFrame;
-    uint8_t updateId;
-    uint8_t animationId;
+    union {
+        struct {
+            uint8_t previousAnimationFrame;
+            uint8_t animationFrame;
+            uint8_t updateId;
+            uint8_t animationId;
+        };
+        uint32_t animationState; // 0x50: frame and animation selection together
+    };
     float animationBlend;
     float animIScale;
     float animSpeed;
@@ -290,7 +328,7 @@ struct MobyInstance {
     int32_t collisionDisable; // 0x98: one disable bit per collision primitive
     int32_t collQueryStamp;
     union {
-        uint32_t collCount;
+        uint32_t collCnt;
         struct {
             uint8_t gridMinX;
             uint8_t gridMinY;
@@ -298,13 +336,13 @@ struct MobyInstance {
             uint8_t gridMaxY;
         };
     };
-    uint8_t hitSlot; // 0xA4: collision hit-message slot, 0xFF for none
+    uint8_t collDamage; // 0xA4: index into the CollDamage list, 0xFF for none
     uint8_t previousAnimationId;
     uint16_t oClass;
     int32_t handle;
     uint32_t index;
     uint8_t levelFlagIdx;
-    uint8_t unkB1;
+    uint8_t boltSourceSlot; // 0xB1: adaptive bolt-source slot, 0xFE disables drops
     uint16_t uid;
     int16_t bolts; // 0xB4: adjusted bolt drop
     int16_t baseBolts; // 0xB6: unadjusted bolt drop
@@ -339,7 +377,7 @@ void RestoreMobyClassDists(void);
 
 void MB_GetBonePos(MobyInstance *moby, int32_t index, Vec4 *out);
 
-void MB_GetBoneTransformation(MobyInstance *moby, int32_t index, Mtx4 *out);
+void GetMobyJointMatrix(MobyInstance *moby, int32_t index, Mtx4 *out);
 
 int32_t MB_FindNearestAnimTrigger(MobySeq *sequence, float time);
 
@@ -394,5 +432,7 @@ void DrawMobyListProc(MobyInstance *moby, int32_t mode);
 
 void UpdateMobyAnimFrame(MobyInstance *moby);
 void PostUpdateMobyBsphere(MobyInstance *moby);
+
+void Moby_BuildJointMatrices(MobyInstance *moby);
 
 #endif

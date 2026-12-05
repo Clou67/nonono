@@ -284,6 +284,12 @@ struct SceneCameraFrame {
     float xratio;                   // 0x1C the ship cutscenes set the view's xratio from it
 };
 
+struct SceneSubtitle {
+    int16_t startFrame;
+    int16_t endFrame;
+    int16_t textOffsets[6];
+};
+
 // State of the npc scene (cutscene) being streamed in.
 struct SceneLoadState {
     char unk_00[0x10];
@@ -515,7 +521,7 @@ extern int16_t MobyIndexRemap[];
 extern int16_t *MobyGroupEntries[];
 extern int32_t MobyDrawDist;
 // One more than the last moby group in use.
-extern int32_t MobySdata15FFF4;
+extern int32_t MobyGroupCnt;
 extern char *mobyVars;
 extern MobyInstance *MobyInstancePermEnd;
 extern MobyInstance *MobyInstanceEnd;
@@ -591,7 +597,7 @@ char *ResetLevelData(int32_t reload);
 struct GadgetModelEntry {
     char unk_00[8];
     int32_t slot;                   // 0x08: hero item slot the item is held in
-    char unk_0C[4];
+    int32_t holdJoint;            // 0x0C: source hero joint for the held model
     int32_t oClass;                 // 0x10
     int32_t secondOClass;           // 0x14: class of the item's second moby
     int32_t animationCount;         // 0x18

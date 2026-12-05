@@ -21,6 +21,7 @@
 #include "pause.h"
 #include "sound.h"
 #include "space.h"
+#include "part.h"
 #include "initlevel.h"
 #include "wad.h"
 #include "mcstate.h"
@@ -85,14 +86,13 @@ void Space_DrawTransitionOverlay(MobyInstance *moby);
 void Space_DrawLoadingBanner(MobyInstance *moby);
 void Space_DrawShipEngineGlow(MobyInstance *moby);
 void Space_DrawShipEffects(MobyInstance *moby);
-void Space_SpawnShipParticles(MobyInstance *ship, float zVel);
 void BeginMenu(int32_t menu);
 void Hero_MakeVisible(void);
 void SetPositionAfterMovie(void);
 void Hero_AddPulsingMobyGlow(MobyInstance *moby);
 void Hero_UpdateInScene(MobyInstance *moby);
 void Hero_SnapMobyToBonePose(MobyInstance *hero, MobyInstance *attachment);
-void MB_SetZBoundsFromFloorCeil(MobyInstance *moby);
+void MB_UpdateShadowPrecise(MobyInstance *moby);
 void UpdateMobyFrameData(MobyInstance *moby);
 float FastScaleBySpeed(float value);
 float FastSubRots(float first, float second);
@@ -165,7 +165,7 @@ void SetupSpaceShipVars(MobyInstance *moby)
     moby->pUpdate = UpdateMoby_Spaceship;
     moby->modeBits &= 0xFFFC;
     moby->collision = (uint16_t *)moby->pClass->collision;
-    MB_SetAnimationNoBlend(moby, 1, 0);
+    MB_snapAnim(moby, 1, 0);
 
     int32_t *shipVars = (int32_t *)moby->pVar;
     state->shipSplinePath = shipVars[0];
@@ -472,7 +472,36 @@ void TransitionDraw_Space(void)
     PatchMobyGifs();
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/space", Space_SpawnShipParticles);
+void Space_SpawnShipParticles(MobyInstance *pMoby, float zVelocity)
+{
+    Vec4 initialVelocity;
+    Vec4 finalVelocity;
+    Vec4 position;
+    int32_t sparkIndex;
+    int32_t shootFrames;
+    int32_t slowFrames;
+    int32_t fadeFramesBase;
+
+    for (sparkIndex = 0; sparkIndex < 6; sparkIndex++) {
+        initialVelocity.x = MB_randRange(-frameTime, frameTime);
+        initialVelocity.y = MB_randRange(-frameTime, frameTime);
+        initialVelocity.z = zVelocity + MB_randRange(frameTime * -0.25f, frameTime * 0.25f);
+        initialVelocity.w = 0.4f;
+        CopyVec4Inline(&finalVelocity, &initialVelocity);
+        finalVelocity.w = 0.6f;
+        CopyVec4Inline(&position, &ShipSparkPositions[bootSpaceTransitionState.shipVariant][sparkIndex]);
+
+        FastVecMtx3Mult(&position, &position, &pMoby->transform);
+        FastVec3Add(&position, &position, &pMoby->pos);
+
+        shootFrames = FastScaleRoundInt(4);
+        slowFrames = FastScaleRoundInt(4);
+        fadeFramesBase = FastScaleRoundInt(4);
+
+        SpawnPart_002(&position, &initialVelocity, &finalVelocity, 0x24C0C0C0, 0x14C0C0C0, shootFrames, slowFrames, fadeFramesBase + MB_rand(FastScaleRoundInt(4)), -1);
+    }
+}
+
 
 
 
@@ -701,7 +730,7 @@ void UpdateSpace(void)
             }
 
             if (playbackObject->shadow != 0)
-                MB_SetZBoundsFromFloorCeil(playbackObject);
+                MB_UpdateShadowPrecise(playbackObject);
 
             if ((int16_t)playbackObject->oClass == OCLASS_CLANK_10)
                 Hero_AddPulsingMobyGlow(playbackObject);
@@ -1497,7 +1526,7 @@ void DoSpaceTransition(void)
     if (languageIndex < 0)
         languageIndex = 0;
 
-    CollOutput.collCount |= COLLISION_COUNTER_INVALIDATE;
+    CollOutput.call_cnt |= COLLISION_COUNTER_INVALIDATE;
     gameMode = GAME_MODE_SPACE;
     bootSpaceTransitionState.shipVariant = SPACE_SHIP_INITIAL;
     if (g_SeenPlanets[LEVEL_BATALIA] != 0 || g_newlevelnum >= LEVEL_BATALIA)
@@ -1706,7 +1735,7 @@ void Space_DrawTransitionOverlay(MobyInstance *moby)
     quad.colors[1] = color;
     quad.colors[0] = color;
 
-    MB_GetBoneTransformation(moby, 0, &objectTransform);
+    GetMobyJointMatrix(moby, 0, &objectTransform);
 
     if (gameMode != GAME_MODE_NORMAL || (FastAbsF(GameCamera.position.x - moby->pos.x) < 16.0f && FastAbsF(GameCamera.position.y - moby->pos.y) < 16.0f)) {
         mappingEnabled = 1;

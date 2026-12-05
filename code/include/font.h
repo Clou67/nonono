@@ -5,6 +5,12 @@
 
 enum { FONT_MEDIUM = 1, FONT_SMALL = 2, FONT_LARGE = 3 };
 
+enum FontWindowFlags {
+    FONT_WINDOW_CENTER_X = 1,
+    FONT_WINDOW_CENTER_Y = 2,
+    FONT_WINDOW_MEASURE_ONLY = 4
+};
+
 // Shared RaC1 / DL four-byte letter metric (advance spacing, not glyph width).
 struct fontLetter {
     uint8_t u;

@@ -12,6 +12,12 @@ static inline void CopyVec4Inline(Vec4 *destination, Vec4 *source)
     __asm__ volatile("lq $2, 0(%1)\n\tsq $2, 0(%0)" : : "r"(destination), "r"(source) : "$2", "memory");
 }
 
+// Copies a vector while retaining values already held in registers, as retail's path sampler does.
+static inline void CopyVec4InlineNoClobber(Vec4 *destination, Vec4 *source)
+{
+    __asm__ volatile("lq $2, 0(%1)\n\tsq $2, 0(%0)" : : "r"(destination), "r"(source) : "$2");
+}
+
 // 128-bit integer type; assigning one compiles to lq/sq, as the original's whole-vector copies do.
 typedef int32_t Vec4Quad __attribute__((mode(TI)));
 
@@ -43,6 +49,7 @@ static inline void ZeroVec4Inline(Vec4 *vector)
 
 #ifndef SPAD_JOINTS
 #define SPAD_JOINTS ((Vec4 *)0x70000000)
+#define SPAD_JOINT_POSES ((MobyJointPose *)0x70000000)
 #endif
 
 static inline void OffsetCircleInline(Vec4 *position, float angle, float radius)

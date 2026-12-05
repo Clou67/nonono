@@ -1365,8 +1365,8 @@ char *ResetLevelData(int32_t reload)
     CollOutput.jointCache = CollMobyJointCache;
     CollOutput.jointCacheKeys = CollJointCacheKeys;
     CollOutput.jointCacheNext = 0;
-    CollOutput.collCount = 0;
-    CollOutput.damageNext = 0;
+    CollOutput.call_cnt = 0;
+    CollOutput.damage_next = 0;
     FastMemSetZero(MobyGrids, 0x10000);
     FastMemSetZero(MobyGridAlloc, 0x60);
 
@@ -1882,7 +1882,7 @@ char *ResetLevelData(int32_t reload)
                 moby = MobyInstances + spawned;
                 InitMobyInstance(moby, *(int32_t *)record);
                 record += 4;
-                moby->unkB1 = mapSlot;
+                moby->boltSourceSlot = mapSlot;
                 moby->uid = uid;
                 moby->levelFlagIdx = levelFlagIdx;
                 moby->bolts = boltsAdjusted;
@@ -2091,7 +2091,7 @@ char *ResetLevelData(int32_t reload)
                 MobyGroupEntries[index] = (int16_t *)entry;
                 source = (uint16_t *)entry;
                 out = (int16_t *)source;
-                MobySdata15FFF4 = index + 1;
+                MobyGroupCnt = index + 1;
 
                 do {
                     int32_t groupWord = *source;
@@ -2353,7 +2353,7 @@ char *ResetLevelData(int32_t reload)
                 for (moby = MobyInstances; moby->state != MOBY_LIST_END; moby++) {
                     if ((int16_t)moby->oClass == SpaceshipOClasses[bootSpaceTransitionState.shipVariant]) {
                         SetupSpaceShipVars(moby);
-                        MB_SetAnimationNoBlend(moby, 1, 0);
+                        MB_snapAnim(moby, 1, 0);
                         break;
                     }
                 }
@@ -2373,7 +2373,7 @@ char *ResetLevelData(int32_t reload)
             moby->rotation.z = spawnRotation;
             moby->updateDistance = 16;
             moby->modeBits &= ~NO_UPDATE;
-            MB_SetAnimationNoBlend(moby, 1, 0);
+            MB_snapAnim(moby, 1, 0);
             PostUpdateMoby(moby);
             bootSpaceTransitionState.spaceship = moby;
             Map_RegisterLevelObject(moby, 0);

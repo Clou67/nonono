@@ -1,4 +1,5 @@
 #include "stdint.h"
+#include "pad.h"
 #include "common.h"
 #include "draw.h"
 #include "debug.h"
@@ -264,7 +265,54 @@ void Map_MergeByMask(uint8_t *destination, uint8_t *setSource, uint8_t *clearSou
     } while (maskIndex <= lastMaskIndex);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_UpdateZoomPan);
+int32_t Map_UpdateZoomPan(void)
+{
+    float *zoom;
+    int32_t *panX;
+    int32_t *panY;
+
+    map_stub();
+    if (padState.bitsOn & (PAD_SELECT | PAD_R3))
+        return 1;
+    if (Map.mapReady == 0)
+        return 0;
+    if (Map.shownLevel < 0)
+        return 0;
+
+    zoom = Map.zoom;
+    zoom[Map.shownLevel] *= 1.0f - padState.analog[1] * 0.02f;
+    if (zoom[Map.shownLevel] > 4.0f)
+        zoom[Map.shownLevel] = 4.0f;
+    if (zoom[Map.shownLevel] < 0.65f)
+        zoom[Map.shownLevel] = 0.65f;
+
+    panX = Map.panX;
+    panY = Map.panY;
+    {
+        float scale = 3000000.0f / zoom[Map.shownLevel];
+        panX[Map.shownLevel] += (int32_t)(padState.analog[2] * scale);
+        panY[Map.shownLevel] += (int32_t)(padState.analog[3] * scale);
+    }
+    {
+        float currentZoom = zoom[Map.shownLevel];
+        int32_t minX = (int32_t)(0.0f / currentZoom) << 15;
+        int32_t minY = (int32_t)(1280.0f / currentZoom) << 15;
+        int32_t maxX = 0x10000000 - minX;
+        int32_t maxY = 0x10000000 - minY;
+
+        if (panX[Map.shownLevel] < minX)
+            panX[Map.shownLevel] = minX;
+        if (panX[Map.shownLevel] > maxX)
+            panX[Map.shownLevel] = maxX;
+        if (panY[Map.shownLevel] < minY)
+            panY[Map.shownLevel] = minY;
+        if (panY[Map.shownLevel] > maxY)
+            panY[Map.shownLevel] = maxY;
+    }
+
+    return 0;
+}
+
 
 struct MapIconBounds {
     int32_t x0;
@@ -968,20 +1016,100 @@ void map_SaveRevealMask(char *mask)
 }
 
 enum { MAP_IMAGE_RLE = 1 };
-void Map_DecompressMapImage_Rle(uint8_t *out, uint8_t *data, int32_t layer);
 
-void Map_DecompressMapImage(uint8_t *out, uint8_t *data, int32_t layer)
+void Map_DecompressMapImage(uint8_t *destination, uint8_t *controlStream, uint8_t *spanStream)
 {
     map_stub();
     if (Map.available) {
-        if (*data & MAP_IMAGE_RLE)
-            Map_DecompressMapImage_Rle(out, data, layer);
+        if (*controlStream & MAP_IMAGE_RLE)
+            Map_DecompressMapImage_Rle(destination, controlStream, spanStream);
         else
-            Map_DecompressMapImage_Raw(out, data);
+            Map_DecompressMapImage_Raw(destination, controlStream);
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/map", Map_DecompressMapImage_Rle);
+void Map_DecompressMapImage_Rle(uint8_t *destination, uint8_t *controlStream, uint8_t *spanStream)
+{
+    uint8_t *destinationEnd;
+    uint8_t *expandedCursor;
+    uint8_t *nextStart;
+    uint8_t *bitRead;
+    uint8_t *packedWrite;
+    uint8_t *carryRead;
+    uint8_t *carryWrite;
+    uint8_t bitValue;
+    int32_t runLength;
+    uint32_t packed;
+    uint32_t controlRemaining;
+    uint8_t *scratchpadEnd;
+
+    destinationEnd = destination + 0x8000;
+    scratchpadEnd = (uint8_t *)0x70002000;
+    controlRemaining = *controlStream >> 1;
+    controlStream++;
+    FastMemSet((void *)0x70000000, 0, 0x2400);
+    bitValue = 1;
+    expandedCursor = (uint8_t *)0x70000000;
+
+    for (;;) {
+        nextStart = destination + 0x400;
+        do {
+            expandedCursor += *spanStream++;
+            runLength = *spanStream++;
+            while (runLength != 0) {
+                runLength--;
+                if (controlRemaining == 0) {
+                    do {
+                        controlRemaining = *controlStream++;
+                        bitValue = !bitValue;
+                    } while (controlRemaining == 0);
+                }
+                *expandedCursor++ = bitValue;
+                controlRemaining--;
+            }
+        } while (expandedCursor < scratchpadEnd);
+
+        bitRead = (uint8_t *)0x70000000;
+        packedWrite = (uint8_t *)0x70000000;
+        do {
+            packed = *bitRead++;
+            *packedWrite = packed;
+            packed |= (uint32_t)*bitRead++ << 1;
+            *packedWrite = packed;
+            packed |= (uint32_t)*bitRead++ << 2;
+            *packedWrite = packed;
+            packed |= (uint32_t)*bitRead++ << 3;
+            *packedWrite = packed;
+            packed |= (uint32_t)*bitRead++ << 4;
+            *packedWrite = packed;
+            packed |= (uint32_t)*bitRead++ << 5;
+            *packedWrite = packed;
+            packed |= (uint32_t)*bitRead++ << 6;
+            *packedWrite = packed;
+            packed |= (uint32_t)*bitRead++ << 7;
+            *packedWrite = packed;
+            packedWrite++;
+        } while (bitRead < scratchpadEnd);
+
+        FastMemCopy16(destination, (void *)0x70000000, 0x400);
+        destination = nextStart;
+        if (destination == destinationEnd)
+            return;
+
+        nextStart = (uint8_t *)expandedCursor - 0x2000;
+        FastMemSet((void *)0x70000000, 0, 0x2000);
+        carryRead = (uint8_t *)0x70002000;
+        carryWrite = (uint8_t *)0x70000000;
+        if (expandedCursor > scratchpadEnd) {
+            do {
+                *carryWrite++ = *carryRead++;
+            } while (carryRead < expandedCursor);
+        }
+        FastMemSet((void *)0x70002000, 0, 0x400);
+        expandedCursor = nextStart;
+    }
+}
+
 
 void Map_DecompressMapImage_Raw(uint8_t *out, uint8_t *data)
 {

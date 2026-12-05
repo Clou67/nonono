@@ -54,6 +54,7 @@ void FastMemSet(void *destination, int32_t value, int32_t size);
 int32_t FastCharScan(char *buffer, int32_t size, int32_t length, uint8_t *mask);
 float FastVec3Length2(Vec4 *vector);
 float FastMaxF(float first, float second);
+float FastMinF(float first, float second);
 // Rotates vector by the 3x3 part of matrix.
 void FastVecMtx3Mult(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
 void FastVecMtx3Mult(Vec4 *out, Vec4 *vector, Mtx3 *matrix);
@@ -74,6 +75,7 @@ void FastVec3NormalizeFrom(Vec4 *out, Vec4 *vector, Vec4 *normal);
 void FastTransformVec4(Vec4 *out, Vec4 *vector, Mtx4 *matrix);
 void FastEulerToMtx(Mtx4 *matrix, Vec4 *rotation);
 void FastEulerToMtx1(Mtx4 *matrix, Vec4 *rotation);
+void FastEulerToMtx2(Mtx4 *matrix, Vec4 *rotation);
 
 void FastVec3Cross(Vec4 *out, Vec4 *first, Vec4 *second);
 
@@ -98,5 +100,12 @@ void FastQuaternionLerp(Vec4 *out, Vec4 *from, Vec4 *to, float fraction);
 void FastQuaternionToMtx4(Vec4 *quaternion, Mtx4 *matrix);
 
 uint32_t FastVectorToPackedChars(Vec4 *vector);
+
+uint64_t FastVecMultAndPack(Vec4 *vector, float scale);
+
+void FastEulerToMtx(Mtx3 *matrix, Vec4 *rotation);
+void FastMtx3Mult(Mtx4 *out, Mtx3 *left, Mtx4 *right);
+
+extern Vec4 ZeroVector;
 
 #endif

@@ -32,7 +32,7 @@ int32_t Map_GetFreeCacheSlotCompact(void);
 
 void Map_WorldToMapCoords(float x, float y, float *outU, float *outV, int32_t level);
 
-void Map_DecompressMapImage(uint8_t *out, uint8_t *data, int32_t layer);
+void Map_DecompressMapImage(uint8_t *destination, uint8_t *controlStream, uint8_t *spanStream);
 
 struct MapIcon {
     int16_t id;
@@ -54,16 +54,29 @@ struct MapIcon {
 };
 
 struct MapIconLink {
-    char unk0[0x24];
-    int16_t active;
-    char unk26[2];
+    int16_t id; // 0x00
+    int16_t kind1;
+    int32_t value1;
+    int16_t kind2;
+    char unk_0A[2];
+    int32_t value2;
+    uint16_t flags; // 0x10
+    int16_t base;
+    int16_t textIds[4];
+    int32_t (*callback)(void *argument);
+    void *argument;
+    int16_t active; // 0x24: mission state
+    int16_t result;
 };
 
 struct MapMissionLinks {
-    char unk0[0x10];
+    char unk_00[0xC];
+    int32_t available;
     MapIconLink *links;
 };
 
+int32_t MissionCond(int16_t kind, int32_t operand);
+extern MapIconLink *MissionListsByLevel[20];
 extern MapIcon *MapIconsByLevel[19];
 extern int32_t MapUseAlternateLayer;
 extern int32_t MapPanReset[];
@@ -87,10 +100,18 @@ int32_t Map_UpdateZoomPan(void);
 int32_t Map_ChooseCacheSlotToEvict(void);
 int32_t Map_GetNextMapToPrefetch(void);
 void Map_DecodeLayer(uint8_t *out, uint8_t *data, uint8_t *end, uint8_t *header);
-void RefreshLevelMissionStatus(void);
+int32_t RefreshLevelMissionStatus(void);
 void BuildGifTextureDma(void);
 uint64_t QueuePifLoad(int32_t width, int32_t height, char *palette, char *pixels, int32_t clutVram, int32_t vram);
 
 void Map_DecompressMapImage_Raw(uint8_t *out, uint8_t *data);
+
+
+
+enum { MISSION_STATE_UNAVAILABLE = 0, MISSION_STATE_AVAILABLE = 1, MISSION_STATE_COMPLETE = 2 };
+enum { MISSION_HIDE_WHEN_DONE = 1, MISSION_UNCOUNTED = 2, MISSION_NEEDS_VISIT = 4, MISSION_COMPLETE_TEXT = 0x523E };
+int32_t CheckMission(int32_t *missionIds, int32_t *completedMask, int32_t *numbers, int32_t useSelectedIds);
+
+void Map_DecompressMapImage_Rle(uint8_t *destination, uint8_t *controlStream, uint8_t *spanStream);
 
 #endif

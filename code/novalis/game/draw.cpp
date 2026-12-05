@@ -393,7 +393,39 @@ void UpdateViewContext(void)
     CopyVec4Inline(&shrub_near_setup_consts.hvdf, &VC.hvdf);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetUserViewContext);
+void SetUserViewContext(int32_t width, int32_t height, float fov, float fogNearDist, float fogFarDist, float fogNearIntensity, float fogFarIntensity)
+{
+    int32_t halfWidth = width >> 1;
+    int32_t halfHeight = height >> 1;
+
+    Scrn.paramX = width;
+    Scrn.paramY = height;
+    Scrn.halfX = halfWidth;
+    Scrn.halfY = halfHeight;
+    Scrn.minX = (0x800 - halfWidth) << 4;
+    Scrn.minY = (0x800 - halfHeight) << 4;
+    Scrn.maxX = (halfWidth + 0x800) << 4;
+    Scrn.maxY = (halfHeight + 0x800) << 4;
+
+    VC.xratio = fov;
+    VC.nearClip = 32.0f;
+    VC.farClip = 524288.0f;
+
+    VC.xpix = FastIntToFloat(width) * 0.5f;
+    float ypix = FastIntToFloat(height) * 0.5f;
+    VC.ypix = ypix;
+
+    VC.xclip = VC.xpix * 4.0f;
+    VC.yclip = ypix * 4.0f;
+
+    VC.fogNearDist = fogNearDist;
+    VC.fogFarDist = fogFarDist;
+    VC.fogNearIntensity = fogNearIntensity;
+    VC.fogFarIntensity = fogFarIntensity;
+
+    UpdateViewContext();
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", SetPalMode);
 
@@ -902,7 +934,47 @@ void Draw_FlushAndPresent(void *destination)
     StashGSMem(destination, GSmemDraw, Scrn.paramY << 11);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", DrawSubtitles);
+void DrawSubtitles(void)
+{
+    SceneSubtitle *subtitle;
+    int32_t language;
+    int32_t languageSlot;
+
+    if (SceneLoad.subtitles == 0)
+        return;
+
+    language = gameLanguage;
+    languageSlot = (language >= 2 && language <= 5) ? language - 1 : 0;
+    for (subtitle = (SceneSubtitle *)SceneLoad.subtitles; subtitle->startFrame >= 0; subtitle++) {
+        if (SceneLoad.sceneFrame < subtitle->startFrame)
+            continue;
+
+        if (subtitle->endFrame < SceneLoad.sceneFrame)
+            continue;
+
+        FontWindow window;
+        int16_t textWidth;
+        int16_t textHeight;
+        int32_t halfWidth;
+        int32_t halfHeight;
+
+        SetFontWindow(&window, 0xC8, 0x208, 0x28, 0x1D8, 0x100, Scrn.paramY - 0x38, 0x12, FONT_WINDOW_CENTER_X | FONT_WINDOW_CENTER_Y | FONT_WINDOW_MEASURE_ONLY);
+        FontPrintWindowMedium(&window, 0x80B0B0B0, (char *)SceneLoad.subtitles + subtitle->textOffsets[languageSlot], -1);
+        window.text_y = Scrn.paramY - 0x3C;
+        textWidth = window.max_width;
+        textHeight = window.max_height;
+        halfHeight = (textHeight >> 1) + 5;
+        halfWidth = (textWidth >> 1) + 10;
+        if (window.text_y + halfHeight > Scrn.paramY - 0x14)
+            window.text_y = Scrn.paramY - 0x14 - halfHeight;
+
+        DrawTextShadow(window.text_y - halfHeight, window.text_y + halfHeight, 0x100 - halfWidth, 0x100 + halfWidth, 0x60);
+        window.flags &= ~FONT_WINDOW_MEASURE_ONLY;
+        FontPrintWindowMedium(&window, 0x80B0B0B0, (char *)SceneLoad.subtitles + subtitle->textOffsets[languageSlot], -1);
+        return;
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/draw", UpdateLetterBox);
 

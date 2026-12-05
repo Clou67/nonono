@@ -30,6 +30,15 @@ struct HudIconState {
 struct HudEntryFade {
     uint8_t inFrames;
     uint8_t outFrames;
+    uint8_t unk_02;
+    uint8_t counterRemainder;
+};
+
+struct HudCounterAnimation {
+    int16_t frame;
+    int16_t phase;
+    int16_t velocity;
+    int16_t acceleration;
 };
 
 struct HudEntry {
@@ -80,11 +89,18 @@ struct HudEntry {
     };
     union {
         int32_t selectedSlot;
+        int32_t shownValue;
         int32_t amount; // oxygen meter: air left, out of OXYGEN_FULL
     };
-    int32_t selectorState;
+    union {
+        int32_t selectorState;
+        int32_t targetValue;
+    };
     int32_t timer;
-    int16_t *counter;
+    union {
+        int16_t *counter;
+        HudCounterAnimation *animation;
+    };
     char unk84[0xC];
 };
 
@@ -101,6 +117,7 @@ struct HudSelectorSlot {
 
 // UpdateQuickSelect's selectorState: the phase is in the top byte.
 enum {
+    HUD_SELECTOR_SLOT_UNINITIALIZED = -2,
     HUD_SELECTOR_PHASE_SHIFT = 24,
     HUD_SELECTOR_PHASE_IDLE = 0,
     HUD_SELECTOR_PHASE_ACTIVE = 1,
@@ -116,6 +133,9 @@ extern int32_t HudSelectorSavedFrame;
 extern int32_t HudSelectorSavedState;
 extern int32_t HudSelectorSavedSlot;
 extern HudSelectorSlot **HudSelectorTables;
+extern HudSelectorSlot QuickSelectSlots[];
+extern HudSelectorSlot QuickSelectAlternateSlots[];
+extern HudSelectorSlot *QuickSelectSlotTables[4];
 // The slots the d-pad starts from when nothing is highlighted yet.
 struct HudSelectorDefaults {
     int32_t left;
@@ -151,7 +171,7 @@ extern int32_t HudMobyBank;
 void Hud_SwapMobyBank(int32_t bank);
 void HudEntry_GetSlideOffset(HudEntry *entry, int32_t *x, int32_t *y, int32_t slide, int32_t step);
 void Hud_DrawEffectTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
-void Hud_DrawTexQuadUV(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
+void Hud_DrawTexQuadUV(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
 
 enum { OXYGEN_FULL = 10000, OXYGEN_BUBBLE_COUNT = 100 };
 
@@ -164,10 +184,10 @@ extern float OxygenMeterScaleX;
 extern float OxygenMeterScaleY;
 void Hud_DrawFlatRect(int32_t left, int32_t top, int32_t right, int32_t bottom, uint64_t rgba, int32_t mode);
 void Hud_DrawFlatRectFixed(int32_t left, int32_t top, int32_t right, int32_t bottom, uint64_t rgba, int32_t mode);
-void Hud_DrawTexQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
-void Hud_DrawTexQuadF(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t u, int32_t v, int32_t alpha);
+void Hud_DrawTexQuad(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
+void Hud_DrawTexQuadF(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t u, int32_t v, int32_t alpha);
 uint64_t HudTex_Bind(int32_t frame);
-void Hud_DrawRotatedSprite16(float cx, float cy, float width, float height, float theta, int32_t texW, int32_t texH, uint64_t tex0);
+void Hud_DrawRotatedSprite16(float centerX, float centerY, float width, float height, float angle, int32_t textureWidth, int32_t textureHeight, uint64_t texture);
 void Hud_SetEntryValueById(int32_t id, int32_t value);
 void HudStub(void);
 
@@ -247,7 +267,8 @@ enum { HUD_HEAP_SIZE = 0x64000 };
 struct HudStateData {
     int32_t nextEntryHandle; // 0x00: the id given to the next registered HUD entry
     int32_t forceVisible; // 0x04
-    char unk_08[8];
+    char unk_08[4];
+    int32_t depth; // 0x0C
     uint8_t *heapCursor;
     uint8_t *heapEnd;
     HudBankHeader *header;
@@ -287,7 +308,7 @@ void Moby849Hud_Update(HudEntry *entry);
 void Hud_DrawTextBoxFrame(int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
 void Hud_DrawTextBoxCentered(int32_t x, int32_t y, int32_t color, char *text);
 
-void Hud_DrawTexHeaderQuad(int32_t frame, int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
+void Hud_DrawTexHeaderQuad(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
 void Hud_DrawTextBoxFrame(int32_t x, int32_t y, int32_t width, int32_t height, int32_t alpha);
 
 void Hud_ClearBank(int32_t bank);
@@ -304,5 +325,35 @@ void HudEntry_UpdateCounterSlide(HudEntry *entry);
 
 extern float HudSlideInCurve[24];
 extern float HudSlideOutCurve[24];
+
+
+
+void Hud_DrawEffectTexQuadUV(int32_t frame, int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t minU, int32_t minV, int32_t maxU, int32_t maxV, int32_t alpha);
+
+void Hud_DrawFlatOverlay(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t alpha);
+
+void Hud_DrawTexQuad4Pt(uint64_t texture, int32_t xPos, int32_t yPos, int32_t widthLog2, int32_t heightLog2, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);
+
+void Hud_DrawTexQuadF(int32_t frame, int32_t xPos, int32_t yPos, int32_t width, int32_t height, int32_t minU, int32_t minV, int32_t alpha);
+
+struct OxygenBubble {
+    float x;
+    float y;
+    float velocityX;
+    float velocityY;
+};
+
+extern OxygenBubble OxygenBubbles[OXYGEN_BUBBLE_COUNT];
+
+
+void OxygenHud_Update(HudEntry *entry);
+
+void HudBubbles_Init(HudEntry *entry);
+
+extern int32_t OxygenBubbleBands;
+extern int32_t HudNanotechFadeLimit;
+
+void Hud_UpdateMetalDetector(HudEntry *entry);
+void Draw_MetalDetectorHud(HudEntry *entry);
 
 #endif

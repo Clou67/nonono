@@ -73,7 +73,8 @@ struct VendorPrice {
     uint16_t discountedAmmoPrice;
     uint16_t unk_0C;
     uint16_t maxAmmo;
-    char unk10[4];
+    uint16_t unk_10;
+    uint16_t pickupAmmo; // 0x12: ammo awarded when the item is first unlocked
     uint16_t goldBoltPrice;
     char unk16[2];
 };

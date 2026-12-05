@@ -110,6 +110,35 @@ struct MenuGridData {
     MenuGridCell *cells;
 };
 
+struct MenuChoice {
+    int32_t label;
+    uint8_t *value;
+    int32_t options[4];
+};
+
+struct MenuOption {
+    int32_t label;
+    uint8_t *flag;
+    int32_t enabledText;
+    int32_t disabledText;
+    uint32_t flags;
+};
+
+struct MenuOptionListData {
+    uint32_t flags;
+    MenuOption *list;
+    int32_t selection;
+    int32_t fadeTimer;
+};
+
+enum { MENU_OPTION_VIDEO_MODE = 1 };
+
+struct MenuChoiceListData {
+    char unk_00[4];
+    MenuChoice *list;
+    int32_t selected;
+};
+
 struct MenuSaveSlotData {
     char unk00[0x10];
     int32_t slot;
@@ -171,10 +200,20 @@ struct MenuScreen {
     int32_t height;
     char unk_28[8];
     union {
+        struct {
+            int32_t flags;
+            int32_t textId;
+        } label;
         MenuTextListData list;
         WeaponMenuListData weapons;
         MenuGridData grid;
         MenuSaveSlotData save;
+        MenuChoiceListData choices;
+        MenuOptionListData options;
+        struct {
+            uint8_t unk_00[8];
+            int32_t side; // MenuScreen + 0x38
+        } cycle;
         MenuStreamData stream;
         MenuIconListData icons;
         struct {
@@ -237,7 +276,7 @@ struct PauseMenuState {
     uint8_t pendingBuffer;
     int32_t streamedAnimationBase;      // 0x0CC: first animation that comes from the streamed archive
     MenuPage *previousPage;         // 0x0D0
-    char unk_0D4[4];
+    int32_t savePromptVariant; // 0x0D4
     int32_t goodiesPageShown;           // 0x0D8: the goodies backdrop is drawn
     char unk_0DC[4];
     char *saveSlot;                 // 0x0E0: the game block restored from
@@ -264,6 +303,7 @@ struct PauseMenuState {
     int32_t hideActivityIcon;           // 0x13C
     int32_t modelClass;                 // 0x140
     int32_t lastModelRefBuffer;         // 0x144
+    int32_t animationStash[20]; // 0x148
 };
 
 // The page backdrop mobys of the open pause menu.
@@ -691,5 +731,63 @@ extern int32_t GoldWeaponNameTexts[];
 extern int32_t GoldWeaponDescriptionTexts[];
 extern MenuScreen GoldWeaponsScreen;
 int32_t GoldWeapons_OnEnter(void);
+
+
+struct MissionsWidget {
+    char unk_00[0x30];
+    int32_t slots[19];
+    int32_t count;
+};
+extern MenuScreen MissionDescriptionScreen;
+extern MenuScreen MissionPictureScreen;
+int32_t Missions_OnEnter(MissionsWidget *widget);
+
+enum { MENU_UI_SOUND_FLAGS = 0x11 };
+
+int32_t CameraSettings_Update(MenuScreen *menu);
+
+int32_t PlanetInfo_Draw(MenuScreen *menu);
+
+enum SavePromptVariant {
+    SAVE_PROMPT_OVERWRITE = 0,
+    SAVE_PROMPT_OVERWRITE_EXISTING = 1,
+    SAVE_PROMPT_OVERWRITE_OTHER = 2,
+    SAVE_PROMPT_SAVING = 3
+};
+
+extern char MenuErrorText[];
+int32_t MessageBox_Draw(MenuScreen *menu);
+
+struct MenuButtonGlyph {
+    char text[2];
+};
+
+extern MenuButtonGlyph MenuCycleLeftGlyph[];
+extern MenuButtonGlyph MenuCycleRightGlyph[];
+int32_t MenuIconText_Draw(MenuScreen *menu);
+
+extern char MenuAnimationStashTag[];
+void LoadHudSeqs(void);
+
+int32_t ConfirmDialog_Update(MenuScreen *menu);
+
+int32_t MapMenu_DrawOptions(MenuScreen *menu);
+
+enum { MENU_OPTIONS_SHOW_EMPTY = 1 };
+int32_t ConfirmDialog_Draw(MenuScreen *menu);
+
+extern char MenuAmmoCountFormat[];
+extern char MenuAmmoThousandsFormat[];
+extern char MenuAmmoCapacityFormat[];
+extern char MenuAmmoCapacityThousandsFormat[];
+int32_t ItemInfo_DrawCost(MenuClipWidget *widget);
+
+extern int32_t FirstAttachmentPoseJoints[];
+extern int32_t SecondAttachmentPoseJoints[];
+extern MobySeqFrame FirstAttachmentPoseBuffer[];
+extern MobySeqFrame SecondAttachmentPoseBuffer[];
+
+extern int32_t MenuItemPoseJoints[];
+extern MobySeqFrame MenuItemPoseBuffer[];
 
 #endif

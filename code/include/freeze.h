@@ -22,6 +22,7 @@ enum freeze_mode {
 #define FREEZE_DIALOG_CONFIRM 0
 #define FREEZE_DIALOG_SAVE_FAILED 3
 #define FREEZE_DIALOG_LOG_HELP 5
+#define FREEZE_DIALOG_60HZ_CONFIRM 6
 
 // State of the dialog shown while the game is frozen.
 struct freeze_t {

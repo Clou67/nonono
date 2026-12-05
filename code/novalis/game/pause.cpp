@@ -35,7 +35,21 @@
 #include "freeze.h"
 #include "galaxymap.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", LoadHudSeqs);
+enum { MAP_ALPHA_BLEND = 0x44, MAP_DRAW_RESULT = 8 };
+
+void LoadHudSeqs(void)
+{
+    uint8_t *source = MemSlots.vu1_chain[1];
+
+    for (int32_t animationIndex = 0; animationIndex < 20; animationIndex++) {
+        int32_t qwords = bootAssets.miscAnimations[animationIndex].length << 7;
+        if (qwords != 0) {
+            music_LoadFileSync(source, bootAssets.miscAnimations[animationIndex].offset, bootAssets.miscAnimations[animationIndex].length);
+            PauseMenu.animationStash[animationIndex] = Stash_SendData(source, qwords, qwords, MenuAnimationStashTag);
+        }
+    }
+}
+
 
 void ResetMenuCamera(void)
 {
@@ -127,7 +141,7 @@ void FrontEnd_UpdateMenu(void)
     int32_t slotIndex;
     int32_t itemIndex;
 
-    CollOutput.collCount |= 0x80000000;
+    CollOutput.call_cnt |= 0x80000000;
     state = menu->state;
     menu->closeLocked = 0;
     menu->previousPage = 0;
@@ -331,7 +345,7 @@ void FrontEnd_UpdateMenu(void)
                 PauseMenuPageMobys[index]->rotation.y = 0.0f;
                 PauseMenuPageMobys[index]->rotation.z = 0.0f;
                 animation = PauseMenu.current->backdropAnimations[index];
-                MB_SetAnimationNoBlend(PauseMenuPageMobys[index], animation, PauseMenuPageMobys[index]->pClass->animations[animation]->frameCount - 1);
+                MB_snapAnim(PauseMenuPageMobys[index], animation, PauseMenuPageMobys[index]->pClass->animations[animation]->frameCount - 1);
             }
         }
     }
@@ -508,12 +522,12 @@ void UpdatePause(void)
 
             if (reverse) {
                 animation = PauseMenu.current->backdropAnimations[mobyIndex];
-                MB_SetAnimationNoBlend(PauseMenuPageMobys[mobyIndex], animation, PauseMenuPageMobys[mobyIndex]->pClass->animations[animation]->frameCount - 1);
+                MB_snapAnim(PauseMenuPageMobys[mobyIndex], animation, PauseMenuPageMobys[mobyIndex]->pClass->animations[animation]->frameCount - 1);
                 PauseMenuPageMobys[mobyIndex]->animIScale = -1.0f;
             }
 
             else {
-                MB_SetAnimationNoBlend(PauseMenuPageMobys[mobyIndex], PauseMenu.next->backdropAnimations[mobyIndex], 0);
+                MB_snapAnim(PauseMenuPageMobys[mobyIndex], PauseMenu.next->backdropAnimations[mobyIndex], 0);
                 PauseMenuPageMobys[mobyIndex]->animIScale = 1.0f;
             }
         }
@@ -1138,7 +1152,7 @@ int32_t MapPage_Update(MenuScreen *screen)
 
             else {
                 if (LevelVisited[Map.level] != 0)
-                    Map_DecompressMapImage(maskBuffer, (uint8_t *)MapRevealMasks + (Map.level << 11), (int32_t)(headerBase + header->coverageOffset));
+                    Map_DecompressMapImage(maskBuffer, (uint8_t *)MapRevealMasks + (Map.level << 11), (uint8_t *)(headerBase + header->coverageOffset));
 
                 else
                     Map_DecodeLayer(maskBuffer, maskData, maskData, headerBase);
@@ -1222,7 +1236,22 @@ int32_t MapPage_Update(MenuScreen *screen)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Missions_OnEnter);
+int32_t Missions_OnEnter(MissionsWidget *widget)
+{
+    int32_t *slot;
+
+    RefreshLevelMissionStatus();
+    widget->count = CheckMission((int32_t *)0x70000000, 0, (int32_t *)0x70000100, 1);
+    slot = widget->slots;
+    slot += SelectedLevel[0];
+    if (*slot != -1) {
+        MissionDescriptionScreen.data.label.textId = ((int32_t *)0x70000000)[*slot];
+        MissionPictureScreen.data.stream.fixedEntry = ((int32_t *)0x70000100)[*slot];
+    }
+
+    return 0;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", Missions_Update);
 
@@ -1629,7 +1658,45 @@ void WeaponView_MobyUpdate(MobyInstance *moby)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002921D0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", PlanetInfo_Draw);
+int32_t PlanetInfo_Draw(MenuScreen *menu)
+{
+    FontWindow window;
+    int32_t noWidth;
+    int32_t menuHeight;
+    int32_t textLeft;
+    int32_t halfWidth;
+    int32_t yesWidth;
+    int32_t menuWidth;
+
+    menuWidth = menu->width;
+    menuHeight = menu->height;
+    memset(&window, 0, sizeof(window));
+    halfWidth = (int32_t)(menuWidth + ((uint32_t)menuWidth >> 31));
+    halfWidth >>= 1;
+    window.win_bot = menuHeight;
+    window.win_left = 4;
+    window.win_right = menuWidth - 4;
+    window.text_x = halfWidth;
+    window.text_y = 6;
+    window.max_width = menuWidth;
+    window.line_spacing = 16;
+    window.flags = FONT_WINDOW_CENTER_X;
+    window.max_height = menuHeight;
+
+    FlipAndExploreTimersVU1(0);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(4) | GS_TEST_ZTST_ALWAYS);
+    FontPrintWindowMedium(&window, 0x80FFA888UL, msg_string(HELP_STR_ARE_YOU_SURE_YOU_0x4F6D), -1);
+    FontPrintCenter(halfWidth, menuHeight - 0x40, 0x80FFA888UL, msg_string(HELP_STR_QUIT_GAME_2), -1);
+
+    noWidth = FontLen(msg_string(HELP_STR_NO), -1);
+    yesWidth = FontLen(msg_string(HELP_STR_YES_3), -1);
+    textLeft = (menu->width - ((yesWidth >= noWidth) ? yesWidth : noWidth)) >> 1;
+    FontPrintMediumLeft(textLeft, menuHeight - 0x28, 0x80FFA888UL, msg_string(HELP_STR_NO), -1);
+    FontPrintMediumLeft(textLeft, menuHeight - 0x14, 0x80FFA888UL, msg_string(HELP_STR_YES_3), -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 int32_t GoldBoltWidget_SpawnMoby(GoldBoltWidget *widget)
 {
@@ -1665,10 +1732,57 @@ void GoldBolt_SpinMobyUpdate(MobyInstance *moby)
     moby->rotation.x = FastAddRots(moby->rotation.x, 0.02f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ItemInfo_DrawCost);
+int32_t ItemInfo_DrawCost(MenuClipWidget *widget)
+{
+    char ammoText[0x50];
+    FontWindow window;
+    int16_t cellId;
+    int32_t item;
+    int32_t ammo;
+    int32_t capacity;
+    VendorPrice *price;
+    MenuScreen *grid;
+    char *textEnd;
+
+    grid = PauseMenu.current->focus;
+    cellId = grid->data.grid.cells[grid->data.grid.selectedCell].itemId;
+    item = cellId;
+    if (UnlockableItems[item] == 0)
+        return 0;
+
+    ammo = WeaponAmmo[item];
+    price = &VendorPrices[item];
+    capacity = price->maxAmmo;
+    VU1_addGSregister(GS_REG_ALPHA_1, MAP_ALPHA_BLEND);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL);
+    if (price->ammoPrice == 0)
+        sprintf(ammoText, msg_string(HELP_STR_NO_AMMO));
+
+    else {
+        if (ammo < 1000)
+            textEnd = ammoText + sprintf(ammoText, MenuAmmoCountFormat, ammo);
+
+        else
+            textEnd = ammoText + sprintf(ammoText, MenuAmmoThousandsFormat, ammo / 1000, ammo % 1000);
+
+        if (capacity < 1000)
+            sprintf(textEnd, MenuAmmoCapacityFormat, capacity);
+
+        else
+            sprintf(textEnd, MenuAmmoCapacityThousandsFormat, capacity / 1000, capacity % 1000);
+    }
+
+    FlipAndExploreTimersVU1(0);
+    Menu_InitSpriteRect(&window, widget);
+    window.line_spacing = 16;
+    window.flags = FONT_WINDOW_CENTER_X | FONT_WINDOW_CENTER_Y;
+    FontPrintWindowMedium(&window, 0x80FFA888UL, ammoText, -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 void DrawMapFrame(void);
-enum { MAP_ALPHA_BLEND = 0x44, MAP_DRAW_RESULT = 8 };
 
 int32_t MapPage_Draw(void)
 {
@@ -1679,7 +1793,62 @@ int32_t MapPage_Draw(void)
     return MAP_DRAW_RESULT;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapMenu_DrawOptions);
+int32_t MapMenu_DrawOptions(MenuScreen *menu)
+{
+    int32_t maxWidth;
+    int32_t textWidth;
+    int32_t textX;
+    int32_t textY;
+    int32_t step;
+
+    VU1_addGSregister(GS_REG_ALPHA_1, MAP_ALPHA_BLEND);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL);
+    FlipAndExploreTimersVU1(0);
+    maxWidth = FontLenSmall(msg_string(HELP_STR_VIEW_MISSIONS), -1);
+    textWidth = FontLenSmall(msg_string(HELP_STR_PREVIOUS_MAP), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+    if (Level != LEVEL_VELDIN) {
+        textWidth = FontLenSmall(msg_string(HELP_STR_PLAY_INFOBOT), -1);
+        if (textWidth >= maxWidth)
+            maxWidth = textWidth;
+    }
+    textWidth = FontLenSmall(msg_string(HELP_STR_NEXT_MAP), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+    textWidth = FontLenSmall(msg_string(HELP_STR_TRACK_ZOOM), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+    textWidth = FontLenSmall(msg_string(HELP_STR_EXIT), -1);
+    if (textWidth >= maxWidth)
+        maxWidth = textWidth;
+
+    textX = (menu->width - maxWidth) >> 1;
+    if (textX < 2)
+        textX = 2;
+    step = menu->height / (Level != LEVEL_VELDIN ? 7 : 6);
+
+    DisableFontColors();
+    textY = step - 6;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_VIEW_MISSIONS), -1);
+    if (Level != LEVEL_VELDIN) {
+        textY += step;
+        FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_PLAY_INFOBOT), -1);
+    }
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_PREVIOUS_MAP), -1);
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_NEXT_MAP), -1);
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_TRACK_ZOOM), -1);
+    textY += step;
+    FontPrintSmallLeft(textX, textY, 0x80FFA888UL, msg_string(HELP_STR_EXIT), -1);
+    EnableFontColors();
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 int32_t ExitSelectPrompt_Draw(void)
 {
@@ -2059,11 +2228,175 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MapPage_DrawOverl
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", SlotConfig_Draw);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ConfirmDialog_Update);
+int32_t ConfirmDialog_Update(MenuScreen *menu)
+{
+    int32_t active;
+    int32_t previousSelection;
+    int32_t remainingFrames;
+    int32_t cappedFrames;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", ConfirmDialog_Draw);
+    active = PauseMenu.current->focus == menu;
+    if (menu->data.options.fadeTimer != 0) {
+        remainingFrames = menu->data.options.fadeTimer - 1;
+        cappedFrames = remainingFrames < 5 ? remainingFrames : 4;
+        menu->data.options.fadeTimer = remainingFrames;
+        screenFade = (float)cappedFrames * 0.25f;
+        return 0;
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", CameraSettings_Update);
+    if (!active)
+        return 0;
+    if ((padState.hudBitsOn & (PAD_SELECT | PAD_R3 | PAD_START)) && PauseMenu.closeLocked == 0)
+        return 1;
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        if (PauseMenu.current->back != 0)
+            PauseMenu.next = PauseMenu.current->back;
+
+        else if (PauseMenu.closeLocked == 0)
+            return -1;
+    }
+
+    previousSelection = menu->data.options.selection;
+    if ((padState.hudBitsOn & PAD_UP) && previousSelection != 0)
+        menu->data.options.selection = previousSelection - 1;
+    if ((padState.hudBitsOn & PAD_DOWN) && menu->data.options.list[menu->data.options.selection + 1].label != 0)
+        menu->data.options.selection = menu->data.options.selection + 1;
+    if (padState.hudBitsOn & PAD_CROSS) {
+        sound_PlayMobySound(0, MENU_UI_SOUND_FLAGS, menu->moby);
+        if (menu->data.options.list[menu->data.options.selection].flags & MENU_OPTION_VIDEO_MODE) {
+            if (PalModeRequest != 0)
+                mode_freezeInit(FREEZE_DIALOG_60HZ_CONFIRM, (int32_t)PauseMenu.current);
+
+            else {
+                FadeToBlack(4);
+                menu->data.options.fadeTimer = FastScaleRoundInt(0x10);
+                PalModeRequest = PalModeRequest == 0;
+            }
+        }
+
+        else if (menu->data.options.list[menu->data.options.selection].flag != 0)
+            *menu->data.options.list[menu->data.options.selection].flag = *menu->data.options.list[menu->data.options.selection].flag == 0;
+    }
+
+    if (menu->data.options.selection != previousSelection)
+        sound_PlayMobySound(1, MENU_UI_SOUND_FLAGS, menu->moby);
+    return 0;
+}
+
+
+int32_t ConfirmDialog_Draw(MenuScreen *menu)
+{
+    FontWindow textWindow;
+    FontWindow initialWindow;
+    MenuOption *option;
+    int32_t entryCount;
+    int32_t entryIndex;
+    int32_t textY;
+    int32_t lineSpacing;
+    int32_t color;
+    int32_t enabled;
+
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(4) | GS_TEST_ZTST_ALWAYS);
+    FlipAndExploreTimersVU1(0);
+    if ((menu->data.options.flags & MENU_OPTIONS_SHOW_EMPTY) && menu->data.options.list->label == 0) {
+        memset(&initialWindow, 0, sizeof(initialWindow));
+        initialWindow.win_bot = menu->height + 1;
+        initialWindow.win_right = menu->width + 1;
+        initialWindow.text_x = menu->width >> 1;
+        initialWindow.win_top = 1;
+        initialWindow.win_left = 1;
+        initialWindow.text_y = menu->height / 3;
+        initialWindow.line_spacing = 16;
+        initialWindow.flags = FONT_WINDOW_CENTER_X;
+
+        textWindow = initialWindow;
+        FontPrintWindowMedium(&textWindow, 0x80FFA888UL, msg_string(HELP_STR_NO_CHEATS_ACTIVATED), -1);
+    }
+
+    entryCount = 0;
+    while (menu->data.options.list[entryCount].label != 0)
+        entryCount++;
+    lineSpacing = menu->height / (entryCount + 1);
+    textY = menu->height / (entryCount + 1) - 8;
+    entryIndex = 0;
+    if (menu->data.options.list[0].label != 0) {
+        do {
+            option = &menu->data.options.list[entryIndex];
+            color = entryIndex == menu->data.options.selection ? 0x8020FFFF : 0x80FFA888UL;
+            enabled = 0;
+            if (option->flag != 0)
+                enabled = *option->flag;
+            FontPrintMediumLeft(0xC, textY, color, msg_string(option->label), -1);
+            FontPrintMediumRight(menu->width - 0xC, textY, 0x80FFA888UL, msg_string(enabled ? option->enabledText : option->disabledText), -1);
+            textY += lineSpacing;
+            entryIndex++;
+        } while (menu->data.options.list[entryIndex].label != 0);
+    }
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
+
+int32_t CameraSettings_Update(MenuScreen *menu)
+{
+    MenuChoice *selectedChoice;
+    int32_t *selectedOptions;
+    int32_t *option;
+    int32_t previousChoice;
+    int32_t selectedIndex;
+    int32_t optionCount;
+
+    if (PauseMenu.current->focus != menu)
+        return 0;
+
+    if ((padState.hudBitsOn & (PAD_SELECT | PAD_R3 | PAD_START)) && PauseMenu.closeLocked == 0)
+        return 1;
+
+    if (padState.hudBitsOn & PAD_TRIANGLE) {
+        if (PauseMenu.current->back != 0)
+            PauseMenu.next = PauseMenu.current->back;
+
+        else if (PauseMenu.closeLocked == 0)
+            return -1;
+    }
+
+    previousChoice = menu->data.choices.selected;
+    if ((padState.hudBitsOn & PAD_UP) && previousChoice != 0)
+        menu->data.choices.selected = previousChoice - 1;
+
+    if (padState.hudBitsOn & PAD_DOWN) {
+        selectedIndex = menu->data.choices.selected;
+        if (menu->data.choices.list[selectedIndex + 1].label != 0)
+            menu->data.choices.selected = selectedIndex + 1;
+    }
+
+    if (previousChoice != menu->data.choices.selected)
+        sound_PlayMobySound(1, MENU_UI_SOUND_FLAGS, menu->moby);
+
+    selectedChoice = &menu->data.choices.list[menu->data.choices.selected];
+    selectedOptions = selectedChoice->options;
+    optionCount = 0;
+    if (selectedOptions[0] != 0) {
+        option = &selectedChoice->options[0];
+        do {
+            optionCount++;
+            option++;
+            if (*option == 0)
+                break;
+        } while (optionCount < 4);
+    }
+
+    if (padState.hudBitsOn & PAD_CROSS) {
+        if (selectedChoice->value != 0) {
+            *selectedChoice->value = (*selectedChoice->value + 1) % optionCount;
+            sound_PlayMobySound(0, MENU_UI_SOUND_FLAGS, menu->moby);
+        }
+    }
+
+    return 0;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", DrawCameraSettingsFrame);
 
@@ -2168,7 +2501,43 @@ int32_t MessageBox_OnExit(MessageBoxWidget *widget)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_002954C0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MessageBox_Draw);
+int32_t MessageBox_Draw(MenuScreen *menu)
+{
+    char *text;
+    int32_t promptVariant;
+
+    VU1_addGSregister(GS_REG_ALPHA_1, MAP_ALPHA_BLEND);
+    VU1_addGSregister(GS_REG_TEST_1, GS_TEST_ATE | GS_TEST_ATST_GEQUAL | GS_TEST_AREF(4) | GS_TEST_ZTST_ALWAYS);
+    FlipAndExploreTimersVU1(0);
+    text = MenuErrorText;
+    promptVariant = PauseMenu.savePromptVariant;
+    switch (promptVariant) {
+    case SAVE_PROMPT_OVERWRITE:
+    case SAVE_PROMPT_OVERWRITE_EXISTING:
+    case SAVE_PROMPT_OVERWRITE_OTHER:
+        text = msg_string(HELP_STR_A_RATCHET_AND_CLANK_0x4FB3);
+        break;
+    case SAVE_PROMPT_SAVING:
+        text = msg_string(HELP_STR_SAVING_DATAPLEASE_DO_NOT_0x4FB5);
+        break;
+    }
+
+    FontWindow window = {1, menu->height + 1, 1, menu->width + 1, menu->width >> 1, 5, 0, 0, 16, FONT_WINDOW_CENTER_X | FONT_WINDOW_MEASURE_ONLY};
+    FontPrintWindowSmall(&window, 0x80000000UL, text, -1);
+    window.text_y = (menu->height - window.max_height) >> 1;
+    window.flags ^= FONT_WINDOW_MEASURE_ONLY;
+    FontPrintWindowSmall(&window, 0x80000000UL, text, -1);
+    window.win_top--;
+    window.win_bot--;
+    window.win_left--;
+    window.win_right--;
+    window.text_x--;
+    window.text_y--;
+    FontPrintWindowSmall(&window, 0x80FFA888UL, text, -1);
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00295730);
 
@@ -2214,7 +2583,27 @@ int32_t MenuCycle12_Update(MenuCycle12Widget *widget)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuIconText_Draw);
+int32_t MenuIconText_Draw(MenuScreen *menu)
+{
+    MenuButtonGlyph indicator;
+
+    FlipAndExploreTimersVU1(0);
+    if (menu->data.cycle.side != 0) {
+        indicator = MenuCycleLeftGlyph[0];
+        FontPrintMediumLeft(4, menu->height / 2 - 8, 0x80FFA888UL, indicator.text, -1);
+        Hud_DrawRotatedSprite16(640.0f, (float)(menu->height << 3), 128.0f, 256.0f, 0.0f, 0x20, 0x10, HudTex_Bind(HudTex_GetFrame(0xE99E, 6)));
+    }
+
+    else {
+        indicator = MenuCycleRightGlyph[0];
+        FontPrintMediumLeft(menu->width - 0x18, menu->height / 2 - 8, 0x80FFA888UL, indicator.text, -1);
+        Hud_DrawRotatedSprite16(192.0f, (float)(menu->height << 3), 128.0f, 256.0f, 3.14159274f, 0x20, 0x10, HudTex_Bind(HudTex_GetFrame(0xE99E, 6)));
+    }
+
+    FinalizeVU1FramePacketChain();
+    return 2;
+}
+
 
 int32_t LevelFilter_Draw(MenuScreen *screen)
 {
@@ -2529,7 +2918,7 @@ int32_t MenuHero_Update(MenuHeroState *hero)
 
                 if ((int16_t)moby->oClass == OCLASS_HELIPACK_607) {
                     if (moby->animationId != 6)
-                        MB_SetAnimation(moby, 6, 0, 10);
+                        MB_transAnim(moby, 6, 0, 10);
 
                     moby->state = 8;
                 }
@@ -2655,11 +3044,143 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00298568);
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", func_00298570);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateA);
+void MenuHero_MobyUpdateA(MobyInstance *moby)
+{
+    Mtx4 bone;
+    MobyInstance *sourceMoby = ((MenuHeroVars *)moby->pVar)->hero->sourceMoby;
+    int32_t gadgetIndex;
+    int32_t resetBindings;
+    int32_t manipulatorActive;
+    Manipulator *manipulator;
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateB);
+    if ((moby->animationFlags & MOBY_ANIMATION_ENDED) && moby->animationId != 1)
+        MB_transAnim(moby, 1, 0, 0);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateC);
+    for (gadgetIndex = 0; gadgetIndex < TOTAL_GADGETS; gadgetIndex++) {
+        if (Gadgets[gadgetIndex].oClass == (int16_t)moby->oClass)
+            break;
+    }
+
+    GetMobyJointMatrix(sourceMoby, Gadgets[gadgetIndex].holdJoint, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    PostUpdateMoby(moby);
+    resetBindings = Gadgets[gadgetIndex].animationCount == 0;
+    FastMtx4Copy(&moby->transform, &bone);
+    if (!resetBindings)
+        MB_NormalizeMtx3Columns(&moby->transform);
+
+    PostUpdateMobyBsphere(moby);
+    manipulatorActive = 0;
+    manipulator = &MenuItemManipulator;
+    if (manipulator->state != 0) {
+        manipulatorActive = 1;
+        DetachManipulator(sourceMoby, manipulator);
+    }
+
+    if (resetBindings) {
+        Hero_BuildPoseFromJoints(MenuItemPoseJoints, MenuItemPoseBuffer, moby->pClass, 0, sourceMoby);
+        moby->pPreviousAnimationData = MenuItemPoseBuffer;
+        moby->animationBlend = 0.0f;
+        moby->pCurrentAnimationData = MenuItemPoseBuffer;
+        moby->animIScale = 0.0f;
+        moby->animationState = 0;
+    }
+
+    if (manipulatorActive) {
+        AttachManipulator(sourceMoby, 0, manipulator);
+        manipulator->scale.x = 0.0f;
+        manipulator->scale.y = 0.0f;
+        manipulator->scale.z = 0.0f;
+    }
+}
+
+
+void MenuHero_MobyUpdateB(MobyInstance *moby)
+{
+    Mtx4 bone;
+    MobyInstance *sourceMoby = ((MenuHeroVars *)moby->pVar)->hero->sourceMoby;
+
+    UpdateMobyAnimFrame(moby);
+    PostUpdateMoby(moby);
+    GetMobyJointMatrix(sourceMoby, 4, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    FastMtx4Copy(&moby->transform, &bone);
+    MB_NormalizeMtx3Columns(&moby->transform);
+    PostUpdateMobyBsphere(moby);
+
+    if ((int16_t)moby->oClass == OCLASS_SONIC_SUMMONER)
+        Hero_BuildPoseFromJoints(SummonerPoseJoints, AttachmentPoseBuffer, moby->pClass, 6, sourceMoby);
+
+    else
+        Hero_BuildPoseFromJoints(AttachmentPoseJoints, AttachmentPoseBuffer, moby->pClass, 0, sourceMoby);
+
+    moby->animationState = 0;
+    moby->pPreviousAnimationData = AttachmentPoseBuffer;
+    moby->animationBlend = 0.0f;
+    moby->pCurrentAnimationData = AttachmentPoseBuffer;
+}
+
+
+void MenuHero_MobyUpdateC(MobyInstance *moby)
+{
+    MenuHeroVars *vars = (MenuHeroVars *)moby->pVar;
+    Mtx4 bone;
+    MobyInstance *sourceMoby = vars->hero->sourceMoby;
+    int32_t secondMoby;
+    int32_t firstManipulatorActive;
+    int32_t secondManipulatorActive;
+
+    UpdateMobyAnimFrame(moby);
+    PostUpdateMoby(moby);
+    secondMoby = moby == vars->hero->pairedItemMobys[1];
+    GetMobyJointMatrix(sourceMoby, secondMoby ? 3 : 2, &bone);
+    CopyVec4Inline(&moby->pos, &bone.v3);
+    FastMtx4Copy(&moby->transform, &bone);
+    MB_NormalizeMtx3Columns(&moby->transform);
+    PostUpdateMobyBsphere(moby);
+
+    firstManipulatorActive = 0;
+    secondManipulatorActive = 0;
+    if (MenuPairManipulatorB.state != 0) {
+        firstManipulatorActive = 1;
+        DetachManipulator(sourceMoby, &MenuPairManipulatorB);
+    }
+
+    if (MenuPairManipulatorA.state != 0) {
+        secondManipulatorActive = 1;
+        DetachManipulator(sourceMoby, &MenuPairManipulatorA);
+    }
+
+    if (!secondMoby) {
+        Hero_BuildPoseFromJoints(FirstAttachmentPoseJoints, FirstAttachmentPoseBuffer, moby->pClass, 0, sourceMoby);
+        moby->pPreviousAnimationData = FirstAttachmentPoseBuffer;
+        moby->pCurrentAnimationData = FirstAttachmentPoseBuffer;
+    }
+
+    else {
+        Hero_BuildPoseFromJoints(SecondAttachmentPoseJoints, SecondAttachmentPoseBuffer, moby->pClass, 0, sourceMoby);
+        moby->pPreviousAnimationData = SecondAttachmentPoseBuffer;
+        moby->pCurrentAnimationData = SecondAttachmentPoseBuffer;
+    }
+
+    if (firstManipulatorActive) {
+        AttachManipulator(sourceMoby, 23, &MenuPairManipulatorB);
+        MenuPairManipulatorB.scale.x = 0.0f;
+        MenuPairManipulatorB.scale.y = 0.0f;
+        MenuPairManipulatorB.scale.z = 0.0f;
+    }
+
+    if (secondManipulatorActive) {
+        AttachManipulator(sourceMoby, 22, &MenuPairManipulatorA);
+        MenuPairManipulatorA.scale.x = 0.0f;
+        MenuPairManipulatorA.scale.y = 0.0f;
+        MenuPairManipulatorA.scale.z = 0.0f;
+    }
+
+    moby->animationBlend = 0.0f;
+    moby->animationState = 0;
+}
+
 
 void MenuHero_MobyUpdateD(MobyInstance *moby)
 {
@@ -2672,22 +3193,22 @@ void MenuHero_MobyUpdateD(MobyInstance *moby)
             if (moby->updateId == 6) {
                 if (--moby->state == 0) {
                     if (moby->animationId != 1)
-                        MB_SetAnimation(moby, 1, 0, 10);
+                        MB_transAnim(moby, 1, 0, 10);
                 }
 
                 else if (moby->animationId != 6)
-                    MB_SetAnimation(moby, 6, 0, 0);
+                    MB_transAnim(moby, 6, 0, 0);
             }
 
             else if (moby->animationId != 1)
-                MB_SetAnimation(moby, 1, 0, 0);
+                MB_transAnim(moby, 1, 0, 0);
         }
 
         else if (moby->animationId != 1)
-            MB_SetAnimation(moby, 1, 0, 0);
+            MB_transAnim(moby, 1, 0, 0);
     }
 
-    MB_GetBoneTransformation(source, 5, &bone);
+    GetMobyJointMatrix(source, 5, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     FastMtx4Copy(&moby->transform, &bone);
     MB_NormalizeMtx3Columns(&moby->transform);
@@ -2701,14 +3222,69 @@ void MenuHero_MobyUpdateE(MobyInstance *moby)
     UpdateMobyAnimFrame(moby);
     PostUpdateMoby(moby);
     Mtx4 bone;
-    MB_GetBoneTransformation(parent, (int16_t)moby->oClass == OCLASS_PERSUADER_407 ? 30 : 29, &bone);
+    GetMobyJointMatrix(parent, (int16_t)moby->oClass == OCLASS_PERSUADER_407 ? 30 : 29, &bone);
     CopyVec4Inline(&moby->pos, &bone.v3);
     FastMtx4Copy(&moby->transform, &bone);
     MB_NormalizeMtx3Columns(&moby->transform);
     PostUpdateMobyBsphere(moby);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/pause", MenuHero_MobyUpdateF);
+void MenuHero_MobyUpdateF(MobyInstance *moby)
+{
+    Vec4 positionOffset;
+    Mtx3 rotationBasis;
+    Vec4 angles;
+    MobyInstance *sourceMoby;
+    Mtx4 *basis;
+    int32_t phaseIndex;
+    float phase;
+    float orbitAngle;
+    float phaseAngle;
+    float bobAngle;
+    float doublePhase;
+    float zero;
+
+    sourceMoby = ((MenuHeroVars *)moby->pVar)->hero->sourceMoby;
+    UpdateMobyAnimFrame(moby);
+    PostUpdateMoby(moby);
+    CopyVec4Inline(&moby->pos, &sourceMoby->pos);
+    basis = &moby->transform;
+    FastMtx4Copy(basis, &sourceMoby->transform);
+    MB_NormalizeMtx3Columns(basis);
+    moby->scale = moby->pClass->scale;
+    if (moby->command < 3U)
+        phaseIndex = (moby->command * 2) % 6;
+
+    else
+        phaseIndex = (moby->command * 2 + 1) % 6;
+
+    orbitAngle = (((float)(gsFrame % 200) / FastIntToFloat(200)) * 6.28318f) - 3.14159f;
+    phase = (float)phaseIndex;
+    phaseAngle = ((phase * 6.28318f) / FastIntToFloat(6)) - 3.14159f;
+    bobAngle = (((float)(gsFrame % 170) / FastIntToFloat(170)) * 6.28318f) - 3.14159f;
+    doublePhase = (phase * 12.56636f) / FastIntToFloat(6);
+    FastWrapRot(doublePhase);
+    zero = 0.0f;
+    orbitAngle = FastAddRots(orbitAngle, phaseAngle);
+    bobAngle = FastAddRots(bobAngle, doublePhase);
+    if (MenuDroneOffsets[moby->command] != zero) {
+        OrganicDelt(&MenuDroneOffsets[moby->command], &MenuDroneVelocities[moby->command], zero, 1.0f, frameTimeSq * 6.0f, frameTime * 6.0f);
+    }
+
+    positionOffset.x = FastAngleSinF(orbitAngle);
+    positionOffset.y = FastAngleCosF(orbitAngle);
+    positionOffset.z = zero;
+    positionOffset.z = FastAngleCosF(bobAngle) * 0.25f + 0.5f + MenuDroneOffsets[moby->command];
+    FastVecMtx3Mult(&positionOffset, &positionOffset, &sourceMoby->transform);
+    FastVec3Add(&moby->pos, &moby->pos, &positionOffset);
+
+    FastVecZero(&angles);
+    angles.z = FastAddRots(orbitAngle, 1.5707964f);
+    FastEulerToMtx(&rotationBasis, &angles);
+    FastMtx3Mult(&moby->transform, &rotationBasis, &moby->transform);
+    PostUpdateMobyBsphere(moby);
+}
+
 
 MobyInstance *Menu_CreateMoby(int32_t oClass)
 {
@@ -3016,8 +3592,8 @@ void Respawn_IncCounter(void)
 
 void BeginMenu_InitHudTables(void)
 {
-    int32_t hasSkillPoints15 = MB_CountSkillPoints() >= 15;
-    int32_t hasSkillPoints30 = MB_CountSkillPoints() >= 30;
+    int32_t hasSkillPoints15 = MB_SkillPointsDone() >= 15;
+    int32_t hasSkillPoints30 = MB_SkillPointsDone() >= 30;
     int32_t hasGoldWeapons10 = MB_CountGoldWeapons() >= 10;
 
     HudTableItems[5].action = hasSkillPoints15 ? MENU_ITEM_OPEN_PAGE : MENU_ITEM_BACK_SOUND;

@@ -852,7 +852,7 @@ void UpdateCameras(void)
 
     if (!Debug.freezeCamera) {
         FastMtx3x4Copy(&orientation, (Mtx4 *)&GameCamera.orientMtx);
-        MB_GetOrientationMtx(&orientation, &GameCamera.rot);
+        DecomposeMtx4ToAng(&orientation, &GameCamera.rot);
     }
 
     HandleCameraShake(&GameCamera.shake, 0);

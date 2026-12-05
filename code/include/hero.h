@@ -40,11 +40,25 @@ struct HeroRandTimer {
 
 // One of the hero's item slots. Slot 0 is the equipped gadget.
 // An item moby blending toward the hero joint it is held at.
-struct HeroEase {
-    char unk00[0xA0];
-    int16_t attachJoint;
-    char unkA2[0xE];
+struct HeroTweaker {
+    Manipulator manip;
+    Vec4 rot;
+    Vec4 speed;
+    Vec4 target;
+    Vec4 trans;
+    Vec4 transSpeed;
+    Vec4 transTarget;
+    union {
+        int16_t joint;
+        int16_t attachJoint;
+    };
+    int16_t whichMoby;
+    float gain;
+    float damp;
+    float scale;
 };
+
+typedef HeroTweaker HeroEase;
 
 // Cleared by Hero_ClearBlock; only the first two words are touched.
 struct HeroBlockEntry {
@@ -149,7 +163,8 @@ struct HeroState {
     char unk1E4[0x2];
     int16_t swingshotReleasedTimer;
     int16_t fidgetCooldown;
-    char unk1EA[0x4];
+    int16_t wallPushOutTimer; // 0x1EA
+    char unk1EC[2];
     int16_t screenFlashRed;
     char unk1F0[0x2];
     int16_t noJumps;
@@ -158,16 +173,17 @@ struct HeroState {
     int16_t magnetWalkTimer;
     char unk1FA[0x6];
     Vec4 wallContactNormal;
-    char unk210[0x10];
+    Vec4 wallContactPoint; // 0x210
     float collTop;
     float collBottom;
     float collTopTarget;
     float collBottomTarget;
-    char unk230[4];
+    float collRadiusTarget; // 0x230
     float collRadius;
     float collRadiusSpeed;
     MobyInstance *collHitMoby;
-    char unk240[8];
+    MobyInstance *wallMoby; // 0x240: wall object used by movement
+    float wallPushOutSpeed; // 0x244
     float wallProbeDistance;
     char unk24C[0xB];
     uint8_t wallHit;
@@ -306,7 +322,9 @@ struct HeroState {
     int32_t raceTime;
     int16_t racePathNode;
     int16_t raceLap;
-    char unk89C[0xC];
+    char unk89C[4];
+    float alternateWaterHeight; // 0x8A0
+    char unk8A4[4];
     int32_t raceScore;
     char unk8AC[0x2];
     // Counts up while going the wrong way.
@@ -386,7 +404,7 @@ struct HeroState {
     Mtx4 jointMatrices[9];
     AnimLayer *gadgetAnimLayers[2]; // 0xD00: arm layers that follow the held gadget
     AnimLayer *heldItemAnimLayer[2];
-    char unkD10[0x4];
+    AnimLayer *faceAnimLayer; // 0xD10: expression and status animation overlay
     int32_t armLayerFade;
     char unkD18[0x2D8];
     // Random-interval timer; range 0 holds it off.
@@ -439,7 +457,9 @@ struct HeroState {
     Vec4 posHistory[32];
     float savedPosRot[8];
     float padStick[3];
-    char unk1D2C[0xA4];
+    char unk1D2C[0x64];
+    Manipulator item5Manipulator; // 0x1D90: rotation of the slot 5 gadget
+
     Vec4 glowPos[8];
     uint32_t glowRgba[8];
     float glowScale[8];
@@ -450,9 +470,11 @@ struct HeroState {
     char launchDrones;
     uint8_t dronesLaunched;
     uint8_t droneCount;
-    char unk1FF8[0x50];
-    uint8_t metalDetectorSpotIsClose;
-    char unk2049[0x37];
+    char unk1FF8[0x48];
+    MobyInstance *metalDetectorTarget; // 0x2040
+    float metalDetectorTargetDistance; // 0x2044
+    int32_t metalDetectorSpotIsClose; // 0x2048
+    char unk204C[0x34];
     MobyInstance *moby;
     // A HeroStateId value.
     int32_t state;
@@ -533,7 +555,11 @@ struct HeroState {
     int16_t scalePulseStep;
     int16_t vehicleToggleTimer;
     int16_t glowPulseLevel;
-    char unk22E2[0x2E];
+    char unk22E2[6];
+    float item4GlowPhase; // 0x22E8
+    float item4AltGlowPhase; // 0x22EC
+    float item5GlowPhase; // 0x22F0
+    char unk22F4[0x1C];
 };
 
 // Hero control modes (Hero.stateType): what kind of movement a state belongs to.
@@ -559,6 +585,7 @@ enum HeroStateType {
     HERO_STATE_TYPE_SWIM = 17,
     HERO_STATE_TYPE_WATER_SURFACE = 18,
     HERO_STATE_TYPE_DYING = 20,
+    HERO_STATE_TYPE_UNK_22 = 22,
     HERO_STATE_TYPE_NPC = 24,
     HERO_STATE_TYPE_RESPAWN_WAIT = 25,
     HERO_STATE_TYPE_FOLLOW_PATH = 26
@@ -1026,20 +1053,7 @@ void Hero_SetNextAnimFrame(int32_t animation, int32_t frame);
 void Hero_PlayLoopSound(int32_t slot, MobyInstance *moby, int32_t soundId);
 
 // One joint tweak: the manipulator eases rot toward target at speed, trans toward transTarget.
-struct HeroTweaker {
-    Manipulator manip;
-    Vec4 rot;
-    Vec4 speed;
-    Vec4 target;
-    Vec4 trans;
-    Vec4 transSpeed;
-    Vec4 transTarget;
-    int16_t joint;
-    int16_t whichMoby;
-    float gain;
-    float damp;
-    float scale;
-};
+
 
 extern HeroTweaker HeroTweaks[31];
 
@@ -1058,6 +1072,8 @@ void TakeDamage(int32_t damage);
 void Hero_ResetHero(void);
 void Hero_InitStuff(void);
 void Hero_UpdateCollisionSize(void);
+extern float HeroScalePulseValues[];
+
 void Hero_UpdateScaleEffect(void);
 void SetHeroType(int32_t type, int32_t state, MobyInstance *moby);
 void Hero_MakeVisible(void);
@@ -1212,5 +1228,50 @@ void Hero_MakeVisible(void);
 
 extern int32_t HeroGadgetLayerSlots[2];
 void Hero_PlayFiringAnim(void);
+
+
+
+float Hero_GetThrustRelativeToGravity(void);
+
+void Hero_SurfBob(void);
+
+void Hero_SpawnWaterSplash(int32_t puffCount, int32_t debrisCount, int32_t flash);
+
+void MetalDetectorUpdate_Unused(void);
+
+extern int32_t SummonerPoseJoints[];
+extern int32_t AttachmentPoseJoints[];
+extern MobySeqFrame AttachmentPoseBuffer[];
+void Hero_BuildPoseFromJoints(int32_t *joints, MobySeqFrame *frame, MobyClass *mobyClass, int32_t extraJoints, MobyInstance *sourceMoby);
+
+void Hero_SnapMobyToBonePose(MobyInstance *sourceMoby, MobyInstance *destinationMoby);
+
+void Hero_Turn3D_XYZ(Vec4 *up, Mtx4 *matrix, float gain, float damping, float limit, Vec4 *rotation);
+void Hero_AlignToGravityInAir(void);
+
+void Hero_SubGravity(Vec4 *out, Vec4 *in, float amount);
+void Hero_MapToMoby(void);
+
+int32_t Hero_GetSpecialPadState(void);
+void Hero_DoBehavior(void);
+void Hero_UpdateGroundCollision(void);
+void Hero_UpdateMovementState(void);
+void Hero_UpdateMovement(void);
+
+void Hero_UpdateIdleDetect(void);
+
+enum { HERO_ITEM_SLOT_READY = 2, HERO_ITEM_SLOT_REMOVING = 3 };
+enum { HERO_TWEAK_MOBY_ITEM = 5 };
+
+// Item slot windows retain the hero field offsets while stepping through its slot records.
+#define HERO_SLOT_VIEW(slot) ((HeroState *)((char *)&Hero + (slot) * sizeof(HeroItemSlot)))
+
+void Hero_HandleGadgetSwitching(int32_t slot);
+void Hero_UpdateGadgetSlots(void);
+
+void Hero_UpdateOverlayAnimLayer(void);
+
+void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
+void Hero_JumpLandTransitions(void);
 
 #endif

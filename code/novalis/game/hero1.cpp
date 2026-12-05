@@ -1,5 +1,6 @@
 #include "stdint.h"
 #include "common.h"
+#include "subvars.h"
 #include "mathfunc_inline.h"
 #include "draw.h"
 #include "npc.h"
@@ -150,8 +151,8 @@ void Hero_UpdateBlinkTimer(void)
             hero->randTimer.fired = 1;
 
             int32_t baseDelay = FastScaleRoundInt(20);
-            int32_t firstDelay = MB_randInt(hero->randTimer.range);
-            int32_t secondDelay = MB_randInt(hero->randTimer.range);
+            int32_t firstDelay = MB_rand(hero->randTimer.range);
+            int32_t secondDelay = MB_rand(hero->randTimer.range);
             hero->randTimer.deadline = worldUpdateTime + baseDelay + firstDelay + secondDelay;
         }
     }
@@ -161,7 +162,26 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", hero_SetEyeManipu
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGlowAndBlink);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", MetalDetectorUpdate_Unused);
+void MetalDetectorUpdate_Unused(void)
+{
+    if (UnlockableItems[GADGET_METAL_DETECTOR] == 0) {
+        Hero.metalDetectorSpotIsClose = 0;
+        return;
+    }
+
+    if (Hero.metalDetectorTargetDistance < 20.0f && Hero.metalDetectorTarget != 0)
+        Hero.metalDetectorSpotIsClose = 1;
+
+    else
+        Hero.metalDetectorSpotIsClose = 0;
+
+    Hero.metalDetectorTargetDistance = 100000.0f;
+    Hero.metalDetectorTarget = 0;
+
+    if (Hero.metalDetectorSpotIsClose != 0)
+        RegisterHUDCallback(7, 0x753A, HudEntry_InitCounter32, Hud_UpdateMetalDetector, Draw_MetalDetectorHud, &Hero.metalDetectorSpotIsClose, 1);
+}
+
 
 enum { OCLASS_MAGNEBOOTS = 0xAD };
 
@@ -360,7 +380,51 @@ void Hero_RotEffects(void)
         MB_SwingMotion(Hero.moby, &Hero.swingPhase, &Hero.swingSpeed, 0.174532920122147f, frameTime * 1.57079637050629f, frameTime * 2.09439516067505f);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateScaleEffect);
+void Hero_UpdateScaleEffect(void)
+{
+    HeroState *hero = &Hero;
+    Vec4 planarOffset;
+    float sequenceScale;
+    float itemScale;
+    int32_t slot;
+    int32_t mobyIndex;
+    MobyInstance *itemMoby;
+
+    if (hero->scalePulseStep) {
+        sequenceScale = HeroScalePulseValues[++hero->scalePulseStep];
+        if (sequenceScale == -1.0f) {
+            hero->scalePulseStep = 0;
+            return;
+        }
+
+        FastVec3Scale(&hero->moby->transform.v0, &hero->moby->transform.v0, sequenceScale);
+        FastVec3Scale(&hero->moby->transform.v1, &hero->moby->transform.v1, sequenceScale);
+        if (hero->type == HERO_TYPE_RATCHET) {
+            for (slot = 0; slot < 7; slot++) {
+                for (mobyIndex = 0; mobyIndex < 3; mobyIndex++) {
+                    itemMoby = HERO_SLOT_VIEW(slot)->items[0].moby;
+                    if (mobyIndex == 1)
+                        itemMoby = HERO_SLOT_VIEW(slot)->items[0].moby2;
+
+                    itemScale = sequenceScale;
+                    if (slot == 0 && Hero.type == HERO_TYPE_RATCHET && 1.0f < sequenceScale)
+                        itemScale = 1.0f;
+
+                    if (itemMoby) {
+                        FastVec3Scale(&itemMoby->transform.v0, &itemMoby->transform.v0, itemScale);
+                        FastVec3Scale(&itemMoby->transform.v1, &itemMoby->transform.v1, itemScale);
+                        FastSubVec3(&planarOffset, &itemMoby->pos, &Hero.cgPos);
+                        Hero_ToHeroRelative(&planarOffset, &planarOffset, 0.0f);
+                        FastSubVec3(&itemMoby->pos, &itemMoby->pos, &planarOffset);
+                        FastVec3Scale(&planarOffset, &planarOffset, sequenceScale);
+                        FastVec3Add(&itemMoby->pos, &itemMoby->pos, &planarOffset);
+                    }
+                }
+            }
+        }
+    }
+}
+
 
 void Hero_UpdateScreenFadeInOut(void)
 {
@@ -614,7 +678,55 @@ void Hero_UpdateGadgetGlows(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_MapToMoby);
+void Hero_MapToMoby(void)
+{
+    Vec4 positionScratch;
+    float minimumGap, secondOffset, gap;
+    MobyInstance *heroMoby;
+
+    Hero.moby->collDamage = 0xFF;
+    if (Hero.invisible)
+        Hero_MakeInvisible();
+
+    else
+        Hero_MakeVisible();
+
+    CopyVec4Inline(&Hero.moby->pos, &Hero.position);
+    Hero_GetHeroRelativeVector();
+    CopyVec4Inline(&Hero.moby->rotation, &Hero.rotation);
+    Hero_RotEffects();
+    FastMemCopy32(&Hero.moby->transform, &Hero.mtx, sizeof(Mtx3));
+    PostUpdateMoby(Hero.moby);
+    if (Hero.ghostFrames == 0 && Hero.moby->pCollPrims != 0) {
+        CopyVec4Inline(&positionScratch, &Hero.position);
+        minimumGap = 0.05f;
+        Hero_SubGravity(&positionScratch, &positionScratch, Hero.collBottom);
+        gap = Hero.collTop - Hero.collBottom;
+        if (gap < minimumGap)
+            gap = minimumGap;
+        MB_SetCollPrimFromWorld(Hero.moby, 0, &positionScratch, Hero.collRadius, gap);
+        secondOffset = Hero.collRadius + minimumGap;
+        if (Hero.stateType == HERO_STATE_TYPE_JUMP)
+            secondOffset += 0.15f;
+        if (Hero_IsInSpecialMovementState())
+            secondOffset = Hero.collBottom;
+        CopyVec4Inline(&positionScratch, &Hero.position);
+        Hero_SubGravity(&positionScratch, &positionScratch, secondOffset);
+        gap = Hero.collTop - secondOffset;
+        if (gap < minimumGap)
+            gap = minimumGap;
+        MB_SetCollPrimFromWorld(Hero.moby, 1, &positionScratch, Hero.collRadius, gap);
+    }
+    heroMoby = Hero.moby;
+    if ((int16_t)heroMoby->oClass == OCLASS_RATCHET) {
+        if (optMirrorAnim)
+            heroMoby->modeBits |= MIRROR;
+
+        else
+            heroMoby->modeBits &= ~MIRROR;
+    }
+}
+
 
 // Moves the hero moby to the hero's position and orientation when the hero is not Ratchet, and
 // refreshes its two collision capsules.
@@ -629,7 +741,7 @@ void Hero_MapToMobyNonRatchet(void)
         Hero_ShowHeroMoby();
 
     Hero_MakeInvisible();
-    Hero.moby->hitSlot = 0xFF;
+    Hero.moby->collDamage = 0xFF;
 
     MobyInstance *moby = Hero.moby;
     CopyVec4Inline(&moby->pos, &Hero.position);
@@ -712,7 +824,7 @@ void Hero_ApplyRootMotionDelta(Vec4 *source, float pitch, float yaw, float roll)
     FastTransformVec4(&after, &point, &rotation);
     FastSubVec3(&delta, &before, &after);
     FastVec3Add(&Hero.position, &Hero.position, &delta);
-    MB_GetOrientationMtx(&rotation, &Hero.rotation);
+    DecomposeMtx4ToAng(&rotation, &Hero.rotation);
 }
 
 void FastVecZero(Vec4 *vector);
@@ -737,7 +849,77 @@ void Hero_GetJoint9Mtx(MobyInstance *moby)
     MB_GetJointsWorldMtx(moby, 9, selection.joints, Hero.jointMatrices);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_BuildPoseFromJoints);
+void Hero_BuildPoseFromJoints(int32_t *joints, MobySeqFrame *pose, MobyClass *mobyClass, int32_t extraJoints, MobyInstance *sourceMoby)
+{
+    MobySeqPackedKey *key;
+    int32_t rotationCount;
+    int32_t scaleCount;
+    int32_t translationCount;
+    int32_t jointIndex;
+    int32_t translationIndex;
+    int32_t rotationBytes;
+    uint64_t packedComponents;
+
+    if (sourceMoby == 0)
+        sourceMoby = Hero.moby;
+
+    key = (MobySeqPackedKey *)&pose->joints[1];
+    Moby_BuildJointMatrices(sourceMoby);
+    pose->joints[0] = MOBY_SEQ_IDENTITY_ROTATION;
+
+    rotationCount = 1;
+    for (jointIndex = 1; joints[jointIndex] >= 0; jointIndex++) {
+        (key++)->packed = FastVecMultAndPack(&SPAD_JOINT_POSES[joints[jointIndex]].rotation, 32768.0f);
+        rotationCount++;
+    }
+
+    if (extraJoints > 0) {
+        int32_t remaining = extraJoints;
+        do {
+            key->packed = MOBY_SEQ_IDENTITY_ROTATION;
+            remaining--;
+            key++;
+            rotationCount++;
+        } while (remaining != 0);
+    }
+
+    scaleCount = 0;
+    jointIndex = 1;
+    rotationBytes = rotationCount << 3;
+    for (; joints[jointIndex] >= 0; jointIndex++) {
+        packedComponents = FastVecMultAndPack(&SPAD_JOINT_POSES[joints[jointIndex]].scale, 4096.0f);
+        if ((packedComponents & MOBY_SEQ_XYZ_MASK) != MOBY_SEQ_UNIT_SCALE) {
+            key->packed = packedComponents & MOBY_SEQ_XYZ_MASK;
+            scaleCount++;
+            key->index = jointIndex | MOBY_SEQ_SCALE_KEY;
+            key++;
+        }
+    }
+
+    translationCount = 0;
+    for (translationIndex = 1; joints[translationIndex] >= 0; translationIndex++) {
+        packedComponents = FastVecMultAndPack(&SPAD_JOINT_POSES[joints[translationIndex]].translation, 1.0f);
+        if ((packedComponents & MOBY_SEQ_XYZ_MASK) != (FastVecMultAndPack(&mobyClass->commonTranslations[translationIndex], 1.0f) & MOBY_SEQ_XYZ_MASK)) {
+            key->packed = packedComponents & MOBY_SEQ_XYZ_MASK;
+            translationCount++;
+            key->index = translationIndex;
+            key++;
+        }
+    }
+
+    if ((uint32_t)key & 0xf)
+        (key++)->packed = 0;
+
+    pose->transKeys = translationCount;
+    pose->jointBytes = rotationBytes;
+    pose->qwords = ((uint8_t *)key - (uint8_t *)&pose->joints[0]) >> 4;
+    pose->scaleKeys = scaleCount;
+    pose->transOffset = (rotationCount + scaleCount) << 3;
+    pose->rateHi = 0;
+    pose->time = 0;
+    pose->rateLo = 0;
+}
+
 
 void Hero_SpawnWaterRings(int32_t resetRange, int32_t interval)
 {
@@ -748,12 +930,12 @@ void Hero_SpawnWaterRings(int32_t resetRange, int32_t interval)
         float low = -0.05f;
         float high = 0.05f;
 
-        ringPosition.x = hero->position.x + MB_randRangeFloat(low, high);
-        ringPosition.y = hero->position.y + MB_randRangeFloat(low, high);
+        ringPosition.x = hero->position.x + MB_randRange(low, high);
+        ringPosition.y = hero->position.y + MB_randRange(low, high);
         ringPosition.z = hero->waterHeight;
-        float scale = MB_randRangeFloat(0.4f, 0.6f);
-        SpawnPart_045(&ringPosition, (int32_t)&hero->waterHeight, -1, scale, 5250.0f);
-        hero->waterRingTimer = MB_randInt(resetRange);
+        float scale = MB_randRange(0.4f, 0.6f);
+        SpawnPart_045(&ringPosition, &hero->waterHeight, -1, scale, 5250.0f);
+        hero->waterRingTimer = MB_rand(resetRange);
     }
 }
 
@@ -783,7 +965,7 @@ void Hero_SpawnWaterWake(int32_t resetRange, int32_t interval)
             velocity.x -= FastAngleSinF(hero->rotation.z) * (frameTime * 1.5f);
             velocity.y -= FastAngleCosF(hero->rotation.z) * (frameTime * 1.5f);
 
-            float scale = MB_randRangeFloat(0.4f, 0.5f);
+            float scale = MB_randRange(0.4f, 0.5f);
             float speed = -2.0f;
             if (side == 0)
                 speed = 2.0f;
@@ -791,7 +973,7 @@ void Hero_SpawnWaterWake(int32_t resetRange, int32_t interval)
             SpawnPart_046(&position, &velocity, (int32_t)&hero->waterHeight, scale, speed);
 
             if (resetRange)
-                hero->waterWakeTimer = MB_randInt(resetRange);
+                hero->waterWakeTimer = MB_rand(resetRange);
 
             else
                 hero->waterWakeTimer = 0;
@@ -810,24 +992,24 @@ void Hero_SpawnWaterDrops(int32_t resetRange, int32_t interval)
         float speed;
         int32_t timer;
 
-        position.x = hero->position.x + MB_randRangeFloat(-0.15f, 0.15f) + hero->displacement.x * 8.0f;
-        position.y = hero->position.y + MB_randRangeFloat(-0.15f, 0.15f) + hero->displacement.y * 8.0f;
+        position.x = hero->position.x + MB_randRange(-0.15f, 0.15f) + hero->displacement.x * 8.0f;
+        position.y = hero->position.y + MB_randRange(-0.15f, 0.15f) + hero->displacement.y * 8.0f;
         position.z = hero->waterHeight + 0.1f;
 
         angle = MB_randRot();
-        speed = MB_randRangeFloat(frameTime * 0.0f, frameTime * 3.0f);
+        speed = MB_randRange(frameTime * 0.0f, frameTime * 3.0f);
         velocity.x = FastAngleSinF(angle) * speed + hero->displacement.x * 0.75f;
         velocity.y = FastAngleCosF(angle) * speed + hero->displacement.y * 0.75f;
-        velocity.z = MB_randRangeFloat(frameTime * 3.0f, frameTime * 6.5f);
+        velocity.z = MB_randRange(frameTime * 3.0f, frameTime * 6.5f);
 
-        timer = MB_randRange(0x5A, 0x78);
+        timer = MB_randRangeInt(0x5A, 0x78);
         if (hero->waterDepth < 0.25f)
             SpawnPart_035(&position, &velocity, 3, timer);
 
         else
             SpawnPart_035(&position, &velocity, 1, timer);
 
-        Hero.waterDropTimer = MB_randInt(resetRange);
+        Hero.waterDropTimer = MB_rand(resetRange);
     }
 }
 
@@ -842,9 +1024,9 @@ void Hero_SpawnWaterBubbles(int32_t count, int32_t mode)
         hero = &Hero;
 
         if (mode == 0) {
-            position.x = hero->position.x + MB_randRangeFloat(-0.1f, 0.1f);
-            position.y = hero->position.y + MB_randRangeFloat(-0.1f, 0.1f);
-            position.z = hero->position.z + MB_randRangeFloat(-0.5f, 0.1f);
+            position.x = hero->position.x + MB_randRange(-0.1f, 0.1f);
+            position.y = hero->position.y + MB_randRange(-0.1f, 0.1f);
+            position.z = hero->position.z + MB_randRange(-0.5f, 0.1f);
         }
 
         else if (mode == 1) {
@@ -871,15 +1053,53 @@ void Hero_SpawnWaterBubbles(int32_t count, int32_t mode)
         else
             FastVec3Scale(&velocity, &velocity, 0.7f);
 
-        velocity.x += MB_randRangeFloat(frameTime * -0.4f, frameTime * 0.4f);
-        velocity.y += MB_randRangeFloat(frameTime * -0.4f, frameTime * 0.4f);
-        velocity.z += MB_randRangeFloat(-frameTime, frameTime * 0.0f);
+        velocity.x += MB_randRange(frameTime * -0.4f, frameTime * 0.4f);
+        velocity.y += MB_randRange(frameTime * -0.4f, frameTime * 0.4f);
+        velocity.z += MB_randRange(-frameTime, frameTime * 0.0f);
 
-        SpawnPart_034(&position, (Vec3 *)&velocity, MB_randRangeFloat(4200.0f, 7350.0f), -1.0f);
+        SpawnPart_034(&position, (Vec3 *)&velocity, MB_randRange(4200.0f, 7350.0f), -1.0f);
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SpawnWaterSplash);
+void Hero_SpawnWaterSplash(int32_t puffCount, int32_t debrisCount, int32_t flash)
+{
+    Vec4 velocity;
+    Vec4 position;
+    float angle;
+    float speed;
+    int32_t color;
+    int32_t lifetime;
+    int32_t debrisIndex;
+    int32_t puffIndex;
+
+    if (flash) {
+        CopyVec4Inline(&velocity, &Hero.position);
+        velocity.z = Hero.waterHeight;
+        M775_SpawnSplash(&velocity, 2.25f);
+    }
+
+    for (puffIndex = 0; puffIndex < puffCount; puffIndex++) {
+        velocity.x = Hero.position.x + MB_randRange(-0.3f, 0.3f);
+        velocity.y = Hero.position.y + MB_randRange(-0.3f, 0.3f);
+        velocity.z = Hero.waterHeight;
+        SpawnPart_045(&velocity, &Hero.waterHeight, -1, MB_randRange(0.3f, 0.6f), 5250.0f);
+    }
+
+    for (debrisIndex = 0; debrisIndex < debrisCount; debrisIndex++) {
+        angle = MB_randRot();
+        speed = MB_randRange(frameTime * 0.0f, frameTime * 3.0f);
+        velocity.x = FastAngleSinF(angle) * speed;
+        velocity.y = FastAngleCosF(angle) * speed;
+        velocity.z = MB_randRange(frameTime * 3.0f, frameTime * 8.0f);
+        position.x = Hero.position.x + velocity.x * 8.0f;
+        position.y = Hero.position.y + velocity.x * 8.0f;
+        position.z = Hero.waterHeight - MB_randRange(0.0f, 0.2f);
+        color = MB_rand(2);
+        lifetime = MB_randRangeInt(0x5A, 0x78);
+        SpawnPart_035(&position, &velocity, color, lifetime);
+    }
+}
+
 
 void Hero_SetTweaker0(float gain, float damp)
 {
@@ -918,7 +1138,61 @@ int32_t Hero_ProbeLineHit(float *distance, float height, float length)
     return 0;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCrateTargeting);
+#include "stddef.h"
+
+void Hero_UpdateCrateTargeting(void)
+{
+    HeroState *hero = &Hero;
+    HeroTweaker *stateTweaks;
+    HeroTweaker *hitTweaks;
+    Vec4 *heroPosition;
+    HeroState *hitHero;
+    float probeHeight, probeLength, bend, stateScaleSq, scaleSq;
+    hero->weaponLowered = 0;
+    if (hero->heldItemAnimations == 0)
+        return;
+    if (Hero_GetGadgetMoby(0) == GADGET_TRESPASSER)
+        return;
+    if (hero->state == HERO_STATE_ROCKET_HOVER) {
+        stateTweaks = HeroTweaks;
+        stateScaleSq = transStepScaleSq;
+        stateTweaks[9].target.y = -0.349065840f;
+        stateTweaks[9].gain = stateScaleSq * 0.05f;
+        stateTweaks[9].damp = stateScaleSq * 0.3f;
+    }
+    probeLength = 1.29999995f;
+    if (hero->weaponLowered != 0)
+        probeLength = 1.5999999f;
+    probeHeight = 0.569999993f;
+    if (hero->itemAnimActive != 0)
+        probeHeight = 0.699999988f;
+    if (Hero_ProbeLineHit(0, probeHeight, probeLength) == 0)
+        return;
+    if (hero->itemAnimActive != 0) {
+        if (CollOutput.pMoby != 0) {
+            if (MB_isCrate(CollOutput.pMoby) != 0)
+                return;
+        }
+    }
+    scaleSq = transStepScaleSq;
+    hitTweaks = HeroTweaks;
+    hitTweaks[9].gain = scaleSq * 0.05f;
+    hitTweaks[9].damp = scaleSq * 0.3f;
+    heroPosition = &HeroPosition;
+    bend = FastVec3Dist(heroPosition, &CollOutput.ip);
+    hitHero = (HeroState *)((char *)heroPosition - offsetof(HeroState, position));
+    bend = bend - hitHero->collRadius;
+    bend = (1.29999995f - bend) / 1.29999995f;
+    bend = bend * 1.25f;
+    bend = bend * -1.22173047f;
+    if (bend > -0.523598790f)
+        bend = -0.523598790f;
+    if (bend < -1.22173047f)
+        bend = -1.22173047f;
+    hitTweaks[9].target.y = bend;
+    hitHero->weaponLowered = 1;
+}
+
 
 void Hero_ClearBlock(void)
 {
@@ -973,16 +1247,16 @@ void Hero_UpdateCheatTweaks(void)
         return;
     if ((uint32_t)(animSequence - 1) < 2) {
         minDelayFrames = FastScaleRoundInt(40);
-        Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(70));
+        Hero.headLookTimer = MB_randRangeInt(minDelayFrames, FastScaleRoundInt(70));
     }
     if (FastDecTimer(Hero.headLookTimer) != 0) {
-        Hero.idlePitchTarget = -MB_randRangeFloat(-0.15707964f, 0.43633232f);
-        Hero.idleYawTarget = MB_randRangeSigned(0.34906584f, 0.99483764f);
-        randomBlendFactor = MB_randRangeFloat(0.0f, 1.0f);
+        Hero.idlePitchTarget = -MB_randRange(-0.15707964f, 0.43633232f);
+        Hero.idleYawTarget = MB_randRange2(0.34906584f, 0.99483764f);
+        randomBlendFactor = MB_randRange(0.0f, 1.0f);
         Hero.idleLookEaseRate = Lerp(0.015f, 0.007f, randomBlendFactor);
         Hero.idleLookDamping = Lerp(0.29f, 0.3f, randomBlendFactor);
         minDelayFrames = FastScaleRoundInt(90);
-        Hero.headLookTimer = MB_randRange(minDelayFrames, FastScaleRoundInt(200));
+        Hero.headLookTimer = MB_randRangeInt(minDelayFrames, FastScaleRoundInt(200));
         Hero.headLookTimer += FastFloatToInt((float)FastScaleRoundInt(80) * randomBlendFactor);
     }
     if ((uint32_t) Hero.moby->animationId - 1 < 2) {
@@ -1231,7 +1505,52 @@ float Hero_GetRotationHistory(int32_t framesAgo)
     return Hero.rotZHistory[(Hero.rotZHistoryIdx - framesAgo + HERO_HISTORY_COUNT - 1) % HERO_HISTORY_COUNT];
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_ComputeTargetScore);
+#include "stddef.h"
+
+float Hero_ComputeTargetScore(MobyInstance *targetMoby, float yaw, float range, float yawLimit, float pitchLimit, int32_t *rejected)
+{
+    Vec4 origin;
+    HeroState *hero;
+    float distance, yawError, angularPenalty, pitchError, angleError, score;
+
+    Vec4 *heroPosition = &HeroPosition;
+
+    *rejected = 0;
+    CopyVec4Inline(&origin, heroPosition);
+    hero = (HeroState *)((char *)heroPosition - offsetof(HeroState, position));
+    if (hero->state == HERO_STATE_JUMP_ATTACK)
+        origin.z = hero->groundHeight;
+
+    distance = FastVec3Dist(&origin, &targetMoby->pos);
+    if (range < distance)
+        *rejected = 1;
+
+    yawError = FastDiffRots(FastArcTan(targetMoby->pos.x - origin.x, targetMoby->pos.y - origin.y), yaw);
+    angularPenalty = yawError;
+    angleError = yawError;
+    pitchError = FastDiffRots(FastArcTan(FastVec3DistLen(&origin, &targetMoby->pos), targetMoby->pos.z - origin.z), 0.0f);
+    if (hero->state == HERO_STATE_LOOK || hero->state == HERO_STATE_WEAPON_FIRST_PERSON_VIEW) {
+        GAMECAMERA *camera = &GameCamera;
+        float cameraYawError = FastDiffRots(FastArcTan(targetMoby->pos.x - camera->position.x, targetMoby->pos.y - camera->position.y), camera->rot.z);
+        pitchError = FastDiffRots(FastArcTan(FastVec3DistLen(&camera->position, &targetMoby->pos), targetMoby->pos.z - camera->position.z), -camera->rot.y);
+        angleError = pitchError;
+        angularPenalty = cameraYawError + pitchError;
+        if (pitchError < cameraYawError)
+            angleError = cameraYawError;
+    }
+
+    if (0.0f < yawLimit && yawLimit < angleError)
+        *rejected = 1;
+    if (0.0f < pitchLimit && pitchLimit < pitchError)
+        *rejected = 1;
+
+    score = distance + angularPenalty * distance;
+    if (MB_isCrate(targetMoby))
+        score += 7.0f;
+
+    return score;
+}
+
 
 float Hero_ComputeTargetScore(MobyInstance *moby, float heading, float range, float coneAngle, float elevationLimit, int32_t *rejected);
 
@@ -1243,7 +1562,7 @@ MobyInstance *Hero_GetAutoTargetMoby(float range, float heading, float coneAngle
     MobyInstance *candidate;
 
     while ((candidate = ActiveMobies[index]) != 0) {
-        TargetVars *targetVars = MB_GetTargetVars(candidate);
+        TargetVars *targetVars = MB_getTargetVars(candidate);
 
         if (targetVars != 0 && targetVars->hitPoints != 0.0f && (candidate->modeBits & CAN_BE_AUTO_TARGETED)) {
             int32_t rejected;
@@ -1275,7 +1594,85 @@ int32_t Hero_GetOverlayAnimId(int32_t overlay)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateOverlayAnimLayer);
+void Hero_UpdateOverlayAnimLayer(void)
+{
+    int32_t enabled, animation, itemId, heroAnimation;
+    float speed, blendBase;
+    TargetVars *targetVars;
+    AnimLayer *layer;
+    AnimLayer *reloadedLayer;
+
+    animation = 0;
+    speed = 1.0f;
+    enabled = 0;
+    if (Hero.trackedTargetMoby) {
+        enabled = 1;
+        targetVars = MB_getTargetVars(Hero.trackedTargetMoby);
+        animation = HERO_ANIM_FACE_SCHEMING;
+        if (targetVars && targetVars->lookAtMeExpression) {
+            animation = Hero_GetOverlayAnimId(targetVars->lookAtMeExpression);
+            if (Hero.stateType == HERO_STATE_TYPE_RUN)
+                speed = 0.7f;
+        }
+    }
+    if (Hero.faceExpressionTimer) {
+        enabled = 1;
+        animation = Hero_GetOverlayAnimId(Hero.faceExpression);
+    }
+    if (Hero.health == 1) {
+        enabled = 1;
+        heroAnimation = Hero.moby->animationId;
+        if (heroAnimation == HERO_ANIM_LOW_HEALTH_IDLE || heroAnimation == HERO_ANIM_COLLECT_GOLD_BOLT || heroAnimation == HERO_ANIM_LOW_HEALTH_SWEATING) {
+            if (!Hero.animChanging)
+                enabled = 0;
+        }
+        speed = 0.8f;
+        animation = HERO_ANIM_FACE_EARS_DOWN;
+    }
+    if (Hero.stateType == HERO_STATE_TYPE_SWIM && !UnlockableItems[GADGET_O2_MASK]) {
+        enabled = 1;
+        animation = HERO_ANIM_FACE_CHEEKS_BLOWN;
+        blendBase = FastIntToFloat(Hero.oxygen) / FastIntToFloat(10000);
+        blendBase = 1.0f - blendBase;
+        speed = blendBase + 0.25f;
+        if (1.0f < speed)
+            speed = 1.0f;
+    }
+    itemId = Hero_GetGadgetMoby(0);
+    if ((uint32_t)(itemId - GADGET_BOLT_GUN) < 2 || itemId == GADGET_TESLA_CLAW) {
+        if (Hero.itemAnimActive) {
+            speed = 0.8f;
+            enabled = 1;
+            animation = HERO_ANIM_FACE_ANGRY;
+        }
+    }
+    if (enabled) {
+        if (!Hero.faceAnimLayer) {
+            Hero.faceAnimLayer = MB_AllocAnimLayer(Hero.moby, 0x18);
+            Hero.faceAnimLayer->weight = 0.0f;
+        }
+    }
+
+    else {
+        if (!Hero.faceAnimLayer)
+            return;
+        if (Delt(Hero.faceAnimLayer->weight, 0.0f, transStepScale * 0.05f) == 0.0f)
+            MB_FreeAnimLayer(Hero.moby, &Hero.faceAnimLayer);
+    }
+    layer = Hero.faceAnimLayer;
+    if (layer && enabled) {
+        Delt(layer->weight, speed, transStepScale * 0.05f);
+        reloadedLayer = Hero.faceAnimLayer;
+        if (reloadedLayer->curSeq != animation) {
+            MB_StartAnimLayer(Hero.moby, Hero.faceAnimLayer, animation, 0, FastScaleRoundInt(8), 1);
+        }
+
+    else {
+            MB_UpdateAnimLayer(Hero.moby, reloadedLayer);
+        }
+    }
+}
+
 
 AnimLayer *MB_AllocAnimLayer(MobyInstance *moby, int32_t slot);
 void MB_FreeAnimLayer(MobyInstance *moby, AnimLayer **layer);
@@ -1695,7 +2092,7 @@ void EquipItem(void)
 
             if (handItem == GADGET_WRENCH) {
                 slotOwner->items[0].buttonMask = PAD_SQUARE;
-                MB_SetAnimation(moby, 1, 0, 1);
+                MB_transAnim(moby, 1, 0, 1);
             }
 
             else
@@ -1955,7 +2352,49 @@ int32_t Hero_CanSwitchGadget(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_HandleGadgetSwitching);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGadgetSlots);
+void Hero_UpdateGadgetSlots(void)
+{
+    int32_t slot;
+    int32_t easeIndex;
+    MobyInstance *moby;
+
+    for (slot = 0; slot < 7; slot++) {
+        moby = HERO_SLOT_VIEW(slot)->items[0].moby;
+        if (moby != 0) {
+            switch (HERO_SLOT_VIEW(slot)->items[0].state) {
+            case HERO_ITEM_SLOT_READY:
+                HERO_SLOT_VIEW(slot)->items[0].readyFrames++;
+                Hero_HandleGadgetSwitching(slot);
+                if (slot == 0) {
+                    for (easeIndex = 0; easeIndex < 3; easeIndex++) {
+                        if (Hero.itemEases[easeIndex].joint != -1) {
+                            Hero.itemEases[easeIndex].whichMoby = HERO_TWEAK_MOBY_ITEM;
+                            hero_SetManipulator(&Hero.itemEases[easeIndex]);
+                        }
+                    }
+                }
+                if ((moby->animationFlags & MOBY_ANIMATION_ENDED) && moby->animationId == 0)
+                    MB_transAnim(moby, 1, 0, 2);
+                break;
+
+            case HERO_ITEM_SLOT_REMOVING:
+                HERO_SLOT_VIEW(slot)->items[0].releasedFrames++;
+                if ((moby->animationFlags & MOBY_ANIMATION_ENDED) || slot == 1 || slot == 0)
+                    Hero_KillGadget(slot, gsFrame + 2);
+                break;
+            }
+
+            if (moby != 0 && moby->state != MOBY_STATE_DELETED_DYNAMIC && moby->state != MOBY_STATE_DELETED_PERMANENT) {
+                if (slot != 6 && moby->pUpdate != 0)
+                    moby->pUpdate(moby);
+            }
+        }
+
+        else
+            Hero_HandleGadgetSwitching(slot);
+    }
+}
+
 
 void Hero_UpdateGadgets(void)
 {
@@ -2083,9 +2522,104 @@ int32_t Hero_isMobyWrench(MobyInstance *moby)
     return (int16_t)moby->oClass == WRENCH_CLASS;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateCollisionSize);
+#include "stddef.h"
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMovement);
+void Hero_UpdateCollisionSize(void)
+{
+    switch (Hero.type) {
+    case HERO_TYPE_RATCHET:
+        Hero.collTopTarget = 0.8f;
+        Hero.collBottomTarget = 0.7f;
+        Hero.collRadiusTarget = 0.45f;
+        break;
+    case HERO_TYPE_HOLOGUISE:
+        Hero.collTopTarget = 0.8f;
+        Hero.collBottomTarget = 0.6f;
+        Hero.collRadiusTarget = 0.45f;
+        break;
+    }
+    if (Hero.stateType == HERO_STATE_TYPE_JUMP) {
+        if (Hero.stateTimer > Hero.takeoffFrame && Hero.pastJumpApex == 0)
+            Hero.collBottomTarget = Hero.airCapsuleBottom;
+    }
+
+    else if (Hero.state == HERO_STATE_FALL)
+        Hero.collBottomTarget = 0.5f;
+
+    else if (Hero.state == HERO_STATE_CROUCH)
+        Hero.collTopTarget = 0.35000002f;
+
+    else if ((uint32_t)(Hero.stateType - HERO_STATE_TYPE_SWIM) < 2) {
+        Hero.collTopTarget = 0.0f;
+        Hero.collBottomTarget = 0.0f;
+    }
+
+    else if (Hero.state == HERO_STATE_ICEWATER_FREEZE)
+        Hero.collRadiusTarget = 0.8f;
+    if (!Hero.wallHit || Hero.prevStateType == HERO_STATE_TYPE_WATER_SURFACE || Hero.stateType == HERO_STATE_TYPE_SWIM || Hero.hotSpotWater || FastVec3DistLen(&Hero.wallContactPoint, &Hero.position) > Hero.collRadius * 0.5f) {
+        float *smoothedValues = &Hero.collTop;
+        HeroState *hero = (HeroState *)((char *)smoothedValues - offsetof(HeroState, collTop));
+        Delt(*smoothedValues, hero->collTopTarget, transStepScale * 0.02f);
+        Delt(smoothedValues[1], hero->collBottomTarget, transStepScale * 0.02f);
+        AccelDelt(smoothedValues[5], hero->collRadiusTarget, smoothedValues[6], transStepScaleSq * 0.02f, transStepScaleSq * 0.3f, frameTime * 4.0f);
+    }
+}
+
+
+void Hero_UpdateMovement(void)
+{
+    int32_t historyIndex;
+    int32_t buttons;
+    uint8_t gravityMode;
+    HeroState *hero;
+    PAD *pad;
+    Vec4 *positions;
+
+    gravityMode = Hero_GetSpecialPadState();
+    hero = &Hero;
+    hero->gravityMode = gravityMode;
+    hero->padMagnitude = Hero_GetPadMagnitude();
+    hero->wallMoby = 0;
+    pad = &padState;
+    hero->padStick[0] = pad->analog[2];
+    hero->padStick[1] = pad->analog[3];
+    if (FastVec3Length(&hero->padStick[0]) < 0.25f) {
+        int32_t upButton, rightButton, downButton, leftButton;
+
+        buttons = pad->digitalBits;
+        rightButton = (buttons >> PAD_RIGHT_SHIFT) & 1;
+        leftButton = (buttons >> PAD_LEFT_SHIFT) & 1;
+        downButton = (buttons >> PAD_DOWN_SHIFT) & 1;
+        upButton = (buttons >> PAD_UP_SHIFT) & 1;
+        leftButton = rightButton - leftButton;
+        upButton = downButton - upButton;
+        hero->padStick[0] = (float)leftButton;
+        hero->padStick[1] = (float)upButton;
+    }
+    Hero_DoBehavior();
+
+    hero->rotZHistory[hero->rotZHistoryIdx] = hero->rotation.z;
+    hero->rotZHistoryIdx = (hero->rotZHistoryIdx + 1) % 32;
+    ++hero->rotZHistoryCount;
+    if (hero->rotZHistoryCount > 32)
+        hero->rotZHistoryCount = 32;
+
+    positions = hero->posHistory;
+    historyIndex = hero->posHistoryIdx;
+    CopyVec4Inline(&positions[historyIndex], &hero->position);
+    hero->posHistoryIdx = (historyIndex + 1) % 32;
+    ++hero->posHistoryCount;
+    if (hero->posHistoryCount > 32)
+        hero->posHistoryCount = 32;
+
+    FastEulerToMtx1(&hero->mtx, &hero->rotation);
+    FastMtx4Identity(&hero->gravityMtx.v0.x);
+    FastMtx3Transpose(&hero->gravityMtx, &hero->mtx);
+    Hero_UpdateCollisionSize();
+    Hero_UpdateGroundCollision();
+    Hero_UpdateMovementState();
+}
+
 
 float Hero_GetPadMagnitude(void)
 {
@@ -2139,7 +2673,7 @@ void Hero_GetIdealThrustForWalk(void)
 }
 
 void FastEulerToMtx1(Mtx4 *out, Vec4 *angles);
-void MB_GetOrientationMtx(Mtx4 *matrix, Vec4 *out);
+void DecomposeMtx4ToAng(Mtx4 *matrix, Vec4 *out);
 
 void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle)
 {
@@ -2153,10 +2687,10 @@ void Hero_RotateByEuler(float xAngle, float yAngle, float zAngle)
     FastEulerToMtx1(&rotationDelta, &angles);
     FastEulerToMtx1(&orientation, &Hero.rotation);
     FastMtxTransform(&orientation, &orientation, &rotationDelta);
-    MB_GetOrientationMtx(&orientation, &Hero.rotation);
+    DecomposeMtx4ToAng(&orientation, &Hero.rotation);
 }
 
-float AccelDeltAng(float &angle, float target, float &speed, float gain, float damping, float limit, int32_t direction);
+float AccelDeltAng(float &val, float target, float &speed, float gain, float damp, float limit, int32_t turnDir);
 
 void Hero_Turn3D(float gain, float damping, float limit, int32_t direction)
 {
@@ -2411,7 +2945,7 @@ void Hero_GetGroundInfo(void)
         if (MB_isCrate(CollOutput.pMoby))
             Hero.onFlaggedGroundMoby = 1;
 
-        target = MB_GetTargetVars(CollOutput.pMoby);
+        target = MB_getTargetVars(CollOutput.pMoby);
 
         if (target != 0 && (target->flags & 8))
             Hero.onFlaggedGroundMoby = 1;
@@ -2718,7 +3252,95 @@ void Hero_ScaleMotion(float scale)
     Hero.storedNeutralSpeed *= scale;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpTranslation);
+void Hero_JumpTranslation(float step)
+{
+    HeroState *player = &Hero;
+    Vec4 delta;
+    Vec4 impulse;
+    float planarSpeed;
+    float yaw, speed, ratio, deltaLength, velocityLength;
+    Vec4 *velocity;
+
+    switch (player->gravityMode) {
+    case HERO_GRAVITY_WORLD_DOWN:
+        yaw = player->idealRotZ;
+        speed = player->idealSpeed;
+        if (player->stateType == HERO_STATE_TYPE_JUMP) {
+            if ((&Hero)->onFlaggedGroundMoby == 0 && (&Hero)->jumpBlockedAhead != 0 && (&Hero)->wallHit != 0)
+                speed = frameTime * 2.1f;
+        }
+        if ((&Hero)->onFlaggedGroundMoby != 0) {
+            HeroState *capOwner = &Hero;
+
+            if (capOwner->state == HERO_STATE_DOUBLE_JUMP && frameTime < speed)
+                speed = frameTime;
+        }
+        {
+            HeroState *ratioOwner = &Hero;
+
+            delta.x = FastAngleSinF(yaw) * speed;
+            delta.y = FastAngleCosF(yaw) * speed;
+            delta.z = ratioOwner->velocity.z;
+            ratio = -(ratioOwner->velocity.x * delta.x + ratioOwner->velocity.y * delta.y);
+            deltaLength = FastVec3Length(&delta.x);
+            velocityLength = FastVec3Length(&ratioOwner->velocity.x);
+            if (deltaLength == 0.0f)
+                ratio = 0.0f;
+
+            else if (velocityLength == 0.0f)
+                ratio = 0.0f;
+
+            else {
+                ratio /= deltaLength;
+                ratio /= velocityLength;
+            }
+        }
+        {
+            HeroState *clampOwner = &Hero;
+
+            ratio = ratio + 1.0f;
+            ratio *= 1.5f;
+            if (clampOwner->state == HERO_STATE_ROCKET_HOVER) {
+                if (1.7f < ratio)
+                    ratio = 1.7f;
+                if (ratio < 1.0f)
+                    ratio = 1.0f;
+            }
+
+            else {
+                if (3.0f < ratio)
+                    ratio = 3.0f;
+                if (ratio < 1.0f)
+                    ratio = 1.0f;
+            }
+        }
+        velocity = &Hero.velocity;
+        step *= ratio;
+        FastSubVec3(&delta, &delta, velocity);
+        if (step < FastVec3Length(&delta.x))
+            FastVec3RSqrtScale(&delta, &delta, step);
+        FastVec3Add(velocity, velocity, &delta);
+        CopyVec4(&impulse, &Hero.moveImpulse);
+        ratio = Hero_SinCosDot(&impulse);
+        {
+            HeroState *groundSpeedOwner = (&Hero);
+
+            groundSpeedOwner->storedNeutralSpeed = groundSpeedOwner->forwardSpeed - ratio;
+        }
+        break;
+    case HERO_GRAVITY_GROUND_NORMAL:
+    case HERO_GRAVITY_TO_POINT: {
+        Vec4 *currentVelocity = &Hero.velocity;
+
+        planarSpeed = Hero_RelativeXYLength(currentVelocity);
+        Delt(planarSpeed, (&Hero)->idealSpeed, step);
+        Hero_SetRelativeZ(currentVelocity, currentVelocity, 0.0f);
+        Hero_ToWorldVector(currentVelocity, currentVelocity, planarSpeed);
+        break;
+    }
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpThrustGrav);
 
@@ -2946,9 +3568,107 @@ void Hero_AlignToVec(Vec4 *direction, Vec4 *out)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00236090);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_Turn3D_XYZ);
+void Hero_Turn3D_XYZ(Vec4 *referenceVector, Mtx4 *matrix, float gain, float damping, float limit, Vec4 *rotation)
+{
+    Mtx4 pitchMatrix;
+    Mtx4 rollMatrix;
+    Vec4 rotationAngles;
+    Vec4 axis;
+    float smoothedPitch;
+    float dot, pitch, yaw, roll;
+    smoothedPitch = 0.0f;
+    CopyVec4(&matrix->v0, &Hero.mtx.v0);
+    CopyVec4(&matrix->v1, &Hero.mtx.v1);
+    CopyVec4(&matrix->v2, &Hero.mtx.v2);
+    CopyVec4(&matrix->v3, &Hero.mtx.v3);
+    dot = FastVec3Dot(referenceVector, &matrix->v2);
+    pitch = FastArcTan(dot, FastFSqrt(1.0f - dot * dot));
+    FastVec3Cross(&axis, referenceVector, &matrix->v2);
+    if (axis.z < 0.99f) {
+        roll = FastArcTan(axis.x, axis.y);
+        rotationAngles.x = 0.0f;
+        rotationAngles.y = 0.0f;
+        rotationAngles.z = -roll;
+        FastEulerToMtx2(&rollMatrix, &rotationAngles);
+        FastMtxTransform(matrix, &rollMatrix, matrix);
+        FastTransformVec4(&axis, &axis, &rollMatrix);
+        yaw = FastArcTan(axis.z, axis.x);
+        rotationAngles.x = 0.0f;
+        rotationAngles.z = 0.0f;
+        rotationAngles.y = -yaw;
+        FastEulerToMtx2(&pitchMatrix, &rotationAngles);
+        FastMtxTransform(matrix, &pitchMatrix, matrix);
+        FastTransformVec4(&axis, &axis, &pitchMatrix);
+    }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_AlignToGravityInAir);
+    else {
+        roll = 0.0f;
+        yaw = roll;
+    }
+    if (rotation) {
+        rotationAngles.z = pitch;
+        rotationAngles.x = 0.0f;
+    }
+
+    else {
+        AccelDeltAng(smoothedPitch, pitch, Hero.tiltSpeedY, gain, damping, limit, 0);
+        rotationAngles.x = 0.0f;
+        rotationAngles.z = smoothedPitch;
+    }
+    rotationAngles.y = 0.0f;
+    FastEulerToMtx2(&rollMatrix, &rotationAngles);
+    FastMtxTransform(matrix, &rollMatrix, matrix);
+    rotationAngles.y = yaw;
+    rotationAngles.z = 0.0f;
+    FastEulerToMtx2(&pitchMatrix, &rotationAngles);
+    FastMtxTransform(matrix, &pitchMatrix, matrix);
+    rotationAngles.z = roll;
+    rotationAngles.y = 0.0f;
+    FastEulerToMtx2(&rollMatrix, &rotationAngles);
+    FastMtxTransform(matrix, &rollMatrix, matrix);
+    if (rotation)
+        DecomposeMtx4ToAng(matrix, rotation);
+    else
+        DecomposeMtx4ToAng(matrix, &Hero.rotation);
+}
+
+
+void Hero_AlignToGravityInAir(void)
+{
+    Mtx4 workingMatrix;
+    Vec4 referenceVector;
+    Vec4 originalOffset;
+    Vec4 transformedOffset;
+    float smoothing;
+
+    ClearVec4(&referenceVector);
+    ClearVec4(&originalOffset);
+    ClearVec4(&transformedOffset);
+    referenceVector.z = 1.0f;
+    originalOffset.z = 0.8f;
+    transformedOffset.z = 0.8f;
+    smoothing = transStepScaleSq * 0.3f;
+    FastTransformVec4(&originalOffset, &originalOffset, &Hero.mtx);
+    CopyVec4(&referenceVector, &Hero.groundNormal);
+    if (Hero.gravityMode == HERO_GRAVITY_TO_POINT)
+        FastVec3Scale(&referenceVector, &Hero.gravityDir, -1.0f);
+
+    if (Hero.gravityMode == HERO_GRAVITY_GROUND_NORMAL) {
+        if (Hero.framesNotGrounded < FastScaleRoundInt(10) || Hero.groundDist < 1.0f)
+            CopyVec4(&referenceVector, &Hero.groundNormal);
+    }
+
+    if (Hero.framesNotGrounded != 0 && Hero.magnetWalkTimer != 0)
+        smoothing = transStepScaleSq * 0.001f;
+
+    Hero_Turn3D_XYZ(&referenceVector, &workingMatrix, smoothing, smoothing, 0.0f, 0);
+    if (Hero.gravityMode == HERO_GRAVITY_GROUND_NORMAL && Hero.framesNotGrounded != 0) {
+        FastTransformVec4(&transformedOffset, &transformedOffset, &workingMatrix);
+        FastSubVec3(&Hero.position, &Hero.position, &transformedOffset);
+        FastVec3Add(&Hero.position, &Hero.position, &originalOffset);
+    }
+}
+
 
 void Hero_AlignToGravityInAir(void);
 
@@ -3163,16 +3883,16 @@ void Hero_UpdateWeaponReadyAnim(int32_t previous, int32_t current);
 void Hero_ScaleMotion(float scale);
 void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit);
 void Hero_SetNextAnimFrame(int32_t animation, int32_t frame);
-void AddMotionBlurElem(MotionBlur *blur, int32_t alpha, int32_t delay);
+void AddMotionBlurElem(MotionBlur *blur, int32_t alpha, int32_t stepsBehindTarget);
 void Hero_ToHeroRelative(Vec4 *out, Vec4 *in, float z);
 float Hero_RelativeXYLength(float *vector);
 MobyInstance *Hero_HandGadgetID(int32_t slot);
 float Hero_GetRotationHistory(int32_t back);
 int32_t Hero_IsInSpecialMovementState(void);
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
-void MB_SetAnimation(MobyInstance *moby, int32_t animation, int32_t frame, int32_t blend);
-COLL_DAM_OUT *MB_FindSlotByMask(MobyInstance *moby, int32_t mask, int32_t flag);
-float MB_randRangeSigned(float low, float high);
+void MB_transAnim(MobyInstance *pMoby, int32_t seq, int32_t frm, int32_t steps);
+COLL_DAM_OUT *_MB_damage(MobyInstance *pMoby, int32_t damageMask, int32_t noClearDamage);
+float MB_randRange2(float low, float high);
 extern float frameTime;
 extern float frameTimeSq;
 extern uint8_t optMirrorAnim;
@@ -3225,10 +3945,10 @@ float FastDiffRots(float first, float second);
 float FastVec3Length(Vec4 *vector);
 int32_t CollMobySphere(float radius, Vec4 *center, int32_t flags, MobyInstance *ignore, COLL_DAM_IN *damage);
 
-void CollDamageMobyDirect_2(MobyInstance *target, MobyInstance *damager, int32_t damageFlags, Vec4 *position, Vec4 *momentum, float damageHp);
+void CollDamageMobyDirect(MobyInstance *pMoby, MobyInstance *pDamager, int32_t damageFlags, Vec4 *ip, Vec4 *momentum, float damageHp);
 int32_t SpawnPart_034(Vec4 *position, Vec4 *velocity, float first, float second);
 void *SpawnPart_047(Vec4 *position, Vec4 *velocity, float scale);
-void UpdateMotionBlur(MotionBlur *blur, int32_t count);
+void UpdateMotionBlur(MotionBlur *blur, int32_t fadeout);
 
 
 
@@ -3751,11 +4471,11 @@ void Hero_DoBehavior(void)
             scratch.particle.velocity.z += frameTime * 2.0f;
             SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, 25200.0f, -1.0f);
 
-            if (MB_randInt(0x64) < 40.0f)
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(4), FastScaleRoundInt(0xB));
+            if (MB_rand(0x64) < 40.0f)
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(4), FastScaleRoundInt(0xB));
 
             else
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(0x28), FastScaleRoundInt(0x5A));
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(0x28), FastScaleRoundInt(0x5A));
         }
 
         if (Hero.state == HERO_STATE_CHARGEUNDER) {
@@ -3773,13 +4493,13 @@ void Hero_DoBehavior(void)
                         scratch.particle.offset.x = -0.15f;
                         FastVecMtx3Mult(&scratch.particle.offset, &scratch.particle.offset, &Hero.moby->transform);
                         FastVec3Add(&scratch.particle.bonePos, &scratch.particle.bonePos, &scratch.particle.offset);
-                        scratch.particle.bonePos.x += MB_randRangeFloat(0.0f, 0.03f);
-                        scratch.particle.bonePos.y += MB_randRangeFloat(0.0f, 0.03f);
-                        scratch.particle.bonePos.z += MB_randRangeFloat(0.0f, 0.03f);
+                        scratch.particle.bonePos.x += MB_randRange(0.0f, 0.03f);
+                        scratch.particle.bonePos.y += MB_randRange(0.0f, 0.03f);
+                        scratch.particle.bonePos.z += MB_randRange(0.0f, 0.03f);
                         CopyVec4Inline(&scratch.particle.velocity, &Hero.displacement);
                         MB_AddVectorSphere(&scratch.particle.velocity, &scratch.particle.velocity, frameTime * -0.75f, Hero.rotation.z, Hero.rotation.y);
                         Hero.packParticleTimer = FastFloatToInt((frameTime * 7.0f - Hero.storedNeutralSpeed) / (frameTime * 7.0f) * FastScaleRoundInt(5));
-                        SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, MB_randRangeFloat(6300.0f, 9450.0f), -1.0f);
+                        SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, MB_randRange(6300.0f, 9450.0f), -1.0f);
                     }
                 }
             }
@@ -3910,10 +4630,10 @@ void Hero_DoBehavior(void)
             SpawnPart_034(&scratch.particle.bonePos, &scratch.particle.velocity, 25200.0f, -1.0f);
 
             if (Hero.stateTimer < FastScaleRoundInt(0x28))
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(2), FastScaleRoundInt(5)) + Hero.stateTimer / 5;
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(2), FastScaleRoundInt(5)) + Hero.stateTimer / 5;
 
             else if (Hero.stateTimer > FastScaleRoundInt(0x46))
-                Hero.swimBubbleTimer = MB_randRange(FastScaleRoundInt(0xA), FastScaleRoundInt(0x14));
+                Hero.swimBubbleTimer = MB_randRangeInt(FastScaleRoundInt(0xA), FastScaleRoundInt(0x14));
         }
 
         if (Hero.drownSinkSpeed > 0.0f)
@@ -4053,7 +4773,7 @@ void Hero_DoBehavior(void)
                 scratch.rocketStomp.hitDirection.x = FastAngleSinF(Hero.rotation.z);
                 scratch.rocketStomp.hitDirection.y = FastAngleCosF(Hero.rotation.z);
                 scratch.rocketStomp.hitDirection.z = 0.0f;
-                SetCollDamIn_2(scratch.rocketStomp.hit, Hero.moby, 0x30000, 1.0f, &scratch.rocketStomp.hitDirection);
+                SetCollDamIn(scratch.rocketStomp.hit, Hero.moby, 0x30000, 1.0f, &scratch.rocketStomp.hitDirection);
                 CollMobySphere(0.8f, &scratch.rocketStomp.hitPos, 0x10, Hero.moby, &scratch.rocketStomp.hit);
             }
         }
@@ -4124,7 +4844,7 @@ void Hero_DoBehavior(void)
             scratch.jumpAttack.hitDirection.x = FastAngleSinF(Hero.rotation.z) * 2.0f;
             scratch.jumpAttack.hitDirection.y = FastAngleCosF(Hero.rotation.z) * 2.0f;
             scratch.jumpAttack.hitDirection.z = 0.0f;
-            SetCollDamIn_2(scratch.jumpAttack.hit, Hero.moby, 0x10000, 2.0f, &scratch.jumpAttack.hitDirection);
+            SetCollDamIn(scratch.jumpAttack.hit, Hero.moby, 0x10000, 2.0f, &scratch.jumpAttack.hitDirection);
             scratch.jumpAttack.hit.momentum.w = 5627.925f;
             scratch.jumpAttack.hit.damageStrength = 1;
             scratch.jumpAttack.hit.damageIndex = 0x47;
@@ -4412,7 +5132,7 @@ void Hero_DoBehavior(void)
                     scratch.walloper.hitDirection.x = FastAngleSinF(Hero.rotation.z) * 2.0f;
                     scratch.walloper.hitDirection.y = FastAngleCosF(Hero.rotation.z) * 2.0f;
                     scratch.walloper.hitDirection.z = 1.3f;
-                    SetCollDamIn_2(scratch.walloper.hit, Hero.moby, 0x30000, 3.0f, &scratch.walloper.hitDirection);
+                    SetCollDamIn(scratch.walloper.hit, Hero.moby, 0x30000, 3.0f, &scratch.walloper.hitDirection);
                     scratch.walloper.hit.damageStrength = 3;
                     scratch.walloper.hit.momentum.w = 5627.925f;
                     scratch.walloper.hit.damageClass = 0;
@@ -4606,14 +5326,14 @@ void Hero_DoBehavior(void)
 
         if (Level != LEVEL_QUARTU) {
             Hero_SpawnWaterBubbles(4, 2);
-            scratch.slide.bubblePos.x = Hero.position.x + MB_randRangeFloat(-0.25f, 0.25f);
-            scratch.slide.bubblePos.y = Hero.position.y + MB_randRangeFloat(-0.25f, 0.25f);
-            scratch.slide.bubblePos.z = Hero.position.z + MB_randRangeFloat(-0.1f, 0.4f);
+            scratch.slide.bubblePos.x = Hero.position.x + MB_randRange(-0.25f, 0.25f);
+            scratch.slide.bubblePos.y = Hero.position.y + MB_randRange(-0.25f, 0.25f);
+            scratch.slide.bubblePos.z = Hero.position.z + MB_randRange(-0.1f, 0.4f);
             FastVec3Scale(&scratch.slide.bubbleVelocity, &Hero.displacement, 0.9f);
-            scratch.slide.bubbleVelocity.x += MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
-            scratch.slide.bubbleVelocity.y += MB_randRangeFloat(frameTime * -0.7f, frameTime * 0.7f);
-            scratch.slide.bubbleVelocity.z += MB_randRangeFloat(frameTime, frameTime * 2.0f);
-            SpawnPart_047(&scratch.slide.bubblePos, &scratch.slide.bubbleVelocity, MB_randRangeFloat(37800.0f, 75600.0f));
+            scratch.slide.bubbleVelocity.x += MB_randRange(frameTime * -0.7f, frameTime * 0.7f);
+            scratch.slide.bubbleVelocity.y += MB_randRange(frameTime * -0.7f, frameTime * 0.7f);
+            scratch.slide.bubbleVelocity.z += MB_randRange(frameTime, frameTime * 2.0f);
+            SpawnPart_047(&scratch.slide.bubblePos, &scratch.slide.bubbleVelocity, MB_randRange(37800.0f, 75600.0f));
         }
 
         {
@@ -5013,7 +5733,7 @@ void Hero_DoBehavior(void)
 
                     for (crateIndex = 0; crateIndex < hitCount; crateIndex++) {
                         if (MB_isCrate(HeroSphereQueryResults[crateIndex]))
-                            CollDamageMobyDirect_2(HeroSphereQueryResults[crateIndex], Hero.moby, 0x10000, &Hero.position, &scratch.crateSmash.shove, 1.0f);
+                            CollDamageMobyDirect(HeroSphereQueryResults[crateIndex], Hero.moby, 0x10000, &Hero.position, &scratch.crateSmash.shove, 1.0f);
                     }
                 }
             }
@@ -5236,7 +5956,47 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateGround
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateMovementState);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateIdleDetect);
+void Hero_UpdateIdleDetect(void)
+{
+    HeroState *checkHero = &Hero;
+    HeroState *hero;
+    HeroState *timerHero;
+    float distanceError;
+    float distanceXY;
+    float thresholdXY;
+    float projectionYaw;
+    int32_t stateType;
+
+    if (checkHero->wallHit != 0 && checkHero->groundDist > 0.0f && checkHero->speedXY < frameTime * 3.0f && FastVec3Length2(&checkHero->velocity) < frameTime * 3.0f && checkHero->padMagnitude < 0.2f) {
+        stateType = checkHero->stateType;
+        if (stateType == HERO_STATE_TYPE_IDLE || stateType == HERO_STATE_TYPE_FALL || stateType == HERO_STATE_TYPE_JUMP || stateType == HERO_STATE_TYPE_BOUNCE || stateType == HERO_STATE_TYPE_RUN) {
+            int32_t pushOutFrames = FastScaleRoundInt(5);
+            timerHero = &Hero;
+            timerHero->wallPushOutTimer = pushOutFrames;
+        }
+    }
+
+    hero = &Hero;
+    if (hero->wallPushOutTimer != 0) {
+        distanceXY = FastVec3DistLen(&hero->position, &hero->wallContactPoint);
+        thresholdXY = hero->collRadius * 0.9f;
+        if (distanceXY < thresholdXY) {
+            projectionYaw = FastArcTan(hero->position.x - hero->wallContactPoint.x, hero->position.y - hero->wallContactPoint.y);
+            if (distanceXY < hero->collRadius * 0.05f)
+                projectionYaw = hero->rotation.z;
+
+            distanceError = distanceXY - thresholdXY;
+            AccelDelt(distanceError, 0.0f, hero->wallPushOutSpeed, transStepScaleSq * 0.03f, transStepScaleSq * 0.3f, frameTime * 2.8f);
+            hero->platformDelta.x = FastAngleSinF(projectionYaw) * hero->wallPushOutSpeed;
+            hero->platformDelta.y = FastAngleCosF(projectionYaw) * hero->wallPushOutSpeed;
+            hero->platformDelta.z = 0.0f;
+        }
+    }
+
+    else
+        hero->wallPushOutSpeed = 0.0f;
+}
+
 
 int32_t Hero_GetSnapJumpDir(void);
 enum { SNAP_JUMP_SIDE_POS = 0, SNAP_JUMP_SIDE_NEG = 1, SNAP_JUMP_NO_HOLD = 2, SNAP_JUMP_STANDARD_HOLD = 3 };
@@ -5342,7 +6102,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
 
         hero->stateType = HERO_STATE_TYPE_IDLE;
         hero->requestedCamType = 0;
-        hero->headLookTimer = MB_randRange(FastScaleRoundInt(0x32), FastScaleRoundInt(0x64));
+        hero->headLookTimer = MB_randRangeInt(FastScaleRoundInt(0x32), FastScaleRoundInt(0x64));
         Hero_ClearBlock();
 
         if (hero->type != HERO_TYPE_RATCHET) {
@@ -5402,7 +6162,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
             HeroState *hero = &Hero;
 
             if (hero->fidgetPropMoby != 0)
-                MB_SetAnimation(hero->fidgetPropMoby, 0, 0, blendFrames);
+                MB_transAnim(hero->fidgetPropMoby, 0, 0, blendFrames);
         }
 
         break;
@@ -5623,7 +6383,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
         Hero_ScaleMotion(0.5f);
         hero->itemSelectBlocked = 1;
         CopyVec4Inline(&hero->velocity, &hero->displacement);
-        damage = MB_FindSlotByMask(hero->moby, 1, 0);
+        damage = _MB_damage(hero->moby, 1, 0);
 
         if (damage != 0)
             TakeDamage(FastFloatToInt(damage->damageHp));
@@ -6118,8 +6878,8 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
             if (hero->type == HERO_TYPE_RATCHET)
                 hero->fallVoiceSlot = Hero_PlaySound(0x17, 0x20);
 
-            hero->pivotRotXTarget = MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
-            hero->fatalFallTumbleTargetY = MB_randRangeSigned(frameTime * 3.1415927f, frameTime * 4.3633232f);
+            hero->pivotRotXTarget = MB_randRange2(frameTime * 3.1415927f, frameTime * 4.3633232f);
+            hero->fatalFallTumbleTargetY = MB_randRange2(frameTime * 3.1415927f, frameTime * 4.3633232f);
         }
 
         {
@@ -6660,7 +7420,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
                 gadget = Hero_HandGadgetID(0);
 
                 if (Hero_isMobyWrench(gadget))
-                    MB_SetAnimation(gadget, 0xA, 4, blendFrames + 2);
+                    MB_transAnim(gadget, 0xA, 4, blendFrames + 2);
             }
 
             break;
@@ -6717,7 +7477,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
 
             if (animMode) {
                 Hero_TransAnim(HERO_ANIM_WALLOPER_PUNCH, 4, -1.0f);
-                MB_SetAnimation(hero->items[0].moby, 3, 4, -1);
+                MB_transAnim(hero->items[0].moby, 3, 4, -1);
             }
 
             Hero_UpdateAutoTargetAim(11.0f, 0.87266463f, -1.0f);
@@ -6783,7 +7543,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
                 gadget = Hero_HandGadgetID(0);
 
                 if (Hero_isMobyWrench(gadget))
-                    MB_SetAnimation(gadget, comboKind + 3, animOffset, blendFrames);
+                    MB_transAnim(gadget, comboKind + 3, animOffset, blendFrames);
             }
 
             break;
@@ -6830,7 +7590,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
             gadget = Hero_HandGadgetID(0);
 
             if (Hero_isMobyWrench(gadget))
-                MB_SetAnimation(gadget, comboKind + 7, 5, blendFrames);
+                MB_transAnim(gadget, comboKind + 7, 5, blendFrames);
         }
 
         break;
@@ -6861,7 +7621,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
         hero->screenFlashRed = FastScaleRoundInt(0x2D);
         CopyVec4Inline(&hero->velocity, &hero->resolvedVelocity);
         ClampVec3Magnitude(&hero->velocity, frameTime * 7.0f);
-        damage = MB_FindSlotByMask(hero->moby, 1, 0);
+        damage = _MB_damage(hero->moby, 1, 0);
 
         if (damage != 0)
             TakeDamage(FastFloatToInt(damage->damageHp));
@@ -7112,7 +7872,7 @@ int32_t Hero_InitBodyState(int32_t state, int32_t animMode)
         gadget = hero->items[0].moby;
 
         if (Hero_isMobyWrench(gadget))
-            MB_SetAnimation(gadget, 0xB, 2, blendFrames + FastScaleRoundInt(5));
+            MB_transAnim(gadget, 0xB, 2, blendFrames + FastScaleRoundInt(5));
 
         break;
     }
@@ -7213,7 +7973,40 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UnderwaterTr
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SwimSurfTransition);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SurfBob);
+void Hero_SurfBob(void)
+{
+    if (Hero.stateTimer > FastScaleRoundInt(10) || Hero.swimBobOffset < 0.0f || Hero.prevStateType == HERO_STATE_TYPE_SWIM || Hero.prev2StateType == HERO_STATE_TYPE_SWIM) {
+        if (Hero.state == HERO_STATE_SWIMSURF) {
+            AccelDelt(Hero.swimBobOffset, 0.0f, Hero.drownSinkSpeed, transStepScaleSq * 0.03f, transStepScaleSq * 0.3f, frameTime * 1.5f);
+            Hero.swimBobVelocity = 0.0f;
+        }
+
+        else {
+            Hero.swimBobVelocity -= transStepScaleSq * 0.005f * Hero.swimBobOffset + transStepScale * 0.045f * Hero.swimBobVelocity;
+            if (FastAbsF(Hero.swimBobOffset) < 0.001f && Hero.swimBobVelocity < 0.0001f)
+                Hero.swimBobVelocity = 0.0f;
+        }
+    }
+
+    Hero.swimBobOffset += Hero.swimBobVelocity;
+    if (Hero.state == HERO_STATE_SWIMSURF && 0.0f < Hero.swimBobOffset) {
+        if (0.0f < Hero.swimBobVelocity)
+            Hero.swimBobVelocity = 0.0f;
+
+        Delt(Hero.swimBobOffset, 0.0f, frameTime * 0.7f);
+    }
+
+    if (Hero.state != HERO_STATE_ICEWATER_FREEZE) {
+        float targetHeight = Hero.waterHeight;
+        if (Hero.stateType == HERO_STATE_TYPE_UNK_22)
+            targetHeight = Hero.alternateWaterHeight;
+
+        AccelDelt(Hero.swimWaterLevel, targetHeight, Hero.swimWaterLevelVelocity, transStepScaleSq * 0.027f, transStepScaleSq * 0.3f, 0.0f);
+    }
+
+    Hero.position.z = Hero.swimWaterLevel + -0.12f + Hero.swimBobOffset;
+}
+
 
 void Hero_ThrowWrench(void);
 void Spawn_Moby11_Vendor(int32_t arg);
@@ -7445,7 +8238,56 @@ INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetSpecialId
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", func_00242194);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_JumpLandTransitions);
+void Hero_JumpLandTransitions(void)
+{
+    HeroState *hero, *runHero, *idleHero;
+    int32_t blendFrames;
+    hero = &Hero;
+    hero->requestedCamType = 0;
+    Hero_GetIdealThrustFromPad(1.0f, 0);
+    if (padState.bits & (PAD_R2 | PAD_R1)) {
+        Hero_InitBodyState(HERO_STATE_CROUCH, 0);
+        Hero_TransAnim(HERO_ANIM_CROUCH, 2, -2.0f);
+        Hero_SetNextAnimFrame(HERO_ANIM_WALK, 18);
+        return;
+    }
+    runHero = &Hero;
+    if (0.3f < runHero->padMagnitude && runHero->moveLockTimer == 0) {
+        if (runHero->onIceGround != 0 || runHero->wading != 0) {
+            Hero_InitBodyState(HERO_STATE_WALK, 1);
+            return;
+        }
+        if (Hero_InitBodyState(HERO_STATE_WALK, 0)) {
+            runHero->subState = 1;
+            blendFrames = FastScaleRoundInt(8);
+            if (FastScaleRoundInt(5) < runHero->dustHoverState)
+                blendFrames = FastScaleRoundInt(14);
+            Hero_TransAnim(HERO_ANIM_RUN, HeroSlideAnimFrames[1], (float)blendFrames);
+            runHero->runStartBlending = 1;
+        }
+        return;
+    }
+    idleHero = &Hero;
+    if ((frameTime * 3.0f < idleHero->forwardSpeed && FastScaleRoundInt(3) < idleHero->dustHoverState) || idleHero->state == HERO_STATE_THRUSTER_PACK_FORWARD_JUMP) {
+        if (Hero_InitBodyState(HERO_STATE_SKID, 0)) {
+            Hero_TransAnim(HERO_ANIM_SKID_RIGHT, 0, -1.0f);
+            ClampVec3Magnitude(&Hero.externalMomentum, frameTime * 5.0f);
+        }
+        return;
+    }
+    if (FastScaleRoundInt(12) < idleHero->dustHoverState || (idleHero->animFlags & MOBY_ANIMATION_ENDED)) {
+        if (Hero_InitBodyState(HERO_STATE_IDLE, 0)) {
+            if (Hero_GetIdleAnim(0) == HERO_ANIM_LOW_HEALTH_IDLE) {
+                blendFrames = Hero_GetIdleAnim(0);
+                Hero_TransAnim(blendFrames, 0, (float)FastScaleRoundInt(15));
+            }
+
+            else if (idleHero->animFlags & MOBY_ANIMATION_ENDED)
+                Hero_TransAnim(Hero_GetIdleAnim(0), 0, -2.0f);
+        }
+    }
+}
+
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CrouchJumpTransitions);
 
@@ -7547,8 +8389,8 @@ float FastAngleCosF(float angle);
 int32_t PadRingBitsOn(int32_t bits, int32_t frames, int32_t *frame);
 int32_t PadRingCoincidentBitsOn(int32_t firstBits, int32_t secondBits, int32_t frames, int32_t window);
 float PadRingAng(int32_t frames);
-float MB_randRangeFloat(float low, float high);
-int32_t MB_randRange(int32_t low, int32_t high);
+float MB_randRange(float low, float high);
+int32_t MB_randRangeInt(int32_t low, int32_t high);
 
 
 void Hero_Transitions(void)
@@ -7667,24 +8509,24 @@ void Hero_Transitions(void)
                             backpackMoby = Hero.items[3].moby;
 
                             if (backpackMoby != 0 && (backpackMoby->animationFlags & 2) && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(7));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(7));
 
                             backpackMoby = Hero.items[3].moby2;
 
                             if (backpackMoby != 0 && (backpackMoby->animationFlags & 2) && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(7));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(7));
                         }
 
                         if (0.61086524f < HeroTweaks[3].rot.z || HeroTweaks[3].rot.y > 0.43633232f) {
                             backpackMoby = Hero.items[3].moby;
 
                             if (backpackMoby != 0 && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
 
                             backpackMoby = Hero.items[3].moby2;
 
                             if (backpackMoby != 0 && backpackMoby->animationId != 1)
-                                MB_SetAnimation(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
+                                MB_transAnim(backpackMoby, 1, 0, FastScaleRoundInt(0xC));
                         }
 
                         currentIdleAnimation = Hero_GetAnim(moby->animationId);
@@ -7730,7 +8572,7 @@ void Hero_Transitions(void)
                         if (Hero.items[3].moby2 != 0 && Hero.items[3].moby2->animationId == 1) {
                             if (FastDecTimer(Hero.slot3AnimTimer)) {
                                 if (0.55850536f > HeroTweaks[3].rot.z && HeroTweaks[3].rot.y < 0.34906584f && Hero.items[3].state == 2) {
-                                    Hero.slot3AnimTimer = MB_randRange( FastScaleRoundInt(0x6E), FastScaleRoundInt(0x10E));
+                                    Hero.slot3AnimTimer = MB_randRangeInt( FastScaleRoundInt(0x6E), FastScaleRoundInt(0x10E));
                                     Hero_PlayBackpackIdleAnim();
                                 }
                             }
@@ -9274,7 +10116,7 @@ void Hero_Transitions(void)
                         if (Hero.moby->animationId != 0)
                             Hero_TransAnim(HERO_ANIM_IDLE, 0, FastScaleRoundInt(0xC));
 
-                        else if (MB_randRangeFloat(0.0f, 1.0f) < 0.5f)
+                        else if (MB_randRange(0.0f, 1.0f) < 0.5f)
                             Hero_TransAnim(HERO_ANIM_SKID_RIGHT, 0, FastScaleRoundInt(8));
                     }
 
@@ -9494,8 +10336,8 @@ void Hero_PlayBackpackIdleAnim(void)
         int32_t firstAnimation;
         int32_t secondAnimation;
         if (Hero_GetBackpackAnim(0, &firstAnimation, &secondAnimation)) {
-            MB_SetAnimation(first, firstAnimation, 0, FastScaleRoundInt(7));
-            MB_SetAnimation(second, secondAnimation, 0, FastScaleRoundInt(7));
+            MB_transAnim(first, firstAnimation, 0, FastScaleRoundInt(7));
+            MB_transAnim(second, secondAnimation, 0, FastScaleRoundInt(7));
         }
     }
 }
@@ -9554,8 +10396,8 @@ void Hero_TransBackpackAnim(int32_t animation, int32_t frame, float blendFrames)
         if (backpack->animationId == first)
             return;
 
-        MB_SetAnimation(backpack, first, frame, (int32_t)blendFrames);
-        MB_SetAnimation(backpackExtra, second, frame, (int32_t)blendFrames);
+        MB_transAnim(backpack, first, frame, (int32_t)blendFrames);
+        MB_transAnim(backpackExtra, second, frame, (int32_t)blendFrames);
         return;
     }
 
@@ -9573,10 +10415,10 @@ void Hero_TransBackpackAnim(int32_t animation, int32_t frame, float blendFrames)
         blend = FastScaleRoundInt(19);
 
     if (backpack->animationId != 1)
-        MB_SetAnimation(backpack, 1, 0, blend);
+        MB_transAnim(backpack, 1, 0, blend);
 
     if (backpackExtra->animationId != 1)
-        MB_SetAnimation(backpackExtra, 1, 0, blend);
+        MB_transAnim(backpackExtra, 1, 0, blend);
 }
 
 int32_t Hero_GetBackpackAnim(int32_t animation, int32_t *first, int32_t *second)
@@ -9607,7 +10449,7 @@ int32_t Hero_GetBackpackAnim(int32_t animation, int32_t *first, int32_t *second)
     }
 
     if (count) {
-        int32_t choice = MB_randRange(0, count - 1);
+        int32_t choice = MB_randRangeInt(0, count - 1);
         int32_t index = choices[choice];
         *first = table[index].key;
         *second = table[index].unk3;
@@ -9673,9 +10515,9 @@ void Hero_TransBoardAnim(int32_t animation, int32_t frame, float blend)
     if (Hero.animLinkMoby && Hero.animLinkTable) {
         int32_t boardAnimation;
         if (Hero_GetBoardAnim(animation, &boardAnimation))
-            MB_SetAnimation(Hero.animLinkMoby, boardAnimation, frame, (int32_t)blend);
+            MB_transAnim(Hero.animLinkMoby, boardAnimation, frame, (int32_t)blend);
         else if (Hero.animLinkMoby->animationId)
-            MB_SetAnimation(Hero.animLinkMoby, 0, 0, FastScaleRoundInt(7));
+            MB_transAnim(Hero.animLinkMoby, 0, 0, FastScaleRoundInt(7));
     }
 }
 
@@ -9846,7 +10688,38 @@ void Hero_SetTiltWobbleParams(float randomBase, float randomHalfRange, int16_t u
     Hero.items[6].effectRandomHalfRange = randomHalfRange;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_GetThrustRelativeToGravity);
+float Hero_GetThrustRelativeToGravity(void)
+{
+    Mtx4 rotation;
+    Vec4 heading;
+    Vec4 zAngles;
+    Vec4 yAngles;
+
+    heading.x = FastAngleSinF(0.0f);
+    heading.y = FastAngleCosF(0.0f);
+    heading.z = 0.0f;
+    FastEulerToMtx1(&rotation, &Hero.rotation);
+    HeroState *hero = &Hero;
+    FastTransformVec4(&heading, &heading, &rotation);
+    if (hero->groundNormal.x != 0.0f || hero->groundNormal.y != 0.0f) {
+        Vec4 reference = hero->groundNormal;
+        FastVecZero(&zAngles);
+        FastVecZero(&yAngles);
+        zAngles.z = -FastArcTan(hero->groundNormal.x, hero->groundNormal.y);
+        FastEulerToMtx1(&rotation, &zAngles);
+        FastTransformVec4(&heading, &heading, &rotation);
+        FastTransformVec4(&reference, &reference, &rotation);
+        yAngles.y = -FastArcTan(reference.z, reference.x);
+        FastEulerToMtx1(&rotation, &yAngles);
+        FastTransformVec4(&heading, &heading, &rotation);
+        zAngles.z = -zAngles.z;
+        FastEulerToMtx1(&rotation, &zAngles);
+        FastTransformVec4(&heading, &heading, &rotation);
+    }
+
+    return FastArcTan(heading.x, heading.y);
+}
+
 
 int32_t Hero_GetSpecialPadState(void)
 {
@@ -10166,7 +11039,56 @@ void Hero_CollideSplineWall(void)
         Hero.splineWallHitTimer = 4;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_UpdateManipulatorSpin);
+void Hero_UpdateManipulatorSpin(void)
+{
+    MobyInstance *slot4Moby, *slot4SecondaryMoby, *slot5Moby;
+    int32_t targetColor;
+    slot4Moby = Hero.items[4].moby;
+    if (slot4Moby) {
+        if (gameMode == GAME_MODE_SCENE)
+            Hero.item4GlowPhase = FastAddRots(Hero.item4GlowPhase, frameTime * 1.2217305f);
+
+        else
+            Hero.item4GlowPhase = FastAddRots(Hero.item4GlowPhase, frameTime * 2.0943952f);
+        slot4Moby->glowRgba = FastTweenColor(0xD2D2D2, 0x285050, FastAngleCosF(Hero.item4GlowPhase) * 0.5f + 0.5f);
+    }
+
+    slot4SecondaryMoby = Hero.items[4].moby2;
+    if (slot4SecondaryMoby) {
+        if (gameMode != GAME_MODE_SCENE) {
+            float phase;
+            Hero.item4AltGlowPhase = phase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 2.9670596f);
+            targetColor = 0x1EE628;
+            if (0.0f < phase && phase < 1.9198622f)
+                targetColor = 0x1E1ED2;
+            slot4SecondaryMoby->glowRgba = FastTweenColor(slot4SecondaryMoby->glowRgba, targetColor, 0.07f);
+        }
+
+        else {
+            float phase;
+            Hero.item4AltGlowPhase = phase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 1.5707964f);
+            slot4SecondaryMoby->glowRgba = FastTweenColor(0x1E1ED2, 0x1E1E50, FastAngleCosF(phase) * 0.5f + 0.5f);
+        }
+    }
+
+    slot5Moby = Hero.items[5].moby;
+    if (slot5Moby) {
+        if (gameMode == GAME_MODE_SCENE)
+            Hero.item5GlowPhase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 1.3962634f);
+
+        else
+            Hero.item5GlowPhase = FastAddRots(Hero.item4AltGlowPhase, frameTime * 1.9198622f);
+        slot5Moby->glowRgba = FastTweenColor(0xAAC8AA, 0x965050, FastAngleCosF(Hero.item5GlowPhase) * 0.5f + 0.5f);
+        if (slot5Moby) {
+            if (!Hero.item5Manipulator.state)
+                AttachManipulator(slot5Moby, 0, &Hero.item5Manipulator);
+
+        else
+                FastQuatToEuler(&Hero.item5Manipulator.q, Hero.item5GlowPhase, 0);
+        }
+    }
+}
+
 
 void Hero_UpdateGadgetsInScene(MobyInstance *moby)
 {
@@ -10226,7 +11148,27 @@ void Hero_UpdateInScene(MobyInstance *moby)
     Hero_UpdateGadgetsInScene(moby);
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SnapMobyToBonePose);
+void Hero_SnapMobyToBonePose(MobyInstance *sourceMoby, MobyInstance *destinationMoby)
+{
+    Mtx4 bone;
+
+    GetMobyJointMatrix(sourceMoby, 4, &bone);
+    CopyVec4Inline(&destinationMoby->pos, &bone.v3);
+    FastMtx4Copy(&destinationMoby->transform, &bone);
+    PostUpdateMobyBsphere(destinationMoby);
+
+    if ((int16_t)destinationMoby->oClass == OCLASS_SONIC_SUMMONER)
+        Hero_BuildPoseFromJoints(SummonerPoseJoints, AttachmentPoseBuffer, destinationMoby->pClass, 6, sourceMoby);
+
+    else
+        Hero_BuildPoseFromJoints(AttachmentPoseJoints, AttachmentPoseBuffer, destinationMoby->pClass, 0, sourceMoby);
+
+    destinationMoby->animationState = 0;
+    destinationMoby->pPreviousAnimationData = AttachmentPoseBuffer;
+    destinationMoby->animationBlend = 0.0f;
+    destinationMoby->pCurrentAnimationData = AttachmentPoseBuffer;
+}
+
 
 void SetPositionAfterMovie(void)
 {

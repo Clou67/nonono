@@ -179,10 +179,10 @@ void Vendor_PlayDudeSpeech(int32_t event)
     case VENDOR_SELECTION_CHANGED: {
         int32_t state = dude->state;
         if (state == VENDOR_DUDE_WAIT || state == VENDOR_DUDE_IDLE) {
-            if (MB_randInt(4) == 0) {
+            if (MB_rand(4) == 0) {
                 if (menu->auxiliaryReactionTime + FastScaleRoundInt(360) < gsFrame) {
                     menu->auxiliaryReactionTime = gsFrame;
-                    int32_t variant = MB_randInt(2);
+                    int32_t variant = MB_rand(2);
                     menu->auxiliaryReactionVariant = variant;
                     VendorReactionStarted = 1;
                     VendorReactionTimer = 0;
@@ -194,13 +194,13 @@ void Vendor_PlayDudeSpeech(int32_t event)
         break;
     }
     case VENDOR_DUDE_READY: {
-        int32_t variant = MB_randInt(2);
+        int32_t variant = MB_rand(2);
         menu->auxiliaryReactionVariant = variant;
         VendorReactionStarted = event;
         VendorReactionTimer = 0;
         musicGlobals.queuedSpeech = variant * 18 + menu->language + MUSIC_VENDOR_SPEECH_BASE;
         if (dude->animationId != event)
-            MB_SetAnimation(dude, 1, 0, 10);
+            MB_transAnim(dude, 1, 0, 10);
 
         dude->state = VENDOR_READY_REACTION;
         break;
@@ -253,7 +253,7 @@ void PurchaseHandler(void)
         {
             MobyInstance *menuMobys = VendorMenu.menuMobys;
             CopyVec4Inline(&menuMobys[4].rotation, &VendorMenu.vendorMoby->rotation);
-            MB_SetAnimationNoBlend(&menuMobys[4], 0, 0);
+            MB_snapAnim(&menuMobys[4], 0, 0);
         }
 
         if (((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] < 2) {
@@ -336,7 +336,7 @@ void PurchaseHandler(void)
             if (!(VendorPrevButtons & PAD_TRIANGLE)) {
                 VendorMenu.purchaseState = 3;
                 VendorPurchaseConfirmed = 0;
-                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 1);
+                MB_transAnim(&VendorMenu.menuMobys[4], 0, ((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 1);
                 PostUpdateMoby(&VendorMenu.menuMobys[4]);
                 return;
             }
@@ -346,7 +346,7 @@ void PurchaseHandler(void)
             if (!(VendorPrevButtons & PAD_CROSS)) {
                 VendorMenu.purchaseState = 3;
                 VendorPurchaseConfirmed = 1;
-                MB_SetAnimation(&VendorMenu.menuMobys[4], 0, ((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 8);
+                MB_transAnim(&VendorMenu.menuMobys[4], 0, ((uint8_t *)VendorMenu.menuMobys[4].pClass->animations[0])[0x10] - 1, 8);
                 PostUpdateMoby(&VendorMenu.menuMobys[4]);
                 return;
             }
@@ -355,7 +355,7 @@ void PurchaseHandler(void)
         UpdateMobyAnimFrame(&VendorMenu.menuMobys[4]);
 
         if (!VendorMenu.menuMobys[4].animationId && (VendorMenu.menuMobys[4].animationFlags & 2))
-            MB_SetAnimation(&VendorMenu.menuMobys[4], 1, 0, 1);
+            MB_transAnim(&VendorMenu.menuMobys[4], 1, 0, 1);
 
         PostUpdateMoby(&VendorMenu.menuMobys[4]);
         return;
@@ -535,7 +535,7 @@ void camPolarRot0(Mtx4 *out, Mtx4 *in, float angle);
 void camPolarRot1(Mtx4 *out, Mtx4 *in, float angle);
 void camPolarRot2(Mtx4 *out, Mtx4 *in, float angle);
 void FastEulerToMtx(Mtx4 *out, Vec4 *rotation);
-void MB_SetZBoundsFromFloorCeil(MobyInstance *moby);
+void MB_UpdateShadowPrecise(MobyInstance *moby);
 void Hero_UpdateInScene(MobyInstance *moby);
 void Vendor_DrawMobyHighlight(MobyInstance *moby);
 void Vendor_UpdateDude(MobyInstance *moby);
@@ -631,7 +631,7 @@ void vendor_PreUpdate(void)
                 VendorMenu.captureRequest = 1;
                 VendorMenu.state = VENDOR_STATE_MENU;
                 VendorMenu.frames = 0;
-                MB_SetAnimation(VendorMenu.vendorMoby, 3, 0, 8);
+                MB_transAnim(VendorMenu.vendorMoby, 3, 0, 8);
                 VendorMenu.vendorMoby->animIScale = 1.0f;
                 VendorOpenCountdownActive = 1;
                 VendorOpenCountdown = 8;
@@ -650,7 +650,7 @@ void vendor_PreUpdate(void)
             VendorMenu.frames++;
 
             if (VendorMenu.frames >= FastScaleRoundInt(40) || VendorMenu.ammoDiscount != 0) {
-                MB_SetAnimation(VendorMenu.vendorMoby, 1, 0, 8);
+                MB_transAnim(VendorMenu.vendorMoby, 1, 0, 8);
                 manipulator = VendorManipulators;
 
                 for (manipulatorIndex = 0; manipulatorIndex < 4; manipulatorIndex++) {
@@ -732,7 +732,7 @@ void vendor_PreUpdate(void)
         UpdateMobyAnimFrame(&VendorMenu.menuMobys[1]);
 
         if (!VendorMenu.menuMobys[1].animationId && (VendorMenu.menuMobys[1].animationFlags & 2))
-            MB_SetAnimation(&VendorMenu.menuMobys[1], 1, 0, 8);
+            MB_transAnim(&VendorMenu.menuMobys[1], 1, 0, 8);
 
         PostUpdateMoby(&VendorMenu.menuMobys[1]);
 
@@ -761,7 +761,7 @@ void vendor_PreUpdate(void)
         UpdateMobyAnimFrame(&VendorMenu.menuMobys[3]);
 
         if (!VendorMenu.menuMobys[3].animationId && (VendorMenu.menuMobys[3].animationFlags & 2))
-            MB_SetAnimation(&VendorMenu.menuMobys[3], 1, 0, 8);
+            MB_transAnim(&VendorMenu.menuMobys[3], 1, 0, 8);
 
         PostUpdateMoby(&VendorMenu.menuMobys[3]);
         blendPosition.x = VendorItemTransforms[VendorMenu.rows[VendorMenu.cursor].item].offsetX;
@@ -890,7 +890,7 @@ void vendor_PreUpdate(void)
             if (--VendorCloseDelay == 0) {
                 CutscenePlaying = 1;
                 VU1_setBufSizeByLevel();
-                MB_SetAnimation(VendorMenu.vendorMoby, 4, 9, 8);
+                MB_transAnim(VendorMenu.vendorMoby, 4, 9, 8);
                 VendorMenu.vendorMoby->animIScale = transStepScale * -0.5f;
 
                 if (VendorMenu.ammoDiscount != 0)
@@ -1019,7 +1019,7 @@ void vendor_PreUpdate(void)
             PostUpdateMoby(sceneMoby);
 
             if (sceneMoby->shadow)
-                MB_SetZBoundsFromFloorCeil(sceneMoby);
+                MB_UpdateShadowPrecise(sceneMoby);
 
             if ((int16_t)sceneMoby->oClass == 0)
                 Hero_UpdateInScene(sceneMoby);
@@ -1043,7 +1043,7 @@ void Vendor_UpdateScrollText(MobyInstance *vendorMoby)
         VendorMenu.scrollOffset += 2;
 
     else
-        Vendor_CopyScrollString(msg_string(VendorScrollMessages[MB_randInt(24)]));
+        Vendor_CopyScrollString(msg_string(VendorScrollMessages[MB_rand(24)]));
 
     Vendor_DrawScrollText(VendorMenu.scratchBuffer, -VendorMenu.scrollOffset, 8, 2.0f);
 

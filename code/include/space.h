@@ -143,4 +143,9 @@ union SpacePlateUV {
     int64_t packed;
 };
 
+
+
+extern Vec4 ShipSparkPositions[3][6];
+void Space_SpawnShipParticles(MobyInstance *pMoby, float zVelocity);
+
 #endif

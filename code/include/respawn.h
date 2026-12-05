@@ -2,6 +2,7 @@
 #define RESPAWN_H
 
 #include "stdint.h"
+#include "moby.h"
 
 struct MobyVarEntry {
     int32_t offset;
@@ -42,4 +43,30 @@ int32_t FindOrAssignBoltSourceSlot(int32_t level, int32_t uid);
 extern int32_t CheckpointBits[64];
 extern int32_t LevelCheckpointBits[][64];
 
+struct CheckpointData {
+    int32_t set;
+    uint8_t padding[12];
+    Vec4 position;
+    Vec4 rotation;
+    uint32_t color;
+    uint32_t light;
+    int32_t colorManipulator;
+    int32_t reverbDepth;
+    uint8_t reverbType;
+    uint8_t reverbDelay;
+    uint8_t reverbFeedback;
+    uint8_t unk_43;
+    int32_t heroType;
+    MobyInstance *hero;
+    int32_t heroState;
+    MobyVarList vars;
+    uint8_t objectState[0x800];
+    int32_t musicTrack;
+    uint8_t trailingPadding[8];
+};
+
+extern CheckpointData LiveCheckpoint;
+extern CheckpointData CheckpointSet;
+
+extern uint8_t occlCharTable[][16];
 #endif
