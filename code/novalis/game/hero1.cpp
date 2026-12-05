@@ -3634,7 +3634,71 @@ void Hero_UpdateAutoTargetAim(float range, float coneAngle, float elevationLimit
         Hero.attackTargetYaw = heading;
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_SetMagnebootsTweaks);
+void Hero_SetMagnebootsTweaks(void) {
+    Vec4       transformedDown;
+    float         *components = (&transformedDown.x);
+    float          angleLimit, pitchAngle, rollAngle, targetPitch, targetRoll, leanAngle;
+    HeroState *state = &Hero;
+    if (state->onMagnerail == 0)
+        return;
+    ClearVec4(&transformedDown);
+    components[2] = -1.0f;
+    FastTransformVec4(&transformedDown, &transformedDown, &state->gravityMtx);
+    Hero_SetTweaker1(transStepScaleSq * 0.013f, transStepScaleSq * 0.3f);
+    angleLimit = 0.43633232f;
+    if (state->state == HERO_STATE_MAGNE_WALK)
+        angleLimit = 0.29670596f;
+    else if (state->state == HERO_STATE_MAGNE_ATTACK)
+        angleLimit = 0.08726646f;
+    else if (state->state == HERO_STATE_MAGNE_JUMP || state->state == HERO_STATE_CROUCH)
+        angleLimit = 0.19198622f;
+    if (Hero.standingOnMoby != 0 && 0.15707964f < angleLimit)
+        angleLimit = 0.15707964f;
+    pitchAngle = transformedDown.x * 0.6981317f;
+    if (angleLimit < pitchAngle)
+        pitchAngle = angleLimit;
+    else if (pitchAngle < -angleLimit)
+        pitchAngle = -angleLimit;
+    HeroTweaks[1].target.y = pitchAngle;
+    HeroTweaks[3].target.y = -pitchAngle * 0.5f;
+    /* Keep the independent scalar reloads used by retail. */
+    rollAngle = -((float *)(&transformedDown.x))[1] * 0.6981317f;
+    if (angleLimit < rollAngle)
+        rollAngle = angleLimit;
+    else if (rollAngle < -angleLimit)
+        rollAngle = -angleLimit;
+    HeroTweaks[1].target.x = rollAngle;
+    HeroTweaks[3].target.x = -rollAngle * 0.25f;
+    pitchAngle = -((float *)(&transformedDown.x))[0] * 1.2217305f;
+    if (0.99483764f < pitchAngle)
+        pitchAngle = 0.99483764f;
+    if (pitchAngle < -0.12217305f)
+        pitchAngle = -0.12217305f;
+    if (0.85f < transformedDown.z) {
+        if (pitchAngle < 1.3962634f)
+            pitchAngle = 1.3962634f;
+    } else if (0.5f < transformedDown.z) {
+        if (pitchAngle < 1.2217305f)
+            pitchAngle = 1.2217305f;
+    }
+    targetPitch = pitchAngle;
+    rollAngle = transformedDown.y * 1.2217305f;
+    HeroTweaks[13].target.y = targetPitch * 0.57f;
+    HeroTweaks[14].target.y = targetPitch * 0.5f;
+    HeroTweaks[16].target.y = targetPitch * 0.35f;
+    HeroTweaks[15].target.y = targetPitch * 0.5f;
+    if (1.2217305f < rollAngle)
+        rollAngle = 1.2217305f;
+    else if (rollAngle < -1.2217305f)
+        rollAngle = -1.2217305f;
+    targetRoll = rollAngle;
+    HeroTweaks[16].target.x = targetRoll;
+    leanAngle = targetRoll * 0.7f;
+    HeroTweaks[13].target.x = leanAngle;
+    HeroTweaks[14].target.x = leanAngle;
+    HeroTweaks[15].target.x = leanAngle;
+}
+
 
 void Hero_SetBankTwistSway(void)
 {

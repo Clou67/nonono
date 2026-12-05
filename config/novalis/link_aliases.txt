@@ -862,7 +862,6 @@ DrawMapFrame_Part2__FP4Vec4 = 0x0025C4F8;
 HeroUpdateNonRatchet__Fv = 0x00228000;
 Hero_CheckCheatSequences__Fv = 0x002285A0;
 Hero_HandleGroundType__Fv = 0x0022CD48;
-Hero_SetMagnebootsTweaks__Fv = 0x002352E0;
 Hero_UpdateAnim__Fv = 0x00247D48;
 Hero_UpdateGlowAndBlink__Fv = 0x002278C0;
 Hero_UpdateIdleLook__Fv = 0x0022BDD0;
