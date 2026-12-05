@@ -3,6 +3,8 @@
 
 #include "stdint.h"
 
+struct MobyInstance;
+
 void STUB_002187f8(void);
 
 void STUB_00218800(void);
@@ -63,5 +65,8 @@ void DebugFontQueue(int32_t x, int32_t y, uint32_t color, char *text);
 
 extern int32_t DebugFontCharWidths[];
 int32_t DebugFontPrintCenter(int32_t x, int32_t y, uint32_t color, char *text);
+
+
+void STUB_00218820(MobyInstance *moby);
 
 #endif

@@ -22,6 +22,8 @@
 #include "camera.h"
 #include "help.h"
 #include "helpstrings.h"
+#include "debug.h"
+#include "map.h"
 
 float HeroSdata15F670 __attribute__((section(".sdata"))) = 270.0f;
 int32_t HeroR1DoubleTapTimer __attribute__((section(".sdata"))) = 0;
@@ -270,7 +272,60 @@ void Hero_DisplayHelpMsgs(void)
 
 INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_CheckCheatSequences);
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", HeroUpdate);
+void HeroUpdate(void)
+{
+    HeroState *hero = &Hero;
+
+    if (hero->position.x < 2.0f || hero->position.y < 2.0f || hero->position.x > 1022.0f || hero->position.y > 1022.0f) {
+        FadeToBlack(FastScaleRoundInt(16));
+        Hero.outOfBounds = 1;
+        return;
+    }
+
+    hero->glowDrawRegistered = 0;
+    hero->glowCount = 0;
+    if (hero->type != HERO_TYPE_RATCHET) {
+        HeroUpdateNonRatchet();
+        return;
+    }
+
+    Hero_UpdateAnim();
+    Hero_UpdateMovement();
+    Hero_HandleGroundType();
+    Hero_CheckLedgeGrab();
+    Hero_Transitions();
+    if (hero->type != HERO_TYPE_RATCHET)
+        return;
+
+    Hero_UpdateQueuedSounds();
+    Hero_UpdateTiltWobbleFx();
+    Hero_UpdateCrateTargeting();
+    Hero_UpdateCheatTweaks();
+    Hero_UpdateLookAtTarget();
+    Hero_UpdateIdleLook();
+    hero_SetEyeManipulator();
+    Hero_UpdateGlowAndBlink();
+    Hero_SetMagnebootsTweaks();
+    Hero_UpdateTweakers();
+    Hero_MapToMoby();
+    Hero_GetJoint9Mtx(0);
+    Hero_UpdateGadgets();
+    Hero_UpdateAnimLayers();
+    Hero_UpdateScreenFadeInOut();
+    Hero_UpdateScaleEffect();
+    Hero_DisplayHelpMsgs();
+    MetalDetectorUpdate_Unused();
+    Hero_FeetSounds();
+    Hero_CheckCheatSequences();
+    STUB_00218820(hero->moby);
+    if (hero->stateType != HERO_STATE_TYPE_UNK_22 && hero->state != HERO_STATE_TURRET_PLANE_UI)
+        DrawMapFrame_Part2(&hero->position);
+
+    SetMobyLightFromBlender(Hero.moby);
+    Hero_UpdateColorEffects();
+    Hero_UpdateShadow();
+}
+
 
 void Hero_SyncGadgetColors(void)
 {

@@ -3,6 +3,8 @@
 
 #include "stdint.h"
 
+struct Vec4;
+
 // Bytes of map reveal mask kept for each level.
 #define MAP_REVEAL_MASK_SIZE 0x800
 
@@ -113,5 +115,8 @@ enum { MISSION_HIDE_WHEN_DONE = 1, MISSION_UNCOUNTED = 2, MISSION_NEEDS_VISIT = 
 int32_t CheckMission(int32_t *missionIds, int32_t *completedMask, int32_t *numbers, int32_t useSelectedIds);
 
 void Map_DecompressMapImage_Rle(uint8_t *destination, uint8_t *controlStream, uint8_t *spanStream);
+
+
+void DrawMapFrame_Part2(Vec4 *position);
 
 #endif

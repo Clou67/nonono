@@ -1274,4 +1274,34 @@ void Hero_UpdateOverlayAnimLayer(void);
 void Hero_GetIdealThrustFromPad(float scale, int32_t mode);
 void Hero_JumpLandTransitions(void);
 
+
+void HeroUpdateNonRatchet(void);
+void Hero_UpdateAnim(void);
+void Hero_UpdateMovement(void);
+void Hero_HandleGroundType(void);
+void Hero_CheckLedgeGrab(void);
+void Hero_Transitions(void);
+void Hero_UpdateQueuedSounds(void);
+void Hero_UpdateTiltWobbleFx(void);
+void Hero_UpdateCrateTargeting(void);
+void Hero_UpdateCheatTweaks(void);
+void Hero_UpdateLookAtTarget(void);
+void Hero_UpdateIdleLook(void);
+void hero_SetEyeManipulator(void);
+void Hero_UpdateGlowAndBlink(void);
+void Hero_SetMagnebootsTweaks(void);
+void Hero_UpdateTweakers(void);
+void Hero_MapToMoby(void);
+void Hero_UpdateGadgets(void);
+void Hero_UpdateAnimLayers(void);
+void Hero_UpdateScreenFadeInOut(void);
+void Hero_UpdateScaleEffect(void);
+void Hero_DisplayHelpMsgs(void);
+void MetalDetectorUpdate_Unused(void);
+void Hero_FeetSounds(void);
+void Hero_CheckCheatSequences(void);
+void Hero_UpdateColorEffects(void);
+void Hero_UpdateShadow(void);
+void HeroUpdate(void);
+
 #endif
