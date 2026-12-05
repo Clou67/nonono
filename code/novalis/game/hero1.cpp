@@ -41,7 +41,8 @@ HeroBackpackAnim HeroBackpackAnimsHydro[6] __attribute__((section(".sdata"))) = 
 };
 int32_t HeroSdata15F6D0[2] __attribute__((section(".sdata"))) = {5, 0};
 
-int32_t HeroSlideAnimFrames[4] __attribute__((section(".sdata"))) = {8, 0, 11, 16};
+int32_t HeroSlideAnimFrames[2] __attribute__((section(".sdata"))) = {8, 0};
+int32_t HeroAnimBlendFrames[2] __attribute__((section(".sdata"))) = {11, 16};
 
 HeroVelocityKey HeroPackJumpVelocityKeys[1] __attribute__((section(".sdata"))) = {
     {48.0f, 0.0f, 1000}
@@ -10547,7 +10548,72 @@ void Hero_SyncBoardAnimFrame(void)
     }
 }
 
-INCLUDE_ASM("code/_generated/novalis/nonmatchings/game/hero1", Hero_TransAnim);
+void Hero_TransAnim(int32_t animation, int32_t frame, float blend)
+{
+    HeroState *blendState;
+    HeroState *dispatchState;
+    HeroState *hero = &Hero;
+    MobyInstance *moby = hero->moby;
+    int32_t cacheSlot;
+    Vec4 *cachePosition;
+
+    if (hero->animFlags & MOBY_ANIMATION_ENDED)
+        moby->animationBlend = 0.0f;
+
+    if (optMirrorAnim != 0) {
+        if (animation == 0x31)
+            animation = 0x32;
+
+        else if (animation == 0x32)
+            animation = 0x31;
+    }
+
+    cacheSlot = AnimCache_Register(moby);
+    if (cacheSlot >= 0) {
+        InterpolateAnimation(moby, cacheSlot | 0x300);
+        FlushCache(0);
+        cachePosition = &AnimationCachePositions[cacheSlot];
+        CopyVec4Inline(cachePosition, (Vec4 *)&moby->bSphere);
+        if (moby->updateId != 0xFF)
+            moby->previousAnimationId = moby->updateId;
+
+        CopyVec4Inline(cachePosition, &moby->transform.v3);
+        moby->updateId = 0xFF;
+        moby->previousAnimationFrame = cacheSlot;
+    }
+    moby->animationFrame = frame;
+    moby->animationId = animation;
+    UpdateMobyFrameData(moby);
+    blendState = &Hero;
+    blendState->animSpeed = 1.0f;
+    if (blend > 0.0f) {
+        blendState->animFrameRate = 1.0f / blend;
+        moby->animationBlend = 0.0f;
+        blendState->animBlendCurve = -1;
+    }
+
+    else {
+        blendState->animFrameRate = 1.0f;
+        blendState->animBlendCurve = FastFloatToInt(-blend) - 1;
+        blendState->animBlendStep = 0;
+        moby->animationBlend = 0.0f;
+    }
+
+    Hero_ClearNextAnim();
+    dispatchState = &Hero;
+    moby->soundDesired = moby->pClass->animations[animation]->sound;
+    dispatchState->animChanging = 1;
+    if (blend < 0.0f)
+        blend = HeroAnimBlendFrames[dispatchState->animBlendCurve];
+
+    if (dispatchState->type == HERO_TYPE_RATCHET)
+        Hero_TransBackpackAnim(animation, frame, blend);
+
+    Hero_ClearBoardMoby();
+    if (dispatchState->animLinkMoby != 0)
+        Hero_TransBoardAnim(animation, frame, blend);
+}
+
 
 void UpdateMobyFrameData(MobyInstance *moby);
 

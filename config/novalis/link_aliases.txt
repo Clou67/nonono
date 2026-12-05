@@ -525,7 +525,6 @@ Hero_QueueSound__Fiii = 0x00236810;
 Hero_RelativeXYLength__FPf = 0x00249068;
 Hero_ScaleMotion__Ff = 0x002342D8;
 Hero_ToHeroRelative__FP4Vec4T0f = 0x002491B8;
-Hero_TransAnim__Fiif = 0x00247A90;
 MB_transAnim__FP12MobyInstanceiii = 0x0026C660;
 WaterTile_PutDrop__FP9WaterTileiiffff = 0x002B82A8;
 Draw_QuickSelectHud = 0x0024D938;
